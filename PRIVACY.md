@@ -29,7 +29,7 @@ When "Clipboard detection" is on (the default), the app reads text you copy whil
 - Your preferences.
 - The download list and history (`queue.json`, `history.json`) in `~/Library/Application Support/MediaGrabber/`: links, titles and folders.
 - Logs in `~/Library/Logs/MediaGrabber/`:
-  - `app.log` — structured JSON Lines, one event per line (app launch, probe results, job state changes, duplicate-submit prompts, quit). Rotated at 5 files × 5 MB.
+  - `app.log` — structured JSON Lines, one event per line (app launch and the downloader version in use, each link check with the YouTube client tried, its exit code, duration and warning and error lines, each download start and exit, why an attempt failed, job state changes, duplicate-submit prompts, quit). Rotated at 5 files × 5 MB.
   - `jobs/<job-id>.log` — the raw `yt-dlp` output for one download. One file per job; deleted when the job row is removed.
   - Also mirrored to the macOS unified log (`log show --predicate 'subsystem == "app.mediagrabber.mac"'`).
 
@@ -38,6 +38,7 @@ When "Clipboard detection" is on (the default), the app reads text you copy whil
 Needed for debugging a failed download:
 
 - Video and playlist links.
+- The downloader's warning and error lines from a link check, and the error line of a failed download it did not recognise. They can repeat the link, the video id or the title.
 - Video and playlist titles.
 - The destination folder, written as `~/…`.
 

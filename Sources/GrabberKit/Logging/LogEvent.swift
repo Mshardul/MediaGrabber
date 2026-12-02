@@ -17,10 +17,14 @@ enum LogCategory: String, Sendable {
 
 public enum LogEvent: Sendable {
     case appLaunched
+    case toolsResolved(ytDlpVersion: String, ytDlpPath: String)
     case probeCompleted(url: String, title: String?, ok: Bool, reason: String? = nil)
+    case probeProcess(argvRedacted: [String], exitCode: Int32, durationMs: Int, stderrExcerpt: String, outcome: String)
+    case probeAttempt(url: String, attempt: Int, client: String?, outcome: String, retrying: Bool)
     case jobStateChanged(jobID: UUID, from: String, to: String)
-    case processLaunched(executable: String, argvRedacted: [String])
-    case processExited(executable: String, code: Int32)
+    case processLaunched(jobID: UUID? = nil, executable: String, argvRedacted: [String])
+    case processExited(jobID: UUID? = nil, executable: String, code: Int32, durationMs: Int? = nil)
+    case jobAttemptFailed(jobID: UUID, errorKey: String, detail: String, client: String?, attempt: Int, retrying: Bool)
     case jobEnqueued(id: UUID, url: String, queuePosition: Int)
     case playlistEnqueued(groupID: UUID, count: Int)
     case jobStartedByScheduler(id: UUID, running: Int, cap: Int)
@@ -57,10 +61,14 @@ public enum LogEvent: Sendable {
     var key: String {
         switch self {
         case .appLaunched: "app.launched"
+        case .toolsResolved: "app.tools"
         case .probeCompleted: "probe.completed"
+        case .probeProcess: "probe.process"
+        case .probeAttempt: "probe.attempt"
         case .jobStateChanged: "job.state_changed"
         case .processLaunched: "process.launched"
         case .processExited: "process.exited"
+        case .jobAttemptFailed: "job.attempt_failed"
         case .jobEnqueued: "job.enqueued"
         case .playlistEnqueued: "playlist.enqueued"
         case .jobStartedByScheduler: "job.started_by_scheduler"
@@ -99,9 +107,9 @@ public enum LogEvent: Sendable {
     var category: LogCategory {
         switch self {
         case .appLaunched: .ui
-        case .probeCompleted: .engine
+        case .probeCompleted, .probeProcess, .probeAttempt: .engine
         case .jobStateChanged: .engine
-        case .processLaunched, .processExited: .engine
+        case .processLaunched, .processExited, .jobAttemptFailed: .engine
         case .jobEnqueued, .playlistEnqueued, .jobStartedByScheduler: .scheduler
         case .jobPaused, .jobResumed, .jobRemoved, .jobRetried: .engine
         case .jobForceStarted, .jobDeferred: .scheduler
@@ -114,13 +122,16 @@ public enum LogEvent: Sendable {
         case .hostRateStateChanged, .circuitOpened, .circuitReset,
              .adaptiveConcurrencyChanged, .networkPathChanged, .hostBlockOverridden: .scheduler
         case .shieldStarted, .shieldExited, .shieldRestarted, .shieldMissing, .shieldNoFreePort: .deps
-        case .playerClientFetchFailed: .deps
+        case .playerClientFetchFailed, .toolsResolved: .deps
         }
     }
 
     var jobID: UUID? {
         switch self {
         case let .jobStateChanged(jobID, _, _): jobID
+        case let .processLaunched(jobID, _, _): jobID
+        case let .processExited(jobID, _, _, _): jobID
+        case let .jobAttemptFailed(jobID, _, _, _, _, _): jobID
         case let .jobEnqueued(id, _, _): id
         case let .jobStartedByScheduler(id, _, _): id
         case let .jobPaused(id): id
@@ -139,16 +150,33 @@ public enum LogEvent: Sendable {
 
     var fields: [String: String] {
         switch self {
+        case let .toolsResolved(version, path):
+            ["yt_dlp_version": version, "yt_dlp_path": path]
         case .appLaunched:
             [:]
         case let .probeCompleted(url, title, ok, reason):
             probeFields(url: url, title: title, ok: ok, reason: reason)
+        case let .probeProcess(argv, exitCode, durationMs, stderrExcerpt, outcome):
+            [
+                "argv": argv.joined(separator: " "), "exit_code": String(exitCode),
+                "duration_ms": String(durationMs), "stderr": stderrExcerpt, "outcome": outcome
+            ]
+        case let .probeAttempt(url, attempt, client, outcome, retrying):
+            [
+                "url": url, "attempt": String(attempt), "client": client ?? "-",
+                "outcome": outcome, "retrying": retrying ? "true" : "false"
+            ]
         case let .jobStateChanged(_, from, to):
             ["from": from, "to": to]
-        case let .processLaunched(executable, argvRedacted):
+        case let .processLaunched(_, executable, argvRedacted):
             ["executable": executable, "argv": argvRedacted.joined(separator: " ")]
-        case let .processExited(executable, code):
-            ["executable": executable, "code": String(code)]
+        case let .processExited(_, executable, code, durationMs):
+            exitFields(executable: executable, code: code, durationMs: durationMs)
+        case let .jobAttemptFailed(_, errorKey, detail, client, attempt, retrying):
+            [
+                "error": errorKey, "detail": detail, "client": client ?? "-",
+                "attempt": String(attempt), "retrying": retrying ? "true" : "false"
+            ]
         case let .jobEnqueued(_, url, queuePosition):
             ["url": url, "queue_position": String(queuePosition)]
         case let .playlistEnqueued(groupID, count):
@@ -210,6 +238,12 @@ public enum LogEvent: Sendable {
         case let .playerClientFetchFailed(error):
             ["error": error]
         }
+    }
+
+    private func exitFields(executable: String, code: Int32, durationMs: Int?) -> [String: String] {
+        var fields = ["executable": executable, "code": String(code)]
+        fields["duration_ms"] = durationMs.map(String.init)
+        return fields
     }
 
     private func probeFields(url: String, title: String?, ok: Bool, reason: String?) -> [String: String] {

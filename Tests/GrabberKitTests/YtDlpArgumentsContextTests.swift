@@ -97,3 +97,22 @@ final class YtDlpArgumentsContextTests: XCTestCase {
         )
     }
 }
+
+final class YtDlpJsRuntimeArgumentsTests: XCTestCase {
+    func testTheBundledRuntimeIsHandedToTheDownloader() {
+        let context = ExtractorContext(
+            pluginDirs: [], potBaseURL: nil, playerClient: nil, cookieArgument: nil,
+            jsRuntimeURL: URL(fileURLWithPath: "/Applications/MediaGrabber.app/Contents/Resources/Tools/node")
+        )
+        let flags = YtDlpArguments.extractorFlags(context: context)
+        let index = flags.firstIndex(of: "--js-runtimes")
+        XCTAssertEqual(
+            index.map { flags[$0 + 1] },
+            "node:/Applications/MediaGrabber.app/Contents/Resources/Tools/node"
+        )
+    }
+
+    func testNoRuntimeMeansNoFlag() {
+        XCTAssertFalse(YtDlpArguments.extractorFlags(context: .none).contains("--js-runtimes"))
+    }
+}

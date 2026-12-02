@@ -61,7 +61,7 @@ final class YouTubeErrorClassificationTests: XCTestCase {
             ErrorClass.sabrGated.presentation.sentence,
             "YouTube isn't offering a downloadable video for this link."
         )
-        XCTAssertEqual(ErrorClass.sabrGated.presentation.offeredActions, [])
+        XCTAssertEqual(ErrorClass.sabrGated.presentation.offeredActions, [.retry])
         XCTAssertEqual(
             ErrorClass.formatsMissing.presentation.sentence,
             "The quality you picked isn't available for this video."
@@ -80,7 +80,7 @@ final class YouTubeErrorClassificationTests: XCTestCase {
     func testAutoRetryableYouTubeCases() {
         XCTAssertTrue(ErrorClass.botCheck.isAutoRetryable)
         XCTAssertTrue(ErrorClass.formatsMissing.isAutoRetryable)
-        XCTAssertFalse(ErrorClass.sabrGated.isAutoRetryable)
+        XCTAssertTrue(ErrorClass.sabrGated.isAutoRetryable)
         XCTAssertFalse(ErrorClass.potProviderDown.isAutoRetryable)
     }
 

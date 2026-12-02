@@ -66,7 +66,7 @@ final class EnginePreviewTests: XCTestCase {
         XCTAssertEqual(result, .failure(.hostBlocked))
     }
 
-    func testPreviewYouTubeProbeArgvIncludesTvClient() async throws {
+    func testPreviewYouTubeProbeArgvIncludesTheFirstClient() async throws {
         let runner = FakeProcessRunner()
         runner.script(
             .stdout(Fixture.text("ytdlp-J-youtube-formats.json")),
@@ -80,7 +80,7 @@ final class EnginePreviewTests: XCTestCase {
             return
         }
         let launch = try XCTUnwrap(runner.launches.last)
-        XCTAssertTrue(joinedArgs(launch).contains("player_client=tv"))
+        XCTAssertTrue(joinedArgs(launch).contains("player_client=default"))
     }
 
     func testPreviewArchiveOrgOmitsPlayerClient() async throws {

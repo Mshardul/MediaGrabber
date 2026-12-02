@@ -294,7 +294,12 @@ extension AppModel {
         didRunLaunchSetup = true
         await log.log(.appLaunched)
         let locator = ytDlpLocator
-        Task { await locator.refresh() }
+        let log = log
+        Task {
+            await locator.refresh()
+            let version = await locator.installedVersion() ?? "unknown"
+            await log.log(.toolsResolved(ytDlpVersion: version, ytDlpPath: locator.url.path))
+        }
         await performLaunchSetup()
         await refreshOnboardingState()
         if !needsOnboarding {

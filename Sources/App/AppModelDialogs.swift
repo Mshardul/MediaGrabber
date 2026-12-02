@@ -190,6 +190,8 @@ enum AppModelDialogs {
             signInMessage(for: error, advice: advice)
         case .hostBlocked:
             hostBlockedMessage(state: hostRate, now: now)
+        case .clientRefused:
+            ErrorClass.sabrGated.presentation.sentence
         default:
             plainProbeMessage(for: error)
         }
@@ -214,7 +216,8 @@ enum AppModelDialogs {
         case .hostBlocked: hostBlockedMessage(state: nil, now: Date())
         case .passcodeRequired: "This recording needs a passcode."
         case .passcodeRejected: "That passcode didn't work."
-        case .malformedOutput, .unknown, .botCheck, .ageRestricted, .private: "Couldn't read the video details."
+        case .malformedOutput, .unknown, .botCheck, .clientRefused, .ageRestricted, .private:
+            "Couldn't read the video details."
         }
     }
 }

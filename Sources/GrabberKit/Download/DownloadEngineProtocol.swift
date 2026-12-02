@@ -74,6 +74,7 @@ public struct EngineDependencies: Sendable {
     public var networkMonitor: any NetworkPathMonitoring
     public var potProvider: any PotProviding
     public var playerClientOrder: any PlayerClientOrdering
+    public var nodeURL: URL?
 
     public init(
         runner: ProcessRunning,
@@ -96,7 +97,8 @@ public struct EngineDependencies: Sendable {
         deleteJobLog: (@Sendable (UUID) -> Void)? = nil,
         networkMonitor: (any NetworkPathMonitoring)? = nil,
         potProvider: any PotProviding = MissingPotProvider(),
-        playerClientOrder: any PlayerClientOrdering = BundledPlayerClientOrder()
+        playerClientOrder: any PlayerClientOrdering = BundledPlayerClientOrder(),
+        nodeURL: URL? = nil
     ) {
         self.runner = runner
         self.fileManager = fileManager
@@ -121,6 +123,7 @@ public struct EngineDependencies: Sendable {
         self.networkMonitor = networkMonitor ?? AlwaysOnlineMonitor()
         self.potProvider = potProvider
         self.playerClientOrder = playerClientOrder
+        self.nodeURL = nodeURL
     }
 
     public static func live(
@@ -148,7 +151,7 @@ public struct EngineDependencies: Sendable {
         )
         return EngineDependencies(
             runner: runner,
-            probe: MetadataProbe(ytDlp: ytDlp, runner: runner, bucket: bucket),
+            probe: MetadataProbe(ytDlp: ytDlp, runner: runner, bucket: bucket, log: log),
             envProbe: EnvironmentProbe(tools: .live(locations: locations)),
             clock: SystemClock(),
             ytDlp: ytDlp,
@@ -164,8 +167,14 @@ public struct EngineDependencies: Sendable {
                 onlineSettle: TimeInterval(tuning.networkOnlineSettleSeconds)
             ),
             potProvider: potProvider,
-            playerClientOrder: LivePlayerClientOrder(directory: locations.playerClients, log: log)
+            playerClientOrder: LivePlayerClientOrder(directory: locations.playerClients, log: log),
+            nodeURL: Self.locateNode(locations: locations)
         )
+    }
+
+    private static func locateNode(locations: AppLocations) -> URL? {
+        let url = ManagedTools.live(locations: locations).nodeURL
+        return FileManager.default.isExecutableFile(atPath: url.path) ? url : nil
     }
 
     private static func locateFfprobe(locations: AppLocations) -> URL? {

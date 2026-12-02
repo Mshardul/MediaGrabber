@@ -29,7 +29,7 @@ final class EngineRetryClientTests: XCTestCase {
         launch.arguments.joined(separator: " ")
     }
 
-    func testBotCheckRetryUsesIosClient() async {
+    func testBotCheckRetryUsesTheNextClient() async {
         let clock = FakeClock(now: Date(timeIntervalSince1970: 0))
         let dir = Fix.scratchDestFolder()
         let file = dir.appendingPathComponent("Clip.mp4")
@@ -67,18 +67,22 @@ final class EngineRetryClientTests: XCTestCase {
         await expectState(collector, id) { $0 == .completed }
 
         XCTAssertGreaterThanOrEqual(runner.launches.count, 2)
-        XCTAssertTrue(joinedArgs(runner.launches[0]).contains("player_client=tv"))
-        XCTAssertTrue(joinedArgs(runner.launches[1]).contains("player_client=ios"))
+        XCTAssertTrue(joinedArgs(runner.launches[0]).contains("player_client=default"))
+        XCTAssertTrue(joinedArgs(runner.launches[1]).contains("player_client=tv_simply"))
     }
 
-    func testSabrGatedDoesNotAutoRetry() async {
+    func testSabrGatedTriesEachClientBeforeFailing() async {
         let runner = FakeProcessRunner()
         runner.script(
             .stderr("ERROR: only images are available for this video (sabr)", exitCode: 1),
             forPathEndingIn: "yt-dlp"
         )
         let engine = Fix.engine(
-            runner: runner, probe: successProbe(), cap: 1, maxAutoRetries: 2
+            runner: runner,
+            probe: successProbe(),
+            cap: 1,
+            tuning: EngineTuning.resolved(environment: ["MG_BACKOFF_LADDER": "1"]),
+            maxAutoRetries: 2
         )
         let collector = EventCollector(engine.events)
         let request = youtubeRequest(destFolder: Fix.scratchDestFolder())
@@ -92,6 +96,12 @@ final class EngineRetryClientTests: XCTestCase {
             }
             return false
         }
-        XCTAssertEqual(runner.launches.count, 1)
+        let clients = runner.launches.compactMap { launch in
+            launch.arguments.first { $0.contains("player_client=") }
+        }
+        XCTAssertEqual(
+            clients,
+            ["youtube:player_client=default", "youtube:player_client=tv_simply", "youtube:player_client=web_embedded"]
+        )
     }
 }

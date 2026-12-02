@@ -10,8 +10,8 @@ public extension DownloadEngine {
         if rateLimiter.blocked(host: host, now: dependencies.clock.now) {
             return .failure(.hostBlocked)
         }
-        let context = await makeContext(url: url, attempt: 0)
-        return await dependencies.probe.probe(url, context: context)
+        let probe = dependencies.probe
+        return await probeWithClientFailover(url: url) { await probe.probe(url, context: $0) }
     }
 
     func previewPlaylist(_ url: String) async -> Result<PlaylistDump, MetadataError> {
@@ -23,8 +23,8 @@ public extension DownloadEngine {
         if rateLimiter.blocked(host: host, now: dependencies.clock.now) {
             return .failure(.hostBlocked)
         }
-        let context = await makeContext(url: url, attempt: 0)
-        return await dependencies.probe.probePlaylist(url, context: context)
+        let probe = dependencies.probe
+        return await probeWithClientFailover(url: url) { await probe.probePlaylist(url, context: $0) }
     }
 
     func ensureShield() async {
@@ -85,7 +85,8 @@ extension DownloadEngine {
             potBaseURL: (isYouTube && shieldUp) ? base : nil,
             playerClient: client,
             cookieArgument: cookie,
-            videoPassword: passcode ?? passcodes[url]
+            videoPassword: passcode ?? passcodes[url],
+            jsRuntimeURL: isYouTube ? dependencies.nodeURL : nil
         )
     }
 }

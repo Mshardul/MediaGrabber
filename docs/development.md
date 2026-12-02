@@ -95,7 +95,7 @@ Changed files are those that differ from the last commit, plus new files that ar
 ## Where the app writes
 
 - Downloads default to `~/Downloads`. Change one destination in the runway, or the default in **Preferences → Downloads**.
-- `~/Library/Logs/MediaGrabber/app.log` is the app log. `jobs/<job-id>.log` is one download transcript. See [PRIVACY.md](../PRIVACY.md).
+- `~/Library/Logs/MediaGrabber/app.log` is the app log. `jobs/<job-id>.log` is one download transcript. Read the probe events (`probe.attempt`, `probe.process`) first when a link fails: they name the YouTube client tried, the exit code and the downloader's own error lines. See [PRIVACY.md](../PRIVACY.md).
 - `~/Library/Application Support/MediaGrabber/` holds the queue, history, and column layout. Relaunch restores the queue.
 - An updated downloader, when one has been accepted, is `~/Library/Application Support/MediaGrabber/bin/yt-dlp`. The copy in the app bundle is used when that file is missing or older.
 

@@ -8,8 +8,11 @@ public final class FakeMetadataProbe: MetadataProbing, @unchecked Sendable {
     private struct State {
         var fallback: Outcome
         var playlistFallback: PlaylistOutcome = .failure(.malformedOutput)
+        var queued: [Outcome] = []
+        var playlistQueued: [PlaylistOutcome] = []
         var probedURLs: [String] = []
         var probedContexts: [ExtractorContext] = []
+        var playlistContexts: [ExtractorContext] = []
         var perProbeDelay: Duration = .zero
     }
 
@@ -27,6 +30,10 @@ public final class FakeMetadataProbe: MetadataProbing, @unchecked Sendable {
         box.read { $0.probedContexts }
     }
 
+    public var playlistContexts: [ExtractorContext] {
+        box.read { $0.playlistContexts }
+    }
+
     public var perProbeDelay: Duration {
         get { box.read { $0.perProbeDelay } }
         set { box.mutate { $0.perProbeDelay = newValue } }
@@ -34,6 +41,14 @@ public final class FakeMetadataProbe: MetadataProbing, @unchecked Sendable {
 
     public func result(_ result: Outcome) {
         box.mutate { $0.fallback = result }
+    }
+
+    public func results(_ outcomes: [Outcome]) {
+        box.mutate { $0.queued = outcomes }
+    }
+
+    public func playlistResults(_ outcomes: [PlaylistOutcome]) {
+        box.mutate { $0.playlistQueued = outcomes }
     }
 
     public func playlistResult(_ result: PlaylistOutcome) {
@@ -66,7 +81,8 @@ public final class FakeMetadataProbe: MetadataProbing, @unchecked Sendable {
         let (result, delay) = box.mutate { state -> (Outcome, Duration) in
             state.probedURLs.append(url)
             state.probedContexts.append(context)
-            return (state.fallback, state.perProbeDelay)
+            let next = state.queued.isEmpty ? state.fallback : state.queued.removeFirst()
+            return (next, state.perProbeDelay)
         }
         if delay != .zero {
             try? await Task.sleep(for: delay)
@@ -74,9 +90,11 @@ public final class FakeMetadataProbe: MetadataProbing, @unchecked Sendable {
         return result
     }
 
-    public func probePlaylist(_: String, context _: ExtractorContext) async -> PlaylistOutcome {
+    public func probePlaylist(_: String, context: ExtractorContext) async -> PlaylistOutcome {
         let (result, delay) = box.mutate { state -> (PlaylistOutcome, Duration) in
-            (state.playlistFallback, state.perProbeDelay)
+            state.playlistContexts.append(context)
+            let next = state.playlistQueued.isEmpty ? state.playlistFallback : state.playlistQueued.removeFirst()
+            return (next, state.perProbeDelay)
         }
         if delay != .zero {
             try? await Task.sleep(for: delay)

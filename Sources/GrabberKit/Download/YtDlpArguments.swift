@@ -21,6 +21,9 @@ enum YtDlpArguments {
         if let client = context.playerClient {
             flags += ["--extractor-args", "youtube:player_client=\(client)"]
         }
+        if let runtime = context.jsRuntimeURL {
+            flags += ["--js-runtimes", "node:\(runtime.path)"]
+        }
         return flags
     }
 

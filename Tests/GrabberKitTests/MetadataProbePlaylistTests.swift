@@ -15,7 +15,7 @@ final class MetadataProbePlaylistTests: XCTestCase {
         let launch = try XCTUnwrap(runner.launches.first)
         XCTAssertTrue(launch.arguments.contains("-J"))
         XCTAssertTrue(launch.arguments.contains("--flat-playlist"))
-        XCTAssertTrue(launch.arguments.contains("--no-warnings"))
+        XCTAssertFalse(launch.arguments.contains("--no-warnings"))
         XCTAssertTrue(launch.arguments.contains("--no-update"))
         XCTAssertTrue(launch.arguments.contains("https://example.com/playlist"))
         XCTAssertFalse(launch.arguments.contains("--no-playlist"))

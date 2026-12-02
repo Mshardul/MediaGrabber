@@ -56,6 +56,7 @@ public enum MetadataError: Error, Sendable, Equatable {
     case launchFailed
     case malformedOutput
     case botCheck
+    case clientRefused
     case ageRestricted
     case `private`
     case cookieReadFailed
@@ -76,12 +77,23 @@ extension MetadataError {
     var matchingErrorClass: ErrorClass? {
         switch self {
         case .botCheck: .botCheck
+        case .clientRefused: .sabrGated
         case .ageRestricted: .ageRestricted
         case .private: .private
         case .cookieReadFailed: .cookieReadFailed
         case .passcodeRequired: .passcodeRequired
         case .passcodeRejected: .passcodeRejected
         default: nil
+        }
+    }
+}
+
+extension MetadataError {
+    // Failures a different YouTube player client may get past; every other failure would repeat.
+    var isClientFailure: Bool {
+        switch self {
+        case .botCheck, .clientRefused: true
+        default: false
         }
     }
 }
@@ -109,6 +121,7 @@ actor MetadataProbe: MetadataProbing {
     private let ytDlp: YtDlpLocator
     private let runner: ProcessRunning
     private let bucket: any MetadataTokenBucketing
+    private let log: LogWriter?
 
     // Actors are reentrant across `await`, so chain probes explicitly to serialize.
     private var tail: Task<Void, Never> = Task {}
@@ -116,19 +129,22 @@ actor MetadataProbe: MetadataProbing {
     init(
         ytDlp: YtDlpLocator,
         runner: ProcessRunning = ProcessRunner(),
-        bucket: any MetadataTokenBucketing = UnlimitedMetadataTokenBucket()
+        bucket: any MetadataTokenBucketing = UnlimitedMetadataTokenBucket(),
+        log: LogWriter? = nil
     ) {
         self.ytDlp = ytDlp
         self.runner = runner
         self.bucket = bucket
+        self.log = log
     }
 
     init(
         ytDlpURL: URL,
         runner: ProcessRunning = ProcessRunner(),
-        bucket: any MetadataTokenBucketing = UnlimitedMetadataTokenBucket()
+        bucket: any MetadataTokenBucketing = UnlimitedMetadataTokenBucket(),
+        log: LogWriter? = nil
     ) {
-        self.init(ytDlp: .fixed(ytDlpURL), runner: runner, bucket: bucket)
+        self.init(ytDlp: .fixed(ytDlpURL), runner: runner, bucket: bucket, log: log)
     }
 
     func probe(
@@ -175,39 +191,61 @@ actor MetadataProbe: MetadataProbing {
         _ url: String,
         context: ExtractorContext
     ) async -> Result<MediaMetadata, MetadataError> {
-        let arguments = ["-J", "--no-warnings", "--no-playlist", "--no-update"]
-            + YtDlpArguments.extractorFlags(context: context)
-            + [url]
-        let output = await runYtDlp(arguments: arguments)
+        let base = ["-J", "--no-playlist", "--no-update"]
+        let output = await runYtDlp(arguments: base + YtDlpArguments.extractorFlags(context: context) + [url])
+        let redacted = base + YtDlpArguments.extractorFlags(context: context, redact: true) + [url]
 
         if output.result.wasCancelled || Task.isCancelled {
             return .failure(.malformedOutput)
         }
-        guard output.result.exitCode == 0 else {
-            return .failure(classify(stderr: output.stderr, exitCode: output.result.exitCode))
+        let result: Result<MediaMetadata, MetadataError> = if output.result.exitCode == 0 {
+            Self.decode(output.stdout, sourceURL: url)
+        } else {
+            .failure(ProbeFailureClassifier.classify(stderr: output.stderr, exitCode: output.result.exitCode))
         }
-        return Self.decode(output.stdout, sourceURL: url)
+        await record(output, argv: redacted, outcome: Self.outcomeName(result))
+        return result
     }
 
     private func runPlaylistProbe(
         _ url: String,
         context: ExtractorContext
     ) async -> Result<PlaylistDump, MetadataError> {
-        let arguments = ["-J", "--flat-playlist", "--no-warnings", "--no-update"]
-            + YtDlpArguments.extractorFlags(context: context)
-            + [url]
-        let output = await runYtDlp(arguments: arguments)
+        let base = ["-J", "--flat-playlist", "--no-update"]
+        let output = await runYtDlp(arguments: base + YtDlpArguments.extractorFlags(context: context) + [url])
+        let redacted = base + YtDlpArguments.extractorFlags(context: context, redact: true) + [url]
 
         if output.result.wasCancelled || Task.isCancelled {
             return .failure(.malformedOutput)
         }
-        guard output.result.exitCode == 0 else {
-            return .failure(classify(stderr: output.stderr, exitCode: output.result.exitCode))
+        let result: Result<PlaylistDump, MetadataError> = if output.result.exitCode == 0 {
+            PlaylistDump.decode(output.stdout, pasteURL: url)
+        } else {
+            .failure(ProbeFailureClassifier.classify(stderr: output.stderr, exitCode: output.result.exitCode))
         }
-        return PlaylistDump.decode(output.stdout, pasteURL: url)
+        await record(output, argv: redacted, outcome: Self.outcomeName(result))
+        return result
+    }
+
+    private func record(_ output: ProbeProcessOutput, argv: [String], outcome: String) async {
+        await log?.log(.probeProcess(
+            argvRedacted: argv,
+            exitCode: output.result.exitCode,
+            durationMs: output.durationMs,
+            stderrExcerpt: ProbeStderrExcerpt.make(from: output.stderr),
+            outcome: outcome
+        ))
+    }
+
+    private static func outcomeName(_ result: Result<some Any, MetadataError>) -> String {
+        switch result {
+        case .success: "ok"
+        case let .failure(error): error.logReason
+        }
     }
 
     private func runYtDlp(arguments: [String]) async -> ProbeProcessOutput {
+        let started = ContinuousClock.now
         let execution = runner.run(ProcessLaunch(
             executableURL: ytDlp.url,
             arguments: arguments,
@@ -221,7 +259,8 @@ actor MetadataProbe: MetadataProbing {
         return ProbeProcessOutput(
             stdout: text.stdout,
             stderr: text.stderr,
-            result: result
+            result: result,
+            durationMs: Int((ContinuousClock.now - started) / .milliseconds(1))
         )
     }
 
@@ -289,84 +328,13 @@ actor MetadataProbe: MetadataProbing {
         }
         return nil
     }
-
-    // Sign-in and passcode failures: the user can fix these, so they outrank the generic unavailable check.
-    private func signatureFailure(in stderr: String) -> MetadataError? {
-        switch ErrorSignatures.firstMatch(in: stderr) {
-        case .ageRestricted: .ageRestricted
-        case .private: .private
-        case .passcodeRequired: .passcodeRequired
-        case .passcodeRejected: .passcodeRejected
-        default: nil
-        }
-    }
-
-    private func classify(stderr: String, exitCode: Int32) -> MetadataError {
-        if exitCode == 127, stderr.contains("launch failed:") {
-            return .launchFailed
-        }
-        if stderr.isEmpty {
-            return .ytDlpMissing
-        }
-        if stderr.contains("is not a valid URL") {
-            return .badURL
-        }
-        if stderr.contains("Unsupported URL") {
-            return .unsupported
-        }
-        if case .cookieReadFailed = ErrorSignatures.firstMatch(in: stderr) {
-            return .cookieReadFailed
-        }
-        if let signatureFailure = signatureFailure(in: stderr) {
-            return signatureFailure
-        }
-        if unavailableSignatures.contains(where: stderr.contains) {
-            return .unavailable
-        }
-        let errorLine = firstErrorLine(stderr)
-        if isNetworkFailure(stderr: stderr, errorLine: errorLine) {
-            return .network
-        }
-        if let matched = ErrorSignatures.firstMatch(in: stderr), case .botCheck = matched {
-            return .botCheck
-        }
-        if errorLine.hasPrefix("ERROR:") {
-            return .unknown(raw: errorLine)
-        }
-        return .unknown(raw: stderr.trimmingCharacters(in: .whitespacesAndNewlines))
-    }
-
-    private func isNetworkFailure(stderr: String, errorLine: String) -> Bool {
-        stderr.contains("Unable to download")
-            && ProgressParser.classifyStderr(errorLine) == .networkDown
-    }
-
-    private func firstErrorLine(_ stderr: String) -> String {
-        stderr
-            .split(separator: "\n")
-            .first { $0.hasPrefix("ERROR:") }
-            .map(String.init) ?? stderr
-    }
-
-    // Shared strings from the ErrorSignatures table plus one probe-only "logged-in" case with no download equivalent.
-    private var unavailableSignatures: [String] {
-        Self.sharedUnavailableSignatures + ["The web client only works when logged-in"]
-    }
-
-    private static let sharedUnavailableSignatures: [String] = ErrorSignatures.table
-        .filter { entry in
-            switch entry.errorClass {
-            case .unavailable, .geoBlocked: true
-            default: false
-            }
-        }
-        .flatMap(\.substrings)
 }
 
 private struct ProbeProcessOutput: Sendable {
     var stdout: String
     var stderr: String
     var result: ProcessResult
+    var durationMs: Int
 }
 
 private struct ProbeTextOutput: Sendable {

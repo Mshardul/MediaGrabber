@@ -33,6 +33,13 @@ final class PlayerClientCatalogTests: XCTestCase {
         XCTAssertEqual(PlayerClientCatalog.clients(from: data), ["ios", "tv"])
     }
 
+    func testShippedCatalogMatchesTheBundledOrder() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("config/player-clients.json"))
+        XCTAssertEqual(PlayerClientCatalog.clients(from: data), PlayerClientRotation.bundled)
+    }
+
     func testClientsFromRejectsInvalidPayloads() {
         let payloads = [
             "{}",

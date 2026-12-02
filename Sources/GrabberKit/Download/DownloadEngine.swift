@@ -19,6 +19,7 @@ public actor DownloadEngine: DownloadEngineProtocol {
     var shieldStatus: ShieldStatus = .missing
     // Passcodes typed for a link before its job exists; a submitted job takes its link's entry for itself.
     var passcodes: [String: String] = [:]
+    var ytDlpVersionCache: (url: URL, version: String)?
     var playlistGroupRegistry: [UUID: PersistedPlaylistGroup] = [:]
 
     let eventContinuation: AsyncStream<QueueEvent>.Continuation

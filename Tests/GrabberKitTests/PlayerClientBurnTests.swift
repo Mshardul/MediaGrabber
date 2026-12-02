@@ -31,7 +31,7 @@ final class PlayerClientBurnTests: XCTestCase {
     }
 
     func testBotCheckBurnsTheClientForThatJobOnly() async {
-        let order = ScriptedPlayerClientOrder(clients: ["tv", "ios"])
+        let order = ScriptedPlayerClientOrder(clients: ["tv_simply"])
         let runner = FakeProcessRunner()
         runner.scripts([botCheck, Fix.completingScript(), Fix.completingScript()], forPathEndingIn: "yt-dlp")
         let engine = Fix.engine(
@@ -52,7 +52,7 @@ final class PlayerClientBurnTests: XCTestCase {
         }
         XCTAssertEqual(
             clients.prefix(2).map(\.self),
-            ["youtube:player_client=tv", "youtube:player_client=ios"],
+            ["youtube:player_client=default", "youtube:player_client=tv_simply"],
             "\(clients)"
         )
 
@@ -61,11 +61,11 @@ final class PlayerClientBurnTests: XCTestCase {
         let secondFinished = await collector.waitForState(second) { $0 == .completed }
         XCTAssertTrue(secondFinished)
         let newer = runner.launches.dropFirst(beforeSecond)
-        XCTAssertTrue(newer.first?.arguments.contains("youtube:player_client=tv") == true)
+        XCTAssertTrue(newer.first?.arguments.contains("youtube:player_client=default") == true)
     }
 
     func testRestartAfterBotCheckStartsAtTheFirstClient() async {
-        let order = ScriptedPlayerClientOrder(clients: ["tv", "ios"])
+        let order = ScriptedPlayerClientOrder(clients: ["tv_simply"])
         let runner = FakeProcessRunner()
         runner.scripts(
             [botCheck, botCheck, Fix.completingScript()],
@@ -95,11 +95,11 @@ final class PlayerClientBurnTests: XCTestCase {
         let clients = runner.launches.map { launch in
             launch.arguments.first { $0.contains("player_client=") } ?? "(none)"
         }
-        XCTAssertEqual(clients.last, "youtube:player_client=tv", "\(clients)")
+        XCTAssertEqual(clients.last, "youtube:player_client=default", "\(clients)")
     }
 
     func testDiskFullDoesNotBurnTheClient() async {
-        let order = ScriptedPlayerClientOrder(clients: ["tv", "ios"])
+        let order = ScriptedPlayerClientOrder(clients: ["tv_simply"])
         let runner = FakeProcessRunner()
         runner.scripts([diskFull, Fix.completingScript()], forPathEndingIn: "yt-dlp")
         let engine = Fix.engine(
@@ -127,7 +127,7 @@ final class PlayerClientBurnTests: XCTestCase {
         }
         XCTAssertEqual(
             clients.prefix(2).map(\.self),
-            ["youtube:player_client=tv", "youtube:player_client=tv"],
+            ["youtube:player_client=default", "youtube:player_client=default"],
             "\(clients)"
         )
     }

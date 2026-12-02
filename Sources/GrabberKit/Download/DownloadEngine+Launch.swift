@@ -21,9 +21,10 @@ extension DownloadEngine {
             guard let self else {
                 return
             }
-            let context = await makeContext(url: url, attempt: 0, passcode: passcode)
-            let result = await probe.probe(url, context: context) { [weak self] until in
-                Task { await self?.setProbeWait(id, until: until) }
+            let result = await probeWithClientFailover(url: url, passcode: passcode) { context in
+                await probe.probe(url, context: context) { [weak self] until in
+                    Task { await self?.setProbeWait(id, until: until) }
+                }
             }
             await recordProbeResult(id, result)
         }
@@ -34,13 +35,19 @@ extension DownloadEngine {
         guard let prepared = await prepareDownload(id: id) else {
             return
         }
+        let started = ContinuousClock.now
         let execution = prepared.runner.run(prepared.launch)
+        logEvent(.processLaunched(jobID: id, executable: "yt-dlp", argvRedacted: prepared.redactedArgv))
         try? prepared.jobLog.writeHeader()
         async let processResult = execution.result()
         let outcome = await drainDownload(
             id: id, lines: execution.lines, jobLog: prepared.jobLog
         )
         let result = await processResult
+        logEvent(.processExited(
+            jobID: id, executable: "yt-dlp", code: result.exitCode,
+            durationMs: Int((ContinuousClock.now - started) / .milliseconds(1))
+        ))
         prepared.jobLog.close()
         if let file = prepared.infoFile {
             try? FileManager.default.removeItem(at: file)
@@ -68,6 +75,7 @@ extension DownloadEngine {
     private struct PreparedDownload {
         var runner: ProcessRunning
         var launch: ProcessLaunch
+        var redactedArgv: [String]
         var jobLog: JobLog
         var cookieArgument: String?
         var infoFile: URL?
@@ -95,22 +103,35 @@ extension DownloadEngine {
             ),
             environment: BundledYtDlpPlugins.launchEnvironment
         )
-        let jobLog = JobLog(
+        let jobLog = await JobLog(
             id: id,
             request: job.request,
-            ytDlpVersion: dependencies.ytDlpVersion,
+            ytDlpVersion: installedYtDlpVersion(),
             playerClient: job.playerClientUsed,
             dir: dependencies.jobLogDir
         )
         return PreparedDownload(
             runner: dependencies.runner,
             launch: launch,
+            redactedArgv: redactedDownloadArguments(for: job, cookieArgument: cookieArgument, context: context),
             jobLog: jobLog,
             cookieArgument: cookieArgument,
             infoFile: infoFile,
             ffprobeURL: dependencies.ffprobeURL,
             ffprobeIsExecutable: dependencies.ffprobeIsExecutable
         )
+    }
+
+    func installedYtDlpVersion() async -> String {
+        let url = dependencies.ytDlpURL
+        if let cached = ytDlpVersionCache, cached.url == url {
+            return cached.version
+        }
+        guard let version = await dependencies.ytDlp.installedVersion() else {
+            return dependencies.ytDlpVersion
+        }
+        ytDlpVersionCache = (url, version)
+        return version
     }
 
     private func takePreparedInfoFile(for job: DownloadJob) -> URL? {
@@ -126,19 +147,37 @@ extension DownloadEngine {
         context: ExtractorContext,
         preparedInfoPath: String? = nil
     ) -> [String] {
-        let options = GlobalDownloadOptions(
-            proxyURL: preferences.proxyURL,
-            forceIPv4: preferences.forceIPv4,
-            speedLimitKBps: preferences.speedLimitKBps
-        )
-        return YtDlpArguments.build(
+        YtDlpArguments.build(
             for: job.request,
-            options: options,
+            options: globalOptions(),
             tuning: dependencies.tuning.ytDlp,
             cookieArgument: cookieArgument,
             context: context,
             concurrentFragments: fragmentCount(for: job.request.url),
             preparedInfoPath: preparedInfoPath
+        )
+    }
+
+    func redactedDownloadArguments(
+        for job: DownloadJob,
+        cookieArgument: String?,
+        context: ExtractorContext
+    ) -> [String] {
+        YtDlpArguments.redacted(
+            for: job.request,
+            options: globalOptions(),
+            tuning: dependencies.tuning.ytDlp,
+            cookieArgument: cookieArgument,
+            context: context,
+            concurrentFragments: fragmentCount(for: job.request.url)
+        )
+    }
+
+    private func globalOptions() -> GlobalDownloadOptions {
+        GlobalDownloadOptions(
+            proxyURL: preferences.proxyURL,
+            forceIPv4: preferences.forceIPv4,
+            speedLimitKBps: preferences.speedLimitKBps
         )
     }
 

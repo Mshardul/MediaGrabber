@@ -6,12 +6,14 @@ public struct ExtractorContext: Sendable, Equatable {
     public var playerClient: String?
     public var cookieArgument: String?
     public var videoPassword: String?
+    public var jsRuntimeURL: URL?
 
     public static let none = ExtractorContext(
         pluginDirs: [],
         potBaseURL: nil,
         playerClient: nil,
         cookieArgument: nil,
-        videoPassword: nil
+        videoPassword: nil,
+        jsRuntimeURL: nil
     )
 }

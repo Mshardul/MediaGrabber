@@ -44,7 +44,9 @@ enum EngineFixture {
         maxAutoRetries: Int? = nil,
         potProvider: (any PotProviding)? = nil,
         persistence: any QueuePersisting = NoopPersisting(),
-        playerClientOrder: (any PlayerClientOrdering)? = nil
+        playerClientOrder: (any PlayerClientOrdering)? = nil,
+        nodeURL: URL? = nil,
+        log: LogWriter? = nil
     ) -> DownloadEngine {
         let prefs = preferences
             ?? Preferences(
@@ -66,10 +68,12 @@ enum EngineFixture {
                 cookieBrowsers: (resolverHome.map { AppLocations(home: $0) } ?? TestLocations.make()).browsers,
                 debugFlags: EngineDebugFlags(concurrencyCapOverride: cap),
                 tuning: tuning,
+                log: log,
                 persistence: persistence,
                 networkMonitor: networkMonitor,
                 potProvider: potProvider ?? MissingPotProvider(),
-                playerClientOrder: playerClientOrder ?? BundledPlayerClientOrder()
+                playerClientOrder: playerClientOrder ?? BundledPlayerClientOrder(),
+                nodeURL: nodeURL
             ),
             preferences: prefs
         )

@@ -15,7 +15,8 @@ Run through this list before every release, in order.
 6. After publishing: `scripts/release/check-feed.sh --version X.Y.Z` passes — the newest feed item carries the version and the disk image answers at the advertised size.
 
 7. On major and minor releases: the `yt-dlp` pin in `scripts/tools.lock` is the latest yt-dlp release.
+8. After any `yt-dlp` pin change: `scripts/release/check-player-clients.sh` passes, so every client in `config/player-clients.json` exists in that release (the release workflow runs it too).
 
-8. On the second real release: install the first release, then update in place to the second before announcing it to anyone.
+9. On the second real release: install the first release, then update in place to the second before announcing it to anyone.
 
-9. Bad-release recovery: delete the newest release so the previous one becomes latest by commit date; keep the explicit latest flag; re-run the feed check.
+10. Bad-release recovery: delete the newest release so the previous one becomes latest by commit date; keep the explicit latest flag; re-run the feed check.

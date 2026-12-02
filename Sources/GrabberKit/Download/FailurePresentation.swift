@@ -46,7 +46,7 @@ public struct FailurePresentation: Sendable, Equatable {
     ]
 
     private static let noRetryKeys: Set<String> = [
-        "geo_blocked", "private", "unavailable", "age_restricted", "dep_missing", "sabr_gated",
+        "geo_blocked", "private", "unavailable", "age_restricted", "dep_missing",
         "passcode_required", "passcode_rejected"
     ]
 

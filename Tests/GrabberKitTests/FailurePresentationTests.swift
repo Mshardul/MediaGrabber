@@ -57,7 +57,7 @@ final class FailurePresentationTests: XCTestCase {
         let retryable = cases.filter(\.isAutoRetryable)
         XCTAssertEqual(
             Set(retryable.map(\.key)),
-            ["rate_limited", "network_down", "incomplete", "unknown", "bot_check", "formats_missing"]
+            ["rate_limited", "network_down", "incomplete", "unknown", "bot_check", "sabr_gated", "formats_missing"]
         )
         for errorClass in retryable {
             XCTAssertTrue(errorClass.presentation.offeredActions.contains(.retry), "\(errorClass)")

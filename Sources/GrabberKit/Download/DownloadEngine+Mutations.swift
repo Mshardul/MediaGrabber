@@ -156,9 +156,13 @@ extension DownloadEngine {
     }
 
     private func routeFailure(_ job: DownloadJob, id: UUID, errorClass: ErrorClass) {
-        if case .botCheck = errorClass, let used = job.playerClientUsed {
+        if errorClass.burnsPlayerClient, let used = job.playerClientUsed {
             job.burnedPlayerClients.insert(used)
         }
+        logEvent(.jobAttemptFailed(
+            jobID: id, errorKey: errorClass.key, detail: errorClass.logDetail, client: job.playerClientUsed,
+            attempt: job.attempt, retrying: errorClass.isAutoRetryable && job.attempt < preferences.maxAutoRetries
+        ))
         let host = RateHost(urlString: job.request.url)
         strikeHostIfRateLimited(errorClass, host: host)
 

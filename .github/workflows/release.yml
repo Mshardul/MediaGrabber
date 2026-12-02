@@ -68,6 +68,9 @@ jobs:
       - name: Bundle the downloader and media tools
         run: scripts/fetch-tools.sh
 
+      - name: Check the YouTube player-client list against the bundled downloader
+        run: scripts/release/check-player-clients.sh
+
       - name: Build Release
         env:
           TUIST_MG_VERSION: ${{ steps.version.outputs.version }}

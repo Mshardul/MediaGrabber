@@ -81,6 +81,13 @@ final class BotCheckCopyTests: XCTestCase {
         )
     }
 
+    func testProbeErrorClientRefusedSaysYouTubeIsNotOfferingTheVideo() {
+        XCTAssertEqual(
+            AppModelDialogs.probeErrorMessage(for: .clientRefused, isYouTube: true),
+            "YouTube isn't offering a downloadable video for this link."
+        )
+    }
+
     func testProbeErrorCookieReadFailed_isPlainLanguage() {
         let message = AppModelDialogs.probeErrorMessage(for: .cookieReadFailed)
         XCTAssertTrue(message.contains("sign-in"))

@@ -36,9 +36,23 @@ public extension ErrorClass {
         FailurePresentation.for(self)
     }
 
+    // The raw error line an unclassified failure carries, so the log can say what happened.
+    var logDetail: String {
+        guard case let .unknown(raw) = self else { return "" }
+        return String(raw.prefix { !$0.isNewline }.prefix(300))
+    }
+
+    // Failures another YouTube player client may avoid, so the next attempt should not reuse the one that failed.
+    var burnsPlayerClient: Bool {
+        switch self {
+        case .botCheck, .sabrGated, .formatsMissing: true
+        default: false
+        }
+    }
+
     var isAutoRetryable: Bool {
         switch self {
-        case .rateLimited, .networkDown, .incomplete, .unknown, .botCheck, .formatsMissing: true
+        case .rateLimited, .networkDown, .incomplete, .unknown, .botCheck, .sabrGated, .formatsMissing: true
         default: false
         }
     }

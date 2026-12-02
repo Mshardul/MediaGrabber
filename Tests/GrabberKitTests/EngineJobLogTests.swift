@@ -9,14 +9,15 @@ final class EngineJobLogTests: XCTestCase {
         runner: FakeProcessRunner,
         probe: FakeMetadataProbe,
         logDir: URL,
-        cap: Int = 2
+        cap: Int = 2,
+        ytDlp: YtDlpLocator = .fixed(Fix.ytDlp)
     ) -> DownloadEngine {
         DownloadEngine(
             dependencies: EngineDependencies(
                 runner: runner,
                 probe: probe,
                 envProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-                ytDlp: .fixed(Fix.ytDlp),
+                ytDlp: ytDlp,
                 jobLogDir: logDir,
                 cookieBrowsers: TestLocations.make().browsers,
                 debugFlags: EngineDebugFlags(concurrencyCapOverride: cap)
@@ -54,6 +55,31 @@ final class EngineJobLogTests: XCTestCase {
         let text = try String(contentsOf: file, encoding: .utf8)
         XCTAssertTrue(text.contains("----"))
         XCTAssertTrue(text.contains("[stderr] a note"))
+    }
+
+    func test_headerNamesTheInstalledDownloaderVersion() async throws {
+        let logDir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("mg-ejl-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: logDir) }
+        let versionRunner = FakeProcessRunner()
+        versionRunner.script(.stdout("2026.11.23"), forPathEndingIn: "yt-dlp")
+        let root = URL(fileURLWithPath: "/tmp/mg-tools")
+        let locator = YtDlpLocator(
+            tools: ManagedTools(resourceRoot: root, supportRoot: root, isExecutable: { _ in true }),
+            runner: versionRunner
+        )
+        let runner = FakeProcessRunner()
+        runner.script(Fix.completingScript(), forPathEndingIn: "yt-dlp")
+        let probe = FakeMetadataProbe()
+        probe.result(FakeMetadataProbe.success(title: "Clip"))
+        let engine = makeEngine(runner: runner, probe: probe, logDir: logDir, ytDlp: locator)
+        let collector = EventCollector(engine.events)
+
+        let id = await submitJob(engine, Fix.request())
+        await expectState(collector, id) { $0 == .completed }
+
+        let text = try String(contentsOf: logDir.appendingPathComponent("\(id.uuidString).log"), encoding: .utf8)
+        XCTAssertTrue(text.contains("yt-dlp: 2026.11.23"), text)
     }
 
     func test_remove_deletesLogFile() async {

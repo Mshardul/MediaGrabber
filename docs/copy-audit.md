@@ -26,6 +26,7 @@ Sentences changed for plain language, plus the sign-in and probe sentences that 
 | Probe | Bad link | That doesn't look like a valid link. | kept | yes | yes | none |
 | Probe | Unsupported | That site isn't supported. | kept | yes | yes | none |
 | Probe | Unavailable | This video isn't available. | kept | yes | yes | none |
+| Probe | YouTube refused every client | YouTube isn't offering a downloadable video for this link. | yes | yes | yes | Try again later |
 | Probe | Network | No internet connection. | kept | yes | yes | none |
 | Probe | Sign-in unreadable | Couldn't read your browser's sign-in. Close the browser and try again. | kept | yes | yes | Close the browser |
 | Probe | Cooling | This site is cooling down. Try again in m:ss. | kept | yes | yes | Wait |
