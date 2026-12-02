@@ -19,12 +19,20 @@ extension AppModel {
         }
     }
 
+    var showsTable: Bool {
+        (hasGrabbedOnce || !rowStore.rows.isEmpty) && !isGrabViewRequested
+    }
+
     func completeOnboarding() async {
         hasCompletedOnboarding = true
         await onboardingFinished()
     }
 
-    var showsTable: Bool {
-        hasGrabbedOnce || !rowStore.rows.isEmpty
+    func showGrabView() {
+        isGrabViewRequested = true
+    }
+
+    func showTableView() {
+        isGrabViewRequested = false
     }
 }

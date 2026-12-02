@@ -34,9 +34,10 @@ struct RateLimiter {
         )
         lastErrorKey[host] = key
         var entry = concurrencyEntry(for: host)
+        let previousCap = entry.adaptiveCap
         entry.adaptiveCap = 1
         entry.cleanStreak = 0
-        entry.strikeLoweredCap = true
+        entry.strikeLoweredCap = previousCap > 1
         concurrency[host] = entry
     }
 

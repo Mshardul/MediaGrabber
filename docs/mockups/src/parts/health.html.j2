@@ -36,7 +36,7 @@
       <li>
         {{ mark(issue.level) }}
         <div><b>{{ issue.title }}</b><p>{{ issue.detail }}</p></div>
-        {% if issue.action %}<div class="issue-action">{{ button(issue.action, size="compact", busy=busy and loop.first) }}</div>{% endif %}
+        {% if issue.action %}<div class="issue-action">{{ button(issue.action, "main" if issue.level in ("blocked", "problem") else "standard", "compact", busy=busy and loop.first) }}</div>{% endif %}
       </li>
       {% else %}
       <li>{{ mark("healthy") }}<div><b>Everything’s working here.</b></div></li>
@@ -50,5 +50,17 @@
 <div class="alert" role="status">
   {{ mark(level) }}<p>{{ text }}</p>{{ icon_button("close", "Close") }}
   {% if action %}<div class="alert-action">{{ button(action, size="compact") }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{# Newest alert first. Three show; the rest sit behind an "N more" row that opens a scrolling list. #}
+{% macro alert_stack(items, hidden=0, open=false) -%}
+<div class="alerts">
+  <div class="alert-list{% if open %} open{% endif %}">
+    {% for level, text, action in items %}
+    {{ alert(level, text, action) }}
+    {% endfor %}
+  </div>
+  {% if hidden %}<div class="alerts-more">{{ button("Show fewer" if open else hidden ~ " more", "plain", "compact") }}</div>{% endif %}
 </div>
 {%- endmacro %}

@@ -12,6 +12,7 @@ final class GridAccessibilityTests: XCTestCase {
 
     func test_keyboard_spaceTogglesAndTabEntersActions() {
         XCTAssertEqual(GridKeyboard.command(keyCode: GridKeyboard.space, shift: false), .toggleSelection)
+        XCTAssertEqual(GridKeyboard.command(keyCode: GridKeyboard.escape, shift: false), .clearSelection)
         XCTAssertEqual(GridKeyboard.command(keyCode: GridKeyboard.tab, shift: false), .enterRowActions(reverse: false))
         XCTAssertEqual(GridKeyboard.command(keyCode: GridKeyboard.tab, shift: true), .enterRowActions(reverse: true))
         XCTAssertEqual(GridKeyboard.command(keyCode: 36, shift: false), .ignored)

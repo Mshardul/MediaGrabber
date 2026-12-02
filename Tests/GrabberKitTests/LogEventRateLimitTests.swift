@@ -26,7 +26,8 @@ final class LogEventRateLimitTests: XCTestCase {
     }
 
     func testAdaptiveConcurrencyChanged() {
-        let event = LogEvent.adaptiveConcurrencyChanged(from: 4, to: 1, reason: "throttle")
+        let event = LogEvent.adaptiveConcurrencyChanged(host: "youtube", from: 4, to: 1, reason: "throttle")
+        XCTAssertEqual(event.fields["host"], "youtube")
         XCTAssertEqual(event.fields["from"], "4")
         XCTAssertEqual(event.fields["to"], "1")
         XCTAssertEqual(event.fields["reason"], "throttle")

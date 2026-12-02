@@ -33,6 +33,8 @@ extension DownloadsGridController {
             moveKeyboardFocus(delta: delta, extending: extending)
         case .toggleSelection:
             toggleKeyboardSelection()
+        case .clearSelection:
+            onClearSelection?()
         case let .enterRowActions(reverse):
             // Shift-tab leaves the table. Tab enters this row's actions.
             if reverse {

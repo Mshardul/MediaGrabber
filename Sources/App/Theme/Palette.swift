@@ -76,7 +76,7 @@ extension PaletteTokens {
         stroke: Color(red: 190 / 255, green: 255 / 255, blue: 210 / 255, opacity: 0.13),
         text: "#E9F2EC",
         dim: "#93A99C",
-        faint: "#768379",
+        faint: "#7A887E",
         headline: "#F2F8F3",
         accent: "#B6F04A",
         accent2: "#4ED6A0",

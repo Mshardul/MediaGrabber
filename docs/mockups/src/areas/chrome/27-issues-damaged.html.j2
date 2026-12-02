@@ -1,0 +1,10 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/health.html.j2" import issues_dialog %}
+{% set screen_id = "issues-damaged" %}
+{% set title = "Tools dialog, damaged copy" %}
+{% set caption = "A damaged copy is one issue with one fix, however many parts are missing." %}
+{% set tickets = ["mg-243", "mg-257"] %}
+{% call window(health="damaged") %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
+{{ issues_dialog("damaged", "tools") }}
+{% endcall %}

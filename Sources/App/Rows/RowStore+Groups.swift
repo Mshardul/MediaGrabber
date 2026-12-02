@@ -188,6 +188,9 @@ extension RowStore {
         let right = sortValue(rhs, column: column)
         switch (left, right) {
         case let (leftValue?, rightValue?):
+            if leftValue == rightValue {
+                return originalIndex(lhs) < originalIndex(rhs)
+            }
             return activeSortAscending ? leftValue < rightValue : leftValue > rightValue
         case (nil, _?):
             return false
@@ -246,8 +249,22 @@ extension RowStore {
         case .finishedAt: row.snapshot.finishedAt?.timeIntervalSince1970
         case .duration: row.snapshot.durationSeconds.map(Double.init)
         case .attempt: Double(row.snapshot.attempt)
+        case .quality: qualitySortKey(label: row.qualityLabel)
         default: nil
         }
+    }
+
+    private static let audioQualityOrder: [String: Double] = ["m4a": 1, "mp3": 2]
+
+    private func qualitySortKey(label: String) -> Double? {
+        if label == "—" || label.isEmpty {
+            return nil
+        }
+        let prefix = label.components(separatedBy: " → ").first ?? label
+        if prefix.hasSuffix("p"), let value = Int(prefix.dropLast()) {
+            return Double(value)
+        }
+        return Self.audioQualityOrder[label.lowercased()]
     }
 
     var activeSortColumn: ColumnID? {
@@ -285,6 +302,7 @@ extension RowStore {
         case .finishedAt: block.group.finishedAt?.timeIntervalSince1970
         case .duration: block.group.durationSeconds.map(Double.init)
         case .attempt: Double(block.group.attempt)
+        case .quality: qualitySortKey(label: block.group.qualityLabel)
         default: nil
         }
     }

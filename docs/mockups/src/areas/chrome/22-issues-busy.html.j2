@@ -4,7 +4,7 @@
 {% set title = "Chip dialog while an action runs" %}
 {% set caption = "The pressed button and its chip are busy and cannot be pressed again." %}
 {% set tickets = ["mg-243"] %}
-{% call window(health="one", busy="signin") %}
+{% call window(health="one", busy="tools") %}
 <div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
-{{ issues_dialog("one", "signin", busy=true) }}
+{{ issues_dialog("one", "tools", busy=true) }}
 {% endcall %}

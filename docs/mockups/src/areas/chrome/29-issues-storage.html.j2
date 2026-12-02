@@ -1,0 +1,10 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/health.html.j2" import issues_dialog %}
+{% set screen_id = "issues-storage" %}
+{% set title = "Storage dialog" %}
+{% set caption = "Blocked issues come first, then the Problem; each fix sits under its text." %}
+{% set tickets = ["mg-243"] %}
+{% call window(health="storage") %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
+{{ issues_dialog("storage", "storage") }}
+{% endcall %}

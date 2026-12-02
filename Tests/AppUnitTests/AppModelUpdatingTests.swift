@@ -69,6 +69,14 @@ final class AppModelUpdatingTests: XCTestCase {
         XCTAssertEqual(updater.automaticChecks, [false, true])
     }
 
+    func test_resetAllSettings_reachesTheUpdater() {
+        let updater = FakeAppUpdating()
+        let model = makeModel(bundlePath: "/Applications/MediaGrabber.app", updater: updater)
+        model.prefs.autoCheckAppUpdates = false
+        model.resetAllSettings()
+        XCTAssertEqual(updater.automaticChecks, [true])
+    }
+
     func test_blockedMessage_tellsThePersonToMoveTheApp() {
         XCTAssertTrue(InstallLocation.updateBlockedMessage.contains("Applications"))
     }

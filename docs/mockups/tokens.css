@@ -20,7 +20,7 @@
   --fs-hero:32px; --fs-onboarding:26px; --fs-section:18px; --fs-body:13px; --fs-small:12px;
   --fs-kicker:11px; --fs-data:11px; --fs-th:10px;
   --ease:cubic-bezier(.2,.7,.2,1); --dur:160ms;
-  --window-w:980px; --window-w-narrow:820px; --window-h:720px;
+  --window-w:960px; --window-w-narrow:820px; --window-w-wide:1440px; --window-h:720px; --window-h-wide:900px;
   --column-w:760px; --field-h:34px;
 }
 
@@ -82,19 +82,19 @@
   --ground:#F3E9D8; --panel-solid:#FBF4E6; --panel:#F3E9D8; --stroke:#2B2118; --hair:rgba(43,33,24,.18);
   --text:#2B2118; --dim:#8A7A60; --faint:#8A7A60; --headline:#2B2118; --on-accent:#2B2118;
   --brand:#0E5C57; --accent:#D2601A; --accent-2:#0E5C57; --warn:#9C5A00; --danger:#B4472A;
-  --go:#E4A11B; --go-fill:#E4A11B; --bar-fill:#D2601A;
+  --go:#DE7126; --go-fill:#DE7126; --ring-a:#E4A11B; --bar-fill:#D2601A;
 }
 :root[data-theme="tapedeck"][data-palette="plum"]{
   --ground:#EFE9E9; --panel-solid:#FBF5F5; --panel:#EFE9E9; --stroke:#281E26; --hair:rgba(40,30,38,.18);
   --text:#281E26; --dim:#8B8088; --faint:#8B8088; --headline:#281E26; --on-accent:#281E26;
   --brand:#5A2E52; --accent:#E98C89; --accent-2:#5A2E52; --warn:#9A6410; --danger:#C25B57;
-  --go:#E8B24A; --go-fill:#E8B24A; --bar-fill:#E98C89;
+  --go:#E98C89; --go-fill:#E98C89; --ring-a:#E8B24A; --bar-fill:#E98C89;
 }
 :root[data-theme="tapedeck"][data-palette="navy"]{
   --ground:#E7E9E7; --panel-solid:#F5F6F3; --panel:#E7E9E7; --stroke:#1B222A; --hair:rgba(27,34,42,.18);
   --text:#1B222A; --dim:#7C838A; --faint:#7C838A; --headline:#1B222A; --on-accent:#1B222A;
   --brand:#1F3350; --accent:#2FA69A; --accent-2:#1F3350; --warn:#8E6318; --danger:#D9694C;
-  --go:#F2B12E; --go-fill:#F2B12E; --bar-fill:#2FA69A;
+  --go:#2FA69A; --go-fill:#2FA69A; --ring-a:#F2B12E; --bar-fill:#2FA69A;
 }
 
 /* Review pages around the app windows */
@@ -109,8 +109,8 @@
 
 /* Window parts shared by every screen */
 :root{
-  --titlebar-h:52px; --rail-w:200px; --chip-h:28px; --logo-size:24px;
-  --btn-w:184px; --btn-h-large:44px; --btn-h-standard:34px; --btn-h-compact:28px;
+  --titlebar-h:52px; --rail-w:200px; --rail-w-compact:56px; --chip-h:28px; --logo-size:24px;
+  --btn-w-wide:184px; --btn-w-compact:144px; --btn-h-large:44px; --btn-h-standard:34px; --btn-h-compact:28px;
   --dialog-w:420px; --alert-w:360px; --edge-gap:16px;
   --light-close:#FF5F57; --light-minimise:#FEBC2E; --light-zoom:#28C840; --light-off:#8D8D8D;
   --logo-fill:conic-gradient(#5EF2C8,#8B7BFF,#FF7A6B,#5EF2C8);
@@ -127,7 +127,7 @@
 }
 :root[data-theme="tapedeck"]{
   --blocked:#B3261E; --problem:#E8710A; --warning:#F2C200; --healthy:#2E7D32; --mark-ink:#14100C; --mark-ink-on-dark:#FFFDF4;
-  --ring-a:var(--go); --ring-b:var(--accent); --ring-track:rgba(160,160,160,.35);
+  --ring-b:var(--accent); --ring-track:rgba(160,160,160,.35);
   --bar-bg:var(--brand); --bar-text:var(--panel-solid); --bar-on-bg:var(--panel); --bar-on-text:var(--brand);
   --logo-shine:radial-gradient(ellipse 26% 16% at 34% 28%,#FFFDF4 96%,transparent 100%);
   --logo-edge:0 0 0 2px #2B2118,3px 3px 0 2px rgba(0,0,0,.35);
@@ -144,7 +144,7 @@
   --col-progress:92px; --col-speed:80px; --col-eta:56px; --col-quality:100px; --col-size:72px; --col-menu:44px; --col-check:40px; --col-title-min:260px}
 
 /* Home */
-:root{--orb-size-grab:300px; --thumb-w:64px; --thumb-h:36px; --type-w:64px; --grab-w:120px; --grab-w-narrow:104px}
+:root{--orb-size-grab:300px; --orb-size-grab-narrow:220px; --orb-size-grab-wide:360px; --thumb-w:64px; --thumb-h:36px; --type-w:64px}
 
 /* About and Developer */
 :root{--orb-size-about:270px; --portrait-size:128px; --portrait-ring-size:260px}

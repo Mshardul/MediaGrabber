@@ -427,6 +427,22 @@ PAGES = ("Home", "Preferences", "Help", "About")
 # A row without a name is the divider between adding links and filtering downloads.
 _FILTERS = ("All", "Downloading", "Done")
 HOME_RAIL = (("Grab", 0), (None, 0), *((name, 0) for name in _FILTERS), ("Inactive", 2))
+# "drawn" keeps each screen at the size it was drawn for.
+SIZES = (
+    ("drawn", "As drawn"),
+    ("compact", "Compact 820"),
+    ("regular", "Regular 960"),
+    ("wide", "Wide 1440"),
+)
+
+# Placeholders until the icon set lands; the Compact layout shows the Home rail as icons only.
+RAIL_ICONS = {
+    "Grab": "video",
+    "All": "log",
+    "Downloading": "state-probing",
+    "Done": "state-completed",
+    "Inactive": "state-paused",
+}
 FIRST_RAIL = (("Grab", 0), (None, 0), *((name, 0) for name in _FILTERS), ("Inactive", 0))
 
 LEVELS = {"blocked": "Blocked", "problem": "Problem", "warning": "Warning", "healthy": "Healthy"}
@@ -434,7 +450,7 @@ _SEVERITY = ("blocked", "problem", "warning", "healthy")
 
 CATEGORIES = (
     ("connection", "Connection"),
-    ("signin", "YouTube & sign-in"),
+    ("signin", "Sign-in"),
     ("tools", "Tools"),
     ("storage", "Storage"),
 )
@@ -450,59 +466,145 @@ class Issue:
     action: str | None = None
 
 
-_CHECK_STOPPED = Issue(
+def _issue(category, level, minutes_ago, title, detail, action=None):
+    return Issue(category, level, minutes_ago, title, detail, action)
+
+
+_OFFLINE = _issue(
+    "connection",
+    "blocked",
+    1,
+    "You're offline",
+    "Downloads continue when you're back online.",
+    "Check again",
+)
+_PAUSED = _issue(
+    "connection",
+    "blocked",
+    12,
+    "Vimeo is paused",
+    "Vimeo keeps limiting requests. Try again later, or turn off your VPN.",
+    "Retry now",
+)
+_COOLING = _issue(
+    "connection", "warning", 1, "YouTube is cooling down", "Downloads from YouTube resume in 4:29."
+)
+_ONE_AT_A_TIME = _issue(
+    "connection",
+    "warning",
+    8,
+    "YouTube downloads run one at a time",
+    "This helps avoid more limits.",
+)
+_PERMISSION = _issue(
     "signin",
+    "problem",
+    6,
+    "MediaGrabber can't read your Safari sign-in",
+    "Allow access in System Settings, then try again.",
+    "Open System Settings",
+)
+_NO_PROFILE = _issue(
+    "signin",
+    "problem",
+    6,
+    "No Chrome profile found",
+    "Choose another browser to use its sign-in.",
+    "Choose browser",
+)
+_DAMAGED = _issue(
+    "tools",
+    "blocked",
+    20,
+    "This copy of MediaGrabber is damaged",
+    "The downloader and the YouTube check are missing, so downloads can't start. "
+    "Download MediaGrabber again to fix it.",
+    "Download again",
+)
+_CHECK_STOPPED = _issue(
+    "tools",
     "problem",
     3,
     "YouTube check stopped",
     "Some YouTube downloads may fail or be lower quality.",
     "Restart",
 )
+_OUTDATED = _issue(
+    "tools",
+    "warning",
+    40,
+    "Downloader is out of date",
+    "Some sites may stop working until it's updated.",
+    "Update",
+)
+_CANT_UPDATE = _issue(
+    "tools",
+    "warning",
+    50,
+    "MediaGrabber can't update itself here",
+    "Move it into Applications to keep it up to date. Your downloads stay where they are.",
+    "Move to Applications",
+)
+_APP_UPDATE = _issue(
+    "tools",
+    "warning",
+    30,
+    "A new version is ready",
+    "MediaGrabber 1.4 is ready to install.",
+    "View update",
+)
+_RESTARTING = _issue(
+    "tools",
+    "warning",
+    0,
+    "YouTube check restarting",
+    "It stopped unexpectedly and is starting again.",
+)
+_DISK_FULL = _issue(
+    "storage",
+    "blocked",
+    2,
+    "Disk is full",
+    "Free some space so downloads can continue.",
+    "Show folder",
+)
+_FOLDER = _issue(
+    "storage",
+    "blocked",
+    5,
+    "Can't save to Downloads",
+    "The folder is missing or locked. Choose another folder.",
+    "Choose folder",
+)
+_NOT_SAVED = _issue(
+    "storage",
+    "problem",
+    4,
+    "The download list couldn't be saved",
+    "MediaGrabber couldn't write to its own data, "
+    "so recent changes may be lost if it quits. Try again.",
+    "Try again",
+)
 
 HEALTH_SAMPLES = {
     "healthy": (),
     "one": (_CHECK_STOPPED,),
     "several": (
-        Issue(
-            "connection",
-            "warning",
-            1,
-            "YouTube is cooling down",
-            "Downloads from YouTube resume in 4:29.",
-        ),
-        Issue(
-            "connection",
-            "blocked",
-            12,
-            "Vimeo is paused",
-            "Vimeo keeps limiting requests. Try again later, or turn off your VPN.",
-            "Retry now",
-        ),
-        Issue(
-            "connection",
-            "warning",
-            8,
-            "YouTube downloads run one at a time",
-            "This helps avoid more limits.",
-        ),
+        _COOLING,
+        _PAUSED,
+        _ONE_AT_A_TIME,
+        _PERMISSION,
         _CHECK_STOPPED,
-        Issue(
-            "tools",
-            "warning",
-            40,
-            "Downloader is out of date",
-            "A newer version is ready.",
-            "Update",
-        ),
-        Issue(
-            "storage",
-            "blocked",
-            2,
-            "Disk is full",
-            "Free some space so downloads can continue.",
-            "Show folder",
-        ),
+        _OUTDATED,
+        _DISK_FULL,
     ),
+    "offline": (_OFFLINE,),
+    "permission": (_PERMISSION,),
+    "no-profile": (_NO_PROFILE,),
+    "damaged": (_DAMAGED, _CANT_UPDATE),
+    "stopped": (_CHECK_STOPPED, _OUTDATED, _APP_UPDATE),
+    "restarting": (_RESTARTING, _APP_UPDATE),
+    "storage": (_DISK_FULL, _FOLDER, _NOT_SAVED),
 }
 
 

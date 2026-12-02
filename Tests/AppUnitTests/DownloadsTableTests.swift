@@ -5,10 +5,12 @@ import XCTest
 
 @MainActor
 final class DownloadsTableTests: XCTestCase {
-    private func snap(
+    func snap(
         _ index: Int,
         state: JobState = .queued,
         sizeBytes: Int64? = nil,
+        kind: DownloadKind = .video(maxHeight: 1080),
+        actualQuality: String? = nil,
         availableActions: Set<RowAction>? = nil
     ) -> JobSnapshot {
         JobSnapshot(
@@ -18,7 +20,7 @@ final class DownloadsTableTests: XCTestCase {
             title: "Clip \(index)",
             state: state,
             progress: nil,
-            kind: .video(maxHeight: 1080),
+            kind: kind,
             durationSeconds: nil,
             extractor: nil,
             addedAt: Date(timeIntervalSince1970: TimeInterval(index)),
@@ -26,7 +28,7 @@ final class DownloadsTableTests: XCTestCase {
             destFolder: URL(fileURLWithPath: "/tmp"),
             outputFiles: [],
             sizeBytes: sizeBytes,
-            actualQuality: nil,
+            actualQuality: actualQuality,
             attempt: 0,
             cooldownUntil: nil,
             playerClientUsed: nil,
@@ -36,7 +38,7 @@ final class DownloadsTableTests: XCTestCase {
         )
     }
 
-    private func queueSnapshot(_ jobs: [JobSnapshot]) -> QueueSnapshot {
+    func queueSnapshot(_ jobs: [JobSnapshot]) -> QueueSnapshot {
         QueueSnapshot(
             jobs: jobs, revision: 1, queueHalt: nil,
             hostRateSummary: [:], isOnline: true
@@ -137,31 +139,6 @@ final class DownloadsTableTests: XCTestCase {
                 XCTAssertFalse(completedEnabled, "\(action)")
             }
         }
-    }
-
-    func test_filteredEmptyShowsCorrectLine() {
-        let store = RowStore()
-        store.apply(.snapshot(queueSnapshot([snap(1, state: .completed)])))
-        store.activeChip = .downloading
-
-        let message = TablePresentation.emptyBodyMessage(
-            rowCount: store.rows.count,
-            visibleCount: store.visibleRows.count,
-            activeChip: store.activeChip,
-            columnFilters: [:]
-        )
-        XCTAssertEqual(message, TablePresentation.filteredEmptyMessage)
-    }
-
-    func test_emptyQueueShowsCorrectLine() {
-        let store = RowStore()
-        let message = TablePresentation.emptyBodyMessage(
-            rowCount: store.rows.count,
-            visibleCount: store.visibleRows.count,
-            activeChip: .all,
-            columnFilters: [:]
-        )
-        XCTAssertEqual(message, TablePresentation.emptyQueueMessage)
     }
 
     func test_columnConfigChangeWithinDebounceThenFlushNow_isWritten() async {

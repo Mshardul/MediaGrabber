@@ -44,7 +44,7 @@ public enum LogEvent: Sendable {
     case hostRateStateChanged(host: String, from: String, to: String)
     case circuitOpened(host: String, strikes: Int)
     case circuitReset(host: String, byUser: Bool)
-    case adaptiveConcurrencyChanged(from: Int, to: Int, reason: String)
+    case adaptiveConcurrencyChanged(host: String, from: Int, to: Int, reason: String)
     case networkPathChanged(online: Bool)
     case hostBlockOverridden(host: String, jobID: UUID)
     case shieldStarted(port: Int)
@@ -191,8 +191,8 @@ public enum LogEvent: Sendable {
             ["host": host, "strikes": String(strikes)]
         case let .circuitReset(host, byUser):
             ["host": host, "by_user": byUser ? "true" : "false"]
-        case let .adaptiveConcurrencyChanged(from, to, reason):
-            ["from": String(from), "to": String(to), "reason": reason]
+        case let .adaptiveConcurrencyChanged(host, from, to, reason):
+            ["host": host, "from": String(from), "to": String(to), "reason": reason]
         case let .networkPathChanged(online):
             ["online": online ? "true" : "false"]
         case let .hostBlockOverridden(host, _):

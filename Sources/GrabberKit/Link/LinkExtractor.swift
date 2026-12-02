@@ -14,6 +14,22 @@ public enum LinkExtractor {
         return URL(string: String(text[range]))
     }
 
+    public static func extractWholeString(from raw: String) -> URL? {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.hasPrefix("<"), text.hasSuffix(">"), text.count >= 2 {
+            text = String(text.dropFirst().dropLast())
+        }
+
+        guard let range = firstHTTPURLRange(in: text),
+              range.lowerBound == text.startIndex,
+              range.upperBound == text.endIndex
+        else {
+            return nil
+        }
+
+        return URL(string: String(text[range]))
+    }
+
     private static func firstHTTPURLRange(in text: String) -> Range<String.Index>? {
         let schemes = ["https://", "http://"]
         var earliest: Range<String.Index>?

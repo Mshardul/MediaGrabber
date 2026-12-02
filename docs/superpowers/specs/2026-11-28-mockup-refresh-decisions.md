@@ -38,7 +38,13 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 ## App-wide
 
 - Buttons: one size and style scale (mg-211). Confirmed on the mockups (design-system §3.5): heights 44 (a screen's main action), 34 (standard) and 28 (rows, toolbars, alerts); styles main, standard, destructive and text-only; icon-only buttons square.
-- Buttons and pickers are 184pt wide and never follow the label.
+- Button width comes from context, never the label: wide 184pt (pages, forms, picker footers, pickers) and compact 144pt (dialogs, alerts, issue lists, toolbars, Developer links, Grab); text-only buttons hug; pickers sharing a row fill it. Tokens `--btn-w-wide`, `--btn-w-compact`; design-system §3.5 (mg-211, 225). Replaces the single 184pt width and its exceptions.
+- Chips stay labelled (223).
+- Popups use the compact button width too.
+- Tape Deck's filled button follows each palette's accent, Rust lightened to #DE7126; the old amber stays as `--ring-a` for the logo ring (mg-293; 234, 237).
+- A damaged copy is one issue with one `Download again`, however many parts are missing (236).
+- Issue dialogs: the fix for a Blocked or Problem issue is a main button; Warning fixes, `View` and `Reveal` are standard (228).
+- Alerts for a new issue carry `View`, which opens that chip's dialog; the alert stack shows three, with an `N more` row (213, 214). Wording of all 17 issues goes in one table first (212).
 - Alerts are 360pt wide, with any action under the text.
 - Alerts start with the health level mark; a cleared problem and a saved download use the Healthy check.
 - Icons replace text where meaning stays clear; playful in Tape Deck, restrained in Aurora (mg-215, mg-010).
@@ -64,6 +70,10 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Bio is final: grammar fix applied to the Tape Deck introduction (205) and both second paragraphs approved, with `a book` in Tape Deck (206). Tab names, headlines and both bios are in the main mockups.
 - Headlines (192). Aurora: `Distributed systems by profession. Useful tools by choice.` Tape Deck: `Backend by trade, tinkerer by habit.`
 - All centred pages share one column width, 700pt of content by default (design-system §3.6).
+
+## Window sizes
+
+- Default window 960pt wide, minimum 820pt. Three layouts: Compact 820-959 (icon-only rail, smaller orb), Regular 960-1439, Wide 1440+ (centred columns, extra width to Title, larger orb). Text, controls, buttons and the logo keep their sizes in all three (design-system §3.7, mg-292; 229, 233).
 
 ## Home
 
@@ -148,7 +158,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 
 ## Chrome
 
-- Four always-visible chips: Connection, YouTube & sign-in, Tools, Storage (mg-244).
+- Four always-visible chips: Connection, Sign-in, Tools, Storage; the YouTube check issues sit under Tools (mg-244).
 - Levels: Blocked, Problem, Warning, Healthy, each its own shape and colour (mg-210). Issue list: design-system §4.1.
 - Alerts only for Blocked and Problem, and again when fixed (mg-216).
 - New detection: app update available (mg-245); full disk or unusable folder early (mg-246).

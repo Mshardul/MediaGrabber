@@ -35,7 +35,11 @@ final class ScreenshotCompositionTests: XCTestCase {
         await composition.incomingLinks.applicationDidBecomeActive()
         await composition.incomingLinks.pollPasteboard()
 
-        XCTAssertEqual(composition.pasteboard.readCount, 2, "the link checks must reach the dummy clipboard")
+        XCTAssertEqual(
+            composition.pasteboard.readCount,
+            1,
+            "the first check must reach the dummy clipboard, the unchanged poll reads nothing"
+        )
         XCTAssertEqual(composition.model.homeFieldText, "")
         XCTAssertNil(composition.model.pendingConfirmation)
     }

@@ -161,12 +161,30 @@ The `warning` glyph is reused for the Preferences concurrency note (§4.6) — n
 ### 3.5 Buttons
 
 - **Heights** — 44pt for a screen's main action, 34pt standard (matching pickers and segments), 28pt for rows, toolbars, dialogs' lists and alerts.
-- **Styles** — main (`--go-fill`), standard (`--panel` with a `--stroke` border), destructive (`--danger`) and text-only.
-- **Width** — every text button and picker is 184pt wide, never sized to its label. Exceptions: the Home choices row (§4.2.2) and the Developer links (§4.8). Icon-only buttons are square at the same heights.
+- **Styles** — main (`--go-fill`), standard (`--panel` with a `--stroke` border), destructive (`--danger`) and text-only. In an issue dialog the fix for a Blocked or Problem issue uses main; Warning fixes, **View** and **Reveal** use standard.
+- **Width** — a button's width comes from where it sits, never from its label. There are two fixed widths, the tokens `--btn-w-wide` (184pt) and `--btn-w-compact` (144pt), and no other. Use them like this:
+  - **Wide** — pages, forms and Preferences rows, link cards, picker footers and empty views. Dropdown pickers use it too.
+  - **Compact** — dialogs, popups, alerts, issue lists, toolbars, the Developer links and Grab.
+  - **Text-only buttons** hug their label, because they have no visible box to equalise.
+  - **Pickers that share a row with other controls** fill their share of it, like fields (the Home choices row, §4.2.2).
+  - **Icon-only buttons** are square at the same heights.
+  - A new button takes the width of its context. A new width, `auto` or a one-off value is a change to this section first. Labels are written to fit 144pt, with the longest today at 141pt including padding.
 
 ### 3.6 Centred pages
 
 Every page laid out as one centred column (the Grab view, About, Developer, Help and later pages of the same kind) uses the same width: 760pt at most with 30pt padding each side, so 700pt of content in the default window. It narrows with the window. Cards in dialogs and the playlist picker keep their own widths.
+
+### 3.7 Window sizes
+
+The window opens at 960pt wide and is never narrower than 820pt. Three layouts follow its width. Text sizes, control sizes, button heights and widths (§3.5) and the logo are the same in all three; only the layout and the large decorative parts change.
+
+| Layout | Width | What changes |
+| --- | --- | --- |
+| Compact | 820–959pt | The rail shows icons only, with labels on hover and for VoiceOver, and badges stay. The orb is smaller. |
+| Regular | 960–1439pt | The layout drawn throughout this document. The default window. |
+| Wide | 1440pt and up | Page columns keep the §3.6 width, centred. Extra table width goes to Title. The orb is larger. |
+
+Orb sizes, and how the Preferences, Help and About rails collapse in Compact, are set when those layouts are drawn.
 
 ---
 
@@ -177,7 +195,7 @@ Every page laid out as one centred column (the Grab view, About, Developer, Help
 ### 4.1 App chrome
 
 - **Title bar** — the app extends into the macOS title bar and keeps the system's close, minimise and zoom buttons; the system title is hidden. It holds the wordmark (logo + name) on the left and, on the right, the nav (`Home · Preferences · Help · About`) as in-app page links; the active page gets a filled background (Aurora: `--panel-hi`, on the tinted bar; Tape Deck: `--panel`). Diagnostics is not a nav item — it is a Preferences pane (§4.6); Help (§4.12) and About (§4.8) are also top-level destinations. The health strip sits on the row below. The title bar is the only chrome that stays fixed regardless of page. Dragging and double-clicking its empty areas behave as in any macOS window, and it dims when the window is inactive.
-- **Logo** — while anything is downloading, a ring around it shows overall progress, drawn in the chosen theme and palette gradient and never in an issue colour (Aurora: `--accent` to `--accent-2`; Tape Deck: `--go` to `--accent`, since its title bar is `--accent-2`). Only unfinished downloads count. Each gets an equal share of the ring; one whose progress is unknown counts as zero. No ring when nothing is downloading. One click goes Home; a triple-click opens the hidden orb view.
+- **Logo** — while anything is downloading, a ring around it shows overall progress, drawn in the chosen theme and palette gradient and never in an issue colour (Aurora: `--accent` to `--accent-2`; Tape Deck: the palette's amber, `--ring-a`, to `--accent`, since its title bar is `--accent-2`). Only unfinished downloads count. Each gets an equal share of the ring; one whose progress is unknown counts as zero. No ring when nothing is downloading. One click goes Home; a triple-click opens the hidden orb view.
 - **Left rail** — one persistent rail, same visual shell, sits below the health strip on every page; its _content_ changes with the active page while the rail's position, width, and row styling stay identical everywhere:
   - **Home** — **Grab** first, then a divider, then the status filters (§4.2.3: All · Downloading · Done · Inactive). Shown from first launch. **Grab** opens the Grab view (§4.2.1); each filter opens the table.
   - **Preferences** — the pane rail (§4.6).
@@ -199,25 +217,25 @@ Every page laid out as one centred column (the Grab view, About, Developer, Help
 
 Each level differs in shape and colour. Its colours are their own tokens, apart from the palette accent. A chip shows its most severe level; the dialog lists each affected site separately.
 
-| Chip | Issue | Level | Action |
-| --- | --- | --- | --- |
-| Connection | Offline | Blocked | Check again |
-| Connection | A site paused after repeated limits | Blocked | Retry now |
-| Connection | A site cooling down | Warning | none; countdown |
-| Connection | A site's downloads running one at a time | Warning | none |
-| YouTube & sign-in | YouTube check stopped | Problem | Restart |
-| YouTube & sign-in | Browser needs permission | Problem | Open System Settings |
-| YouTube & sign-in | Chosen browser has no usable profile | Problem | Choose browser |
-| YouTube & sign-in | YouTube check missing from this copy | Problem | Download again |
-| YouTube & sign-in | YouTube check restarting | Warning | none |
-| Tools | Downloader or main media tool missing | Blocked | Fix setup |
-| Tools | Tool that checks finished files missing | Problem | Open Diagnostics |
-| Tools | Downloader outdated | Warning | Update |
-| Tools | App cannot update from its current folder | Warning | Move to Applications |
-| Tools | App update available | Warning | View update |
-| Storage | Disk full | Blocked | Show folder |
-| Storage | Download folder missing or not writable | Blocked | Choose folder |
-| Storage | List, history or column layout cannot be saved | Problem | Try again |
+| Chip | Title | Sentence | Level | Action |
+| --- | --- | --- | --- | --- |
+| Connection | You're offline | Downloads continue when you're back online. | Blocked | Check again |
+| Connection | _Site_ is paused | _Site_ keeps limiting requests. Try again later, or turn off your VPN. | Blocked | Retry now |
+| Connection | _Site_ is cooling down | Downloads from _Site_ resume in 4:29 (a live countdown). | Warning | none |
+| Connection | _Site_ downloads run one at a time | This helps avoid more limits. | Warning | none |
+| Sign-in | MediaGrabber can't read your _Browser_ sign-in | Allow access in System Settings, then try again. | Problem | Open System Settings |
+| Sign-in | No _Browser_ profile found | Choose another browser to use its sign-in. | Problem | Choose browser |
+| Tools | This copy of MediaGrabber is damaged | See below | Blocked or Problem | Download again |
+| Tools | YouTube check stopped | Some YouTube downloads may fail or be lower quality. | Problem | Restart |
+| Tools | Downloader is out of date | Some sites may stop working until it's updated. | Warning | Update |
+| Tools | MediaGrabber can't update itself here | Move it into Applications to keep it up to date. Your downloads stay where they are. | Warning | Move to Applications |
+| Tools | A new version is ready | MediaGrabber _1.4_ is ready to install. | Warning | View update |
+| Tools | YouTube check restarting | It stopped unexpectedly and is starting again. | Warning | none |
+| Storage | Disk is full | Free some space so downloads can continue. | Blocked | Show folder |
+| Storage | Can't save to _Folder_ | The folder is missing or locked. Choose another folder. | Blocked | Choose folder |
+| Storage | _The download list_ couldn't be saved | MediaGrabber couldn't write to its own data, so recent changes may be lost if it quits. Try again. | Problem | Try again |
+
+The title is the alert text; the sentence is shown in the chip dialog. A damaged copy is one issue, however many parts are missing: Blocked when the downloader or main media tool is missing, otherwise Problem. Its sentence names what is missing and what that means, then says to download MediaGrabber again: "The downloader and the YouTube check are missing, so downloads can't start. Download MediaGrabber again to fix it."; only the YouTube check: "The YouTube check is missing, so YouTube downloads may fail. Download MediaGrabber again to fix it."; only the file checker: "The file checker is missing, so finished files can't be checked. Download MediaGrabber again to fix it." The subject of the last title is the list, the history or the column layout, as the code names it today. Its cause-specific wording is a separate ticket (mg-256).
 
 ### 4.2 Home
 
@@ -274,7 +292,7 @@ The "resolve link & arm Grab" pattern.
 - **Share tip** — says "from any app" and may wrap to two lines.
 - **No YouTube check prompt** — Home shows no separate suggestion, and a failed check offers no setup action. The YouTube check ships with the app and has no setup anywhere; the health chip reports a problem with it (§4.1).
 - **Details before Grab** — the page picture beside the title; the file name this grab will write, saying when it is already in the folder; and the approximate size and length for the current choice.
-- **Runway** — **hidden until a pasted link resolves.** When shown, it is a **separate full-width card** (`--panel-hi`) below the field, with `--sp-3` gap between the two — not a shared border. Rounded on all corners. **Always one row.** Each choice carries an icon inside its control. Type is a narrow fixed-width dropdown showing only its icon; Format, Language and Save to take equal shares of the remaining width, whatever their text, and show a cut-off value in full on hover; Grab is 120pt wide. At narrow widths Format, Language and Save to drop their icons and Grab narrows to 104pt. These widths are the exception to §3.5. The choices:
+- **Runway** — **hidden until a pasted link resolves.** When shown, it is a **separate full-width card** (`--panel-hi`) below the field, with `--sp-3` gap between the two — not a shared border. Rounded on all corners. **Always one row.** Each choice carries an icon inside its control. Type is a narrow fixed-width dropdown showing only its icon; Format, Language and Save to take equal shares of the remaining width, whatever their text, and show a cut-off value in full on hover; Grab takes the compact button width (§3.5). At narrow widths Format, Language and Save to drop their icons. The pickers' shares are the exception to §3.5. The choices:
   - `Type` — `SkinnedPicker` (§4.11) — Video / Audio; seeded from last-used or Preferences
   - `Format` — contextual: `SkinnedPicker` (§4.11) quality rungs this probe actually offers (video), or `SkinnedSegment` `M4A` / `MP3` (audio); seeded from last-used or Preferences
   - `Language` — `SkinnedPicker` of this probe's audio tracks; always filled (last pick if offered, else Preferences YouTube-default / Original policy, else YouTube's default track). Shown for Video and Audio.
@@ -369,7 +387,9 @@ Opens from **Grab all N**, after the choices on Home are set, and **before** any
 
 ### 4.4 Alerts
 
-- **Bottom-right**, sliding in from the right and stacked, **newest on top**. 360pt wide: one line of text, with an optional action under it; every alert can be closed by hand.
+- **Bottom-right**, sliding in from the right and stacked, **newest on top**. 360pt wide: one line of text, with an optional action under it, left-aligned with the text; every alert can be closed by hand.
+- **Three at a time** — the newest three show; older ones sit behind an **N more** row, which opens a list that stops inside the window and scrolls, with **Show fewer** to close it.
+- **Issue alerts** carry **View**, which opens that chip's dialog, never the issue's own fix: an alert is not edited when the issue clears, so a fix button on it could be stale.
 - **Level mark** — each alert starts with the mark of §4.1: the issue's level, or the Healthy check for a cleared problem and a saved download.
 - **Timed** alerts hide themselves after about 4s. **Untimed** alerts stay until closed by hand.
 - Every alert sits 16pt from the window's right edge, whatever its length.
@@ -710,7 +730,8 @@ Every palette defines the full set. Names are stable across palettes; only value
 --accent-2      secondary accent / "queued" / links / playlist group / selected-row wash at 10%
 --warn          cooldown / attention
 --danger        failure / error
---go            Go button fill (Tape Deck: solid; Aurora: use --go-fill)
+--go            Go button fill (Tape Deck: solid, the palette accent; Aurora: use --go-fill)
+--ring-a        logo ring start (Aurora: --accent; Tape Deck: the palette's amber)
 --go-fill       Go button gradient (Aurora)
 --bar-fill      progress bar fill
 --glow-a        glow inner colour (Aurora elevation)
@@ -721,7 +742,7 @@ Every palette defines the full set. Names are stable across palettes; only value
 
 Shared: `--ground` is a warm off-white a shade darker than `--surface` (`--panel-solid`). `--on-accent` = `--ink`. Elevation = hard shadow, no glow tokens used.
 
-`--warn` is a dark amber (`#9C5A00` / `#9A6410` / `#8E6318`) chosen to hit WCAG AA for normal text on each palette's `--panel-solid` — it is used as text and as the glyph tint (concurrency note §4.6, cooldown copy). `--go` keeps its lighter amber (it is only ever a fill behind `--on-accent`). Aurora `--warn` is unchanged.
+`--warn` is a dark amber (`#9C5A00` / `#9A6410` / `#8E6318`) chosen to hit WCAG AA for normal text on each palette's `--panel-solid` — it is used as text and as the glyph tint (concurrency note §4.6, cooldown copy). `--go` is the filled button, and in Tape Deck it follows each palette's accent (Rust is lightened so `--on-accent` text reads at 4.5:1 or better); `--ring-a` keeps the old per-palette amber for the logo ring. Aurora `--warn` is unchanged.
 
 **Tape Deck / Teal & Rust** _(default for this theme)_
 
@@ -739,7 +760,8 @@ Shared: `--ground` is a warm off-white a shade darker than `--surface` (`--panel
 | --accent-2 | `#0E5C57` |
 | --warn | `#9C5A00` |
 | --danger | `#B4472A` |
-| --go | `#E4A11B` |
+| --go | `#DE7126` |
+| --ring-a | `#E4A11B` |
 | --bar-fill | `#D2601A` |
 | status: downloading / saved / fail / cooldown / queued | `#CFE3E1` / `#D9E8C8` / `#F3D2C3` / `#F6E2B8` / `#FBF4E6` |
 
@@ -759,7 +781,8 @@ Shared: `--ground` is a warm off-white a shade darker than `--surface` (`--panel
 | --accent-2 | `#5A2E52` |
 | --warn | `#9A6410` |
 | --danger | `#C25B57` |
-| --go | `#E8B24A` |
+| --go | `#E98C89` |
+| --ring-a | `#E8B24A` |
 | --bar-fill | `#E98C89` |
 | status: downloading / saved / fail / cooldown / queued | `#E1DCEC` / `#D8E6D0` / `#F4D6D6` / `#F3E3C0` / `#FBF5F5` |
 
@@ -781,7 +804,8 @@ _Note: with Blush as `--accent`, warning/cooldown reads softer. Confirmed accept
 | --accent-2 | `#1F3350` |
 | --warn | `#8E6318` |
 | --danger | `#D9694C` |
-| --go | `#F2B12E` |
+| --go | `#2FA69A` |
+| --ring-a | `#F2B12E` |
 | --bar-fill | `#2FA69A` |
 | status: downloading / saved / fail / cooldown / queued | `#D6E6E3` / `#D8E6D0` / `#F3D8CC` / `#F6E6B6` / `#F5F6F3` |
 

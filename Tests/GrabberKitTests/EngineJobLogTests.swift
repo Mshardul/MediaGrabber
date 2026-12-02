@@ -109,4 +109,30 @@ final class EngineJobLogTests: XCTestCase {
         let droppedLog = logDir.appendingPathComponent("\(ids[0].uuidString).log")
         XCTAssertFalse(FileManager.default.fileExists(atPath: droppedLog.path))
     }
+
+    func test_failedProbe_appliesTerminalCap() async throws {
+        let logDir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("mg-ejl-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: logDir, withIntermediateDirectories: true)
+        addTeardownBlock { try FileManager.default.removeItem(at: logDir) }
+
+        let probe = FakeMetadataProbe()
+        probe.result(.failure(.network))
+        let engine = makeEngine(runner: FakeProcessRunner(), probe: probe, logDir: logDir, cap: 6)
+        let collector = EventCollector(engine.events)
+
+        var ids: [UUID] = []
+        for index in 0 ..< 201 {
+            let id = await submitJob(
+                engine,
+                Fix.request(url: "https://archive.org/details/\(index)")
+            )
+            ids.append(id)
+            _ = await collector.waitForState(id) { $0 == .failed(.networkDown) }
+        }
+
+        let snapshot = await engine.currentSnapshot()
+        XCTAssertEqual(snapshot.jobs.count, 200)
+        XCTAssertNil(snapshot.jobs.first { $0.id == ids[0] })
+    }
 }

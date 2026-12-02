@@ -11,6 +11,7 @@ final class IncomingLinkController {
     private let pasteboard: any PasteboardReading & PasteboardWriting
 
     private var lastHandledChangeCount: Int?
+    private var lastObservedChangeCount: Int?
     private var lastHandledURL: String?
     private var appWrittenString: String?
     private var detectionGeneration = 0
@@ -63,11 +64,13 @@ final class IncomingLinkController {
     private func sniffClipboard() async {
         guard home.detectClipboardLinks else { return }
         let change = pasteboard.changeCount
+        guard change != lastObservedChangeCount else { return }
+        lastObservedChangeCount = change
         guard let raw = pasteboard.readString() else { return }
         if raw == appWrittenString {
             return
         }
-        guard let url = LinkExtractor.extract(from: raw) else { return }
+        guard let url = LinkExtractor.extractWholeString(from: raw) else { return }
         if change == lastHandledChangeCount, url.absoluteString == lastHandledURL {
             return
         }

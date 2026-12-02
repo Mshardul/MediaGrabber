@@ -11,6 +11,7 @@ struct DownloadsTable: View {
     let onPlaylistGroupAction: (UUID, PlaylistGroupAction) -> Void
     let onTogglePlaylistGroupCollapsed: (UUID, Bool) -> Void
     let onRowReorder: (Int, Int) -> Void
+    let onGrabLink: () -> Void
 
     @Environment(\.theme) private var theme
 
@@ -54,8 +55,8 @@ struct DownloadsTable: View {
                 onClear: onClearSelection
             )
 
-            if let message = emptyMessage {
-                emptyTableBody(message)
+            if let emptyInfo = emptyStateInfo {
+                emptyTableBody(emptyInfo)
             } else {
                 DownloadsGridView(
                     store: store,
@@ -72,23 +73,51 @@ struct DownloadsTable: View {
         }
     }
 
-    private func emptyTableBody(_ message: String) -> some View {
-        VStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: true) {
-                emptyHeaderRow
-                    .frame(width: tableWidth)
+    private func emptyTableBody(_ info: TablePresentation.EmptyStateInfo) -> some View {
+        VStack(spacing: Spacing.s4) {
+            if info.showsHeadings {
+                ScrollView(.horizontal, showsIndicators: true) {
+                    emptyHeaderRow
+                        .frame(width: tableWidth)
+                }
             }
-            Text(message)
-                .font(theme.bodyFont(13, .regular))
-                .foregroundStyle(theme.palette.faint)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                .padding(.bottom, 80)
+
+            VStack(spacing: Spacing.s3) {
+                MotifView(isActive: info.mood == .searching, size: 80, mood: info.mood)
+
+                if let heading = info.heading {
+                    Text(heading)
+                        .font(theme.displayFont(22, .semibold))
+                        .foregroundStyle(theme.palette.text)
+                        .multilineTextAlignment(.center)
+                }
+
+                Text(info.message)
+                    .font(theme.bodyFont(13, .regular))
+                    .foregroundStyle(theme.palette.faint)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 400)
+
+                SkinnedPrimaryButton(info.buttonTitle) { runEmptyStateAction(info.action) }
+                    .frame(width: 184)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            .padding(.bottom, 80)
         }
         .frame(maxHeight: .infinity)
     }
 
-    private var emptyMessage: String? {
-        TablePresentation.emptyBodyMessage(
+    private func runEmptyStateAction(_ action: TablePresentation.EmptyStateAction) {
+        switch action {
+        case .grabLink:
+            onGrabLink()
+        case .clearFilters:
+            store.clearFilters(updating: &columnConfig)
+        }
+    }
+
+    private var emptyStateInfo: TablePresentation.EmptyStateInfo? {
+        TablePresentation.emptyStateInfo(
             rowCount: store.rows.count,
             visibleCount: store.visibleItems.count,
             activeChip: store.activeChip,

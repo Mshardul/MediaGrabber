@@ -1,0 +1,10 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/health.html.j2" import issues_dialog %}
+{% set screen_id = "issues-no-profile" %}
+{% set title = "Sign-in dialog, no browser profile" %}
+{% set caption = "A Problem with a button to choose another browser." %}
+{% set tickets = ["mg-243"] %}
+{% call window(health="no-profile") %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
+{{ issues_dialog("no-profile", "signin") }}
+{% endcall %}

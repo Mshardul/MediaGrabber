@@ -241,6 +241,7 @@ struct HomeView: View {
                 return
             }
             appModel.hasGrabbedOnce = true
+            appModel.showTableView()
             appModel.homeFieldText = ""
             appModel.clearResolved()
         }
@@ -279,34 +280,9 @@ extension HomeView {
                     .padding(.top, Spacing.s3)
             }
 
-            HStack(alignment: .top, spacing: 0) {
-                DownloadsTable(
-                    store: appModel.rowStore,
-                    columnConfig: $appModel.columnConfig,
-                    scrollToRowID: $appModel.scrollToRowID,
-                    onAction: { id, action in
-                        Task { await appModel.handleRowAction(id, action: action) }
-                    },
-                    onBatchAction: { action in
-                        Task { await appModel.handleBatchAction(action) }
-                    },
-                    onClearSelection: {
-                        appModel.clearTableSelection()
-                    },
-                    onPlaylistGroupAction: { id, action in
-                        Task { await appModel.handlePlaylistGroupAction(id, action: action) }
-                    },
-                    onTogglePlaylistGroupCollapsed: { id, isCollapsed in
-                        Task { await appModel.setPlaylistGroupCollapsed(id: id, isCollapsed) }
-                    },
-                    onRowReorder: { from, to in
-                        Task { await appModel.handleRowReorder(from: from, to: to) }
-                    }
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .padding(.top, Spacing.s5)
-            .frame(maxHeight: .infinity)
+            HomeDownloadsTable()
+                .padding(.top, Spacing.s5)
+                .frame(maxHeight: .infinity)
         }
     }
 
@@ -318,6 +294,7 @@ extension HomeView {
         guard let playlistPickerModel, playlistPickerModel.selectedCount > 0 else { return }
         await appModel.addPlaylistSelection(model: playlistPickerModel, overrides: runwayOverrides)
         appModel.hasGrabbedOnce = true
+        appModel.showTableView()
         appModel.homeFieldText = ""
         appModel.clearResolved()
     }

@@ -25,6 +25,7 @@ final class AppModel {
     private(set) var latestEnvironmentReport: EnvironmentReport?
     private(set) var lastSubmittedJobID: UUID?
     var homeFieldText = ""
+    var isGrabViewRequested = false
     var filledProbeURL: String?
 
     var resolved: ResolvedLink?

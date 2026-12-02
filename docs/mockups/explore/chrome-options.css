@@ -1,0 +1,14 @@
+.opt-section{width:var(--window-w);margin-bottom:var(--sp-8)}
+.opt-section > h3{margin:var(--sp-5) 0 var(--sp-2);font:var(--fs-small) var(--font-mono);color:var(--doc-dim)}
+.opt-help,.opt-note{font-size:var(--fs-small);color:var(--doc-dim)}
+.opt-note{margin-top:var(--sp-2)}
+
+/* One palette's surface and its two candidate fills; values copied from tokens.css for this trial only */
+.opt-palette{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-5);padding:var(--sp-5);background:var(--panel-solid);color:var(--text);border:var(--bw-structure) solid var(--stroke);border-radius:var(--r-window)}
+.pal-teal{--panel-solid:#FBF4E6;--panel:#F3E9D8;--stroke:#2B2118;--text:#2B2118;--on-accent:#2B2118;--amber:#E4A11B;--proposed:#DE7126}
+.pal-plum{--panel-solid:#FBF5F5;--panel:#EFE9E9;--stroke:#281E26;--text:#281E26;--on-accent:#281E26;--amber:#E8B24A;--proposed:#E98C89}
+.pal-navy{--panel-solid:#F5F6F3;--panel:#E7E9E7;--stroke:#1B222A;--text:#1B222A;--on-accent:#1B222A;--amber:#F2B12E;--proposed:#2FA69A}
+.opt-cell.today{--go-fill:var(--amber)}
+.opt-cell.proposed{--go-fill:var(--proposed)}
+.opt-label{margin-bottom:var(--sp-3);font:var(--fs-kicker) var(--font-mono);color:var(--dim)}
+.opt-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3)}

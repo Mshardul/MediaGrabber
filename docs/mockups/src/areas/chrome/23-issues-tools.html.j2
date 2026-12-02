@@ -1,0 +1,10 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/health.html.j2" import issues_dialog %}
+{% set screen_id = "issues-tools" %}
+{% set title = "Tools dialog, YouTube check stopped" %}
+{% set caption = "A stopped check is a Problem with a filled fix button; warnings use the standard style." %}
+{% set tickets = ["mg-243", "mg-244"] %}
+{% call window(health="stopped") %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
+{{ issues_dialog("stopped", "tools") }}
+{% endcall %}

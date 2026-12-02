@@ -1,0 +1,31 @@
+{% extends "base.html.j2" %}
+{% from "parts/controls.html.j2" import button %}
+{% set page_title = "Options: Tape Deck filled button" %}
+
+{% set palettes = [
+  ("teal", "Teal & Rust", "Rust is lightened from #D2601A so the dark ink text reads at 4.9:1; the plain accent reads at 4.1:1."),
+  ("plum", "Plum & Blush", "Blush is used as it is: 6.6:1."),
+  ("navy", "Navy & Aqua", "Aqua is used as it is: 5.4:1."),
+] %}
+
+{% macro cell(name) -%}
+<div class="opt-cell {{ name }}">
+  <p class="opt-label">{{ "Today: one amber per palette" if name == "today" else "Proposed: follows the palette accent" }}</p>
+  <div class="opt-row">{{ button("Grab", "main", "large") }}{{ button("Continue", "main") }}{{ button("Restart", "main", "compact") }}{{ button("Cancel") }}</div>
+</div>
+{%- endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="chrome-options.css">
+
+<section class="opt-section">
+  <p class="opt-help">View this page in Tape Deck. Aurora's filled button is a gradient of the palette's two accents, so it already follows the palette. The right-hand cells show Tape Deck's filled button taking each palette's accent, with the same dark ink text.</p>
+  {% for key, name, note in palettes %}
+  <h3>{{ name }}</h3>
+  <div class="opt-palette pal-{{ key }}">
+    {{ cell("today") }}{{ cell("proposed") }}
+  </div>
+  <p class="opt-note">{{ note }}</p>
+  {% endfor %}
+</section>
+{% endblock %}

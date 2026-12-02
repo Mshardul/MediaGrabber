@@ -14,7 +14,7 @@ final class RowStoreGroupTests: XCTestCase {
 
     func test_defaultAddedAtSortInterleavesUngroupedBeforeGroupAndOrdersChildrenByPlaylistIndex() {
         let store = RowStore()
-        store.applyGroups([group(title: "Road Trip")])
+        store.applyGroups([group(title: "Road Trip", id: groupID)])
         store.apply(.snapshot(queueSnapshot([
             snap(1, title: "Second", playlistGroupID: groupID, playlistIndex: 2, addedAt: 20),
             snap(2, title: "First", playlistGroupID: groupID, playlistIndex: 1, addedAt: 10),
@@ -28,9 +28,25 @@ final class RowStoreGroupTests: XCTestCase {
         XCTAssertEqual(store.groups.first?.addedAt, Date(timeIntervalSince1970: 10))
     }
 
+    func test_groupSortBreaksEqualValueTiesByQueuePosition() {
+        let secondGroupID = UUID(uuidString: "10000000-0000-0000-0000-000000000002")!
+        let store = RowStore()
+        store.applyGroups([
+            group(title: "Second Group", id: secondGroupID),
+            group(title: "First Group", id: groupID)
+        ])
+        store.setColumnConfig(ColumnConfig(sortColumn: .progress, sortDirection: .ascending))
+        store.apply(.snapshot(queueSnapshot([
+            snap(1, title: "First clip", playlistGroupID: groupID, playlistIndex: 1, addedAt: 10),
+            snap(2, title: "Second clip", playlistGroupID: secondGroupID, playlistIndex: 1, addedAt: 20)
+        ])))
+
+        XCTAssertEqual(store.groups.map(\.title), ["First Group", "Second Group"])
+    }
+
     func test_doneChipShowsMatchingChildAndGroupRollupIncludesAllMembers() {
         let store = RowStore()
-        store.applyGroups([group()])
+        store.applyGroups([group(id: groupID)])
         store.apply(.snapshot(queueSnapshot([
             snap(1, state: .queued, playlistGroupID: groupID, playlistIndex: 1),
             snap(2, state: .completed, playlistGroupID: groupID, playlistIndex: 2)
@@ -48,7 +64,7 @@ final class RowStoreGroupTests: XCTestCase {
 
     func test_progressTicksOnlyChangeGroupWhenCrossingTenPercentBucket() {
         let store = RowStore()
-        store.applyGroups([group()])
+        store.applyGroups([group(id: groupID)])
         store.apply(.snapshot(queueSnapshot([
             snap(
                 1,
@@ -72,7 +88,7 @@ final class RowStoreGroupTests: XCTestCase {
 
     func test_collapsedGroupShowsHeaderOnly() {
         let store = RowStore()
-        store.applyGroups([group()])
+        store.applyGroups([group(id: groupID)])
         store.apply(.snapshot(queueSnapshot([
             snap(1, playlistGroupID: groupID, playlistIndex: 1),
             snap(2, playlistGroupID: groupID, playlistIndex: 2)
@@ -131,9 +147,9 @@ final class RowStoreGroupTests: XCTestCase {
         )
     }
 
-    private func group(title: String = "Playlist") -> PersistedPlaylistGroup {
+    private func group(title: String = "Playlist", id: UUID) -> PersistedPlaylistGroup {
         PersistedPlaylistGroup(
-            id: groupID,
+            id: id,
             title: title,
             sourceURL: "https://example.com/playlist",
             isCollapsed: false

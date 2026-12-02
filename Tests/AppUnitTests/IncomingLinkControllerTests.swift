@@ -27,6 +27,7 @@ final class FakePasteboard: PasteboardReading, PasteboardWriting, @unchecked Sen
     private let lock = NSLock()
     private var _string: String?
     private var _changeCount = 0
+    private var _readCount = 0
 
     init(string: String? = nil) {
         if let string {
@@ -39,8 +40,15 @@ final class FakePasteboard: PasteboardReading, PasteboardWriting, @unchecked Sen
         lock.withLock { _changeCount }
     }
 
+    var readCount: Int {
+        lock.withLock { _readCount }
+    }
+
     func readString() -> String? {
-        lock.withLock { _string }
+        lock.withLock {
+            _readCount += 1
+            return _string
+        }
     }
 
     func writeString(_ string: String) {
@@ -151,10 +159,29 @@ final class IncomingLinkControllerTests: XCTestCase {
 
     func test_clipboard_onActivation_sniffsAndApplies() async {
         let home = FakeIncomingLinkHome()
-        let pasteboard = FakePasteboard(string: "look https://example.com/clip")
+        let pasteboard = FakePasteboard(string: "https://example.com/clip")
         let controller = makeController(home: home, pasteboard: pasteboard)
         await controller.applicationDidBecomeActive()
         XCTAssertEqual(home.appliedURLs.map(\.absoluteString), ["https://example.com/clip"])
+    }
+
+    func test_clipboard_surroundingText_isIgnored() async {
+        let home = FakeIncomingLinkHome()
+        let pasteboard = FakePasteboard(string: "look https://example.com/clip")
+        let controller = makeController(home: home, pasteboard: pasteboard)
+        await controller.applicationDidBecomeActive()
+        XCTAssertTrue(home.appliedURLs.isEmpty)
+    }
+
+    func test_clipboard_unchangedPolls_doNotReadString() async {
+        let home = FakeIncomingLinkHome()
+        let pasteboard = FakePasteboard(string: "https://example.com/clip")
+        let controller = makeController(home: home, pasteboard: pasteboard)
+        await controller.applicationDidBecomeActive()
+        let readsAfterFirstSniff = pasteboard.readCount
+        await controller.pollPasteboard()
+        await controller.pollPasteboard()
+        XCTAssertEqual(pasteboard.readCount, readsAfterFirstSniff)
     }
 
     func test_clipboard_sameChangeCountAndURL_deduped() async {

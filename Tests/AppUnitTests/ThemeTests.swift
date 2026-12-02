@@ -125,26 +125,28 @@ final class ThemeTests: XCTestCase {
             .auroraMintIris, .auroraLimeForest, .auroraMagentaViolet,
             .tapeDeckA, .tapeDeckB, .tapeDeckC
         ]
-        let surfaceNames = ["ground", "panelSolid", "panel"]
         for kind in cases {
             let palette = palette(for: kind)
-            let surfaceColors: [Color] = [palette.ground, palette.panelSolid, palette.panel]
-            for index in surfaceColors.indices {
+            for surface in [palette.ground, palette.panelSolid, palette.panel] {
                 let ratio = contrastRatio(
-                    relativeLuminance(palette.faint),
-                    relativeLuminance(surfaceColors[index])
+                    relativeLuminance(palette.faint, over: palette.ground),
+                    relativeLuminance(surface, over: palette.ground)
                 )
                 XCTAssertGreaterThanOrEqual(ratio, 4.5)
             }
         }
     }
 
-    private func relativeLuminance(_ color: Color) -> Double {
-        let resolved = color.resolve(in: EnvironmentValues())
-        let red = linearize(Double(resolved.red))
-        let green = linearize(Double(resolved.green))
-        let blue = linearize(Double(resolved.blue))
-        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    private func relativeLuminance(_ color: Color, over background: Color) -> Double {
+        let top = color.resolve(in: EnvironmentValues())
+        let base = background.resolve(in: EnvironmentValues())
+        let alpha = Double(top.opacity)
+        func blend(_ front: Float, _ back: Float) -> Double {
+            linearize(Double(front) * alpha + Double(back) * (1 - alpha))
+        }
+        return 0.2126 * blend(top.red, base.red)
+            + 0.7152 * blend(top.green, base.green)
+            + 0.0722 * blend(top.blue, base.blue)
     }
 
     private func linearize(_ component: Double) -> Double {

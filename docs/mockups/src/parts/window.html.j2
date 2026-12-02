@@ -1,5 +1,6 @@
 {# The window every screen is drawn in: title bar, health chips and the optional left rail. #}
 {% from "parts/health.html.j2" import chips %}
+{% from "parts/controls.html.j2" import icon %}
 
 {% macro logo(progress=none) -%}
 <span class="logo{% if progress is not none %} downloading progress-{{ progress }}{% endif %}">
@@ -21,10 +22,10 @@
 {%- endmacro %}
 
 {% macro rail(selected, rows) -%}
-<ul class="rail">
+<ul class="rail{% if rows|map(attribute=0)|select("in", data.RAIL_ICONS)|list %} has-icons{% endif %}">
   {% for name, badge in rows %}
   {% if name %}
-  <li{% if name == selected %} class="on" aria-current="true"{% endif %}><span>{{ name }}</span>{% if badge %}<span class="badge">{{ badge }}</span>{% endif %}</li>
+  <li{% if name == selected %} class="on" aria-current="true"{% endif %} title="{{ name }}">{% if name in data.RAIL_ICONS %}<span class="rail-icon">{{ icon(data.RAIL_ICONS[name]) }}</span>{% endif %}<span class="rail-label">{{ name }}</span>{% if badge %}<span class="badge">{{ badge }}</span>{% endif %}</li>
   {% else %}
   <li class="rail-divider" role="separator"></li>
   {% endif %}
@@ -32,8 +33,8 @@
 </ul>
 {%- endmacro %}
 
-{% macro window(active="Home", health="healthy", progress=none, busy=none, narrow=false, inactive=false) -%}
-<div class="window{% if narrow %} narrow{% endif %}{% if inactive %} inactive{% endif %}">
+{% macro window(active="Home", health="healthy", progress=none, busy=none, narrow=false, wide=false, inactive=false) -%}
+<div class="window{% if narrow %} narrow{% endif %}{% if wide %} wide{% endif %}{% if inactive %} inactive{% endif %}">
   {{ titlebar(active, progress) }}
   {{ chips(health, busy) }}
 {{ caller() }}

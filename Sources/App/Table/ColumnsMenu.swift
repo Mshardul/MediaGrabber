@@ -56,11 +56,7 @@ struct ColumnsMenu: View {
     }
 
     private func clearFilters() {
-        store.activeChip = .all
-        var config = columnConfig
-        config.columnFilters = [:]
-        columnConfig = config
-        store.setColumnConfig(config)
+        store.clearFilters(updating: &columnConfig)
     }
 }
 
@@ -159,10 +155,6 @@ private struct ColumnsPopover: View {
     }
 
     private func clearFilters() {
-        store.activeChip = .all
-        var config = columnConfig
-        config.columnFilters = [:]
-        columnConfig = config
-        store.setColumnConfig(config)
+        store.clearFilters(updating: &columnConfig)
     }
 }

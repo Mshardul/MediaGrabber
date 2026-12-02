@@ -1,0 +1,10 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/health.html.j2" import issues_dialog %}
+{% set screen_id = "issues-restarting" %}
+{% set title = "Tools dialog, YouTube check restarting" %}
+{% set caption = "A restart in progress is a Warning with no button." %}
+{% set tickets = ["mg-243", "mg-244"] %}
+{% call window(health="restarting") %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
+{{ issues_dialog("restarting", "tools") }}
+{% endcall %}

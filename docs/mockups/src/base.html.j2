@@ -46,6 +46,12 @@
       {% endfor %}
     </div>
     {% endfor %}
+    <div class="doc-group">
+      <b>Size</b>
+      {% for size, size_name in data.SIZES %}
+      <button type="button" data-set-size="{{ size }}">{{ size_name }}</button>
+      {% endfor %}
+    </div>
   </div>
 </header>
 <main class="doc-main">

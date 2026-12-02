@@ -1,0 +1,16 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/home.html.j2" import link_card, grab_view %}
+{% set screen_id = "home-wide" %}
+{% set title = "Grab view, Wide" %}
+{% set caption = "At 1440 the column keeps its width, centred, and the orb is larger." %}
+{% set tickets = ["mg-292"] %}
+{% call window(wide=true) %}
+<div class="window-body">
+  {{ rail("Grab", data.HOME_RAIL) }}
+  <div class="content">
+{% call grab_view("waiting") %}
+{{ link_card() }}
+{% endcall %}
+  </div>
+</div>
+{% endcall %}

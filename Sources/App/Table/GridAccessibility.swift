@@ -5,10 +5,12 @@ enum GridKeyboard {
     static let down: UInt16 = 125
     static let space: UInt16 = 49
     static let tab: UInt16 = 48
+    static let escape: UInt16 = 53
 
     enum Command: Equatable {
         case move(delta: Int, extending: Bool)
         case toggleSelection
+        case clearSelection
         case enterRowActions(reverse: Bool)
         case ignored
     }
@@ -21,6 +23,8 @@ enum GridKeyboard {
             .move(delta: 1, extending: shift)
         case space:
             .toggleSelection
+        case escape:
+            .clearSelection
         case tab:
             .enterRowActions(reverse: shift)
         default:

@@ -32,6 +32,7 @@ a{color:var(--doc-link)}
 /* App window */
 .window{position:relative;display:flex;flex-direction:column;width:var(--window-w);height:var(--window-h);overflow:hidden;background:var(--panel-solid);color:var(--text);border:var(--bw-structure) solid var(--stroke);border-radius:var(--r-window);box-shadow:var(--elev-window);font:var(--fs-body)/1.6 var(--font-body)}
 .window.narrow{width:var(--window-w-narrow)}
+.window.wide{width:var(--window-w-wide);height:var(--window-h-wide)}
 
 .sprite{position:absolute;width:0;height:0}
 .screen-planned{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin:calc(var(--sp-2) * -1) 0 var(--sp-3)}
@@ -87,11 +88,18 @@ svg.mark{width:15px;height:15px;stroke:var(--mark-ink);stroke-width:2.4}
 .rail li{display:flex;justify-content:space-between;align-items:center;height:var(--btn-h-standard);padding:0 var(--sp-3);border-radius:var(--r-control);color:var(--dim)}
 .rail li.rail-divider{height:0;margin:var(--sp-2) var(--sp-1);padding:0;border-top:var(--bw-structure) solid var(--stroke)}
 .rail li.on{background:var(--panel-hi);color:var(--text);font-weight:var(--w-strong)}
+.rail-icon{display:none}
+/* Compact layout: the Home rail keeps only its icons */
+.window.narrow .rail.has-icons{width:var(--rail-w-compact)}
+.window.narrow .rail.has-icons li{position:relative;justify-content:center;padding:0}
+.window.narrow .rail.has-icons .rail-icon{display:flex}
+.window.narrow .rail.has-icons .rail-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.window.narrow .rail.has-icons .badge{position:absolute;top:calc(var(--sp-1) * -1);right:calc(var(--sp-1) * -1);background:var(--panel-solid)}
 .badge{min-width:18px;padding:0 var(--sp-1);border:var(--bw-small) solid var(--danger);border-radius:var(--r-pill);color:var(--danger);font:var(--fs-th)/16px var(--font-mono);text-align:center}
 .content{flex:1;min-width:0;min-height:0}
 
 /* Buttons and pickers: one fixed width, three heights */
-.btn,.picker{display:inline-flex;flex:none;align-items:center;gap:var(--sp-2);width:var(--btn-w);height:var(--btn-h-standard);padding:0 var(--sp-2);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-control);background:var(--panel);color:var(--text);font:600 var(--fs-small) var(--font-body);cursor:pointer}
+.btn,.picker{display:inline-flex;flex:none;align-items:center;gap:var(--sp-2);width:var(--btn-w-wide);height:var(--btn-h-standard);padding:0 var(--sp-2);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-control);background:var(--panel);color:var(--text);font:600 var(--fs-small) var(--font-body);cursor:pointer}
 .btn{justify-content:center}
 .btn-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .picker{justify-content:space-between;padding:0 var(--sp-3)}
@@ -101,6 +109,9 @@ svg.mark{width:15px;height:15px;stroke:var(--mark-ink);stroke-width:2.4}
 :root[data-theme="aurora"] .btn-main{border-color:transparent}
 .btn-danger{background:var(--danger);color:var(--on-accent)}
 .btn-plain{background:transparent;border-color:transparent}
+/* Compact width in dialogs, popups, alerts, toolbars, the Developer links and Grab; text-only buttons have no box, so they hug */
+.dialog .btn:not(.btn-icon,.btn-plain),.popover .btn:not(.btn-icon,.btn-plain),.alerts .btn:not(.btn-icon,.btn-plain),.table-tools .btn:not(.btn-icon,.btn-plain),.developer-links .btn,.grab .btn{width:var(--btn-w-compact)}
+.btn-plain:not(.btn-icon){width:auto;padding:0 var(--sp-2)}
 .btn-icon{justify-content:center;padding:0;width:var(--btn-h-standard)}
 .btn-icon.size-large{width:var(--btn-h-large)}
 .btn-icon.size-compact{width:var(--btn-h-compact)}
@@ -135,11 +146,14 @@ svg.mark{width:15px;height:15px;stroke:var(--mark-ink);stroke-width:2.4}
 .alerts{position:absolute;right:var(--edge-gap);bottom:var(--edge-gap);z-index:6;display:flex;flex-direction:column;gap:var(--sp-2);width:var(--alert-w)}
 .alert{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--sp-1) var(--sp-3);padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);background:var(--popup-bg);border:var(--bw-structure) solid var(--stroke);border-radius:var(--r-control);box-shadow:var(--popup-shadow)}
 .alert p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-small)}
-.alert-action{grid-column:2 / 4;justify-self:end}
+.alert-action{grid-column:2 / 4;justify-self:start}
+.alert-list{display:flex;flex-direction:column;gap:var(--sp-2)}
+.alert-list.open{max-height:calc(var(--window-h) / 2);overflow:auto}
+.alerts-more{align-self:flex-end}
 
 /* Popup shared by dropdowns, menus and filter lists */
 .popup-demo{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-1);min-height:0;flex:1;padding:var(--sp-5) var(--sp-5) var(--edge-gap)}
-.popover{display:flex;flex-direction:column;min-height:0;min-width:var(--btn-w);max-width:340px;background:var(--popup-bg);border:var(--bw-structure) solid var(--stroke);border-radius:var(--r-card);box-shadow:var(--popup-shadow)}
+.popover{display:flex;flex-direction:column;min-height:0;min-width:var(--btn-w-wide);max-width:340px;background:var(--popup-bg);border:var(--bw-structure) solid var(--stroke);border-radius:var(--r-card);box-shadow:var(--popup-shadow)}
 .popover-caption{flex:none;padding:var(--sp-2) var(--sp-3);border-bottom:var(--bw-small) solid var(--hair);font:var(--fs-th) var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .popover-list{overflow:auto;padding:var(--sp-1);list-style:none}
 .popover-list li{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-5);padding:var(--sp-1) var(--sp-2);border-radius:var(--r-chip)}
@@ -167,6 +181,8 @@ svg.mark{width:15px;height:15px;stroke:var(--mark-ink);stroke-width:2.4}
 /* Grab view: one centred column */
 .grab-view{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);min-height:0;padding-block:var(--sp-4)}
 .grab-view .orb{--orb-size:var(--orb-size-grab)}
+.window.narrow .grab-view .orb{--orb-size:var(--orb-size-grab-narrow)}
+.window.wide .grab-view .orb{--orb-size:var(--orb-size-grab-wide)}
 .hero-title{font:var(--w-display) var(--fs-hero)/1.04 var(--font-display);letter-spacing:-.03em;color:var(--headline);text-align:center}
 .link-hint{font-size:var(--fs-small);color:var(--dim)}
 .grab-cards{display:flex;flex-direction:column;gap:var(--sp-3);align-self:stretch}
@@ -203,11 +219,9 @@ svg.mark{width:15px;height:15px;stroke:var(--mark-ink);stroke-width:2.4}
 .picker .btn-label{flex:1;min-width:0;text-align:left}
 .sr-only,.picker .btn-label.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .grab{flex:none;padding-left:var(--sp-3);border-left:var(--bw-small) solid var(--hair)}
-.grab .btn{width:var(--grab-w)}
 .picker .lead{display:flex;flex:none}
 /* Narrow windows give the three wider choices the room their icons and part of Grab took */
 .window.narrow .picker-fill .lead{display:none}
-.window.narrow .grab .btn{width:var(--grab-w-narrow)}
 .slot .popover{position:absolute;top:calc(100% + var(--sp-1));left:0;z-index:4;max-height:360px;width:max-content;min-width:100%}
 /* A list with no room below opens upwards */
 .slot.flip .popover{top:auto;bottom:calc(100% + var(--sp-1))}
@@ -252,7 +266,6 @@ svg.mark{width:15px;height:15px;stroke:var(--mark-ink);stroke-width:2.4}
 .selection{display:flex;align-items:center;gap:var(--sp-1)}
 .selection b{margin-right:var(--sp-2);font-size:var(--fs-small);white-space:nowrap}
 .selection .btn-label{white-space:nowrap}
-.selection .btn:not(.btn-icon){width:auto;min-width:var(--btn-h-large)}
 .table{flex:1;min-height:0;border-top:var(--bw-structure) solid var(--stroke)}
 .tr{display:grid;grid-template-columns:var(--col-check) minmax(0,1fr) var(--col-progress) var(--col-speed) var(--col-eta) var(--col-quality) var(--col-size) var(--col-menu);height:var(--row-h)}
 .td{display:flex;align-items:center;gap:var(--sp-2);min-width:0;padding:0 var(--sp-1);border-bottom:var(--bw-small) solid var(--hair);white-space:nowrap}
@@ -378,7 +391,7 @@ svg.mark{width:15px;height:15px;stroke:var(--mark-ink);stroke-width:2.4}
 /* Links fit their labels, unlike the fixed-width buttons elsewhere, and are tinted with the accent */
 .developer-links{--tone:var(--accent)}
 :root[data-theme="tapedeck"] .developer-links{--tone:var(--accent-2)}
-.developer-links .btn{width:auto;padding:0 var(--sp-4);background:color-mix(in srgb,var(--tone) 12%,transparent);border-color:color-mix(in srgb,var(--tone) 45%,var(--stroke))}
+.developer-links .btn{padding:0 var(--sp-4);background:color-mix(in srgb,var(--tone) 12%,transparent);border-color:color-mix(in srgb,var(--tone) 45%,var(--stroke))}
 :root[data-theme="tapedeck"] .developer-links .btn{border-color:var(--stroke)}
 .developer-links .btn svg{color:var(--tone)}
 .developer-links .btn:hover{background:color-mix(in srgb,var(--tone) 24%,transparent)}

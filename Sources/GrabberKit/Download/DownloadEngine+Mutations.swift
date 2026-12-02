@@ -59,6 +59,7 @@ extension DownloadEngine {
             job.state = .failed(Self.errorClass(for: error))
             job.finishedAt = .now
             dropPasscode(for: job)
+            enforceTerminalCap()
         }
         bump()
         emitSnapshot()
@@ -182,7 +183,7 @@ extension DownloadEngine {
         let after = rateLimiter.adaptiveCap(for: host)
         if after != before {
             logEvent(.adaptiveConcurrencyChanged(
-                from: before, to: after, reason: "clean_streak"
+                host: host.canonical, from: before, to: after, reason: "clean_streak"
             ))
         }
     }
@@ -206,7 +207,7 @@ extension DownloadEngine {
         let after = rateLimiter.adaptiveCap(for: host)
         if after != before {
             logEvent(.adaptiveConcurrencyChanged(
-                from: before, to: after, reason: "throttle"
+                host: host.canonical, from: before, to: after, reason: "throttle"
             ))
         }
     }

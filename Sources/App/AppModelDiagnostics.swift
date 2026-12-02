@@ -50,5 +50,6 @@ extension AppModel {
 
     func resetAllSettings() {
         prefs.resetToDefaults()
+        appUpdating.setAutomaticChecks(prefs.autoCheckAppUpdates)
     }
 }

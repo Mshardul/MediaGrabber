@@ -118,6 +118,24 @@ final class RateLimiterTests: XCTestCase {
         XCTAssertEqual(limiter.adaptiveCap(for: vimeo), 2, "untouched host stays at start")
     }
 
+    func testStrikeDoesNotMarkReducedWhenCapAlreadyOne() {
+        var limiter = RateLimiter(tuning: tuning(), preferencesCap: 1)
+        XCTAssertEqual(limiter.adaptiveCap(for: yt), 1)
+        XCTAssertFalse(limiter.concurrencyReducedToOne(for: yt))
+        limiter.recordStrike(host: yt, retryAfter: nil, lastErrorKey: "rate_limited", now: t0)
+        XCTAssertEqual(limiter.adaptiveCap(for: yt), 1)
+        XCTAssertFalse(limiter.concurrencyReducedToOne(for: yt), "no real drop when already at 1")
+    }
+
+    func testStrikeMarksReducedWhenCapDropsFromAboveOne() {
+        var limiter = RateLimiter(tuning: tuning(), preferencesCap: 6)
+        XCTAssertEqual(limiter.adaptiveCap(for: yt), 2)
+        XCTAssertFalse(limiter.concurrencyReducedToOne(for: yt))
+        limiter.recordStrike(host: yt, retryAfter: nil, lastErrorKey: "rate_limited", now: t0)
+        XCTAssertEqual(limiter.adaptiveCap(for: yt), 1)
+        XCTAssertTrue(limiter.concurrencyReducedToOne(for: yt), "real drop to 1")
+    }
+
     func testDisplaySummaryOnlyCoolingOrOpenHosts() {
         var limiter = RateLimiter(tuning: tuning(), preferencesCap: 6)
         limiter.recordStrike(host: yt, retryAfter: 30, lastErrorKey: "rate_limited", now: t0)

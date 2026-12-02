@@ -1,0 +1,10 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/health.html.j2" import issues_dialog %}
+{% set screen_id = "issues-offline" %}
+{% set title = "Connection dialog, offline" %}
+{% set caption = "Being offline is one Blocked issue with a fix button." %}
+{% set tickets = ["mg-243"] %}
+{% call window(health="offline") %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
+{{ issues_dialog("offline", "connection") }}
+{% endcall %}

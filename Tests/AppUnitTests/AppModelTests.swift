@@ -295,6 +295,17 @@ extension AppModelTests {
         XCTAssertTrue(model.showsTable)
     }
 
+    func test_grabView_hidesTableUntilShownAgain() {
+        let model = makeModel()
+        model.hasGrabbedOnce = true
+
+        model.showGrabView()
+        XCTAssertFalse(model.showsTable)
+
+        model.showTableView()
+        XCTAssertTrue(model.showsTable)
+    }
+
     func test_showsTable_isTrueWhenQueueNonEmptyEvenWithoutHasGrabbedOnce() {
         let model = makeModel()
         model.rowStore.resync(

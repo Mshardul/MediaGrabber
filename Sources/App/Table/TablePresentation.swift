@@ -4,8 +4,81 @@ import GrabberKit
 @MainActor
 enum TablePresentation {
     static let emDash = "—"
-    static let emptyQueueMessage = "No downloads — paste a link above."
-    static let filteredEmptyMessage = "No downloads match this filter."
+
+    enum EmptyStateAction: Equatable {
+        case grabLink
+        case clearFilters
+    }
+
+    struct EmptyStateInfo {
+        let heading: String?
+        let message: String
+        let buttonTitle: String
+        let action: EmptyStateAction
+        let mood: MotifMood
+        let showsHeadings: Bool
+    }
+
+    static func emptyStateInfo(
+        rowCount: Int,
+        visibleCount: Int,
+        activeChip: FilterChip,
+        columnFilters: [ColumnID: [String]]
+    ) -> EmptyStateInfo? {
+        guard visibleCount == 0 else { return nil }
+
+        if rowCount == 0 {
+            return EmptyStateInfo(
+                heading: "No downloads yet",
+                message: "Everything you grab is listed here.",
+                buttonTitle: "Grab a link",
+                action: .grabLink,
+                mood: .waiting,
+                showsHeadings: false
+            )
+        }
+
+        if columnFilters.values.contains(where: { !$0.isEmpty }) {
+            return EmptyStateInfo(
+                heading: "No downloads match",
+                message: "Your column filters hide every download here.",
+                buttonTitle: "Clear filters",
+                action: .clearFilters,
+                mood: .clouded,
+                showsHeadings: true
+            )
+        }
+
+        let (heading, message) = chipEmptyContent(for: activeChip)
+        return EmptyStateInfo(
+            heading: heading,
+            message: message,
+            buttonTitle: "Grab a link",
+            action: .grabLink,
+            mood: .resting,
+            showsHeadings: false
+        )
+    }
+
+    private static func chipEmptyContent(for chip: FilterChip) -> (String, String) {
+        switch chip {
+        case .all:
+            ("No downloads yet", "Everything you grab is listed here.")
+        case .downloading:
+            ("Nothing is downloading", "Downloads in progress show up here.")
+        case .done:
+            ("Nothing saved yet", "Finished downloads show up here.")
+        case .inactive:
+            ("Nothing needs attention", "Failed and cancelled downloads show up here.")
+        }
+    }
+
+    static func hasActiveFilters(
+        activeChip: FilterChip,
+        columnFilters: [ColumnID: [String]]
+    ) -> Bool {
+        activeChip != .all || columnFilters.values.contains { !$0.isEmpty }
+    }
 
     static func cellText(for row: RowModel, column: ColumnID) -> String {
         switch column {
@@ -29,7 +102,7 @@ enum TablePresentation {
     private static func dataColumnText(for row: RowModel, column: ColumnID) -> String {
         switch column {
         case .title:
-            row.snapshot.title ?? emDash
+            row.snapshot.title ?? row.snapshot.url
         case .type:
             row.typeLabel
         case .quality:
@@ -90,29 +163,6 @@ enum TablePresentation {
 
     static func isActionEnabled(_ action: RowAction, available: Set<RowAction>) -> Bool {
         available.contains(action)
-    }
-
-    static func emptyBodyMessage(
-        rowCount: Int,
-        visibleCount: Int,
-        activeChip: FilterChip,
-        columnFilters: [ColumnID: [String]]
-    ) -> String? {
-        guard visibleCount == 0 else { return nil }
-        if rowCount == 0 {
-            return emptyQueueMessage
-        }
-        if hasActiveFilters(activeChip: activeChip, columnFilters: columnFilters) {
-            return filteredEmptyMessage
-        }
-        return filteredEmptyMessage
-    }
-
-    static func hasActiveFilters(
-        activeChip: FilterChip,
-        columnFilters: [ColumnID: [String]]
-    ) -> Bool {
-        activeChip != .all || columnFilters.values.contains { !$0.isEmpty }
     }
 
     private static func dateString(_ date: Date) -> String {

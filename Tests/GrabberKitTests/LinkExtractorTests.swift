@@ -37,4 +37,26 @@ final class LinkExtractorTests: XCTestCase {
     func testRejectsEmpty() {
         XCTAssertNil(LinkExtractor.extract(from: "   "))
     }
+
+    func testWholeStringBareLink() {
+        XCTAssertEqual(
+            LinkExtractor.extractWholeString(from: "  https://example.com/a  ")?.absoluteString,
+            "https://example.com/a"
+        )
+    }
+
+    func testWholeStringAngleBrackets() {
+        XCTAssertEqual(
+            LinkExtractor.extractWholeString(from: "<https://youtu.be/x>")?.absoluteString,
+            "https://youtu.be/x"
+        )
+    }
+
+    func testWholeStringRejectsSurroundingText() {
+        XCTAssertNil(LinkExtractor.extractWholeString(from: "look https://example.com/clip"))
+    }
+
+    func testWholeStringRejectsTwoLinks() {
+        XCTAssertNil(LinkExtractor.extractWholeString(from: "https://a.example https://b.example"))
+    }
 }

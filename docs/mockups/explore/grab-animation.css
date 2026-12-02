@@ -9,6 +9,6 @@
 /* The folding copy of the two cards, and the light that leaves the orb */
 .flyer{position:absolute;z-index:8;margin:0;pointer-events:none;transform-origin:center}
 .spark{position:absolute;z-index:8;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px 4px var(--accent);pointer-events:none}
-:root[data-theme="tapedeck"] .spark{background:var(--go);border:2px solid var(--stroke);box-shadow:none}
+:root[data-theme="tapedeck"] .spark{background:var(--ring-a);border:2px solid var(--stroke);box-shadow:none}
 .rail li{transition:background-color var(--dur) var(--ease)}
 .rail li.arrived{background:color-mix(in srgb,var(--accent) 28%,transparent);color:var(--text)}
