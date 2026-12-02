@@ -1,0 +1,8 @@
+{% from "parts/preferences.html.j2" import prefs_window, appearance_pane %}
+{% set screen_id = "prefs-appearance-tapedeck" %}
+{% set title = "Appearance, Tape Deck" %}
+{% set caption = "Changing the theme resets the palette to that theme's first." %}
+{% set tickets = ["mg-212"] %}
+{% call prefs_window("Appearance", "Appearance", "Pick a look. Theme sets the personality; palette sets the colours.") %}
+{{ appearance_pane(theme="tapedeck") }}
+{% endcall %}

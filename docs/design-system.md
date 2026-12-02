@@ -161,7 +161,7 @@ The `warning` glyph is reused for the Preferences concurrency note (§4.6) — n
 ### 3.5 Buttons
 
 - **Heights** — 44pt for a screen's main action, 34pt standard (matching pickers and segments), 28pt for rows, toolbars, dialogs' lists and alerts.
-- **Styles** — main (`--go-fill`), standard (`--panel` with a `--stroke` border), destructive (`--danger`) and text-only. In an issue dialog the fix for a Blocked or Problem issue uses main; Warning fixes, **View** and **Reveal** use standard.
+- **Styles** — main (`--go-fill`), standard (`--panel` with a `--stroke` border), destructive (`--danger-fill`, label `--on-danger`) and text-only. In an issue dialog the fix for a Blocked or Problem issue uses main; Warning fixes, **View** and **Reveal** use standard.
 - **Width** — a button's width comes from where it sits, never from its label. There are two fixed widths, the tokens `--btn-w-wide` (184pt) and `--btn-w-compact` (144pt), and no other. Use them like this:
   - **Wide** — pages, forms and Preferences rows, link cards, picker footers and empty views. Dropdown pickers use it too.
   - **Compact** — dialogs, popups, alerts, issue lists, toolbars, the Developer links and Grab.
@@ -186,6 +186,17 @@ The window opens at 960pt wide and is never narrower than 820pt. Three layouts f
 
 Orb sizes, and how the Preferences, Help and About rails collapse in Compact, are set when those layouts are drawn.
 
+### 3.8 Interaction states
+
+Each theme answers the pointer, a press and the keyboard in its own character. Drawn in `docs/mockups/screens/chrome-states.html`.
+
+- **Hover** applies to controls: buttons, chips, fields, segments and menu rows. **Aurora** adds a 1pt accent edge and a soft accent glow (a chip with an issue keeps its level colour). **Tape Deck** lifts the control 1pt up and left and gives it a 3pt hard ink shadow. List rows and table rows only take a plain tint (6% of the text colour).
+- **Pressed** moves nothing in either theme. **Aurora** dims inward with an inner accent glow. **Tape Deck** loses its shadow and takes a thin inner ink line. List and table rows tint to 12%.
+- **Keyboard focus** shows only for the keyboard. **Aurora**: a 2pt `--accent-2` ring offset 2pt with a soft glow. **Tape Deck**: a 2pt ink ring offset 3pt. Rows use an inset ring. Contrast is checked on all six palettes.
+- **Links** thicken their underline on hover and keep the focus ring. **Checkboxes** have no hover effect and keep the focus ring.
+- **Disabled** is 45% opacity, with no hover, press or focus.
+- Reduce Motion removes every transition and animation (§3.3).
+
 ---
 
 ## 4. Components
@@ -205,6 +216,7 @@ Orb sizes, and how the Preferences, Help and About rails collapse in Compact, ar
   - **Issues dialog** — clicking a chip opens a centred dialog listing everything in that category, warnings included. Each entry says in plain words what is wrong and has its action buttons under that text, aligned right. Order: severity first, then newest first.
   - **Healthy** — a healthy chip's dialog says everything in that category is working. Cooldown and site wording is plain, true for any mix of paused and cooling sites, and free of technical terms.
   - **Actions** live in the dialog (restart the YouTube check, update the downloader, retry a paused site, and so on). While an action runs, its button and the chip show a busy state and cannot be pressed again (static under `prefers-reduced-motion`). A failed action raises an alert with the reason and the issue stays listed.
+- **Drop** — the whole window accepts a dragged link on every page. The highlight shows while the link is over it; on the drop the border flashes once (static under `prefers-reduced-motion`) and the app opens Grab and checks the link.
 - **Problems** — there is no banner. A new **Blocked** or **Problem** issue raises one untimed alert (§4.4); when it clears, a new alert says so and the earlier one is not changed. Warnings raise no alert.
 - **What counts as an issue** — all three: it affects the app or could affect several downloads; it lasts until something changes; the app can detect it. One failed download stays on its row; a one-off event is an alert; a decision is a dialog; advice (such as turning off a VPN) sits inside its issue.
 
@@ -288,13 +300,13 @@ The "resolve link & arm Grab" pattern.
 
 - **Field** — full-width card (`--panel`). Rounded on all corners. Holds the pasted URL, which stays visible after a check, with a clear button at its right end. After a successful check, a second line shows the page picture, `✓ <title>` (or `✓ "<playlist>" · N items`) and, under the title, the file details. On a failed check: `--danger` text with the reason, inside the same card below the input, with **Try again** only when retrying could help.
 - **Passcode** — when a check needs one, the passcode dialog (§4.9) opens by itself. **Cancel** leaves the reason in the field card, with **Enter passcode**, an app button aligned with that text, to open it again.
-- **Dragging a link** over the window shows a drop highlight in the accent colour at the card radius.
+- **Dragging a link** over the window shows a drop highlight in the accent colour at the card radius. Every page accepts it, not only Home; dropping flashes the border once and opens Grab, where the orb catches the link (§4.1).
 - **Share tip** — says "from any app" and may wrap to two lines.
 - **No YouTube check prompt** — Home shows no separate suggestion, and a failed check offers no setup action. The YouTube check ships with the app and has no setup anywhere; the health chip reports a problem with it (§4.1).
 - **Details before Grab** — the page picture beside the title; the file name this grab will write, saying when it is already in the folder; and the approximate size and length for the current choice.
 - **Runway** — **hidden until a pasted link resolves.** When shown, it is a **separate full-width card** (`--panel-hi`) below the field, with `--sp-3` gap between the two — not a shared border. Rounded on all corners. **Always one row.** Each choice carries an icon inside its control. Type is a narrow fixed-width dropdown showing only its icon; Format, Language and Save to take equal shares of the remaining width, whatever their text, and show a cut-off value in full on hover; Grab takes the compact button width (§3.5). At narrow widths Format, Language and Save to drop their icons. The pickers' shares are the exception to §3.5. The choices:
   - `Type` — `SkinnedPicker` (§4.11) — Video / Audio; seeded from last-used or Preferences
-  - `Format` — contextual: `SkinnedPicker` (§4.11) quality rungs this probe actually offers (video), or `SkinnedSegment` `M4A` / `MP3` (audio); seeded from last-used or Preferences
+  - `Format` — contextual: `SkinnedPicker` (§4.11) quality rungs this probe actually offers (video), or `SkinnedPicker` `M4A` / `MP3` (audio); seeded from last-used or Preferences
   - `Language` — `SkinnedPicker` of this probe's audio tracks; always filled (last pick if offered, else Preferences YouTube-default / Original policy, else YouTube's default track). Shown for Video and Audio.
   - `Save to` — `SkinnedPicker`: default folder, last-used (if distinct), "Choose…" for a new folder. Always seeded — never renders unfilled.
   - _(playlist only)_ no extra slot — item selection happens in the picker modal (§4.3)
@@ -366,7 +378,7 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 
 #### 4.2.4 Playlist group in the table
 
-- **Group header row** — spans the table above the playlist's videos. Contains, in order: a three-state checkbox in the table's checkbox column, a disclosure caret (collapses/expands the whole group), the playlist name, a rollup (item count, counts of done, failed, cancelled and in progress with zeros hidden, and a mini progress bar), and a three-dot menu that opens a dropdown list, each action with an icon and its name, holding the group-level actions (Pause all · Restart failed · Cancel all — see `job-status-and-actions.md` §3b), each enabled or disabled by what the group's videos allow. Video rows inside the group keep their own menu of video-level actions. Background `--accent-2` at low alpha. Show the group when any child matches the selected rail.
+- **Group header row** — spans the table above the playlist's videos. Contains, in order: a three-state checkbox in the table's checkbox column, a disclosure caret (collapses/expands the whole group), the playlist name, a rollup (item count, counts of done, failed, cancelled and in progress with zeros hidden, and a mini progress bar), and a three-dot button that opens the same small toolbar of icon buttons as a video row, each with a hover label, holding the group-level actions (Pause all · Restart failed · Cancel all — see `job-status-and-actions.md` §3b), each enabled or disabled by what the group's videos allow. Video rows inside the group have their own toolbar of video-level actions. Background `--accent-2` at low alpha. Show the group when any child matches the selected rail.
 - **Child rows** — the playlist's videos, indented. A single **continuous vertical spine** runs down the left at the indent position. Each child has a short horizontal connector from the spine to its content.
 - **Row divider lines between children start _after_ the spine** (indented to align with content) — they never cross it, so the spine reads as one unbroken line.
 - **Collapsed** — children hidden; the header row remains, showing the rollup only.
@@ -566,11 +578,11 @@ New `Preferences` fields this section introduces: `detectClipboardLinks: Bool` (
 
 A top-level nav destination (§4.1), still named **About**. A two-tab page, **The Product** (the About page below) and **The Person** (the Developer page below), selected via the app chrome's shared left rail (§4.1) over a scrolling pane — same shell as Preferences (§4.6). The health strip stays global chrome — present here exactly as on Home and Preferences. **About MediaGrabber** in the menu bar opens this page. How to use the app is explained in Help (§4.12).
 
-**About** is a short in-app product page that must look good and read well for non-technical users. It has three blocks, in this order:
+**About** is a short in-app product page in the same shape as The Person: one centred column that fits the default window without scrolling, in this order:
 
-1. **Banner** — the large orb, the app's name, a one-line promise, the version and a **What's new** link to the online release notes.
-2. **Free and open source** — one line with a **Licenses** link.
-3. **Links** — **Project page** and **Report a problem**, which opens Diagnostics with its button to the online report form (§4.7).
+1. **Identity** — the orb, the app's name, a one-line promise and the version, with a **Check for updates** text link beside it that turns into a short status while it works. The check opens the app update window, which shows the result.
+2. **About MediaGrabber** — a heading and two short paragraphs, the same text in both themes: what the app is, with scenes of why to keep things and the licence; then the privacy paragraph (data stays on the Mac; no account, analytics or telemetry; logs stay unless shared; list and history in the app's own folders). A right-aligned line, **Developed with care by Shardul Lingwal**, follows; the name opens The Person. The tools it is built on are credited under Licenses, not here.
+3. **Links** — one row with no heading of four standard-height (34pt) buttons, the same tinted buttons and icons as the Developer links (§3.5): **What's new** (the online release notes), **Licenses**, **Project page** and **Report a problem**, which opens Diagnostics with its button to the online report form (§4.7).
 
 There are no Included tools or Diagnostics rows. Versions and update actions live in Preferences → Updates (§4.6).
 
@@ -582,7 +594,7 @@ There are no Included tools or Diagnostics rows. Versions and update actions liv
 
 There is no work-with-me block, and no **Source code** or **License** rows. All content is bundled with the app and changes with a release. **Report a problem** is on About. Support or donation links come later, once the accounts exist.
 
-About is locked, and both pages are drawn in `docs/mockups/screens/about.html`.
+Both pages are drawn in `docs/mockups/screens/about.html`; The Product's text is final.
 
 ---
 
@@ -639,7 +651,7 @@ In a question, the title asks and the message gives only the consequence. A mess
 | Uninstall failed | warning | Couldn't remove MediaGrabber | Its data couldn't be deleted, so it's still installed. | OK |
 | Uninstall incomplete | warning | One step left | App data is gone. Move the app to the Trash. | OK |
 
-The uninstall message drops its last sentence when nothing is unfinished.
+The uninstall message drops its last sentence when nothing is unfinished. Every row above is drawn in `docs/mockups/screens/dialog.html` and its sibling pages, except the passcode (Home → Problems).
 
 - **Already listed** (the match is active, waiting or paused) inverts the fill: **Cancel** is filled and rightmost, so Return does not download twice.
 - **Try again** replaces it when the match is failed or cancelled; **Restart** restarts that row, adding no second one.
@@ -647,7 +659,7 @@ The uninstall message drops its last sentence when nothing is unfinished.
 
 #### Windows the app does not draw
 
-The macOS file and folder pickers keep the system design. A missing downloader has no dialog of its own: onboarding (§4.5) and the Tools chip (§4.1) report it. App updates use the app's own themed window, not the update library's standard one; its states are not designed yet.
+The macOS file and folder pickers keep the system design. A missing downloader has no dialog of its own: onboarding (§4.5) and the Tools chip (§4.1) report it. App updates use the dialog card (§4.9) over the dimmed main window, not the update library's standard window. Its states are checking, up to date, update found (`Skip` · `Later` · `Update`, with a **What's new** link), found while downloads are running (the message is the quit line, unfinished downloads stay in the list), downloading (a progress bar and **Cancel**), installing (no buttons) and failed (**Close** · **Try again**). The leading icon is the table's status icon for the moment, per theme: probing, completed, restart, running, cooldown, failed (§4.2.3). Drawn in `docs/mockups/screens/chrome-update.html`.
 
 ---
 
@@ -704,7 +716,7 @@ A top-level destination (§4.1) that explains using the app in plain words. The 
 3. **Common questions** — which sites work, sign-in, where files go, what you may download.
 4. **Something not working?** — three numbered steps to try in order, each its own card: the health checks (with a sample showing one that needs attention), **Open Diagnostics**, and **Report a problem**. The actions are standard buttons (§3.5), not text links.
 
-Download statuses are not explained here. The top-bar order is Home, Preferences, Help, About. Layout and wording are locked as drawn in `docs/mockups/explore/help.html`.
+Download statuses are not explained here. The top-bar order is Home, Preferences, Help, About. Layout and wording are locked and drawn in `docs/mockups/screens/help.html`.
 
 ---
 
@@ -727,9 +739,13 @@ Every palette defines the full set. Names are stable across palettes; only value
 --headline      headline text (often = --text or a touch brighter)
 --on-accent     text on a solid accent or --go fill
 --accent        primary accent / "downloading" / kicker
+--accent-ink    the accent for text, thin lines and icons (Aurora: = --accent; Tape Deck: a darker accent), at least 4.5:1 on every surface
 --accent-2      secondary accent / "queued" / links / playlist group / selected-row wash at 10%
 --warn          cooldown / attention
---danger        failure / error
+--danger        failure / error (fills)
+--danger-fill   fill of a destructive button (Aurora: = --danger; Tape Deck: = --danger-ink)
+--on-danger     label on that fill (Aurora: = --on-accent; Tape Deck: white)
+--danger-ink    failure text and icons (Aurora: = --danger; Tape Deck: darker), at least 4.5:1 on every surface
 --go            Go button fill (Tape Deck: solid, the palette accent; Aurora: use --go-fill)
 --ring-a        logo ring start (Aurora: --accent; Tape Deck: the palette's amber)
 --go-fill       Go button gradient (Aurora)
@@ -742,7 +758,7 @@ Every palette defines the full set. Names are stable across palettes; only value
 
 Shared: `--ground` is a warm off-white a shade darker than `--surface` (`--panel-solid`). `--on-accent` = `--ink`. Elevation = hard shadow, no glow tokens used.
 
-`--warn` is a dark amber (`#9C5A00` / `#9A6410` / `#8E6318`) chosen to hit WCAG AA for normal text on each palette's `--panel-solid` — it is used as text and as the glyph tint (concurrency note §4.6, cooldown copy). `--go` is the filled button, and in Tape Deck it follows each palette's accent (Rust is lightened so `--on-accent` text reads at 4.5:1 or better); `--ring-a` keeps the old per-palette amber for the logo ring. Aurora `--warn` is unchanged.
+`--warn` is a dark amber (`#915402` / `#885914` / `#7F5B1A`) chosen to hit WCAG AA for normal text on every surface of each palette — it is used as text and as the glyph tint (concurrency note §4.6, cooldown copy). `--go` is the filled button, and in Tape Deck it follows each palette's accent (Rust is lightened so `--on-accent` text reads at 4.5:1 or better); `--ring-a` keeps the old per-palette amber for the logo ring. Aurora `--warn` is unchanged.
 
 **Tape Deck / Teal & Rust** _(default for this theme)_
 
@@ -754,15 +770,16 @@ Shared: `--ground` is a warm off-white a shade darker than `--surface` (`--panel
 | --stroke / --ink | `#2B2118` |
 | --hair | `rgba(43,33,24,.18)` |
 | --text | `#2B2118` |
-| --dim | `#8A7A60` |
+| --dim / --faint | `#6E604B` |
 | --brand (header) | `#0E5C57` |
 | --accent | `#D2601A` |
 | --accent-2 | `#0E5C57` |
-| --warn | `#9C5A00` |
+| --warn | `#915402` |
 | --danger | `#B4472A` |
+| --accent-ink / --danger-ink | `#9D4C19` / `#A64328` |
 | --go | `#DE7126` |
 | --ring-a | `#E4A11B` |
-| --bar-fill | `#D2601A` |
+| --bar-fill | `#9D4C19` |
 | status: downloading / saved / fail / cooldown / queued | `#CFE3E1` / `#D9E8C8` / `#F3D2C3` / `#F6E2B8` / `#FBF4E6` |
 
 **Tape Deck / Plum & Blush**
@@ -775,12 +792,13 @@ Shared: `--ground` is a warm off-white a shade darker than `--surface` (`--panel
 | --stroke / --ink | `#281E26` |
 | --hair | `rgba(40,30,38,.18)` |
 | --text | `#281E26` |
-| --dim | `#8B8088` |
+| --dim / --faint | `#6A6068` |
 | --brand (header) | `#5A2E52` |
 | --accent | `#E98C89` |
 | --accent-2 | `#5A2E52` |
-| --warn | `#9A6410` |
+| --warn | `#885914` |
 | --danger | `#C25B57` |
+| --accent-ink / --danger-ink | `#875457` / `#9A4B4A` |
 | --go | `#E98C89` |
 | --ring-a | `#E8B24A` |
 | --bar-fill | `#E98C89` |
@@ -798,12 +816,13 @@ _Note: with Blush as `--accent`, warning/cooldown reads softer. Confirmed accept
 | --stroke / --ink | `#1B222A` |
 | --hair | `rgba(27,34,42,.18)` |
 | --text | `#1B222A` |
-| --dim | `#7C838A` |
+| --dim / --faint | `#5B6269` |
 | --brand (header) | `#1F3350` |
 | --accent | `#2FA69A` |
 | --accent-2 | `#1F3350` |
-| --warn | `#8E6318` |
+| --warn | `#7F5B1A` |
 | --danger | `#D9694C` |
+| --accent-ink / --danger-ink | `#266C69` / `#934F3F` |
 | --go | `#2FA69A` |
 | --ring-a | `#F2B12E` |
 | --bar-fill | `#2FA69A` |
@@ -822,7 +841,7 @@ Shared: `--panel` = `rgba(255,255,255,.05)`, `--panel-hi` = `rgba(255,255,255,.0
 | --stroke            | `rgba(255,255,255,.12)`                          |
 | --text              | `#EDF0F5`                                        |
 | --dim               | `#9AA3B2`                                        |
-| --faint             | `#6B7480`                                        |
+| --faint             | `#858D97`                                        |
 | --headline          | `#F4F6FA`                                        |
 | --accent            | `#5EF2C8`                                        |
 | --accent-2          | `#8B7BFF`                                        |
@@ -841,7 +860,7 @@ Shared: `--panel` = `rgba(255,255,255,.05)`, `--panel-hi` = `rgba(255,255,255,.0
 | --stroke            | `rgba(190,255,210,.13)`                         |
 | --text              | `#E9F2EC`                                       |
 | --dim               | `#93A99C`                                       |
-| --faint             | `#5F7268`                                       |
+| --faint             | `#809188`                                       |
 | --headline          | `#F2F8F3`                                       |
 | --accent            | `#B6F04A`                                       |
 | --accent-2          | `#4ED6A0`                                       |
@@ -860,7 +879,7 @@ Shared: `--panel` = `rgba(255,255,255,.05)`, `--panel-hi` = `rgba(255,255,255,.0
 | --stroke            | `rgba(230,190,255,.14)`                          |
 | --text              | `#F1EAF5`                                        |
 | --dim               | `#A996B5`                                        |
-| --faint             | `#7A6B85`                                        |
+| --faint             | `#94879E`                                        |
 | --headline          | `#F7F2FA`                                        |
 | --accent            | `#F25C9E`                                        |
 | --accent-2          | `#9B6BFF`                                        |

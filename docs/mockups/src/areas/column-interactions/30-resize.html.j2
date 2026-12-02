@@ -1,0 +1,20 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/table.html.j2" import toolbar, heading, row %}
+{% set screen_id = "columns-resize" %}
+{% set title = "Resizing a column" %}
+{% set caption = "The divider turns to the accent colour and a readout shows the width while it is dragged. Title keeps its minimum width." %}
+{% set tickets = ["mg-017"] %}
+{% call window(progress=62) %}
+<div class="window-body">
+  {{ rail("All", data.table_rail(2)) }}
+  <div class="content table-view">
+    {{ toolbar() }}
+    <div class="table" role="table">
+      {{ heading(resize="progress") }}
+      {% for download in data.TABLE_ALL %}
+      {{ row(download) }}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endcall %}

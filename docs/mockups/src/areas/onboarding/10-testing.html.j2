@@ -1,0 +1,6 @@
+{% from "parts/onboarding.html.j2" import onboarding_screen %}
+{% set screen_id = "onboarding-testing" %}
+{% set title = "Testing" %}
+{% set caption = "The test run starts by itself. The orb searches and Continue waits." %}
+{% set tickets = ["mg-258"] %}
+{{ onboarding_screen("testing") }}

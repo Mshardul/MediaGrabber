@@ -1,0 +1,17 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/home.html.j2" import link_card, choices_card, grab_view %}
+{% set screen_id = "home-open-audio-format" %}
+{% set title = "Audio format open" %}
+{% set caption = "The audio format list opens like the resolution list." %}
+{% set tickets = ["mg-228", "mg-037"] %}
+{% call window() %}
+<div class="window-body">
+  {{ rail("Grab", data.HOME_RAIL) }}
+  <div class="content">
+{% call grab_view(orb=false) %}
+{{ link_card(data.VIDEO_LINK, result=data.AUDIO_RESULT) }}
+{{ choices_card(data.AUDIO_CHOICE, open="quality") }}
+{% endcall %}
+  </div>
+</div>
+{% endcall %}

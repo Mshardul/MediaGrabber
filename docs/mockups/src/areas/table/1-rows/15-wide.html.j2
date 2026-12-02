@@ -1,9 +1,0 @@
-{% from "parts/window.html.j2" import window, rail %}
-{% from "parts/table.html.j2" import table_body %}
-{% set screen_id = "table-wide" %}
-{% set title = "Wide window" %}
-{% set caption = "At 1440 the extra width goes to Title; every other column keeps its width." %}
-{% set tickets = ["mg-292"] %}
-{% call window(progress=62, wide=true) %}
-{{ table_body("All", data.TABLE_ALL) }}
-{% endcall %}

@@ -1,0 +1,8 @@
+{% from "parts/preferences.html.j2" import prefs_window, licenses_pane %}
+{% set screen_id = "prefs-licenses" %}
+{% set title = "Licenses" %}
+{% set caption = "Each part with its license and a button to read it." %}
+{% set tickets = ["mg-290"] %}
+{% call prefs_window("Licenses", "Licenses", "What MediaGrabber is made of.") %}
+{{ licenses_pane() }}
+{% endcall %}

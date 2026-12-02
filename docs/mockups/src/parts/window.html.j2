@@ -33,8 +33,8 @@
 </ul>
 {%- endmacro %}
 
-{% macro window(active="Home", health="healthy", progress=none, busy=none, narrow=false, wide=false, inactive=false) -%}
-<div class="window{% if narrow %} narrow{% endif %}{% if wide %} wide{% endif %}{% if inactive %} inactive{% endif %}">
+{% macro window(active="Home", health="healthy", progress=none, busy=none, inactive=false) -%}
+<div class="window{% if inactive %} inactive{% endif %}">
   {{ titlebar(active, progress) }}
   {{ chips(health, busy) }}
 {{ caller() }}

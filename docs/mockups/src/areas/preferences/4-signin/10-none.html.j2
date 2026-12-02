@@ -1,0 +1,8 @@
+{% from "parts/preferences.html.j2" import prefs_window, signin_pane %}
+{% set screen_id = "prefs-signin-none" %}
+{% set title = "Sign-in, no browser chosen" %}
+{% set caption = "With no browser chosen only the Browser row shows." %}
+{% set tickets = ["mg-212"] %}
+{% call prefs_window("Sign-in & cookies", "Sign-in & cookies", "Sign in to reach private or age-restricted videos on sites that need it.") %}
+{{ signin_pane(state="none") }}
+{% endcall %}

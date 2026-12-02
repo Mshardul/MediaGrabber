@@ -57,6 +57,8 @@
 <symbol id="aurora-linkedin" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13c0-4 5-4 5 0v4"/></symbol>
 <symbol id="aurora-portfolio" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></symbol>
 <symbol id="aurora-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
+<symbol id="aurora-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="aurora-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
 <symbol id="tapedeck-connection" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"/></symbol>
 <symbol id="tapedeck-signin" viewBox="0 0 24 24"><path d="M14 10a4 4 0 1 0-3.5 4L12 14h2v2h2v2h3v-3l-5-5M7.5 9h.01"/></symbol>
 <symbol id="tapedeck-tools" viewBox="0 0 24 24"><path d="M14.5 6a4.5 4.5 0 0 0-5.8 5.8L3 17.5 6.5 21l5.7-5.7A4.5 4.5 0 0 0 18 9.5l-3 3-3.5-3.5 3-3"/></symbol>
@@ -99,6 +101,8 @@
 <symbol id="tapedeck-linkedin" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13c0-4 5-4 5 0v4"/></symbol>
 <symbol id="tapedeck-portfolio" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></symbol>
 <symbol id="tapedeck-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
+<symbol id="tapedeck-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="tapedeck-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
 </svg>
 <header class="doc-bar">
   <nav class="doc-menu" aria-label="Pages">
@@ -109,11 +113,12 @@
     <a href="screens/chrome.html">Chrome</a>
     <a href="screens/orb.html">Orb</a>
     <a href="screens/icons.html">Icons</a>
-    <span title="Not built yet">Dialogs</span>
-    <span title="Not built yet">Onboarding</span>
-    <span title="Not built yet">Preferences</span>
+    <a href="screens/dialog.html">Dialogs</a>
+    <a href="screens/onboarding.html">Onboarding</a>
+    <a href="screens/preferences.html">Preferences</a>
+    <a href="screens/help.html">Help</a>
     <a href="screens/about.html">About</a>
-    <span title="Not built yet">Column interactions</span>
+    <a href="screens/column-interactions.html">Column interactions</a>
   </nav>
   <div class="doc-switch" role="group" aria-label="Theme and palette">
     <div class="doc-group">
@@ -130,7 +135,6 @@
     </div>
     <div class="doc-group">
       <b>Size</b>
-      <button type="button" data-set-size="drawn">As drawn</button>
       <button type="button" data-set-size="compact">Compact 820</button>
       <button type="button" data-set-size="regular">Regular 960</button>
       <button type="button" data-set-size="wide">Wide 1440</button>
@@ -149,8 +153,6 @@
       <li><a href="screens/home.html#home-share-tip">Share tip</a></li>
       <li><a href="screens/home.html#home-checking">Checking a link</a></li>
       <li><a href="screens/home.html#home-checking-zoom">Checking a Zoom link</a></li>
-      <li><a href="screens/home.html#home-compact">Grab view, Compact</a></li>
-      <li><a href="screens/home.html#home-wide">Grab view, Wide</a></li>
       <li><a href="screens/home.html#home-drag">Link dragged over</a></li>
       <li><a href="screens/home.html#home-table-drag">Link dragged over a table view</a></li>
     </ul>
@@ -159,10 +161,10 @@
       <li><a href="screens/home-checked.html#home-audio">Audio chosen</a></li>
       <li><a href="screens/home-checked.html#home-file-exists">File already in the folder</a></li>
       <li><a href="screens/home-checked.html#home-playlist">Playlist link</a></li>
-      <li><a href="screens/home-checked.html#home-narrow">Long values at 820</a></li>
       <li><a href="screens/home-checked.html#home-open-type">Type open</a></li>
       <li><a href="screens/home-checked.html#home-open-quality">Resolution open</a></li>
       <li><a href="screens/home-checked.html#home-open-folder">Save to open</a></li>
+      <li><a href="screens/home-checked.html#home-open-audio-format">Audio format open</a></li>
     </ul>
 <h3>Problems</h3>    <ul>
       <li><a href="screens/home-problems.html#home-failed-retry">Check failed, retry may help</a></li>
@@ -193,8 +195,6 @@
       <li><a href="screens/table.html#table-downloading">Downloading</a></li>
       <li><a href="screens/table.html#table-done">Done</a></li>
       <li><a href="screens/table.html#table-inactive">Inactive, with every failure</a></li>
-      <li><a href="screens/table.html#table-narrow">Compact window</a></li>
-      <li><a href="screens/table.html#table-wide">Wide window</a></li>
     </ul>
 <h3>Actions and reasons</h3>    <ul>
       <li><a href="screens/table-actions.html#table-actions">Row actions</a></li>
@@ -221,26 +221,50 @@
   </section>
   <section>
     <h2>Chrome</h2>
-    <ul>
+<h3>Window</h3>    <ul>
       <li><a href="screens/chrome.html#window-healthy">Window, all healthy</a></li>
       <li><a href="screens/chrome.html#window-downloading">Window, downloading with issues</a></li>
-      <li><a href="screens/chrome.html#window-narrow">Window at 820</a></li>
       <li><a href="screens/chrome.html#window-inactive">Window not in front</a></li>
-      <li><a href="screens/chrome.html#issues-several">Chip dialog with several issues</a></li>
-      <li><a href="screens/chrome.html#issues-healthy">Chip dialog when healthy</a></li>
-      <li><a href="screens/chrome.html#issues-busy">Chip dialog while an action runs</a></li>
-      <li><a href="screens/chrome.html#issues-tools">Tools dialog, YouTube check stopped</a></li>
-      <li><a href="screens/chrome.html#issues-offline">Connection dialog, offline</a></li>
-      <li><a href="screens/chrome.html#issues-permission">Sign-in dialog, browser needs permission</a></li>
-      <li><a href="screens/chrome.html#issues-no-profile">Sign-in dialog, no browser profile</a></li>
-      <li><a href="screens/chrome.html#issues-damaged">Tools dialog, damaged copy</a></li>
-      <li><a href="screens/chrome.html#issues-restarting">Tools dialog, YouTube check restarting</a></li>
-      <li><a href="screens/chrome.html#issues-storage">Storage dialog</a></li>
-      <li><a href="screens/chrome.html#alerts">Alerts</a></li>
-      <li><a href="screens/chrome.html#alerts-open">Alerts, all shown</a></li>
-      <li><a href="screens/chrome.html#buttons">Buttons</a></li>
-      <li><a href="screens/chrome.html#popup-short">Dropdown</a></li>
-      <li><a href="screens/chrome.html#popup-long">Dropdown with a long list</a></li>
+      <li><a href="screens/chrome.html#window-drop-about">Link dragged over any page</a></li>
+    </ul>
+<h3>Issue dialogs</h3>    <ul>
+      <li><a href="screens/chrome-issues.html#issues-several">Chip dialog with several issues</a></li>
+      <li><a href="screens/chrome-issues.html#issues-healthy">Chip dialog when healthy</a></li>
+      <li><a href="screens/chrome-issues.html#issues-busy">Chip dialog while an action runs</a></li>
+      <li><a href="screens/chrome-issues.html#issues-tools">Tools dialog, YouTube check stopped</a></li>
+      <li><a href="screens/chrome-issues.html#issues-offline">Connection dialog, offline</a></li>
+      <li><a href="screens/chrome-issues.html#issues-permission">Sign-in dialog, browser needs permission</a></li>
+      <li><a href="screens/chrome-issues.html#issues-no-profile">Sign-in dialog, no browser profile</a></li>
+      <li><a href="screens/chrome-issues.html#issues-damaged">Tools dialog, damaged copy</a></li>
+      <li><a href="screens/chrome-issues.html#issues-restarting">Tools dialog, YouTube check restarting</a></li>
+      <li><a href="screens/chrome-issues.html#issues-storage">Storage dialog</a></li>
+    </ul>
+<h3>Alerts</h3>    <ul>
+      <li><a href="screens/chrome-alerts.html#alerts">Alerts</a></li>
+      <li><a href="screens/chrome-alerts.html#alerts-open">Alerts, all shown</a></li>
+      <li><a href="screens/chrome-alerts.html#alert-failed-fix">Alert, a fix failed</a></li>
+      <li><a href="screens/chrome-alerts.html#alert-list-copy">Alert, unreadable list, copy kept</a></li>
+      <li><a href="screens/chrome-alerts.html#alert-list-no-copy">Alert, unreadable list, no copy</a></li>
+      <li><a href="screens/chrome-alerts.html#alert-playlist">Alert, playlist saved</a></li>
+      <li><a href="screens/chrome-alerts.html#alert-long">Alert, long title</a></li>
+      <li><a href="screens/chrome-alerts.html#notification">Notification while in the background</a></li>
+    </ul>
+<h3>Buttons and popups</h3>    <ul>
+      <li><a href="screens/chrome-controls.html#buttons">Buttons</a></li>
+      <li><a href="screens/chrome-controls.html#popup-short">Dropdown</a></li>
+      <li><a href="screens/chrome-controls.html#popup-long">Dropdown with a long list</a></li>
+    </ul>
+<h3>App update</h3>    <ul>
+      <li><a href="screens/chrome-update.html#update-checking">Update window, checking</a></li>
+      <li><a href="screens/chrome-update.html#update-current">Update window, up to date</a></li>
+      <li><a href="screens/chrome-update.html#update-found">Update window, an update found</a></li>
+      <li><a href="screens/chrome-update.html#update-busy">Update window, downloads running</a></li>
+      <li><a href="screens/chrome-update.html#update-downloading">Update window, downloading</a></li>
+      <li><a href="screens/chrome-update.html#update-installing">Update window, installing</a></li>
+      <li><a href="screens/chrome-update.html#update-failed">Update window, failed</a></li>
+    </ul>
+<h3>Interaction states</h3>    <ul>
+      <li><a href="screens/chrome-states.html#interaction-states">Hover, pressed, focus and disabled</a></li>
     </ul>
   </section>
   <section>
@@ -261,15 +285,87 @@
   </section>
   <section>
     <h2>Dialogs</h2>
-    <p class="doc-empty">Not built yet.</p>
+<h3>Questions</h3>    <ul>
+      <li><a href="screens/dialog.html#dialogs-links">Matching links</a></li>
+      <li><a href="screens/dialog.html#dialogs-incoming">Incoming links</a></li>
+      <li><a href="screens/dialog.html#dialogs-actions">Actions</a></li>
+    </ul>
+<h3>Removals and stops</h3>    <ul>
+      <li><a href="screens/dialog-removals.html#dialogs-remove">Remove</a></li>
+      <li><a href="screens/dialog-removals.html#dialogs-cancel">Cancel</a></li>
+      <li><a href="screens/dialog-removals.html#dialogs-app">Settings, quit and uninstall</a></li>
+      <li><a href="screens/dialog-removals.html#dialogs-quit-in-window">A dialog in the window</a></li>
+    </ul>
+<h3>Notices</h3>    <ul>
+      <li><a href="screens/dialog-notices.html#dialogs-notices">Notices</a></li>
+    </ul>
   </section>
   <section>
     <h2>Onboarding</h2>
-    <p class="doc-empty">Not built yet.</p>
+    <ul>
+      <li><a href="screens/onboarding.html#onboarding-testing">Testing</a></li>
+      <li><a href="screens/onboarding.html#onboarding-passed">Passed</a></li>
+      <li><a href="screens/onboarding.html#onboarding-failed">Test failed</a></li>
+      <li><a href="screens/onboarding.html#onboarding-damaged">Damaged copy, first time</a></li>
+      <li><a href="screens/onboarding.html#onboarding-repair">Damaged copy, returning</a></li>
+    </ul>
   </section>
   <section>
     <h2>Preferences</h2>
-    <p class="doc-empty">Not built yet.</p>
+<h3>Downloads</h3>    <ul>
+      <li><a href="screens/preferences.html#prefs-downloads">Downloads</a></li>
+      <li><a href="screens/preferences.html#prefs-downloads-note">Downloads, lowering the limit</a></li>
+      <li><a href="screens/preferences.html#prefs-downloads-custom">Custom filename</a></li>
+      <li><a href="screens/preferences.html#prefs-downloads-invalid">Custom filename, not valid</a></li>
+    </ul>
+<h3>Appearance</h3>    <ul>
+      <li><a href="screens/preferences-appearance.html#prefs-appearance-aurora">Appearance, Aurora</a></li>
+      <li><a href="screens/preferences-appearance.html#prefs-appearance-tapedeck">Appearance, Tape Deck</a></li>
+    </ul>
+<h3>Network</h3>    <ul>
+      <li><a href="screens/preferences-network.html#prefs-network">Network</a></li>
+      <li><a href="screens/preferences-network.html#prefs-network-invalid">Network, bad proxy address</a></li>
+    </ul>
+<h3>Sign-in and cookies</h3>    <ul>
+      <li><a href="screens/preferences-signin.html#prefs-signin-none">Sign-in, no browser chosen</a></li>
+      <li><a href="screens/preferences-signin.html#prefs-signin-denied">Sign-in, Safari needs access</a></li>
+      <li><a href="screens/preferences-signin.html#prefs-signin-sites">Sign-in, only these sites</a></li>
+    </ul>
+<h3>Updates</h3>    <ul>
+      <li><a href="screens/preferences-updates.html#prefs-updates">Updates, up to date</a></li>
+      <li><a href="screens/preferences-updates.html#prefs-updates-outdated">Updates, downloader out of date</a></li>
+    </ul>
+<h3>Privacy</h3>    <ul>
+      <li><a href="screens/preferences-privacy.html#prefs-privacy">Privacy</a></li>
+    </ul>
+<h3>Licenses</h3>    <ul>
+      <li><a href="screens/preferences-licenses.html#prefs-licenses">Licenses</a></li>
+    </ul>
+<h3>Advanced</h3>    <ul>
+      <li><a href="screens/preferences-advanced.html#prefs-advanced">Advanced</a></li>
+    </ul>
+<h3>Diagnostics</h3>    <ul>
+      <li><a href="screens/preferences-diagnostics.html#prefs-diagnostics">Diagnostics</a></li>
+      <li><a href="screens/preferences-diagnostics.html#prefs-diagnostics-technical">Diagnostics, technical details open</a></li>
+      <li><a href="screens/preferences-diagnostics.html#prefs-diagnostics-outdated">Diagnostics, downloader out of date</a></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Help</h2>
+<h3>How it works</h3>    <ul>
+      <li><a href="screens/help.html#help-add">Step 1: add a link</a></li>
+      <li><a href="screens/help.html#help-choose">Step 2: choose</a></li>
+      <li><a href="screens/help.html#help-grab">Step 3: grab it</a></li>
+    </ul>
+<h3>What it can do</h3>    <ul>
+      <li><a href="screens/help-can.html#help-can">What it can do</a></li>
+    </ul>
+<h3>Common questions</h3>    <ul>
+      <li><a href="screens/help-questions.html#help-questions">Common questions</a></li>
+    </ul>
+<h3>Troubleshooting</h3>    <ul>
+      <li><a href="screens/help-trouble.html#help-trouble">Something not working?</a></li>
+    </ul>
   </section>
   <section>
     <h2>About</h2>
@@ -280,7 +376,13 @@
   </section>
   <section>
     <h2>Column interactions</h2>
-    <p class="doc-empty">Not built yet.</p>
+    <ul>
+      <li><a href="screens/column-interactions.html#columns-menu">Columns menu</a></li>
+      <li><a href="screens/column-interactions.html#columns-menu-reorder">Reordering in the menu</a></li>
+      <li><a href="screens/column-interactions.html#columns-resize">Resizing a column</a></li>
+      <li><a href="screens/column-interactions.html#columns-header-reorder">Moving a column</a></li>
+      <li><a href="screens/column-interactions.html#columns-row-drag">Moving a row</a></li>
+    </ul>
   </section>
 </div>
 </main>

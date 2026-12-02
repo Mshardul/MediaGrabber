@@ -1,0 +1,11 @@
+{% from "parts/states.html.j2" import states_column %}
+{% set screen_id = "interaction-states" %}
+{% set title = "Hover, pressed, focus and disabled" %}
+{% set caption = "Aurora glows on hover and dims inward when pressed; Tape Deck lifts on hover and loses its shadow when pressed. Pressed moves nothing. Focus rings differ by theme. Switch theme to compare." %}
+<div class="states-grid">
+  {{ states_column("Rest", "rest") }}
+  {{ states_column("Hover", "hover") }}
+  {{ states_column("Keyboard focus", "focus") }}
+  {{ states_column("Pressed", "pressed") }}
+  {{ states_column("Disabled", "disabled") }}
+</div>

@@ -10,7 +10,20 @@
 <button type="button" class="btn btn-standard btn-icon size-compact" title="{{ label }}" aria-label="{{ label }}"{% if not offered %} disabled{% endif %}>{{ icon(name) }}{% if hover %}<span class="hover-label" role="tooltip">{{ label }}</span>{% endif %}</button>
 {%- endmacro %}
 
-{% macro toolbar(selected=(), shown=none) -%}
+{% macro columns_menu(drag=none, drop=none) -%}
+<div class="popover columns-pop" role="dialog" aria-label="Columns">
+  <p class="popover-caption">Columns</p>
+  <ul class="popover-list">
+    {% for name, shown, fixed in data.COLUMN_MENU %}
+    {% if name == drop %}<li class="drop-line" role="presentation"></li>{% endif %}
+    <li class="col-row{% if name == drag %} lifted{% endif %}"{% if fixed %} aria-disabled="true"{% endif %}>{{ icon("grip") }}{{ check("true" if shown else "false", name) }}<span>{{ name }}</span></li>
+    {% endfor %}
+  </ul>
+  <div class="popover-foot">{{ button("Reset columns", size="compact") }}</div>
+</div>
+{%- endmacro %}
+
+{% macro toolbar(selected=(), shown=none, menu=false, drag=none, drop=none) -%}
 <div class="table-tools">
   {% if shown %}
   <span class="filtered-count">{{ shown[0] }} of {{ shown[1] }} shown</span>{{ button("Clear filters", size="compact") }}
@@ -26,7 +39,7 @@
     {{ button("Clear", "plain", "compact") }}
   </div>
   {% endif %}
-  <span class="table-columns">{{ icon_button("columns", "Columns", style="standard") }}</span>
+  <span class="table-columns">{{ icon_button("columns", "Columns", style="standard") }}{% if menu %}{{ columns_menu(drag, drop) }}{% endif %}</span>
 </div>
 {%- endmacro %}
 
@@ -39,13 +52,13 @@
 {%- endmacro %}
 
 {# sort is (column, "up" or "down"); hover names another column showing its faint arrow. #}
-{% macro heading(select="false", sort=none, hover=none, filtering=none, active=()) -%}
+{% macro heading(select="false", sort=none, hover=none, filtering=none, active=(), resize=none, drag=none, drop=none) -%}
 <div class="tr thead" role="row">
   <span class="td td-check">{{ check(select, "Select all shown downloads") }}</span>
   {% for key, name, filtered in columns %}
     {% set sorted = sort and sort[0] == key %}
     {% set narrowed = filtering == key or key in active %}
-  <span class="td td-{{ key }}{% if sorted %} sorted{% endif %}{% if narrowed %} filtered{% endif %}" role="columnheader"{% if sorted %} aria-sort="{{ 'ascending' if sort[1] == 'up' else 'descending' }}"{% endif %}>{{ icon("grip") }}<span class="th-name">{{ name }}</span>{% if sorted %}{{ icon("chevron-" ~ sort[1]) }}{% elif hover == key %}<span class="sort-hint">{{ icon("chevron-up") }}</span>{% endif %}{% if filtered %}<span class="th-filter" title="Filter {{ name }}{% if narrowed %}, on{% endif %}">{{ icon("filter") }}</span>{% endif %}{% if filtering == key %}{{ caller() }}{% endif %}</span>
+  <span class="td td-{{ key }}{% if sorted %} sorted{% endif %}{% if narrowed %} filtered{% endif %}{% if drag == key %} dragged{% endif %}" role="columnheader"{% if sorted %} aria-sort="{{ 'ascending' if sort[1] == 'up' else 'descending' }}"{% endif %}>{{ icon("grip") }}<span class="th-name">{{ name }}</span>{% if sorted %}{{ icon("chevron-" ~ sort[1]) }}{% elif hover == key %}<span class="sort-hint">{{ icon("chevron-up") }}</span>{% endif %}{% if filtered %}<span class="th-filter" title="Filter {{ name }}{% if narrowed %}, on{% endif %}">{{ icon("filter") }}</span>{% endif %}{% if filtering == key %}{{ caller() }}{% endif %}{% if drop == key %}<i class="drop-marker"></i>{% endif %}{% if resize == key %}<i class="resize-line"></i><span class="width-readout">{{ name }} · 312 pt</span>{% endif %}</span>
   {% endfor %}
   <span class="td td-menu" role="columnheader"><span class="sr-only">Actions</span></span>
 </div>
@@ -75,9 +88,9 @@
 <span class="status st-{{ state }}" role="img" title="{{ data.STATE_LABELS[state] }}" aria-label="{{ data.STATE_LABELS[state] }}">{% if state == "running" %}<span class="logo downloading"><span class="logo-ball"></span><span class="logo-shine"></span></span>{% else %}{{ icon("state-" ~ state) }}{% endif %}</span>
 {%- endmacro %}
 
-{% macro row(download, child=false, selected=false, actions=false, hover=none, remark=false) -%}
+{% macro row(download, child=false, selected=false, actions=false, hover=none, remark=false, lifted=false) -%}
 {% set name = download.title or download.link %}
-<div class="tr{% if child %} child{% endif %}{% if selected %} selected{% endif %}" role="row">
+<div class="tr{% if child %} child{% endif %}{% if selected %} selected{% endif %}{% if lifted %} lifted{% endif %}" role="row">
   <span class="td td-check">{{ check("true" if selected else "false", "Select " ~ name) }}</span>
   <span class="td td-title">{{ status(download.state) }}<span class="thumb thumb-row">{{ icon("picture") }}</span><span class="row-name{% if not download.title %} row-link{% endif %}" title="{{ name }}">{{ name }}</span><span class="kind" title="{{ download.kind }}">{{ icon(download.kind|lower) }}</span>{% if remark %}<span class="remark" role="tooltip">{{ download.remark }}</span>{% endif %}</span>
   <span class="td td-progress">{% if download.progress and download.state in data.IN_PROGRESS %}<span class="bar progress-{{ download.progress }}{% if download.state != "running" %} still{% endif %}" role="progressbar" aria-valuenow="{{ download.progress }}"><i></i></span>{% endif %}</span>
@@ -89,15 +102,15 @@
 </div>
 {%- endmacro %}
 
-{% macro group_menu(children) -%}
-<ul class="popover menu" role="menu" aria-label="Playlist actions">
+{% macro group_menu(children, hover=none) -%}
+<div class="row-actions" role="toolbar" aria-label="Playlist actions">
   {% for name, label, states in data.GROUP_ACTIONS %}
-  <li role="menuitem"{% if not children|selectattr("state", "in", states)|list %} aria-disabled="true"{% endif %}>{{ icon(name) }}<span>{{ label }}</span></li>
+  {{ action_button(name, label, children|selectattr("state", "in", states)|list|length > 0, label == hover) }}
   {% endfor %}
-</ul>
+</div>
 {%- endmacro %}
 
-{% macro group(name, children, open=true, selected=(), menu=false) -%}
+{% macro group(name, children, open=true, selected=(), menu=false, hover=none) -%}
 {% set picked = selected|length %}
 <div class="tr group" role="row" aria-expanded="{{ 'true' if open else 'false' }}">
   <span class="td td-check">{{ check("false" if not picked else ("true" if picked == children|length else "mixed"), "Select every video in " ~ name) }}</span>
@@ -108,7 +121,7 @@
       <span class="group-rollup">{{ data.rollup(children) }}<span class="bar progress-{{ data.rollup_tenths(children) }}"><i></i></span></span>
     </span>
   </span>
-  <span class="td td-menu">{{ icon_button("more", "Playlist actions") }}{% if menu %}{{ group_menu(children) }}{% endif %}</span>
+  <span class="td td-menu">{{ icon_button("more", "Playlist actions") }}{% if menu %}{{ group_menu(children, hover) }}{% endif %}</span>
 </div>
 {% if open %}
 <div class="group-children">

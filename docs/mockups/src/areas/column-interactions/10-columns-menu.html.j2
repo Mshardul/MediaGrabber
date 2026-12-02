@@ -1,0 +1,20 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/table.html.j2" import toolbar, heading, row %}
+{% set screen_id = "columns-menu" %}
+{% set title = "Columns menu" %}
+{% set caption = "Every column in its current order, each with a checkbox; Title cannot be hidden. Reset columns sits at the bottom, and a long list scrolls." %}
+{% set tickets = ["mg-286"] %}
+{% call window(progress=62) %}
+<div class="window-body">
+  {{ rail("All", data.table_rail(2)) }}
+  <div class="content table-view">
+    {{ toolbar(menu=true) }}
+    <div class="table" role="table">
+      {{ heading() }}
+      {% for download in data.TABLE_ALL %}
+      {{ row(download) }}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endcall %}

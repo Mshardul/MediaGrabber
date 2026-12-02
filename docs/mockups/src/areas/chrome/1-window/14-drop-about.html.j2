@@ -1,0 +1,9 @@
+{% from "parts/about.html.j2" import about_window, product_page %}
+{% set screen_id = "window-drop-about" %}
+{% set title = "Link dragged over any page" %}
+{% set caption = "Every page accepts a dragged link; the highlight shows it, and dropping it flashes the border once and opens Grab." %}
+{% set tickets = ["mg-023", "mg-279"] %}
+{% call about_window("The Product") %}
+{{ product_page() }}
+<div class="drop-highlight" aria-hidden="true"></div>
+{% endcall %}

@@ -1,0 +1,6 @@
+{% from "parts/dialog.html.j2" import gallery %}
+{% set screen_id = "dialogs-links" %}
+{% set title = "Matching links" %}
+{% set caption = "A link already in the list: finished, still going, or failed." %}
+{% set tickets = ["mg-289"] %}
+{{ gallery("links") }}

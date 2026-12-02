@@ -17,14 +17,24 @@
 
 {% macro product_page() -%}
 <div class="about-view page-column">
-  <div class="about-banner">
+  <div class="about-identity">
     <div class="orb" data-mood="waiting" aria-hidden="true"></div>
     <h2 class="hero-title">MediaGrabber</h2>
     <p>{{ data.APP_PROMISE }}</p>
-    <p class="about-version"><span>Version {{ data.APP_VERSION }}</span>{{ text_link("What’s new") }}</p>
+    <p class="about-version">Version {{ data.APP_VERSION }} · {{ text_link("Check for updates") }}</p>
   </div>
-  <p class="about-source"><span>Free and open source, under the MIT license.</span>{{ text_link("Licenses") }}</p>
-  <p class="about-footer">{{ text_link("Project page") }}{{ text_link("Report a problem") }}</p>
+  <div class="about-body">
+    <h3>About MediaGrabber</h3>
+    {% for paragraph in data.APP_ABOUT %}
+    <p>{{ paragraph }}</p>
+    {% endfor %}
+    <p class="about-signature">Developed with care by {{ text_link(data.DEVELOPER_NAME) }}</p>
+  </div>
+  <div class="tinted-links">
+    {% for name, symbol in data.PRODUCT_LINKS %}
+    {{ button(name, lead=symbol) }}
+    {% endfor %}
+  </div>
 </div>
 {%- endmacro %}
 
@@ -51,7 +61,7 @@
     </div>
     {% endfor %}
   </div>
-  <div class="developer-links">
+  <div class="tinted-links">
     {% for name, symbol in data.DEVELOPER_LINKS %}
     {{ button(name, lead=symbol) }}
     {% endfor %}

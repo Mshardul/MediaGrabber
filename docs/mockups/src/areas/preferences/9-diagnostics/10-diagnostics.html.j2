@@ -1,0 +1,8 @@
+{% from "parts/preferences.html.j2" import prefs_window, diagnostics_pane %}
+{% set screen_id = "prefs-diagnostics" %}
+{% set title = "Diagnostics" %}
+{% set caption = "Plain health rows; the technical ones sit under a closed section and are always in the copied report." %}
+{% set tickets = ["mg-057", "mg-268", "mg-269"] %}
+{% call prefs_window("Diagnostics", "Diagnostics", "Check that everything works, and copy the details for a report.", action="Run check") %}
+{{ diagnostics_pane() }}
+{% endcall %}

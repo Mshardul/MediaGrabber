@@ -57,6 +57,8 @@
 <symbol id="aurora-linkedin" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13c0-4 5-4 5 0v4"/></symbol>
 <symbol id="aurora-portfolio" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></symbol>
 <symbol id="aurora-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
+<symbol id="aurora-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="aurora-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
 <symbol id="tapedeck-connection" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"/></symbol>
 <symbol id="tapedeck-signin" viewBox="0 0 24 24"><path d="M14 10a4 4 0 1 0-3.5 4L12 14h2v2h2v2h3v-3l-5-5M7.5 9h.01"/></symbol>
 <symbol id="tapedeck-tools" viewBox="0 0 24 24"><path d="M14.5 6a4.5 4.5 0 0 0-5.8 5.8L3 17.5 6.5 21l5.7-5.7A4.5 4.5 0 0 0 18 9.5l-3 3-3.5-3.5 3-3"/></symbol>
@@ -99,6 +101,8 @@
 <symbol id="tapedeck-linkedin" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13c0-4 5-4 5 0v4"/></symbol>
 <symbol id="tapedeck-portfolio" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></symbol>
 <symbol id="tapedeck-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
+<symbol id="tapedeck-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="tapedeck-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
 </svg>
 <header class="doc-bar">
   <nav class="doc-menu" aria-label="Pages">
@@ -109,11 +113,12 @@
     <a href="../screens/chrome.html">Chrome</a>
     <a href="../screens/orb.html">Orb</a>
     <a href="../screens/icons.html">Icons</a>
-    <span title="Not built yet">Dialogs</span>
-    <span title="Not built yet">Onboarding</span>
-    <span title="Not built yet">Preferences</span>
+    <a href="../screens/dialog.html">Dialogs</a>
+    <a href="../screens/onboarding.html">Onboarding</a>
+    <a href="../screens/preferences.html">Preferences</a>
+    <a href="../screens/help.html">Help</a>
     <a href="../screens/about.html" aria-current="page">About</a>
-    <span title="Not built yet">Column interactions</span>
+    <a href="../screens/column-interactions.html">Column interactions</a>
   </nav>
   <div class="doc-switch" role="group" aria-label="Theme and palette">
     <div class="doc-group">
@@ -130,7 +135,6 @@
     </div>
     <div class="doc-group">
       <b>Size</b>
-      <button type="button" data-set-size="drawn">As drawn</button>
       <button type="button" data-set-size="compact">Compact 820</button>
       <button type="button" data-set-size="regular">Regular 960</button>
       <button type="button" data-set-size="wide">Wide 1440</button>
@@ -140,7 +144,7 @@
 <main class="doc-main">
 <h1 class="doc-title">About</h1>
 <figure class="screen" id="about-app">
-  <figcaption><b>The Product</b>A short product page: the orb, what the app does, and where to read more or report a problem.</figcaption>
+  <figcaption><b>The Product</b>The same shape as The Person: the orb, name, promise and version with its update link, two paragraphs and a signature, and one row of links.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-220">Planned · mg-220</span> <span class="planned" data-ticket="mg-271">Planned · mg-271</span> </p>
 <div class="window">
   <div class="titlebar">
@@ -171,14 +175,24 @@
 </ul>
 <div class="content about-page">
 <div class="about-view page-column">
-  <div class="about-banner">
+  <div class="about-identity">
     <div class="orb" data-mood="waiting" aria-hidden="true"></div>
     <h2 class="hero-title">MediaGrabber</h2>
     <p>Paste a link. Keep the video, or just the sound.</p>
-    <p class="about-version"><span>Version 1.0.0</span><button type="button" class="text-link">What’s new</button></p>
+    <p class="about-version">Version 1.0.0 · <button type="button" class="text-link">Check for updates</button></p>
   </div>
-  <p class="about-source"><span>Free and open source, under the MIT license.</span><button type="button" class="text-link">Licenses</button></p>
-  <p class="about-footer"><button type="button" class="text-link">Project page</button><button type="button" class="text-link">Report a problem</button></p>
+  <div class="about-body">
+    <h3>About MediaGrabber</h3>
+    <p>A talk for the flight. A song for the run. A playlist for the weekend. Keeping them shouldn&#39;t need a browser extension or a website full of ads. MediaGrabber is a Mac app that turns a link into a file, video or just the sound. Free and open source, under the MIT license.</p>
+    <p>MediaGrabber keeps your data on your Mac. There is no account, no analytics and no telemetry, and the app&#39;s logs stay on your computer unless you share them. Your download list and history are stored in the app&#39;s own folders, where you can find them.</p>
+    <p class="about-signature">Developed with care by <button type="button" class="text-link">Shardul Lingwal</button></p>
+  </div>
+  <div class="tinted-links">
+    <button type="button" class="btn btn-standard size-standard"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg><span class="btn-label">What’s new</span></button>
+    <button type="button" class="btn btn-standard size-standard"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg><span class="btn-label">Licenses</span></button>
+    <button type="button" class="btn btn-standard size-standard"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-github"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-github"/></svg><span class="btn-label">Project page</span></button>
+    <button type="button" class="btn btn-standard size-standard"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-mail"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-mail"/></svg><span class="btn-label">Report a problem</span></button>
+  </div>
 </div>
 
 </div>
@@ -239,7 +253,7 @@
       <p>A good weekend? A scooter ride, perhaps some mountains, and a book. Add chess, sudoku or badminton, and I’m set. Travel and poetry are always welcome. I also build web and Mac projects, MediaGrabber included. If something here sounds like you, come say hello.</p>
     </div>
   </div>
-  <div class="developer-links">
+  <div class="tinted-links">
     <button type="button" class="btn btn-standard size-standard"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-github"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-github"/></svg><span class="btn-label">GitHub</span></button>
     <button type="button" class="btn btn-standard size-standard"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-linkedin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-linkedin"/></svg><span class="btn-label">LinkedIn</span></button>
     <button type="button" class="btn btn-standard size-standard"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-portfolio"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-portfolio"/></svg><span class="btn-label">Portfolio</span></button>

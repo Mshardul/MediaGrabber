@@ -1,0 +1,88 @@
+{# Help: the Help rail, one page per rail item, drawn in the shared window. #}
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/controls.html.j2" import icon, button, check, segment %}
+{% from "parts/health.html.j2" import mark %}
+
+{% macro help_window(section) -%}
+{% set page = caller() %}
+{% call window(active="Help") %}
+<div class="window-body">
+{{ rail(section, data.HELP_RAIL) }}
+<div class="content help-page">
+<div class="help-view page-column">
+{{ page }}
+</div>
+</div>
+</div>
+{% endcall %}
+{%- endmacro %}
+
+{% macro steps(current) -%}
+<h2>How it works</h2>
+<div class="help-steps" role="tablist">
+  {% for key, name in data.HELP_STEPS %}
+  <span role="tab" aria-selected="{{ 'true' if key == current else 'false' }}"><b>{{ loop.index }}.</b> {{ name }}</span>
+  {% endfor %}
+</div>
+<div class="help-stage">
+  {% if current == "paste" %}
+  <div class="help-mock"><span class="field-input">https://example.com/watch?v=sourdough</span></div>
+  <p>Add a link in any of these ways. MediaGrabber checks it and shows its title.</p>
+  <ul class="help-ways">
+    {% for name, detail in data.HELP_WAYS %}<li><b>{{ name }}</b><span>{{ detail }}</span></li>{% endfor %}
+  </ul>
+  {% elif current == "choose" %}
+  <div class="help-mock"><span>Video, 1080p, saved to Downloads</span>{{ button("Grab", "main", size="compact") }}</div>
+  <p>Pick video or audio, the quality and where it goes. Your last choices are already filled in.</p>
+  {% else %}
+  <div class="help-mock"><span>Sourdough, start to finish</span><span class="bar progress-100"><i></i></span><span>Saved</span></div>
+  <p>Watch the progress, then show the file in Finder.</p>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro abilities() -%}
+<h2>What it can do</h2>
+<div class="help-can">
+  <article class="help-tall"><div><h3>Pick the quality</h3><p>Choose from what the video offers.</p></div>
+    <ul class="help-options"><li>2160p</li><li>1440p</li><li class="on">1080p</li><li>720p</li><li>480p</li></ul></article>
+  <article><div><h3>Video or only audio</h3><p>Save audio as M4A or MP3.</p></div>{{ segment(("Video", "Audio"), "Video") }}</article>
+  <article><div><h3>Choose the language</h3><p>For videos with more than one audio track.</p></div>
+    <ul class="help-options"><li class="on">Original</li><li>English</li></ul></article>
+  <article><div><h3>Playlists</h3><p>Take all of it, or only the videos you tick.</p></div>
+    <ul class="help-checks">
+      <li>{{ check("true", "Part 1") }}<span>Part 1: The starter</span></li>
+      <li>{{ check("false", "Part 2") }}<span>Part 2: Questions</span></li>
+      <li>{{ check("true", "Part 3") }}<span>Part 3: The bake</span></li>
+    </ul></article>
+  <article><div><h3>Several at once</h3><p>Pause, resume or cancel any download.</p></div>
+    <div class="help-mock"><span class="bar progress-60"><i></i></span>{{ button("Pause", size="compact") }}</div></article>
+</div>
+{%- endmacro %}
+
+{% macro questions() -%}
+<h2>Common questions</h2>
+<div class="help-faq">
+  {% for question, answer in data.HELP_QUESTIONS %}
+  <details{% if loop.first %} open{% endif %}><summary>{{ question }}</summary><p>{{ answer }}</p></details>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro troubleshooting() -%}
+<h2>Something not working?</h2>
+<p class="help-lead">Try these in order.</p>
+<ol class="help-fixes">
+  <li>
+    <div><h3>Look at the top of the window</h3><p>A check that needs attention is outlined. Click it to see what is wrong and what you can do.</p></div>
+    <div class="help-sample" aria-label="Example: Tools needs attention">
+      {% for key, name in data.CATEGORIES %}
+      {% set level = "warning" if key == "tools" else "healthy" %}
+      <span class="chip lv-{{ level }}">{{ icon(key) }}<span>{{ name }}</span>{{ mark(level) }}</span>
+      {% endfor %}
+    </div>
+  </li>
+  <li><div><h3>Run a health check</h3><p>Diagnostics tests the app and lets you copy the details.</p></div>{{ button("Open Diagnostics") }}</li>
+  <li><div><h3>Report the problem</h3><p>Diagnostics opens first, so you can copy the details into your report.</p></div>{{ button("Report a problem") }}</li>
+</ol>
+{%- endmacro %}

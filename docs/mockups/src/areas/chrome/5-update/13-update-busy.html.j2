@@ -1,0 +1,10 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/update.html.j2" import update_card %}
+{% set screen_id = "update-busy" %}
+{% set title = "Update window, downloads running" %}
+{% set caption = "Unfinished downloads stay in the list when the app relaunches." %}
+{% set tickets = ["mg-253"] %}
+{% call window() %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
+{{ update_card("busy") }}
+{% endcall %}

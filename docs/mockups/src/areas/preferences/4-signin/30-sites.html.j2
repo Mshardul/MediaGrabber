@@ -1,0 +1,8 @@
+{% from "parts/preferences.html.j2" import prefs_window, signin_pane %}
+{% set screen_id = "prefs-signin-sites" %}
+{% set title = "Sign-in, only these sites" %}
+{% set caption = "The listed sites appear under the choice, each with Remove." %}
+{% set tickets = ["mg-212"] %}
+{% call prefs_window("Sign-in & cookies", "Sign-in & cookies", "Sign in to reach private or age-restricted videos on sites that need it.") %}
+{{ signin_pane(state="sites") }}
+{% endcall %}

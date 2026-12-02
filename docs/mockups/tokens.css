@@ -47,11 +47,11 @@
 /* Aurora palettes */
 :root[data-theme="aurora"]{
   --panel:rgba(255,255,255,.05); --panel-hi:rgba(255,255,255,.08); --hair:rgba(255,255,255,.06);
-  --on-accent:#07080B; --brand:transparent;
+  --on-accent:#07080B; --brand:transparent; --accent-ink:var(--accent); --danger-ink:var(--danger); --danger-fill:var(--danger); --on-danger:var(--on-accent);
 }
 :root[data-theme="aurora"][data-palette="mint"]{
   --ground:#0C1013; --panel-solid:#0E1117; --stroke:rgba(255,255,255,.12);
-  --text:#EDF0F5; --dim:#9AA3B2; --faint:#6B7480; --headline:#F4F6FA;
+  --text:#EDF0F5; --dim:#9AA3B2; --faint:#858D97; --headline:#F4F6FA;
   --accent:#5EF2C8; --accent-2:#8B7BFF; --warn:#FFC24B; --danger:#FF7A6B;
   --go:#5EF2C8; --go-fill:linear-gradient(135deg,#5EF2C8,#8B7BFF);
   --bar-fill:linear-gradient(90deg,#5EF2C8,#8B7BFF);
@@ -59,7 +59,7 @@
 }
 :root[data-theme="aurora"][data-palette="lime"]{
   --ground:#0A0F0C; --panel-solid:#0C1210; --stroke:rgba(190,255,210,.13);
-  --text:#E9F2EC; --dim:#93A99C; --faint:#5F7268; --headline:#F2F8F3;
+  --text:#E9F2EC; --dim:#93A99C; --faint:#809188; --headline:#F2F8F3;
   --accent:#B6F04A; --accent-2:#4ED6A0; --warn:#F2C14E; --danger:#FF6F6F;
   --go:#B6F04A; --go-fill:linear-gradient(135deg,#B6F04A,#4ED6A0);
   --bar-fill:linear-gradient(90deg,#B6F04A,#4ED6A0);
@@ -67,7 +67,7 @@
 }
 :root[data-theme="aurora"][data-palette="magenta"]{
   --ground:#100C14; --panel-solid:#120E16; --stroke:rgba(230,190,255,.14);
-  --text:#F1EAF5; --dim:#A996B5; --faint:#7A6B85; --headline:#F7F2FA;
+  --text:#F1EAF5; --dim:#A996B5; --faint:#94879E; --headline:#F7F2FA;
   --accent:#F25C9E; --accent-2:#9B6BFF; --warn:#FFC24B; --danger:#FF6B6B;
   --go:#F25C9E; --go-fill:linear-gradient(135deg,#F25C9E,#9B6BFF);
   --bar-fill:linear-gradient(90deg,#F25C9E,#9B6BFF);
@@ -76,25 +76,25 @@
 
 /* Tape Deck palettes */
 :root[data-theme="tapedeck"]{
-  --panel-hi:rgba(0,0,0,.04); --glow-a:transparent; --glow-b:transparent;
+  --panel-hi:rgba(0,0,0,.04); --glow-a:transparent; --glow-b:transparent; --danger-fill:var(--danger-ink); --on-danger:#FFFFFF;
 }
 :root[data-theme="tapedeck"][data-palette="teal"]{
   --ground:#F3E9D8; --panel-solid:#FBF4E6; --panel:#F3E9D8; --stroke:#2B2118; --hair:rgba(43,33,24,.18);
-  --text:#2B2118; --dim:#8A7A60; --faint:#8A7A60; --headline:#2B2118; --on-accent:#2B2118;
-  --brand:#0E5C57; --accent:#D2601A; --accent-2:#0E5C57; --warn:#9C5A00; --danger:#B4472A;
-  --go:#DE7126; --go-fill:#DE7126; --ring-a:#E4A11B; --bar-fill:#D2601A;
+  --text:#2B2118; --dim:#6E604B; --faint:#6E604B; --headline:#2B2118; --on-accent:#2B2118;
+  --brand:#0E5C57; --accent:#D2601A; --accent-2:#0E5C57; --warn:#915402; --danger:#B4472A;
+  --go:#DE7126; --go-fill:#DE7126; --ring-a:#E4A11B; --accent-ink:#9D4C19; --danger-ink:#A64328; --bar-fill:#9D4C19;
 }
 :root[data-theme="tapedeck"][data-palette="plum"]{
   --ground:#EFE9E9; --panel-solid:#FBF5F5; --panel:#EFE9E9; --stroke:#281E26; --hair:rgba(40,30,38,.18);
-  --text:#281E26; --dim:#8B8088; --faint:#8B8088; --headline:#281E26; --on-accent:#281E26;
-  --brand:#5A2E52; --accent:#E98C89; --accent-2:#5A2E52; --warn:#9A6410; --danger:#C25B57;
-  --go:#E98C89; --go-fill:#E98C89; --ring-a:#E8B24A; --bar-fill:#E98C89;
+  --text:#281E26; --dim:#6A6068; --faint:#6A6068; --headline:#281E26; --on-accent:#281E26;
+  --brand:#5A2E52; --accent:#E98C89; --accent-2:#5A2E52; --warn:#885914; --danger:#C25B57;
+  --go:#E98C89; --go-fill:#E98C89; --ring-a:#E8B24A; --accent-ink:#875457; --danger-ink:#9A4B4A; --bar-fill:#875457;
 }
 :root[data-theme="tapedeck"][data-palette="navy"]{
   --ground:#E7E9E7; --panel-solid:#F5F6F3; --panel:#E7E9E7; --stroke:#1B222A; --hair:rgba(27,34,42,.18);
-  --text:#1B222A; --dim:#7C838A; --faint:#7C838A; --headline:#1B222A; --on-accent:#1B222A;
-  --brand:#1F3350; --accent:#2FA69A; --accent-2:#1F3350; --warn:#8E6318; --danger:#D9694C;
-  --go:#2FA69A; --go-fill:#2FA69A; --ring-a:#F2B12E; --bar-fill:#2FA69A;
+  --text:#1B222A; --dim:#5B6269; --faint:#5B6269; --headline:#1B222A; --on-accent:#1B222A;
+  --brand:#1F3350; --accent:#2FA69A; --accent-2:#1F3350; --warn:#7F5B1A; --danger:#D9694C;
+  --go:#2FA69A; --go-fill:#2FA69A; --ring-a:#F2B12E; --accent-ink:#266C69; --danger-ink:#934F3F; --bar-fill:#266C69;
 }
 
 /* Review pages around the app windows */
@@ -147,4 +147,11 @@
 :root{--orb-size-grab:300px; --orb-size-grab-narrow:220px; --orb-size-grab-wide:360px; --thumb-w:64px; --thumb-h:36px; --type-w:64px}
 
 /* About and Developer */
-:root{--orb-size-about:270px; --portrait-size:128px; --portrait-ring-size:260px}
+:root{--orb-size-about:180px; --prefs-control-w:260px; --portrait-size:128px; --portrait-ring-size:260px}
+
+/* Palette swatches: each palette's accent pair, drawn whichever palette is active */
+:root{
+  --sw-mint-a:#5EF2C8; --sw-mint-b:#8B7BFF; --sw-lime-a:#B6F04A; --sw-lime-b:#4ED6A0;
+  --sw-magenta-a:#F25C9E; --sw-magenta-b:#9B6BFF; --sw-teal-a:#D2601A; --sw-teal-b:#0E5C57;
+  --sw-plum-a:#E98C89; --sw-plum-b:#5A2E52; --sw-navy-a:#2FA69A; --sw-navy-b:#1F3350;
+}

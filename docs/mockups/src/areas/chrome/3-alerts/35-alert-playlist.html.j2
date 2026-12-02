@@ -1,0 +1,12 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/health.html.j2" import alert_stack %}
+{% set screen_id = "alert-playlist" %}
+{% set title = "Alert, playlist saved" %}
+{% set caption = "One summary for the whole playlist, not one per video." %}
+{% set tickets = ["mg-072", "mg-217"] %}
+{% call window(health="healthy") %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
+{{ alert_stack([
+  ("healthy", "Sourdough basics: 11 videos saved", "Reveal"),
+]) }}
+{% endcall %}

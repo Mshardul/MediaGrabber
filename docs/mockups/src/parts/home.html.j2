@@ -1,5 +1,6 @@
 {# Home: the link card, the one-row choices card and the pieces around them. #}
-{% from "parts/controls.html.j2" import icon, button, icon_button, picker, segment, popover %}
+{% from "parts/controls.html.j2" import icon, button, icon_button, picker, popover %}
+{% from "parts/health.html.j2" import mark %}
 
 {% macro link_card(link="", result=none, checking=none, error=none, actions=()) -%}
 <div class="link-card">
@@ -14,7 +15,8 @@
     <div>
       <p class="result-title">{{ icon("check") }}<span>{{ result.title }}</span></p>
       {% if result.file %}
-      <p class="result-detail"><span class="file">Saves as {{ result.file }}</span>{% if result.exists %}<span class="file-exists">Already in this folder</span>{% endif %}<span>{{ result.length }}</span><span>≈ {{ result.size }}</span></p>
+      <p class="result-detail"><span class="file">Saves as {{ result.file }}</span><span>{{ result.length }}</span><span>≈ {{ result.size }}</span></p>
+      {% if result.exists %}<p class="link-warning">{{ mark("warning") }}<span>Already in this folder</span></p>{% endif %}
       {% endif %}
     </div>
   </div>
@@ -32,8 +34,8 @@
     {% if open == "type" %}{{ popover("Type", data.TYPE_ROWS, choice.kind) }}{% endif %}
   </div>
   <div class="slot{% if open == "quality" %} flip{% endif %}">
-    {% if audio %}{{ segment(("M4A", "MP3"), choice.format) }}{% else %}{{ picker(choice.format, "quality", "fill") }}{% endif %}
-    {% if open == "quality" %}{{ popover("Resolution", data.QUALITY_ROWS, choice.format) }}{% endif %}
+    {{ picker(choice.format, "quality", "fill") }}
+    {% if open == "quality" %}{{ popover("Format" if audio else "Resolution", data.AUDIO_FORMAT_ROWS if audio else data.QUALITY_ROWS, choice.format) }}{% endif %}
   </div>
   <div class="slot">{{ picker(choice.language, "language", "fill") }}</div>
   <div class="slot">

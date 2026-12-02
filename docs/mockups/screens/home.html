@@ -57,6 +57,8 @@
 <symbol id="aurora-linkedin" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13c0-4 5-4 5 0v4"/></symbol>
 <symbol id="aurora-portfolio" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></symbol>
 <symbol id="aurora-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
+<symbol id="aurora-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="aurora-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
 <symbol id="tapedeck-connection" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"/></symbol>
 <symbol id="tapedeck-signin" viewBox="0 0 24 24"><path d="M14 10a4 4 0 1 0-3.5 4L12 14h2v2h2v2h3v-3l-5-5M7.5 9h.01"/></symbol>
 <symbol id="tapedeck-tools" viewBox="0 0 24 24"><path d="M14.5 6a4.5 4.5 0 0 0-5.8 5.8L3 17.5 6.5 21l5.7-5.7A4.5 4.5 0 0 0 18 9.5l-3 3-3.5-3.5 3-3"/></symbol>
@@ -99,6 +101,8 @@
 <symbol id="tapedeck-linkedin" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13c0-4 5-4 5 0v4"/></symbol>
 <symbol id="tapedeck-portfolio" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></symbol>
 <symbol id="tapedeck-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
+<symbol id="tapedeck-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="tapedeck-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
 </svg>
 <header class="doc-bar">
   <nav class="doc-menu" aria-label="Pages">
@@ -109,11 +113,12 @@
     <a href="../screens/chrome.html">Chrome</a>
     <a href="../screens/orb.html">Orb</a>
     <a href="../screens/icons.html">Icons</a>
-    <span title="Not built yet">Dialogs</span>
-    <span title="Not built yet">Onboarding</span>
-    <span title="Not built yet">Preferences</span>
+    <a href="../screens/dialog.html">Dialogs</a>
+    <a href="../screens/onboarding.html">Onboarding</a>
+    <a href="../screens/preferences.html">Preferences</a>
+    <a href="../screens/help.html">Help</a>
     <a href="../screens/about.html">About</a>
-    <span title="Not built yet">Column interactions</span>
+    <a href="../screens/column-interactions.html">Column interactions</a>
   </nav>
   <nav class="doc-submenu" aria-label="Topics">
     <a href="../screens/home.html" aria-current="page">Grab view</a>
@@ -135,7 +140,6 @@
     </div>
     <div class="doc-group">
       <b>Size</b>
-      <button type="button" data-set-size="drawn">As drawn</button>
       <button type="button" data-set-size="compact">Compact 820</button>
       <button type="button" data-set-size="regular">Regular 960</button>
       <button type="button" data-set-size="wide">Wide 1440</button>
@@ -260,7 +264,8 @@
     <button type="button" class="picker picker-icon" title="Video"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="btn-label sr-only">Video</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
   </div>
   <div class="slot">
-<button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>  </div>
+    <button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
+  </div>
   <div class="slot"><button type="button" class="picker picker-fill" title="English"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span><span class="btn-label">English</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
   <div class="slot">
     <button type="button" class="picker picker-fill" title="Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
@@ -478,102 +483,6 @@
   <div class="link-row">
     <span class="field-input">https://zoom.us/rec/share/Wq3v8kT1</span>
 <span class="checking"><span class="spinner"></span>Checking link… Zoom links can take up to a minute.</span>  </div>
-</div>
-</div>
-</div>  </div>
-</div>
-
-</div>
-</figure>
-<figure class="screen" id="home-compact">
-  <figcaption><b>Grab view, Compact</b>At 820 the rail shows icons only and the orb is smaller; labels show on hover.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-292">Planned · mg-292</span> </p>
-<div class="window narrow">
-  <div class="titlebar">
-  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
-</span><span>MediaGrabber</span></span>
-  <nav class="nav">
-    <span class="on" aria-current="page">Home</span>
-    <span>Preferences</span>
-    <span>Help</span>
-    <span>About</span>
-  </nav>
-</div>
-  <div class="chips">
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg><span>Sign-in</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-</div>
-<div class="window-body">
-  <ul class="rail has-icons">
-  <li class="on" aria-current="true" title="Grab"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="rail-label">Grab</span></li>
-  <li class="rail-divider" role="separator"></li>
-  <li title="All"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">All</span></li>
-  <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-probing"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-probing"/></svg></span><span class="rail-label">Downloading</span></li>
-  <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-completed"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-completed"/></svg></span><span class="rail-label">Done</span></li>
-  <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-paused"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-paused"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
-</ul>
-  <div class="content">
-<div class="grab-view page-column">
-<div class="orb" data-mood="waiting" aria-hidden="true"></div>  <h2 class="hero-title">One link in. One file out.</h2>
-  <div class="grab-cards"><div class="link-card">
-  <div class="link-row">
-    <span class="field-input placeholder">Paste a link</span>
-  </div>
-</div>
-</div>
-</div>  </div>
-</div>
-
-</div>
-</figure>
-<figure class="screen" id="home-wide">
-  <figcaption><b>Grab view, Wide</b>At 1440 the column keeps its width, centred, and the orb is larger.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-292">Planned · mg-292</span> </p>
-<div class="window wide">
-  <div class="titlebar">
-  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
-</span><span>MediaGrabber</span></span>
-  <nav class="nav">
-    <span class="on" aria-current="page">Home</span>
-    <span>Preferences</span>
-    <span>Help</span>
-    <span>About</span>
-  </nav>
-</div>
-  <div class="chips">
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg><span>Sign-in</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-</div>
-<div class="window-body">
-  <ul class="rail has-icons">
-  <li class="on" aria-current="true" title="Grab"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="rail-label">Grab</span></li>
-  <li class="rail-divider" role="separator"></li>
-  <li title="All"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">All</span></li>
-  <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-probing"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-probing"/></svg></span><span class="rail-label">Downloading</span></li>
-  <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-completed"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-completed"/></svg></span><span class="rail-label">Done</span></li>
-  <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-paused"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-paused"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
-</ul>
-  <div class="content">
-<div class="grab-view page-column">
-<div class="orb" data-mood="waiting" aria-hidden="true"></div>  <h2 class="hero-title">One link in. One file out.</h2>
-  <div class="grab-cards"><div class="link-card">
-  <div class="link-row">
-    <span class="field-input placeholder">Paste a link</span>
-  </div>
 </div>
 </div>
 </div>  </div>

@@ -1,0 +1,8 @@
+{% from "parts/preferences.html.j2" import prefs_window, privacy_pane %}
+{% set screen_id = "prefs-privacy" %}
+{% set title = "Privacy" %}
+{% set caption = "A few plain lines first, then the full statement as formatted text." %}
+{% set tickets = ["mg-219"] %}
+{% call prefs_window("Privacy", "Privacy", "What MediaGrabber collects and why.") %}
+{{ privacy_pane() }}
+{% endcall %}

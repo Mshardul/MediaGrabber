@@ -12,6 +12,7 @@ AREAS = (
     ("dialog", "Dialogs"),
     ("onboarding", "Onboarding"),
     ("preferences", "Preferences"),
+    ("help", "Help"),
     ("about", "About"),
     ("column-interactions", "Column interactions"),
 )
@@ -22,6 +23,36 @@ SUBPAGES = {
         ("1-grab", "Grab view"),
         ("2-checked", "After a check"),
         ("3-problems", "Problems"),
+    ),
+    "chrome": (
+        ("1-window", "Window"),
+        ("2-issues", "Issue dialogs"),
+        ("3-alerts", "Alerts"),
+        ("4-controls", "Buttons and popups"),
+        ("5-update", "App update"),
+        ("6-states", "Interaction states"),
+    ),
+    "preferences": (
+        ("1-downloads", "Downloads"),
+        ("2-appearance", "Appearance"),
+        ("3-network", "Network"),
+        ("4-signin", "Sign-in and cookies"),
+        ("5-updates", "Updates"),
+        ("6-privacy", "Privacy"),
+        ("7-licenses", "Licenses"),
+        ("8-advanced", "Advanced"),
+        ("9-diagnostics", "Diagnostics"),
+    ),
+    "help": (
+        ("1-how", "How it works"),
+        ("2-can", "What it can do"),
+        ("3-questions", "Common questions"),
+        ("4-trouble", "Troubleshooting"),
+    ),
+    "dialog": (
+        ("1-questions", "Questions"),
+        ("2-removals", "Removals and stops"),
+        ("3-notices", "Notices"),
     ),
     "table": (
         ("1-rows", "Rows"),
@@ -427,9 +458,7 @@ PAGES = ("Home", "Preferences", "Help", "About")
 # A row without a name is the divider between adding links and filtering downloads.
 _FILTERS = ("All", "Downloading", "Done")
 HOME_RAIL = (("Grab", 0), (None, 0), *((name, 0) for name in _FILTERS), ("Inactive", 2))
-# "drawn" keeps each screen at the size it was drawn for.
 SIZES = (
-    ("drawn", "As drawn"),
     ("compact", "Compact 820"),
     ("regular", "Regular 960"),
     ("wide", "Wide 1440"),
@@ -618,6 +647,310 @@ def worst_level(sample, category):
     return issues[0].level if issues else "healthy"
 
 
+@dataclass(frozen=True)
+class DialogSpec:
+    kind: str
+    title: str
+    message: str
+    buttons: tuple
+    dont_ask: bool = False
+
+
+_CANCEL = ("Cancel", "standard")
+_REMOVE_MESSAGE = "Saved files stay. Partial files and logs are deleted."
+_UNINSTALL = "App data is deleted; downloads stay."
+_KEEP_CANCEL = (("Keep downloading", "standard"), ("Cancel downloads", "danger"))
+
+# Wording and buttons follow the dialog table in the design system; the filled button is last.
+DIALOGS = {
+    "links": (
+        DialogSpec(
+            "info",
+            "Download again?",
+            "You've already downloaded this.",
+            (_CANCEL, ("Download again", "main")),
+        ),
+        DialogSpec(
+            "info",
+            "Already in your list",
+            "This link hasn't finished downloading.",
+            (("Download again", "standard"), ("Cancel", "main")),
+        ),
+        DialogSpec(
+            "info",
+            "Try this one again?",
+            "It's in your list but didn't finish.",
+            (_CANCEL, ("Restart", "main")),
+        ),
+    ),
+    "incoming": (
+        DialogSpec(
+            "info",
+            "Grab this link?",
+            "youtube.com/watch?v=…9Wq4",
+            (("Not now", "standard"), ("Grab", "main")),
+        ),
+        DialogSpec(
+            "info",
+            "Use sign-in for this site?",
+            "MediaGrabber will use your browser sign-in for Vimeo.",
+            (("Not now", "standard"), ("Use sign-in", "main")),
+        ),
+    ),
+    "actions": (
+        DialogSpec(
+            "info",
+            "Start this now?",
+            "The oldest active download goes back to the queue.",
+            (_CANCEL, ("Start now", "main")),
+        ),
+        DialogSpec(
+            "info",
+            "Clear sorting?",
+            "Moving rows turns off sorting.",
+            (_CANCEL, ("Move rows", "main")),
+        ),
+        DialogSpec(
+            "info",
+            "Move MediaGrabber to Applications?",
+            "It can't update itself from where it is now.",
+            (("Not now", "standard"), ("Move", "main")),
+        ),
+    ),
+    "remove": (
+        DialogSpec(
+            "error", "Remove this download?", _REMOVE_MESSAGE, (_CANCEL, ("Remove", "danger")), True
+        ),
+        DialogSpec(
+            "error", "Remove 3 downloads?", _REMOVE_MESSAGE, (_CANCEL, ("Remove", "danger"))
+        ),
+    ),
+    "cancel": (
+        DialogSpec(
+            "error",
+            "Cancel this playlist?",
+            "Unfinished videos stop. Saved files stay.",
+            _KEEP_CANCEL,
+            True,
+        ),
+        DialogSpec(
+            "error",
+            "Cancel selected downloads?",
+            "Unfinished downloads stop. Saved files stay.",
+            _KEEP_CANCEL,
+            True,
+        ),
+    ),
+    "app": (
+        DialogSpec(
+            "error",
+            "Reset settings?",
+            "Preferences reset. Downloads and columns stay.",
+            (_CANCEL, ("Reset", "danger")),
+        ),
+        DialogSpec(
+            "error",
+            "Quit MediaGrabber?",
+            "Unfinished downloads stay in your list for next time.",
+            (_CANCEL, ("Quit anyway", "danger")),
+        ),
+        DialogSpec(
+            "error",
+            "Remove MediaGrabber?",
+            _UNINSTALL + " 3 unfinished stop.",
+            (_CANCEL, ("Remove", "danger")),
+        ),
+        DialogSpec("error", "Remove MediaGrabber?", _UNINSTALL, (_CANCEL, ("Remove", "danger"))),
+    ),
+    "notices": (
+        DialogSpec(
+            "warning", "File moved", "The file is no longer at that location.", (("OK", "main"),)
+        ),
+        DialogSpec(
+            "warning",
+            "Log unavailable",
+            "This download's log is no longer available.",
+            (("OK", "main"),),
+        ),
+        DialogSpec(
+            "warning",
+            "Couldn't open that link",
+            "The link was missing or not a web address.",
+            (("OK", "main"),),
+        ),
+        DialogSpec(
+            "warning",
+            "Already in Applications",
+            "Quit this copy and open the one in Applications.",
+            (("OK", "main"),),
+        ),
+        DialogSpec(
+            "warning",
+            "Couldn't move MediaGrabber",
+            "Drag it into your Applications folder.",
+            (("OK", "main"),),
+        ),
+        DialogSpec(
+            "warning",
+            "Couldn't remove MediaGrabber",
+            "Its data couldn't be deleted, so it's still installed.",
+            (("OK", "main"),),
+        ),
+        DialogSpec(
+            "warning",
+            "One step left",
+            "App data is gone. Move the app to the Trash.",
+            (("OK", "main"),),
+        ),
+    ),
+}
+
+
+@dataclass(frozen=True)
+class OnboardingState:
+    mood: str
+    headline: str
+    status: str
+    buttons: tuple
+    earlier: bool = False
+
+
+# Wording follows the onboarding tables in the design system; the first button is the main one.
+ONBOARDING = {
+    "testing": OnboardingState(
+        "searching", "Welcome to MediaGrabber", "Checking that the app works…", ("Continue",)
+    ),
+    "passed": OnboardingState("waiting", "You're all set", "MediaGrabber is ready.", ("Continue",)),
+    "failed": OnboardingState(
+        "clouded",
+        "The check didn't pass",
+        "MediaGrabber couldn't reach the test video. Check your connection and try again.",
+        ("Try again", "Continue anyway"),
+    ),
+    "damaged": OnboardingState(
+        "clouded",
+        "This copy is damaged",
+        "Download a fresh copy from the download page.",
+        ("Download again", "Check again"),
+        earlier=True,
+    ),
+    "repair": OnboardingState(
+        "clouded",
+        "MediaGrabber needs repair",
+        "Download a fresh copy. Your list is safe.",
+        ("Download again", "Check again", "Open Home"),
+        earlier=True,
+    ),
+}
+EARLIER_VERSION = "0.9.2"
+
+# Name, shown, fixed. The current order; Actions is pinned last and left out.
+COLUMN_MENU = (
+    ("Title", True, True),
+    ("Progress", True, False),
+    ("Speed", True, False),
+    ("ETA", True, False),
+    ("Quality", True, False),
+    ("Size", True, False),
+    ("Status", False, False),
+    ("Type", False, False),
+    ("Site", False, False),
+    ("Remark", False, False),
+    ("Added at", False, False),
+    ("Finished at", False, False),
+    ("Duration", False, False),
+    ("Destination", False, False),
+    ("Attempt", False, False),
+    ("Client used", False, False),
+)
+
+HELP_RAIL = (
+    ("How it works", 0),
+    ("What it can do", 0),
+    ("Common questions", 0),
+    ("Troubleshooting", 0),
+)
+HELP_STEPS = (
+    ("paste", "Add a link"),
+    ("choose", "Choose what you want"),
+    ("grab", "Grab it"),
+)
+HELP_WAYS = (
+    ("Paste it", "Into the box on Home."),
+    ("Drag it in", "Drop a link anywhere on the window."),
+    ("Just copy it", "With clipboard detection on, the app picks it up."),
+    ("Share it", "Use the Share or Services menu in other apps."),
+)
+HELP_QUESTIONS = (
+    ("Which sites work?", "YouTube and many other video sites. A few sites won’t work."),
+    (
+        "Why would a video need a sign-in?",
+        "Private and age-restricted videos can need your account. "
+        "MediaGrabber uses your browser’s sign-in only if you choose a browser.",
+    ),
+    ("Where do my files go?", "To your Downloads folder, unless you choose another one."),
+    ("Is it okay to download anything?", "Only download what you have the right to."),
+)
+
+# Rail groups for Preferences: caption, then the panes under it.
+PREFS_RAIL = (
+    ("General", ("Downloads", "Appearance")),
+    ("Network & sign-in", ("Network", "Sign-in & cookies")),
+    ("System", ("Updates", "Privacy", "Licenses", "Advanced", "Diagnostics")),
+)
+PALETTES = (
+    (
+        "aurora",
+        (("mint", "Mint & Iris"), ("lime", "Lime & Forest"), ("magenta", "Magenta & Violet")),
+    ),
+    ("tapedeck", (("teal", "Teal & Rust"), ("plum", "Plum & Blush"), ("navy", "Navy & Aqua"))),
+)
+LICENSES = (
+    ("MediaGrabber", "MIT-licensed; each tool keeps its own license"),
+    ("yt-dlp", "Unlicense"),
+    ("FFmpeg", "LGPL 2.1 or later"),
+    ("LAME", "LGPL 2.1 or later"),
+    ("Node", "MIT"),
+    ("YouTube check helper", "GPL 3.0 only"),
+    ("Sparkle", "MIT"),
+)
+# Label, value, verdict (ok, warn or bad); example values for the mockup.
+DIAGNOSTIC_ROWS = (
+    ("Last check", "Passed, 2 minutes ago", "ok"),
+    ("Downloader", "2025.11.12, up to date", "ok"),
+    ("Media tools", "Working", "ok"),
+    ("YouTube check", "Running", "ok"),
+    ("Browser sign-in", "Safari, readable", "ok"),
+    ("Connection", "Online, no VPN", "ok"),
+    ("Slowdowns", "None", "ok"),
+)
+DIAGNOSTIC_TECHNICAL = (
+    ("Helper port", "127.0.0.1:8421"),
+    ("Client order", "web, ios, tv"),
+    ("Detected client", "web"),
+    ("Cookie source", "Safari"),
+)
+PRIVACY_SUMMARY = (
+    "Everything stays on your Mac.",
+    "No account, no analytics, no telemetry.",
+    "The app only connects to the sites you download from, and to GitHub for updates.",
+)
+PRIVACY_STATEMENT = (
+    (
+        "What the app connects to",
+        "The app only talks to the network for the things listed here. "
+        "Sites you download from: the downloader fetches the video or audio you asked for, "
+        "directly from the site. "
+        "Link lookups: when you paste a link, or the app picks one up from your clipboard, "
+        "the downloader asks that site for the title and available formats.",
+    ),
+    (
+        "What is stored on your Mac",
+        "Your preferences. The download list and history: links, titles and folders. "
+        "Logs in your Library folder, which you can open from Diagnostics.",
+    ),
+)
+
 BUTTON_SIZES = (("large", "44 main action"), ("standard", "34 standard"), ("compact", "28 compact"))
 
 QUALITY_ROWS = (
@@ -665,6 +998,7 @@ ORB_MESSAGES = {
 }
 
 TYPE_ROWS = (("Video", ""), ("Audio", ""))
+AUDIO_FORMAT_ROWS = (("M4A", ""), ("MP3", ""))
 FOLDER_ROWS = (("Downloads", "~/Downloads"), ("Talks", "~/Movies/Talks"), ("Choose…", ""))
 
 
@@ -696,13 +1030,6 @@ EXISTING_RESULT = Result(
     "How a tape deck works", "How a tape deck works.mp4", "18:42", "412 MB", exists=True
 )
 AUDIO_RESULT = Result("How a tape deck works", "How a tape deck works.m4a", "18:42", "17 MB")
-LONG_RESULT = Result(
-    "Deep sea documentary with several narrators and a very long title that cannot fit",
-    "Deep sea documentary with several narrators and a very long title that cannot fit.mp4",
-    "1:12:08",
-    "1.6 GB",
-)
-LONG_CHOICE = Choice("Video", "Best available", "Portuguese (Brazil)", "Conference recordings")
 PLAYLIST_LINK = "https://www.youtube.com/playlist?list=PL9h3kq2"
 
 
@@ -718,6 +1045,54 @@ LINK_HINT = "You can also drag a link in."
 ABOUT_RAIL = (("The Product", 0), ("The Person", 0))
 APP_VERSION = "1.0.0"
 APP_PROMISE = "Paste a link. Keep the video, or just the sound."
+APP_ABOUT = (
+    "A talk for the flight. A song for the run. A playlist for the weekend. "
+    "Keeping them shouldn't need a browser extension or a website full of ads. "
+    "MediaGrabber is a Mac app that turns a link into a file, video or just the sound. "
+    "Free and open source, under the MIT license.",
+    "MediaGrabber keeps your data on your Mac. There is no account, no analytics and no telemetry, "
+    "and the app's logs stay on your computer unless you share them. "
+    "Your download list and history are stored in the app's own folders, where you can find them.",
+)
+PRODUCT_LINKS = (
+    ("What’s new", "info"),
+    ("Licenses", "log"),
+    ("Project page", "github"),
+    ("Report a problem", "mail"),
+)
+UPDATE_VERSION = "1.4"
+
+
+@dataclass(frozen=True)
+class UpdateState:
+    title: str
+    message: str
+    icon: str
+
+
+# The icon is a table status, or "restart" for an update that is ready.
+UPDATE_STATES = {
+    "checking": UpdateState("Checking for updates", "Looking for a newer version.", "probing"),
+    "current": UpdateState(
+        "You're up to date", f"MediaGrabber {APP_VERSION} is the latest version.", "completed"
+    ),
+    "found": UpdateState(
+        f"MediaGrabber {UPDATE_VERSION} is ready",
+        f"You have {APP_VERSION}. The update is 38 MB.",
+        "restart",
+    ),
+    "busy": UpdateState(
+        f"MediaGrabber {UPDATE_VERSION} is ready",
+        "Unfinished downloads stay in your list for next time.",
+        "restart",
+    ),
+    "downloading": UpdateState(f"Downloading {UPDATE_VERSION}", "21 MB of 38 MB.", "running"),
+    "installing": UpdateState(
+        f"Installing {UPDATE_VERSION}", "MediaGrabber will relaunch in a moment.", "cooldown"
+    ),
+    "failed": UpdateState("Couldn't update", "Check your connection, then try again.", "failed"),
+}
+
 DEVELOPER_NAME = "Shardul Lingwal"
 # The only text that differs by theme: theme, headline, "About me" paragraphs
 DEVELOPER_VOICES = (

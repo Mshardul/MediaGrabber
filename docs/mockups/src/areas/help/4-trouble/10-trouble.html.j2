@@ -1,0 +1,8 @@
+{% from "parts/help.html.j2" import help_window, troubleshooting %}
+{% set screen_id = "help-trouble" %}
+{% set title = "Something not working?" %}
+{% set caption = "Three numbered steps, each its own card, with standard buttons." %}
+{% set tickets = ["mg-275"] %}
+{% call help_window("Troubleshooting") %}
+{{ troubleshooting() }}
+{% endcall %}

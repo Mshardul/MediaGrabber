@@ -1,0 +1,6 @@
+{% from "parts/onboarding.html.j2" import onboarding_screen %}
+{% set screen_id = "onboarding-failed" %}
+{% set title = "Test failed" %}
+{% set caption = "A plain reason. Try again returns to Testing; Continue anyway goes on." %}
+{% set tickets = ["mg-258"] %}
+{{ onboarding_screen("failed") }}

@@ -1,0 +1,12 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/health.html.j2" import alert_stack %}
+{% set screen_id = "alert-list-copy" %}
+{% set title = "Alert, unreadable list, copy kept" %}
+{% set caption = "Stays until closed. A copy was kept, and Show copy opens it." %}
+{% set tickets = ["mg-255"] %}
+{% call window(health="healthy") %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
+{{ alert_stack([
+  ("problem", "Couldn't read your download list.", "Show copy"),
+]) }}
+{% endcall %}

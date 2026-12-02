@@ -73,6 +73,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 
 ## Window sizes
 
+- Every page has a width switcher (Compact 820, Regular 960, Wide 1440; Regular by default), so a screen is not drawn once per layout; only pages whose layout really changes keep drawn variants. The UI is not scaled with the window (218).
 - Default window 960pt wide, minimum 820pt. Three layouts: Compact 820-959 (icon-only rail, smaller orb), Regular 960-1439, Wide 1440+ (centred columns, extra width to Title, larger orb). Text, controls, buttons and the logo keep their sizes in all three (design-system §3.7, mg-292; 229, 233).
 
 ## Home
@@ -89,7 +90,8 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - After a check: two cards. Field keeps link and title; second card holds choices and Grab (mg-228).
 - Each choice has an icon inside its control; no dots (mg-228).
 - Choices card is one row: Type a narrow icon dropdown; Format, Language and Save to equal shares; Grab 120pt. At narrow widths those three drop their icons and Grab is 104pt. File name, size and length sit in the top card under the title.
-- Type is a dropdown; audio format is a segmented control (mg-037).
+- Type is a dropdown, and so is the audio format: choosing Audio swaps the resolution list for M4A and MP3, with no segmented control (replaces mg-037).
+- Picker: the filter sits on the right, larger; Select all and Select none are compact buttons beside it. The queued notice has a close button. The card keeps the height of the unfiltered list, and only the list scrolls once the card reaches the window's limit.
 - Playlist link: item count and `Grab all N` (mg-207).
 - Planned details are drawn and marked as planned: size, length, file name, picture (mg-085, mg-086, mg-088, mg-092).
 - No YouTube check suggestion or setup link (mg-208, mg-257).
@@ -105,12 +107,12 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Group: spine, indent, three-state checkbox (mg-019); counts by state, zeros hidden (mg-146).
 - `Restart failed` wording (mg-031); Restart on every failed video (mg-067).
 - Picker footer: the count line takes the full width, with Cancel and Add right-aligned on the row below.
-- The playlist header's menu is a dropdown list, each action with an icon and its name; video rows keep the icon toolbar.
+- The playlist header's three-dot button opens the same icon toolbar as a video row, with hover labels, so the app looks the same everywhere (replaces the named dropdown list).
 - The header's checkbox sits in the table's checkbox column, then the arrow, name, counts and menu.
 
 ## Table
 
-- Three-dot menus: video rows list video-level actions, playlist headers list group-level actions; enabled or disabled by status (mg-213, mg-019).
+- Three-dot buttons: video rows show video-level actions, playlist headers group-level actions, both as an icon toolbar; enabled or disabled by status (mg-213, mg-019).
 - Quality: downloaded value only, dash until known; no arrow (mg-214).
 - Actions menu opens a small toolbar of icon buttons with hover labels (mg-213).
 - Status: a distinct icon per status; Status column hidden (mg-233).
@@ -149,7 +151,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - On empty tables, first launch and onboarding. All five moods kept.
 - The orb follows the chosen palette; the logo keeps its fixed colours.
 - Many different media symbols float inside; true 3D movement with the pointer over the whole surrounding area.
-- Prototype (the visual reference): `docs/mockups/explore/orb.html`. `empty-states.html` (option 4 chosen) and `tape-deck-empty.html` (rejected) are history.
+- Prototype (the visual reference): `docs/mockups/explore/orb.html`.
 
 ## Logo
 
@@ -176,6 +178,31 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Logo ring: equal share per download; unknown progress counts as zero until it finishes (mg-247, 129).
 - The ring counts only unfinished downloads, though it can then move backwards (mg-247, 140).
 - Tape Deck ring thickness is settled with the logo redesign (mg-238, 130).
+- Chrome is split into topic pages: Window, Issue dialogs, Alerts, Buttons and popups, App update (216-219).
+- Every page accepts a dragged link: the accent highlight shows while it is over the window, and the drop flashes the border once, then opens Grab where the orb catches it (216, mg-023, mg-279).
+- Alerts page draws every kind: saved, new issue, cleared, failed fix, unreadable list with and without a copy, playlist summary, long title and the open list (211).
+- The native notification and the app update window are stub pages marked design pending (214, mg-253).
+- Dialogs are built from the design-system wording table: 16 question and removal dialogs (counting the variants) and 7 notices, each as the shared card, with error and warning icons added to both theme sprites. The passcode and chip dialogs stay where they were drawn. Drawn in `docs/mockups/screens/dialog*.html`.
+- Onboarding is built: five screens (testing, passed, test failed, damaged copy first time, damaged copy returning) in a window with only the window buttons and the name. The failed-test reason is my draft: "MediaGrabber couldn't reach the test video. Check your connection and try again." The earlier version shown is an example. At 820 wide the orb is 300pt (my call).
+- Column interactions are built: the Columns menu (all 16 columns in order, Title not hideable, `Reset columns`), reordering in the menu, resizing a column, moving a heading, and moving a row (visual only). Drawn in `docs/mockups/screens/column-interactions.html`.
+- Preferences is built from design-system §4.6 and §4.7: nine panes (Downloads, Appearance, Network, Sign-in & cookies, Updates, Privacy, Licenses, Advanced, Diagnostics) on the grouped rail and the one row layout, with variants for the concurrency note, the custom filename (valid and not), a bad proxy, the three sign-in states, an out-of-date downloader and the open technical details. Drawn in `docs/mockups/screens/preferences*.html`. Example values (versions, ports, the privacy excerpt) are samples. The audio format stays a segment here, as the design system says; on Home it is a dropdown. The rails of Preferences, Help and About do not yet collapse to icons in Compact.
+- The setup panel is removed (mg-257); the passcode panel is drawn once, under Home's Problems.
+- A file already in the folder is a warning line of its own with a warning mark on the link card, not an alert; Grab then asks `Download again?` (220, mg-296).
+- Picker tools: the filter on the left, Select all and Select none on the right at the standard 34pt height, with the compact width (224, mg-294).
+- Justified text is dropped; text stays left-aligned.
+- The As drawn width option is removed, and so are the six screens drawn at one width: the width switcher shows every screen at every width (225).
+- The App and Developer images (orb, photo) stay as they are. The Product page takes the Mirror layout (the option 1 of the options page, since removed): the orb, name, promise and version, a short paragraph, and one row of four tinted link buttons, built in the main mockups. It replaces the earlier three-block About (mg-220), including its "locked" status; the content is still open.
+- The Product page: two short paragraphs under the heading `About MediaGrabber`, with no credit line for yt-dlp and FFmpeg (239, 241, 242). This supersedes the earlier rule that About shows only the app version.
+- The Product page text is the same in both themes (245).
+- The app update window is the shared dialog card over the dimmed main window, not a window of its own. States: checking, up to date, found, found while downloads run, downloading, installing, failed. The found state has three buttons, `Skip`, `Later` and `Update`, and a `What's new` link. Each state's icon is the table's status icon for that moment, drawn per theme: probing, completed, restart, running, cooldown, failed (mg-253).
+- The Product page version line carries a `Check for updates` text link beside the version, turning into a short status while it works (246). The result appears in the app update window, and the page shows only a short status (247). No privacy or update-check mention in the paragraphs (248). The text is final and built in the mockup (244).
+- The Product page has three paragraphs. The second is the privacy paragraph, locked in content: your data stays on your Mac; no account, no analytics, no telemetry; logs stay on the computer; the list and history are in the app's own folders. Its exact wording can still be tuned.
+- The first paragraph is the scenes-and-stance text (a talk for the flight, a song for the run, a playlist for the weekend; keeping them shouldn't need a browser extension or a website full of ads; a Mac app that turns a link into a file; free and open source under the MIT license). The third is a right-aligned line, `Developed with care by Shardul Lingwal`, in which the name links to The Person tab. Built as drawn.
+- Hover, pressed and focus: per-theme character is the direction, refined in `docs/mockups/explore/interaction-options.html` (229-232). Aurora glows on hover and dims inward when pressed; Tape Deck lifts on hover and loses its shadow when pressed. Pressed moves nothing in either theme.
+  - Hover applies to controls only: buttons, chips, fields, segments and menu rows. Table rows get a plain tint.
+  - Focus rings stay per theme (Aurora secondary accent with glow, Tape Deck ink), checked for contrast on all six palettes.
+  - Links and checkboxes get a quieter hover: underline and colour for links, no hover effect for checkboxes; both keep the focus ring.
+  - Built in `screens.css` and drawn on Chrome → Interaction states; written up in design-system §3.8. List rows (the rail) tint like table rows (my call).
 
 ## Dialogs
 
@@ -252,7 +279,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Help: one page per sidebar item, not one scrolling page (mg-275).
 - Help: ways to add a link merged into step 1 of How it works; four sidebar items (mg-275).
 - Help: troubleshooting restyled as three numbered cards with standard buttons (mg-275).
-- Help locked as drawn in `docs/mockups/explore/help.html`: layout, wording, top-bar order Home, Preferences, Help, About.
+- Help is locked: layout, wording, top-bar order Home, Preferences, Help, About. It is built in the main mockups (`docs/mockups/screens/help.html`) on the shared window, rail and cards, with the current chip names.
 - No other apps for now; list filed for later, hidden while empty (mg-273).
 
 ## Onboarding
@@ -312,12 +339,13 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 
 ## Still open
 
-- All screens reviewed. Closing the unconfirmed calls: design and wording done; Developer page, then ticket priority and points. The link colour and tab name comparison pages are removed (207). The Tape Deck second paragraph ends `If something here sounds like you, come say hello.` (209), in the mockups. No question open. Next question id: 210.
+- All screens reviewed. Closing the unconfirmed calls: design and wording done; Developer page, then ticket priority and points. The link colour and tab name comparison pages are removed (207). The Tape Deck second paragraph ends `If something here sounds like you, come say hello.` (209), in the mockups. No question open. Next question id: 249.
 - Priority and points on mg-290 are suggestions.
 - Dialog review used ids 50-64; the mockup build also used some of these for other questions (title bar background is its 54).
-- Update window states and layout: not designed (mg-253).
 - Logo design itself (mg-238).
-- Build plan tasks 8-12 still say design pending, though this file locks those screens.
+- The Product page: the paragraph's content is under discussion.
+- Minimum window height: not set.
+- Checks run on 3 Dec 2026 in Chrome for Testing: every page in six palettes and three widths for overflow, and every palette's text, border and control colours for contrast. Width: the only real fault was two alert texts too long for one line, now shortened (`Couldn't update the downloader: offline.`, `Couldn't read your download list.`). Rows below the window edge on the Table pages are cut off rather than scrolling. Contrast was then fixed: Tape Deck's dim and faint text are darker (#6E604B, #6A6068, #5B6269), Aurora's faint text is lighter, and every text colour now reaches 4.5:1 on every surface of its palette, raised panels included. New tokens `--accent-ink` and `--danger-ink` (Aurora: the accent and danger themselves; Tape Deck: darker) carry text, icons and thin lines; Tape Deck's warning amber is darker; the destructive button has its own fill and label tokens (`--danger-fill`, `--on-danger`) so its label reads in Tape Deck. Progress bars, status icons, selection outlines and drag lines use the ink colours. The focus rings passed already. One note: the Tape Deck Teal accent behind a dark icon is 4.1:1, fine for an icon, and no text sits on it.
 
 - Remove `.DS_Store` files git already tracks (user's git command).
 - Parent design spec still describes Homebrew steps (mg-199).

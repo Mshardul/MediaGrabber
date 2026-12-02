@@ -1,5 +1,20 @@
 {# The one card every dialog uses: type icon and title, message, optional field, buttons. #}
-{% from "parts/controls.html.j2" import icon %}
+{% from "parts/controls.html.j2" import icon, button, check %}
+
+{% macro question_card(spec) -%}
+<div class="dialog" role="dialog" aria-modal="true" aria-label="{{ spec.title }}">
+  <header class="dialog-title type-{{ spec.kind }}">{{ icon(spec.kind) }}<h3>{{ spec.title }}</h3></header>
+  <p class="dialog-message">{{ spec.message }}</p>
+  {% if spec.dont_ask %}<label class="dialog-ask">{{ check("false", "Don't ask again") }}<span>Don’t ask again</span></label>{% endif %}
+  <footer class="dialog-buttons">{% for label, style in spec.buttons %}{{ button(label, style) }}{% endfor %}</footer>
+</div>
+{%- endmacro %}
+
+{% macro gallery(name) -%}
+<div class="dialog-gallery">
+  {% for spec in data.DIALOGS[name] %}<div class="dialog-stage">{{ question_card(spec) }}</div>{% endfor %}
+</div>
+{%- endmacro %}
 
 {% macro dialog(kind, title, message) -%}
 <div class="scrim">

@@ -36,16 +36,13 @@
   const saved = read();
   if (saved?.theme && saved?.palette) apply(saved.theme, saved.palette);
 
-  // A window keeps the size it was drawn for until a size is chosen.
   function applySize(size) {
     document.querySelectorAll("[data-set-size]").forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.setSize === size));
     });
     document.querySelectorAll(".window").forEach((win) => {
-      win.dataset.drawn ??= win.classList.contains("narrow") ? "compact" : win.classList.contains("wide") ? "wide" : "regular";
-      const target = size === "drawn" ? win.dataset.drawn : size;
-      win.classList.toggle("narrow", target === "compact");
-      win.classList.toggle("wide", target === "wide");
+      win.classList.toggle("narrow", size === "compact");
+      win.classList.toggle("wide", size === "wide");
     });
   }
 
@@ -62,7 +59,9 @@
     document.querySelectorAll("[data-set-size]").forEach((button) => {
       button.addEventListener("click", () => chooseSize(button.dataset.setSize));
     });
-    applySize(localStorage.getItem(SIZE_KEY) || "drawn");
+    const savedSize = localStorage.getItem(SIZE_KEY);
+    const known = [...document.querySelectorAll("[data-set-size]")].some((button) => button.dataset.setSize === savedSize);
+    applySize(known ? savedSize : "regular");
     buttons().forEach((button) => {
       button.addEventListener("click", () => {
         choose(button.dataset.setTheme, button.dataset.setPalette);

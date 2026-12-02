@@ -1,0 +1,19 @@
+{# Onboarding: a full-window takeover with only the window buttons and the name, no navigation, chips or rail. #}
+{% from "parts/window.html.j2" import logo %}
+{% from "parts/controls.html.j2" import button %}
+
+{% macro onboarding_screen(key) -%}
+{% set state = data.ONBOARDING[key] %}
+<div class="window">
+  <div class="titlebar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand">{{ logo() }}<span>MediaGrabber</span></span></div>
+  <div class="onboarding-view">
+    <div class="orb" data-mood="{{ state.mood }}" aria-hidden="true"></div>
+    <h2 class="onboarding-title">{{ state.headline }}</h2>
+    <p class="onboarding-status">{{ state.status }}</p>
+    {% if state.earlier %}<p class="onboarding-status">You had version {{ data.EARLIER_VERSION }} before this one.</p>{% endif %}
+    <div class="onboarding-buttons">
+      {% for label in state.buttons %}{{ button(label, "main" if loop.first else "standard", disabled=key == "testing") }}{% endfor %}
+    </div>
+  </div>
+</div>
+{%- endmacro %}

@@ -1,0 +1,22 @@
+{# One column of the interaction states page: every control family in one state. #}
+{% from "parts/controls.html.j2" import icon %}
+{% from "parts/health.html.j2" import mark %}
+
+{% macro states_column(label, state) -%}
+{% set extra = (" is-" ~ state) if state != "rest" else "" %}
+<div class="states-column">
+  <p>{{ label }}</p>
+  <button type="button" class="btn btn-main size-standard{{ extra }}"><span class="btn-label">Grab</span></button>
+  <button type="button" class="btn btn-standard size-standard{{ extra }}"><span class="btn-label">Cancel</span></button>
+  <button type="button" class="btn btn-danger size-standard{{ extra }}"><span class="btn-label">Remove</span></button>
+  <button type="button" class="btn btn-standard btn-icon size-compact{{ extra }}" aria-label="Pause">{{ icon("pause") }}</button>
+  <button type="button" class="chip lv-healthy{{ extra }}">{{ icon("connection") }}<span>Connection</span>{{ mark("healthy") }}</button>
+  <button type="button" class="chip lv-problem{{ extra }}">{{ icon("tools") }}<span>Tools</span>{{ mark("problem") }}</button>
+  <span class="field-input{{ extra }}">Paste a link</span>
+  <span class="check{{ extra }}" aria-checked="true">{{ icon("check") }}</span>
+  <div class="segment{{ extra }}" role="radiogroup"><span role="radio" aria-checked="true">Video</span><span role="radio" aria-checked="false">Audio</span></div>
+  <ul class="popover-list{{ extra }}"><li><span>Menu row</span></li></ul>
+  <ul class="rail"><li class="{{ extra|trim }}"><span>List row</span></li></ul>
+  <button type="button" class="text-link{{ extra }}">What’s new</button>
+</div>
+{%- endmacro %}

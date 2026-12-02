@@ -57,6 +57,8 @@
 <symbol id="aurora-linkedin" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13c0-4 5-4 5 0v4"/></symbol>
 <symbol id="aurora-portfolio" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></symbol>
 <symbol id="aurora-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
+<symbol id="aurora-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="aurora-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
 <symbol id="tapedeck-connection" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"/></symbol>
 <symbol id="tapedeck-signin" viewBox="0 0 24 24"><path d="M14 10a4 4 0 1 0-3.5 4L12 14h2v2h2v2h3v-3l-5-5M7.5 9h.01"/></symbol>
 <symbol id="tapedeck-tools" viewBox="0 0 24 24"><path d="M14.5 6a4.5 4.5 0 0 0-5.8 5.8L3 17.5 6.5 21l5.7-5.7A4.5 4.5 0 0 0 18 9.5l-3 3-3.5-3.5 3-3"/></symbol>
@@ -99,6 +101,8 @@
 <symbol id="tapedeck-linkedin" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 10v7M8 7h.01M12 17v-7M12 13c0-4 5-4 5 0v4"/></symbol>
 <symbol id="tapedeck-portfolio" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></symbol>
 <symbol id="tapedeck-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
+<symbol id="tapedeck-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
+<symbol id="tapedeck-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
 </svg>
 <header class="doc-bar">
   <nav class="doc-menu" aria-label="Pages">
@@ -109,11 +113,12 @@
     <a href="../screens/chrome.html">Chrome</a>
     <a href="../screens/orb.html">Orb</a>
     <a href="../screens/icons.html">Icons</a>
-    <span title="Not built yet">Dialogs</span>
-    <span title="Not built yet">Onboarding</span>
-    <span title="Not built yet">Preferences</span>
+    <a href="../screens/dialog.html">Dialogs</a>
+    <a href="../screens/onboarding.html">Onboarding</a>
+    <a href="../screens/preferences.html">Preferences</a>
+    <a href="../screens/help.html">Help</a>
     <a href="../screens/about.html">About</a>
-    <span title="Not built yet">Column interactions</span>
+    <a href="../screens/column-interactions.html">Column interactions</a>
   </nav>
   <nav class="doc-submenu" aria-label="Topics">
     <a href="../screens/home.html">Grab view</a>
@@ -135,7 +140,6 @@
     </div>
     <div class="doc-group">
       <b>Size</b>
-      <button type="button" data-set-size="drawn">As drawn</button>
       <button type="button" data-set-size="compact">Compact 820</button>
       <button type="button" data-set-size="regular">Regular 960</button>
       <button type="button" data-set-size="wide">Wide 1440</button>
@@ -197,7 +201,8 @@
     <button type="button" class="picker picker-icon" title="Video"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="btn-label sr-only">Video</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
   </div>
   <div class="slot">
-<button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>  </div>
+    <button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
+  </div>
   <div class="slot"><button type="button" class="picker picker-fill" title="English"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span><span class="btn-label">English</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
   <div class="slot">
     <button type="button" class="picker picker-fill" title="Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
@@ -211,7 +216,7 @@
 </div>
 </figure>
 <figure class="screen" id="home-audio">
-  <figcaption><b>Audio chosen</b>The format choice becomes a two-way switch.</figcaption>
+  <figcaption><b>Audio chosen</b>The format stays a dropdown, as for video, offering M4A and MP3.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-228">Planned · mg-228</span> <span class="planned" data-ticket="mg-037">Planned · mg-037</span> </p>
 <div class="window">
   <div class="titlebar">
@@ -263,10 +268,8 @@
     <button type="button" class="picker picker-icon" title="Audio"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-audio"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-audio"/></svg></span><span class="btn-label sr-only">Audio</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
   </div>
   <div class="slot">
-<div class="segment" role="radiogroup">
-  <span role="radio" aria-checked="true">M4A</span>
-  <span role="radio" aria-checked="false">MP3</span>
-</div>  </div>
+    <button type="button" class="picker picker-fill" title="M4A"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">M4A</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
+  </div>
   <div class="slot"><button type="button" class="picker picker-fill" title="English"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span><span class="btn-label">English</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
   <div class="slot">
     <button type="button" class="picker picker-fill" title="Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
@@ -280,7 +283,7 @@
 </div>
 </figure>
 <figure class="screen" id="home-file-exists">
-  <figcaption><b>File already in the folder</b>The file line says the name is already taken.</figcaption>
+  <figcaption><b>File already in the folder</b>A warning line of its own says the name is already taken.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-086">Planned · mg-086</span> </p>
 <div class="window">
   <div class="titlebar">
@@ -323,8 +326,8 @@
   <div class="link-result">
 <span class="thumb"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span>    <div>
       <p class="result-title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg><span>How a tape deck works</span></p>
-      <p class="result-detail"><span class="file">Saves as How a tape deck works.mp4</span><span class="file-exists">Already in this folder</span><span>18:42</span><span>≈ 412 MB</span></p>
-    </div>
+      <p class="result-detail"><span class="file">Saves as How a tape deck works.mp4</span><span>18:42</span><span>≈ 412 MB</span></p>
+<p class="link-warning"><svg class="mark lv-warning" viewBox="0 0 24 24" role="img" aria-label="Warning"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="M12 11v6M12 7.5h.01"/></svg><span>Already in this folder</span></p>    </div>
   </div>
 </div>
 <div class="choices">
@@ -332,7 +335,8 @@
     <button type="button" class="picker picker-icon" title="Video"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="btn-label sr-only">Video</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
   </div>
   <div class="slot">
-<button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>  </div>
+    <button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
+  </div>
   <div class="slot"><button type="button" class="picker picker-fill" title="English"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span><span class="btn-label">English</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
   <div class="slot">
     <button type="button" class="picker picker-fill" title="Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
@@ -397,78 +401,13 @@
     <button type="button" class="picker picker-icon" title="Video"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="btn-label sr-only">Video</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
   </div>
   <div class="slot">
-<button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>  </div>
+    <button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
+  </div>
   <div class="slot"><button type="button" class="picker picker-fill" title="English"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span><span class="btn-label">English</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
   <div class="slot">
     <button type="button" class="picker picker-fill" title="Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
   </div>
   <div class="grab"><button type="button" class="btn btn-main size-large"><span class="btn-label">Grab all 6</span></button></div>
-</div>
-</div>
-</div>  </div>
-</div>
-
-</div>
-</figure>
-<figure class="screen" id="home-narrow">
-  <figcaption><b>Long values at 820</b>The narrowest drawn width with long text; cut-off values show in full on hover.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-228">Planned · mg-228</span> </p>
-<div class="window narrow">
-  <div class="titlebar">
-  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
-</span><span>MediaGrabber</span></span>
-  <nav class="nav">
-    <span class="on" aria-current="page">Home</span>
-    <span>Preferences</span>
-    <span>Help</span>
-    <span>About</span>
-  </nav>
-</div>
-  <div class="chips">
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg><span>Sign-in</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-</div>
-<div class="window-body">
-  <ul class="rail has-icons">
-  <li class="on" aria-current="true" title="Grab"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="rail-label">Grab</span></li>
-  <li class="rail-divider" role="separator"></li>
-  <li title="All"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">All</span></li>
-  <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-probing"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-probing"/></svg></span><span class="rail-label">Downloading</span></li>
-  <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-completed"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-completed"/></svg></span><span class="rail-label">Done</span></li>
-  <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-paused"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-paused"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
-</ul>
-  <div class="content">
-<div class="grab-view page-column">
-  <h2 class="hero-title">One link in. One file out.</h2>
-  <div class="grab-cards"><div class="link-card">
-  <div class="link-row">
-    <span class="field-input">https://www.youtube.com/watch?v=a8Fh2kQz9Lm</span>
-<button type="button" class="btn btn-plain btn-icon size-compact" title="Clear link" aria-label="Clear link"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-close"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-close"/></svg></button>  </div>
-  <div class="link-result">
-<span class="thumb"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span>    <div>
-      <p class="result-title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg><span>Deep sea documentary with several narrators and a very long title that cannot fit</span></p>
-      <p class="result-detail"><span class="file">Saves as Deep sea documentary with several narrators and a very long title that cannot fit.mp4</span><span>1:12:08</span><span>≈ 1.6 GB</span></p>
-    </div>
-  </div>
-</div>
-<div class="choices">
-  <div class="slot slot-type">
-    <button type="button" class="picker picker-icon" title="Video"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="btn-label sr-only">Video</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
-  </div>
-  <div class="slot">
-<button type="button" class="picker picker-fill" title="Best available"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">Best available</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>  </div>
-  <div class="slot"><button type="button" class="picker picker-fill" title="Portuguese (Brazil)"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span><span class="btn-label">Portuguese (Brazil)</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
-  <div class="slot">
-    <button type="button" class="picker picker-fill" title="Conference recordings"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">Conference recordings</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
-  </div>
-  <div class="grab"><button type="button" class="btn btn-main size-large"><span class="btn-label">Grab</span></button></div>
 </div>
 </div>
 </div>  </div>
@@ -539,7 +478,8 @@
   </ul>
 </div>  </div>
   <div class="slot">
-<button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>  </div>
+    <button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
+  </div>
   <div class="slot"><button type="button" class="picker picker-fill" title="English"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span><span class="btn-label">English</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
   <div class="slot">
     <button type="button" class="picker picker-fill" title="Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
@@ -605,7 +545,8 @@
     <button type="button" class="picker picker-icon" title="Video"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="btn-label sr-only">Video</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
   </div>
   <div class="slot flip">
-<button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button><div class="popover" role="listbox" aria-label="Resolution">
+    <button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
+<div class="popover" role="listbox" aria-label="Resolution">
   <p class="popover-caption">Resolution</p>
   <ul class="popover-list">
     <li role="option" aria-selected="false">
@@ -693,7 +634,8 @@
     <button type="button" class="picker picker-icon" title="Video"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="btn-label sr-only">Video</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
   </div>
   <div class="slot">
-<button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>  </div>
+    <button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
+  </div>
   <div class="slot"><button type="button" class="picker picker-fill" title="English"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span><span class="btn-label">English</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
   <div class="slot">
     <button type="button" class="picker picker-fill" title="Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
@@ -711,6 +653,83 @@
     </li>
   </ul>
 </div>  </div>
+  <div class="grab"><button type="button" class="btn btn-main size-large"><span class="btn-label">Grab</span></button></div>
+</div>
+</div>
+</div>  </div>
+</div>
+
+</div>
+</figure>
+<figure class="screen" id="home-open-audio-format">
+  <figcaption><b>Audio format open</b>The audio format list opens like the resolution list.</figcaption>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-228">Planned · mg-228</span> <span class="planned" data-ticket="mg-037">Planned · mg-037</span> </p>
+<div class="window">
+  <div class="titlebar">
+  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
+</span><span>MediaGrabber</span></span>
+  <nav class="nav">
+    <span class="on" aria-current="page">Home</span>
+    <span>Preferences</span>
+    <span>Help</span>
+    <span>About</span>
+  </nav>
+</div>
+  <div class="chips">
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg><span>Sign-in</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+</div>
+<div class="window-body">
+  <ul class="rail has-icons">
+  <li class="on" aria-current="true" title="Grab"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="rail-label">Grab</span></li>
+  <li class="rail-divider" role="separator"></li>
+  <li title="All"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">All</span></li>
+  <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-probing"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-probing"/></svg></span><span class="rail-label">Downloading</span></li>
+  <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-completed"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-completed"/></svg></span><span class="rail-label">Done</span></li>
+  <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-paused"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-paused"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
+</ul>
+  <div class="content">
+<div class="grab-view page-column">
+  <h2 class="hero-title">One link in. One file out.</h2>
+  <div class="grab-cards"><div class="link-card">
+  <div class="link-row">
+    <span class="field-input">https://www.youtube.com/watch?v=a8Fh2kQz9Lm</span>
+<button type="button" class="btn btn-plain btn-icon size-compact" title="Clear link" aria-label="Clear link"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-close"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-close"/></svg></button>  </div>
+  <div class="link-result">
+<span class="thumb"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span>    <div>
+      <p class="result-title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg><span>How a tape deck works</span></p>
+      <p class="result-detail"><span class="file">Saves as How a tape deck works.m4a</span><span>18:42</span><span>≈ 17 MB</span></p>
+    </div>
+  </div>
+</div>
+<div class="choices">
+  <div class="slot slot-type">
+    <button type="button" class="picker picker-icon" title="Audio"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-audio"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-audio"/></svg></span><span class="btn-label sr-only">Audio</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
+  </div>
+  <div class="slot flip">
+    <button type="button" class="picker picker-fill" title="M4A"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">M4A</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
+<div class="popover" role="listbox" aria-label="Format">
+  <p class="popover-caption">Format</p>
+  <ul class="popover-list">
+    <li role="option" aria-selected="true">
+      <span><span class="row-title">M4A</span></span>
+<svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg>    </li>
+    <li role="option" aria-selected="false">
+      <span><span class="row-title">MP3</span></span>
+    </li>
+  </ul>
+</div>  </div>
+  <div class="slot"><button type="button" class="picker picker-fill" title="English"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span><span class="btn-label">English</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
+  <div class="slot">
+    <button type="button" class="picker picker-fill" title="Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button>
+  </div>
   <div class="grab"><button type="button" class="btn btn-main size-large"><span class="btn-label">Grab</span></button></div>
 </div>
 </div>

@@ -28,12 +28,13 @@
 - [x] 4. Home, including first launch. Log: Home. DS §4.2.1–4.2.2.
 - [x] 5. Playlist picker and group. Log: Playlist. DS §4.2.4, §4.3.
 - [x] 6. Table and its empty states. Log: Table. DS §4.2.3, §4.2.5.
-- [ ] 7. Chrome states: each chip, level and issue; alerts; drop highlight; setup and passcode panels.
-- [ ] 8. Dialogs (design pending).
-- [ ] 9. Onboarding (design pending; orb and no Homebrew are locked).
-- [ ] 10. Preferences (design pending; log: Preferences is locked).
+- [ ] 7. Chrome states: topic pages Window, Issue dialogs, Alerts, Buttons and popups, App update; every alert kind; drop highlight; native notification and update window as stubs. The setup panel is removed and the passcode panel is on Home. Hover, pressed and focus states wait for their rules.
+- [ ] 8. Dialogs (built; waiting for your acceptance; log: Dialogs).
+- [ ] 9. Onboarding (built; waiting for your acceptance; log: Onboarding).
+- [ ] 10. Preferences (built; waiting for your acceptance; log: Preferences).
 - [x] 11. About and Developer. Log: About and Developer. DS §4.8.
-- [ ] 12. Column interactions (design pending; mg-017 is locked).
+- [ ] 11b. Help: built into the main mockups on the shared parts; waiting for your acceptance.
+- [ ] 12. Column interactions (built; waiting for your acceptance; log: Column interactions).
 - [ ] 13. Check every page in both themes and six palettes for overflow and clipping; run the checker; user review.
 - [ ] 14. After acceptance, update documents that point at the mockups, each with the user's approval.
 

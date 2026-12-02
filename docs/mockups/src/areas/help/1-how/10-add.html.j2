@@ -1,0 +1,8 @@
+{% from "parts/help.html.j2" import help_window, steps %}
+{% set screen_id = "help-add" %}
+{% set title = "Step 1: add a link" %}
+{% set caption = "The first step holds every way to add a link." %}
+{% set tickets = ["mg-275"] %}
+{% call help_window("How it works") %}
+{{ steps("paste") }}
+{% endcall %}

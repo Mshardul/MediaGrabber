@@ -1,0 +1,8 @@
+{% from "parts/preferences.html.j2" import prefs_window, updates_pane %}
+{% set screen_id = "prefs-updates-outdated" %}
+{% set title = "Updates, downloader out of date" %}
+{% set caption = "Update shows only when one is confirmed." %}
+{% set tickets = ["mg-262", "mg-260"] %}
+{% call prefs_window("Updates", "Updates", "Check for new versions of the app and the downloader.") %}
+{{ updates_pane(outdated=true) }}
+{% endcall %}

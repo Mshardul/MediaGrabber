@@ -1,0 +1,8 @@
+{% from "parts/preferences.html.j2" import prefs_window, network_pane %}
+{% set screen_id = "prefs-network-invalid" %}
+{% set title = "Network, bad proxy address" %}
+{% set caption = "An inline error shows and the last valid address is kept." %}
+{% set tickets = ["mg-265", "mg-266"] %}
+{% call prefs_window("Network", "Network", "Applied to new downloads.") %}
+{{ network_pane(error=true) }}
+{% endcall %}

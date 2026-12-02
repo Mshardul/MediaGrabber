@@ -1,0 +1,10 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/update.html.j2" import update_card %}
+{% set screen_id = "update-checking" %}
+{% set title = "Update window, checking" %}
+{% set caption = "Looking for a newer version, with Cancel." %}
+{% set tickets = ["mg-253"] %}
+{% call window() %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
+{{ update_card("checking") }}
+{% endcall %}
