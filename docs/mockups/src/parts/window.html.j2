@@ -21,11 +21,14 @@
 </div>
 {%- endmacro %}
 
+{# A rail count never grows past 99. #}
+{% macro count_text(n) -%}{{ "99+" if n is number and n > 99 else n }}{%- endmacro %}
+
 {% macro rail(selected, rows) -%}
 <ul class="rail{% if rows|map(attribute=0)|select("in", data.RAIL_ICONS)|list %} has-icons{% endif %}">
   {% for name, badge in rows %}
   {% if name %}
-  <li{% if name == selected %} class="on" aria-current="true"{% endif %} title="{{ name }}">{% if name in data.RAIL_ICONS %}<span class="rail-icon">{{ icon(data.RAIL_ICONS[name]) }}</span>{% endif %}<span class="rail-label">{{ name }}</span>{% if badge %}<span class="badge">{{ badge }}</span>{% endif %}</li>
+  <li{% if name == selected %} class="on" aria-current="true"{% endif %} title="{{ name }}">{% if name in data.RAIL_ICONS %}<span class="rail-icon">{{ icon(data.RAIL_ICONS[name]) }}</span>{% endif %}<span class="rail-label">{{ name }}</span>{% if badge %}{% if badge is string or badge is number %}<span class="badge">{{ count_text(badge) }}</span>{% else %}<span class="badge{% if badge[1] %} lv-{{ badge[1] }}{% else %} quiet{% endif %}">{{ count_text(badge[0]) }}</span>{% endif %}{% endif %}</li>
   {% else %}
   <li class="rail-divider" role="separator"></li>
   {% endif %}

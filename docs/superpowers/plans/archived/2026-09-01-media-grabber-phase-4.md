@@ -4,7 +4,7 @@
 
 **Goal:** Classify a `yt-dlp` failure, explain it in one plain-English sentence, auto-retry the recoverable ones on a jittered backoff schedule against the per-job budget, split the manual Retry button into resume-vs-retry, verify every completed file's duration and real resolution with `ffprobe`, and wire the `retry` / `showLog` row actions live.
 
-**Architecture:** Retry orchestration lives in `DownloadEngine`'s existing synchronous terminal path (`recordExit`), not a new controller. `job.attempt` (a persisted `DownloadJob` field from Phase 2) is the budget counter. `Backoff` is a pure function; `EngineTuning` is an env-overridable constant bag holding every retry/pacing number. `Backoff` is the first caller of the Phase 2 `deferStart(_:until:)` seam — Phase 6's host cooldown becomes the second caller with no coordinator, the seam re-sorts by `Date`. `IntegrityCheck` shells `ffprobe` through the existing `ProcessRunning` from the engine's launcher `Task` *after* the process exits and the output file resolves, then re-enters the actor through `recordExit`. `FailurePresentation` is one `switch` over `ErrorClass` in `GrabberKit`; `ErrorSignatures` is a shared substring→class data table both the download-side (`ProgressParser.classifyStderr`) and the probe-side (`MetadataProbe`) classifier read.
+**Architecture:** Retry orchestration lives in `DownloadEngine`'s existing synchronous terminal path (`recordExit`), not a new controller. `job.attempt` (a persisted `DownloadJob` field from Phase 2) is the budget counter. `Backoff` is a pure function; `EngineTuning` is an env-overridable constant bag holding every retry/pacing number. `Backoff` is the first caller of the Phase 2 `deferStart(_:until:)` seam — Phase 6's host cooldown becomes the second caller with no coordinator, the seam re-sorts by `Date`. `IntegrityCheck` shells `ffprobe` through the existing `ProcessRunning` from the engine's launcher `Task` _after_ the process exits and the output file resolves, then re-enters the actor through `recordExit`. `FailurePresentation` is one `switch` over `ErrorClass` in `GrabberKit`; `ErrorSignatures` is a shared substring→class data table both the download-side (`ProgressParser.classifyStderr`) and the probe-side (`MetadataProbe`) classifier read.
 
 **Tech Stack:** Swift 6, strict concurrency, `actor DownloadEngine`, XCTest, `FakeProcessRunner` / `FakeClock` / `FakeMetadataProbe` / `EventCollector` test doubles, Tuist project, `ffprobe` (fixture JSON only in tests).
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - **Deployment target macOS 14.** `Synchronization.Mutex` needs macOS 15 — banned. `NSLock.lock()/.unlock()` banned in async contexts — use the `os_unfair_lock`-backed `LockedBox` (`Tests/TestSupport/LockedBox.swift`, or the `GrabberKit` equivalent).
-- **Comments: one line, or zero.** Only to explain *why*, only when type/function names don't already carry it. No `///` doc comments. No stacked `//` blocks. A wrapped multi-line comment is never acceptable — restructure the code instead. `// MARK:` is fine.
+- **Comments: one line, or zero.** Only to explain _why_, only when type/function names don't already carry it. No `///` doc comments. No stacked `//` blocks. A wrapped multi-line comment is never acceptable — restructure the code instead. `// MARK:` is fine.
 - **No phase / ticket / epic reference anywhere in code OR shipped UI copy.** Not in comments, strings, log keys, or `Info.plist`. This plan and the spec are the only places phase numbers live. `screens.html` is a meta file — minimal phase references allowed there.
 - **`swiftformat --lint` + `swiftlint --strict` must be clean.** Do not inline a multi-line `if` condition (`||` / `,`) — extract a named predicate function. `swiftformat` promotes a `//` directly above a declaration to `///` unless `docComments` is disabled (it is — keep it).
 - **`ProcessRunner` is the ONLY place `Foundation.Process` is touched. `DownloadEngine` is the ONLY component that spawns a child process.** `IntegrityCheck` spawns through an injected `ProcessRunning`, and only from the engine's launcher `Task`.
@@ -33,7 +33,7 @@
 **New — GrabberKit:**
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `Sources/GrabberKit/Download/ErrorSignatures.swift` | `enum ErrorSignatures` — the ordered `[(class: ErrorClass, substrings: [String])]` data table (case-insensitive match). Shared by `ProgressParser.classifyStderr` and `MetadataProbe`'s classifier for the strings they share. Also the `Retry-After` integer parser. |
 | `Sources/GrabberKit/Download/FailurePresentation.swift` | `struct FailurePresentation { sentence, offeredActions }` + `static func for(_ :ErrorClass) -> FailurePresentation` — one `switch` over `ErrorClass`. |
 | `Sources/GrabberKit/Download/ErrorClass+Presentation.swift` | `public extension ErrorClass` — `key`, `presentation`, `isAutoRetryable`, `retryAfterSeconds`. (Kept beside the type; `ErrorClass.swift` stays a bare enum.) |
@@ -45,7 +45,7 @@
 **Modified — GrabberKit:**
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `Sources/GrabberKit/Download/ErrorClass.swift` | `case rateLimited` → `case rateLimited(retryAfterSeconds: Int? = nil)`. Add `case incomplete`? — already present. No other case shape changes. |
 | `Sources/GrabberKit/Download/SubmitResult.swift` | `enum DeferReason` gains `case backoff(attempt: Int)` (currently empty). |
 | `Sources/GrabberKit/Logging/LogEvent.swift` | New cases `jobRetried(id: UUID)` and `showLogTargetMissing(jobID: UUID)`; `jobDeferred` fields gain `reason` / `attempt`. |
@@ -62,7 +62,7 @@
 **Modified — App target:**
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `Sources/App/Rows/RowModel.swift` | `status(for:maxAutoRetries:)` — retry-state variants; `quality(for:)` uses `actualQuality`; ctor + `patch` + `patchProgress` thread `maxAutoRetries`. |
 | `Sources/App/RowStore.swift` (path: `Sources/App/Home/…` — confirm at task time) | `apply(_:maxAutoRetries:)` and `resync(_:maxAutoRetries:)` thread the value to `RowModel`; no `Preferences` dependency added. |
 | `Sources/App/AppModel.swift` | `handleRowAction` `.retry` → `engine.retry(id)`; `.showLog` → `showLog(jobID:)`; consumer passes `prefs.maxAutoRetries` into `rowStore.apply` / `resync`. |
@@ -72,7 +72,7 @@
 **Modified — mockup:**
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `docs/mockups/screens.html` | §1 Home table gains a failed row + a retrying row; one completed row's Quality cell shows `1080p → 720p`; row-action bar drawn with full button set + Phase 4 enable states. |
 
 **Modified — parent spec (same pass, Task 15):** `docs/superpowers/specs/2026-08-28-youtube-downloader-mac-design.md` §12.1 Phase 4 stub, §12.1 Phase 6 stub, §9, §12.2 rows (`ErrorClass`, row-action bar). §7.5 already carries the bounded flag set — verify, no edit expected.
@@ -199,11 +199,13 @@ static func status(for snapshot: JobSnapshot, maxAutoRetries: Int) -> String
 ## Task 1: `ErrorClass` widens `rateLimited`, gains `key` — ✅ DONE
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/ErrorClass.swift`
 - Create: `Sources/GrabberKit/Download/ErrorClass+Presentation.swift` (this task adds only `key`)
 - Test: `Tests/GrabberKitTests/ErrorClassKeyTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: `ErrorClass.rateLimited(retryAfterSeconds: Int? = nil)`, `ErrorClass.retryAfterSeconds`, `ErrorClass.key` (see Interfaces block).
 
@@ -242,8 +244,7 @@ final class ErrorClassKeyTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/ErrorClassKeyTests`
-Expected: FAIL — compile error, `rateLimited` takes no argument / `key` undefined.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/ErrorClassKeyTests` Expected: FAIL — compile error, `rateLimited` takes no argument / `key` undefined.
 
 - [x] **Step 3: Widen the case**
 
@@ -294,13 +295,11 @@ public extension ErrorClass {
 
 `ErrorClass.rateLimited` now needs `()` at every existing use. Search:
 
-Run: `grep -rn "\.rateLimited\b" Sources Tests`
-Change each bare `.rateLimited` to `.rateLimited()`. (Phase 1–3 have no emit path for it, so this is likely only in `PersistedJob.reason(for:)`'s `"\(errorClass)"` — no change needed there — and possibly a test fixture.)
+Run: `grep -rn "\.rateLimited\b" Sources Tests` Change each bare `.rateLimited` to `.rateLimited()`. (Phase 1–3 have no emit path for it, so this is likely only in `PersistedJob.reason(for:)`'s `"\(errorClass)"` — no change needed there — and possibly a test fixture.)
 
 - [x] **Step 6: Run tests + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/ErrorClassKeyTests` → PASS
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` → clean
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/ErrorClassKeyTests` → PASS Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` → clean
 
 - [x] **Step 7: Commit**
 
@@ -314,11 +313,13 @@ git commit -m "feat(grabberkit): ErrorClass.rateLimited carries Retry-After; add
 ## Task 2: `FailurePresentation` — ✅ DONE
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/FailurePresentation.swift`
 - Modify: `Sources/GrabberKit/Download/ErrorClass+Presentation.swift` (add `presentation`, `isAutoRetryable`)
 - Test: `Tests/GrabberKitTests/FailurePresentationTests.swift`
 
 **Interfaces:**
+
 - Consumes: `ErrorClass` (Task 1), `RowAction` (`JobSnapshot.swift`, existing — has `.retry`, `.retryWithCookies`, `.showLog`).
 - Produces: `FailurePresentation`, `FailurePresentation.for(_:)`, `ErrorClass.presentation`, `ErrorClass.isAutoRetryable` (see Interfaces block).
 
@@ -372,8 +373,7 @@ final class FailurePresentationTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/FailurePresentationTests`
-Expected: FAIL — `FailurePresentation` / `presentation` / `isAutoRetryable` undefined.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/FailurePresentationTests` Expected: FAIL — `FailurePresentation` / `presentation` / `isAutoRetryable` undefined.
 
 - [x] **Step 3: Implement `FailurePresentation`**
 
@@ -451,8 +451,7 @@ public extension ErrorClass {
 
 - [x] **Step 5: Run tests + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/FailurePresentationTests` → PASS
-Run: lint → clean
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/FailurePresentationTests` → PASS Run: lint → clean
 
 - [x] **Step 6: Commit**
 
@@ -466,6 +465,7 @@ git commit -m "feat(grabberkit): FailurePresentation — plain-English reason + 
 ## Task 3: `ErrorSignatures` table + `classifyStderr` wiring — ✅ DONE
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/ErrorSignatures.swift`
 - Modify: `Sources/GrabberKit/Download/ProgressParser.swift`
 - Modify: `Sources/GrabberKit/Download/MetadataProbe.swift`
@@ -474,6 +474,7 @@ git commit -m "feat(grabberkit): FailurePresentation — plain-English reason + 
 - Test: `Tests/GrabberKitTests/MetadataProbeTests.swift` (extend — shared-string agreement)
 
 **Interfaces:**
+
 - Consumes: `ErrorClass` (Task 1), `ProgressParser.classifyStderr` (existing signature `(String) -> ErrorClass?`), `ProgressParser` network signatures (private, Phase 1).
 - Produces: `ErrorSignatures.table`, `ErrorSignatures.retryAfterSeconds(in:)`; `classifyStderr` now returns the generic classes.
 
@@ -526,8 +527,7 @@ final class ErrorSignaturesTests: XCTestCase {
 
 - [x] **Step 2: Run — verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/ErrorSignaturesTests`
-Expected: FAIL — `classifyStderr` still returns `.unknown` / `nil` for these lines.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/ErrorSignaturesTests` Expected: FAIL — `classifyStderr` still returns `.unknown` / `nil` for these lines.
 
 - [x] **Step 3: Implement `ErrorSignatures`**
 
@@ -606,8 +606,7 @@ public static func classifyStderr(_ line: String) -> ErrorClass? {
 
 - [x] **Step 5: Run — green**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/ErrorSignaturesTests` → PASS
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/ProgressParserTests` → PASS (existing tests unaffected)
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/ErrorSignaturesTests` → PASS Run: `xcodebuild ... test -only-testing:GrabberKitTests/ProgressParserTests` → PASS (existing tests unaffected)
 
 - [x] **Step 6: Extend `MetadataProbe` to share the table — failing test first**
 
@@ -631,7 +630,7 @@ func test_unavailableSignaturesAgreeWithDownloadSideTable() async {
 
 - [x] **Step 7: Point `MetadataProbe.classify` at the shared strings**
 
-In `MetadataProbe.swift`, replace the private `unavailableSignatures` array's *shared* members with a lookup that pulls the `.unavailable` and `.private` substrings from `ErrorSignatures.table`:
+In `MetadataProbe.swift`, replace the private `unavailableSignatures` array's _shared_ members with a lookup that pulls the `.unavailable` and `.private` substrings from `ErrorSignatures.table`:
 
 ```swift
 private var unavailableSignatures: [String] {
@@ -651,8 +650,7 @@ private var unavailableSignatures: [String] {
 
 - [x] **Step 8: Run — green + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/MetadataProbeTests -only-testing:GrabberKitTests/ErrorSignaturesTests` → PASS
-Run: lint → clean
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/MetadataProbeTests -only-testing:GrabberKitTests/ErrorSignaturesTests` → PASS Run: lint → clean
 
 - [x] **Step 9: Commit**
 
@@ -666,10 +664,12 @@ git commit -m "feat(grabberkit): shared ErrorSignatures table drives classifyStd
 ## Task 4: `Backoff` — ✅ DONE
 
 **Files:**
+
 - Create: `Sources/GrabberKit/RateLimiting/Backoff.swift`
 - Test: `Tests/GrabberKitTests/BackoffTests.swift`
 
 **Interfaces:**
+
 - Consumes: `EngineTuning` — **not built yet**. This task uses a local literal ladder/cap via a minimal `EngineTuning` shim, OR builds `EngineTuning` first. **Decision: build `EngineTuning` in Task 5 and reorder — do Task 5 before Task 4.** If executing sequentially, swap: Task 5 (`EngineTuning`) then Task 4 (`Backoff`). The plan numbers them 4/5 for reading order; the executor does 5 then 4.
 - Produces: `Backoff.delay(attempt:retryAfter:tuning:jitter:)` (see Interfaces block).
 
@@ -725,8 +725,7 @@ final class BackoffTests: XCTestCase {
 
 - [x] **Step 2: Run — verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/BackoffTests`
-Expected: FAIL — `Backoff` undefined.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/BackoffTests` Expected: FAIL — `Backoff` undefined.
 
 - [x] **Step 3: Implement**
 
@@ -756,8 +755,7 @@ public enum Backoff {
 
 - [x] **Step 4: Run — green + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/BackoffTests` → PASS
-Run: lint → clean
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/BackoffTests` → PASS Run: lint → clean
 
 - [x] **Step 5: Commit**
 
@@ -771,11 +769,13 @@ git commit -m "feat(grabberkit): Backoff — full-jitter ladder with cap and int
 ## Task 5: `EngineTuning` — ✅ DONE
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Model/EngineTuning.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngineProtocol.swift` — `EngineDependencies` gains `tuning`
 - Test: `Tests/GrabberKitTests/EngineTuningTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: `YtDlpTuning`, `EngineTuning`, `EngineTuning.default`, `EngineTuning.resolved(environment:)`; `EngineDependencies.tuning: EngineTuning` (default `.default`).
 
@@ -837,8 +837,7 @@ final class EngineTuningTests: XCTestCase {
 
 - [x] **Step 2: Run — verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineTuningTests`
-Expected: FAIL — types undefined.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineTuningTests` Expected: FAIL — types undefined.
 
 - [x] **Step 3: Implement the types**
 
@@ -945,9 +944,7 @@ In `DownloadEngineProtocol.swift`, add to `EngineDependencies`: stored `public v
 
 - [x] **Step 5: Run — green + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineTuningTests` → PASS
-Run: full `GrabberKitTests` build compiles (the `EngineDependencies` change touches every engine test's fixture — the default keeps them compiling).
-Run: lint → clean
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineTuningTests` → PASS Run: full `GrabberKitTests` build compiles (the `EngineDependencies` change touches every engine test's fixture — the default keeps them compiling). Run: lint → clean
 
 - [x] **Step 6: Commit**
 
@@ -961,10 +958,12 @@ git commit -m "feat(grabberkit): EngineTuning — env-overridable retry/pacing c
 ## Task 6: Always-on `yt-dlp` flags from `YtDlpTuning` — ✅ DONE
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/YtDlpArguments.swift`
 - Test: `Tests/GrabberKitTests/YtDlpArgumentsTests.swift`
 
 **Interfaces:**
+
 - Consumes: `YtDlpTuning` (Task 5).
 - Produces: `YtDlpArguments.build(for:options:tuning:)` and `.redacted(for:options:tuning:)` — new trailing `tuning: YtDlpTuning = .default` parameter.
 
@@ -1014,8 +1013,7 @@ Also update the two existing full-array fixtures (`test_video1080_mp4`, and the 
 
 - [x] **Step 2: Run — verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/YtDlpArgumentsTests`
-Expected: FAIL — `build` takes no `tuning`; flags absent.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/YtDlpArgumentsTests` Expected: FAIL — `build` takes no `tuning`; flags absent.
 
 - [x] **Step 3: Implement**
 
@@ -1074,9 +1072,7 @@ In `DownloadEngine.swift` `launchDownload`, change the `YtDlpArguments.build(for
 
 - [x] **Step 5: Run — green + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/YtDlpArgumentsTests` → PASS
-Run: full `GrabberKitTests` (the argv now longer — check `EngineGlobalOptionsTests` / any test asserting a full argv against a launch; update those fixtures if they break).
-Run: lint → clean
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/YtDlpArgumentsTests` → PASS Run: full `GrabberKitTests` (the argv now longer — check `EngineGlobalOptionsTests` / any test asserting a full argv against a launch; update those fixtures if they break). Run: lint → clean
 
 - [x] **Step 6: Commit**
 
@@ -1090,11 +1086,13 @@ git commit -m "feat(grabberkit): always-on bounded yt-dlp resilience flags from 
 ## Task 7: `IntegrityCheck` — ✅ DONE (added `isExecutable` injection for tests)
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/IntegrityCheck.swift`
 - Test: `Tests/GrabberKitTests/IntegrityCheckTests.swift`
 - Test fixture: `Tests/GrabberKitTests/Fixtures/ffprobe-*.json` (or inline strings — match `MetadataProbeTests` convention; check whether it inlines JSON or loads files)
 
 **Interfaces:**
+
 - Consumes: `ProcessRunning` / `ProcessLaunch` (existing), `IntegrityVerdict` (`JobSnapshot.swift`, existing), `FakeProcessRunner` (`Tests/TestSupport`).
 - Produces: `IntegrityCheck`, `IntegrityResult` (see Interfaces block).
 
@@ -1179,8 +1177,7 @@ final class IntegrityCheckTests: XCTestCase {
 
 - [x] **Step 2: Run — verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/IntegrityCheckTests`
-Expected: FAIL — `IntegrityCheck` undefined.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/IntegrityCheckTests` Expected: FAIL — `IntegrityCheck` undefined.
 
 - [x] **Step 3: Implement**
 
@@ -1264,8 +1261,7 @@ public struct IntegrityCheck: Sendable {
 
 - [x] **Step 4: Run — green + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/IntegrityCheckTests` → PASS
-Run: lint → clean
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/IntegrityCheckTests` → PASS Run: lint → clean
 
 - [x] **Step 5: Commit**
 
@@ -1279,11 +1275,13 @@ git commit -m "feat(grabberkit): IntegrityCheck — ffprobe duration verdict + r
 ## Task 8: `EnvironmentReport.ffprobe` — ✅ DONE
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Onboarding/EnvironmentProbe.swift`
 - Modify: `Tests/TestSupport/FakeEnvironmentProbe.swift` — `EnvironmentReport.with(...)` gains `ffprobe`
 - Test: `Tests/GrabberKitTests/EnvironmentProbeTests.swift` (extend)
 
 **Interfaces:**
+
 - Consumes: `ToolInfo`, `EnvironmentReport` (existing).
 - Produces: `EnvironmentReport.ffprobe: ToolInfo?`; `EnvironmentReport.with(..., ffprobe: Bool = false)`.
 
@@ -1322,8 +1320,7 @@ func test_ffmpegPresentButNoSiblingFfprobe_reportNilButStillReady() async {
 
 - [x] **Step 2: Run — verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EnvironmentProbeTests`
-Expected: FAIL — `report.ffprobe` undefined.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EnvironmentProbeTests` Expected: FAIL — `report.ffprobe` undefined.
 
 - [x] **Step 3: Implement**
 
@@ -1386,9 +1383,7 @@ Add `ffprobe: Bool = false` to the `EnvironmentReport.with(...)` extension and p
 
 - [x] **Step 5: Run — green + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EnvironmentProbeTests` → PASS
-Run: full `GrabberKitTests` + `AppUnitTests` build compiles (the `EnvironmentReport` initializer defaulted `ffprobe`, so existing `.with(...)` / direct constructions still compile).
-Run: lint → clean
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EnvironmentProbeTests` → PASS Run: full `GrabberKitTests` + `AppUnitTests` build compiles (the `EnvironmentReport` initializer defaulted `ffprobe`, so existing `.with(...)` / direct constructions still compile). Run: lint → clean
 
 - [x] **Step 6: Commit**
 
@@ -1402,11 +1397,13 @@ git commit -m "feat(grabberkit): EnvironmentReport.ffprobe resolved from the ffm
 ## Task 9: `DeferReason.backoff` + new `LogEvent` cases — ✅ DONE
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/SubmitResult.swift`
 - Modify: `Sources/GrabberKit/Logging/LogEvent.swift`
 - Test: `Tests/GrabberKitTests/LogEventTests.swift` (or wherever `LogEvent` serialisation is tested — check; likely `LogWriterTests` or a dedicated file)
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: `DeferReason.backoff(attempt: Int)`; `LogEvent.jobRetried(id:)`, `LogEvent.showLogTargetMissing(jobID:)`; `jobDeferred` fields now include `reason` and (for `.backoff`) `attempt`.
 
@@ -1444,8 +1441,7 @@ final class LogEventPhase4Tests: XCTestCase {
 
 - [x] **Step 2: Run — verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/LogEventPhase4Tests`
-Expected: FAIL — `.backoff` / `.jobRetried` / `.showLogTargetMissing` undefined.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/LogEventPhase4Tests` Expected: FAIL — `.backoff` / `.jobRetried` / `.showLogTargetMissing` undefined.
 
 - [x] **Step 3: Implement `DeferReason`**
 
@@ -1460,6 +1456,7 @@ public enum DeferReason: Sendable, Equatable {
 - [x] **Step 4: Implement the `LogEvent` cases**
 
 In `LogEvent.swift`:
+
 - Add `case jobRetried(id: UUID)` and `case showLogTargetMissing(jobID: UUID)` to the enum.
 - `key`: `.jobRetried` → `"job.retried"`, `.showLogTargetMissing` → `"show_log.target_missing"`.
 - `category`: `.jobRetried` → `.engine`, `.showLogTargetMissing` → `.ui`.
@@ -1477,9 +1474,7 @@ case let .jobDeferred(_, until, reason):
 
 - [x] **Step 5: Run — green + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/LogEventPhase4Tests` → PASS
-Run: full `GrabberKitTests` build compiles.
-Run: lint → clean
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/LogEventPhase4Tests` → PASS Run: full `GrabberKitTests` build compiles. Run: lint → clean
 
 - [x] **Step 6: Commit**
 
@@ -1493,11 +1488,13 @@ git commit -m "feat(grabberkit): DeferReason.backoff + jobRetried / showLogTarge
 ## Task 10: `DownloadJob` integrity fields + `availableActions` for `.failed` — ✅ DONE
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadJob.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngine+Helpers.swift`
 - Test: `Tests/GrabberKitTests/AvailableActionsTests.swift` (extend)
 
 **Interfaces:**
+
 - Consumes: `IntegrityVerdict` (existing), `FailurePresentation` (Task 2).
 - Produces: `DownloadJob.integrityVerdict: IntegrityVerdict?`, `DownloadJob.actualQuality: String?`; `availableActions(for:)` `.failed` arm reads `presentation.offeredActions`; `showLog` in `.running`/`.paused`/`.completed`/`.cancelled`/`.failed`.
 
@@ -1531,8 +1528,7 @@ func test_showLogInEveryRunState() {
 
 - [x] **Step 2: Run — verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/AvailableActionsTests`
-Expected: FAIL — `.failed` arm returns `[.remove, .openInBrowser]`; `.showLog` absent elsewhere.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/AvailableActionsTests` Expected: FAIL — `.failed` arm returns `[.remove, .openInBrowser]`; `.showLog` absent elsewhere.
 
 - [x] **Step 3: Add the `DownloadJob` fields**
 
@@ -1565,9 +1561,7 @@ static func availableActions(for state: JobState) -> Set<RowAction> {
 
 - [x] **Step 5: Run — green + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/AvailableActionsTests` → PASS
-Run: full `GrabberKitTests` — `DownloadJobTests` / `ValueTypesTests` / snapshot fixtures may assert the field set; update.
-Run: lint → clean
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/AvailableActionsTests` → PASS Run: full `GrabberKitTests` — `DownloadJobTests` / `ValueTypesTests` / snapshot fixtures may assert the field set; update. Run: lint → clean
 
 - [x] **Step 6: Commit**
 
@@ -1581,12 +1575,14 @@ git commit -m "feat(grabberkit): DownloadJob integrity fields; .failed actions f
 ## Task 11: Auto-retry in `recordExit` — ✅ DONE (rewrote 2 Phase-1 classification tests to single-retry-budget form; refactored integrity call into `runIntegrityCheck` helper for lint)
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine+Mutations.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (launcher `Task` runs `IntegrityCheck.verify`, passes `integrity:`)
 - Modify: `Sources/GrabberKit/Download/DownloadEngineProtocol.swift` (`EngineDependencies.ffprobeURL`)
 - Test: `Tests/GrabberKitTests/EngineRetryTests.swift` (new)
 
 **Interfaces:**
+
 - Consumes: `Backoff` (Task 4), `EngineTuning` (Task 5), `IntegrityCheck` / `IntegrityResult` (Task 7), `DeferReason.backoff` (Task 9), `ErrorClass.isAutoRetryable` / `.retryAfterSeconds` (Tasks 1–2), `deferStart(_:until:)` (existing, `DownloadEngine+Deferral.swift`), `Preferences.maxAutoRetries` (existing).
 - Produces: new `recordExit(_:_:integrity:lastError:launchFailed:)` signature; `EngineDependencies.ffprobeURL: URL?` (default `nil`).
 
@@ -1719,8 +1715,7 @@ final class EngineRetryTests: XCTestCase {
 
 - [x] **Step 2: Run — verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineRetryTests`
-Expected: FAIL — `recordExit` signature has no `integrity:`; no retry branch; `ffprobeURL` not on `EngineDependencies`.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineRetryTests` Expected: FAIL — `recordExit` signature has no `integrity:`; no retry branch; `ffprobeURL` not on `EngineDependencies`.
 
 - [x] **Step 3: Add `ffprobeURL` to `EngineDependencies`**
 
@@ -1827,8 +1822,7 @@ private func finishTerminal() {
 
 - [x] **Step 6: Run — green**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineRetryTests` → PASS
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/DownloadEngineTests -only-testing:GrabberKitTests/EngineForceStartTests -only-testing:GrabberKitTests/EngineHaltTests -only-testing:GrabberKitTests/DownloadEngineSchedulerTests` → PASS (the `recordExit` signature change ripples through every engine test that calls it directly, if any — most drive through the public API. Fix call sites.)
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineRetryTests` → PASS Run: `xcodebuild ... test -only-testing:GrabberKitTests/DownloadEngineTests -only-testing:GrabberKitTests/EngineForceStartTests -only-testing:GrabberKitTests/EngineHaltTests -only-testing:GrabberKitTests/DownloadEngineSchedulerTests` → PASS (the `recordExit` signature change ripples through every engine test that calls it directly, if any — most drive through the public API. Fix call sites.)
 
 - [x] **Step 7: Lint + commit**
 
@@ -1844,11 +1838,13 @@ git commit -m "feat(grabberkit): auto-retry classified failures on the Backoff s
 ## Task 12: The `retry(_:)` intent — resume vs retry — ✅ DONE (state+part-file assertions instead of async log-line assertions; fixed DownloadsTableTests showLog case)
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/DownloadEngine+Retry.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngineProtocol.swift` (protocol method — done in Task 11 Step 3? No — add here)
 - Test: `Tests/GrabberKitTests/EngineRetryIntentTests.swift` (new)
 
 **Interfaces:**
+
 - Consumes: `deletePartFiles(for:)` (existing helper), `move(_:toTail:)` (existing), `ErrorClass.presentation.offeredActions` (Task 2), `jobResumed` (existing `LogEvent`), `jobRetried` (Task 9).
 - Produces: `DownloadEngine.retry(_ id: UUID) async` (also on `DownloadEngineProtocol`).
 
@@ -1905,8 +1901,7 @@ final class EngineRetryIntentTests: XCTestCase {
 
 - [x] **Step 2: Run — verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineRetryIntentTests`
-Expected: FAIL — `retry` undefined.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineRetryIntentTests` Expected: FAIL — `retry` undefined.
 
 - [x] **Step 3: Implement**
 
@@ -1980,9 +1975,7 @@ extension DownloadEngine {
 
 - [x] **Step 5: Run — green + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineRetryIntentTests` → PASS
-Run: `xcodebuild ... test -only-testing:AppUnitTests` build compiles (the protocol grew — App-side fakes need `retry`).
-Run: lint → clean
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineRetryIntentTests` → PASS Run: `xcodebuild ... test -only-testing:AppUnitTests` build compiles (the protocol grew — App-side fakes need `retry`). Run: lint → clean
 
 - [x] **Step 6: Commit**
 
@@ -1996,10 +1989,12 @@ git commit -m "feat(grabberkit): retry(_:) intent — resume keeps .part and att
 ## Task 13: Persistence round-trip + restore behaviour — ✅ DONE (no production change)
 
 **Files:**
+
 - Test: `Tests/GrabberKitTests/PersistenceTests.swift` (extend) or `EnginePersistenceWiringTests.swift`
 - Modify: none expected — `PersistedJob.attempt` already round-trips (Phase 2); `integrityVerdict` / `actualQuality` are runtime-only by design.
 
 **Interfaces:**
+
 - Consumes: `PersistedJob` (existing), `DownloadEngine.restore` (existing), `retry(_:)` (Task 12).
 - Produces: nothing new — this task is a guard-rail test proving the spec §6 claims hold with no code change.
 
@@ -2027,8 +2022,7 @@ func test_integrityFieldsDoNotPersist() async {
 
 - [x] **Step 2: Run**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/PersistenceTests`
-Expected: mostly PASS immediately (no code change). If `test_restoredFailedJobIsUnknownRawAndOffersRetry` fails because `PersistedJob.reason(for:)` produces a string `FailurePresentation.for(.unknown(raw:))` doesn't like — inspect. It should be fine: `.unknown` always offers `retry`.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/PersistenceTests` Expected: mostly PASS immediately (no code change). If `test_restoredFailedJobIsUnknownRawAndOffersRetry` fails because `PersistedJob.reason(for:)` produces a string `FailurePresentation.for(.unknown(raw:))` doesn't like — inspect. It should be fine: `.unknown` always offers `retry`.
 
 - [x] **Step 3: If any test fails, fix the minimal thing**
 
@@ -2046,18 +2040,19 @@ git commit -m "test(grabberkit): pin Phase 4 persistence round-trip and restore-
 ## Task 14: `MediaGrabberApp` wires `ffprobeURL` + `tuning` — ✅ DONE (ffprobe auto-located inside `.live`, not a duplicate resolver in the App)
 
 **Files:**
+
 - Modify: `Sources/App/MediaGrabberApp.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngineProtocol.swift` — `.live(...)` derives `ffprobeURL`
 - Test: `Tests/AppUnitTests/` — check if `MediaGrabberApp` construction is unit-tested; if not, no new test (covered by the smoke checklist).
 
 **Interfaces:**
+
 - Consumes: `EnvironmentProbe` / `EnvironmentReport.ffprobe` (Task 8), `EngineDependencies` (Tasks 5, 11).
 - Produces: a live engine with a real `ffprobeURL` and `.resolved()` tuning.
 
 - [x] **Step 1: Read the current wiring**
 
-Run: `grep -n "resolveYtDlp\|EngineDependencies\|ffmpeg\|ffprobe\|\.live(" Sources/App/MediaGrabberApp.swift`
-Find where `ytDlpURL` is resolved (`resolveYtDlp` pattern — a `/opt/homebrew/bin` / `/usr/local/bin` probe).
+Run: `grep -n "resolveYtDlp\|EngineDependencies\|ffmpeg\|ffprobe\|\.live(" Sources/App/MediaGrabberApp.swift` Find where `ytDlpURL` is resolved (`resolveYtDlp` pattern — a `/opt/homebrew/bin` / `/usr/local/bin` probe).
 
 - [x] **Step 2: Add `resolveFfprobe`**
 
@@ -2083,8 +2078,7 @@ Run: `make` (rebuilds, kills running instance, launches). Confirm it launches, a
 
 - [x] **Step 5: Run the full test suite**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test`
-Expected: all green.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test` Expected: all green.
 
 - [x] **Step 6: Lint + commit**
 
@@ -2098,6 +2092,7 @@ git commit -m "feat(app): wire live ffprobeURL and resolved EngineTuning into th
 ## Task 15: `RowModel` / `RowStore` / `AppModel` — ✅ DONE (status(for:maxAutoRetries:) kept name w/ default; split AppModel row-actions + tests into own files for type_body_length; added OpenURLSink)
 
 **Files:**
+
 - Modify: `Sources/App/Rows/RowModel.swift`
 - Modify: `Sources/App/Home/RowStore.swift` (confirm path)
 - Modify: `Sources/App/AppModel.swift`
@@ -2107,6 +2102,7 @@ git commit -m "feat(app): wire live ffprobeURL and resolved EngineTuning into th
 - Test: `Tests/AppUnitTests/AppModelTests.swift` (extend)
 
 **Interfaces:**
+
 - Consumes: `JobSnapshot` (`attempt`, `actualQuality`, `state`, `kind`), `ErrorClass.presentation.sentence` (Task 2), `engine.retry(_:)` (Task 12), `LogEvent.showLogTargetMissing` (Task 9), `JobLog.defaultDir` (existing).
 - Produces: `RowModel.status(for:maxAutoRetries:)`; `RowStore.apply(_:maxAutoRetries:)` / `resync(_:maxAutoRetries:)`; `AppModel.showLog(jobID:)`.
 
@@ -2155,8 +2151,7 @@ func test_quality_actualNilShowsRequest() {
 
 - [x] **Step 2: Run — verify it fails**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests/<RowModelSuite>`
-Expected: FAIL — `status(for:maxAutoRetries:)` signature; `quality` ignores `actualQuality`.
+Run: `xcodebuild ... test -only-testing:AppUnitTests/<RowModelSuite>` Expected: FAIL — `status(for:maxAutoRetries:)` signature; `quality` ignores `actualQuality`.
 
 - [x] **Step 3: Implement `RowModel` changes**
 
@@ -2286,7 +2281,7 @@ func showLog(jobID: UUID) async {
 }
 ```
 
-(Spec §9: the `NSWorkspace.open` call should go through a testable sink like `RevealSink`. Add an `OpenURLSink` protocol + `WorkspaceOpenURLSink` mirroring `RevealSink` / `WorkspaceRevealSink`, injected into `AppModel`, so `test_handleRowAction_showLog...` for the *present-file* case can assert the sink was called. The missing-file path needs no sink.)
+(Spec §9: the `NSWorkspace.open` call should go through a testable sink like `RevealSink`. Add an `OpenURLSink` protocol + `WorkspaceOpenURLSink` mirroring `RevealSink` / `WorkspaceRevealSink`, injected into `AppModel`, so `test_handleRowAction_showLog...` for the _present-file_ case can assert the sink was called. The missing-file path needs no sink.)
 
 `AppModelDialogs.showLogMissingNotice()`:
 
@@ -2305,8 +2300,7 @@ In `runConsumer()` / wherever `rowStore.apply(event)` is called, pass `maxAutoRe
 
 - [x] **Step 8: Run — green**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests` → PASS
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test` → full suite green
+Run: `xcodebuild ... test -only-testing:AppUnitTests` → PASS Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test` → full suite green
 
 - [x] **Step 9: Lint + commit**
 
@@ -2320,6 +2314,7 @@ git commit -m "feat(app): retry/showLog row actions, Retrying status, Quality co
 ## Task 16: `screens.html` mockup + parent-spec edits + smoke checklist — ✅ DONE (§12.2 rows already matched shipped surface; §12.1 Phase 4 stub reworded to "shipped")
 
 **Files:**
+
 - Modify: `docs/mockups/screens.html`
 - Modify: `docs/superpowers/specs/2026-08-28-youtube-downloader-mac-design.md`
 - Create: `docs/superpowers/plans/2026-09-01-media-grabber-phase-4-smoke.md` (the leaf smoke checklist, mirroring `plans/archived/2026-08-31-media-grabber-phase-3-smoke.md`)
@@ -2329,6 +2324,7 @@ git commit -m "feat(app): retry/showLog row actions, Retrying status, Quality co
 - [x] **Step 1: `screens.html` — the §1 Home table**
 
 In the Home screen table markup:
+
 - Add a **failed row**: a non-recoverable class (e.g. `private`) — Status cell `Failed — This video is private.`, Retry button rendered **disabled**, `showLog` / `remove` / `openInBrowser` enabled.
 - Add a **retrying row**: Status cell `Retrying — attempt 3 of 5`, no position badge, no countdown, Cancel / Remove enabled.
 - One **completed row's** Quality cell → `1080p → 720p`.
@@ -2336,8 +2332,7 @@ In the Home screen table markup:
 
 - [x] **Step 2: Open `screens.html` in a browser, eyeball every screen**
 
-Run: `open docs/mockups/screens.html`
-Confirm the skin/palette switcher still works, no layout break, the new rows read correctly in both themes.
+Run: `open docs/mockups/screens.html` Confirm the skin/palette switcher still works, no layout break, the new rows read correctly in both themes.
 
 - [x] **Step 3: Parent-spec §12.1 Phase 4 stub**
 
@@ -2345,7 +2340,7 @@ Rewrite the Phase 4 bullet in §12.1 to past-tense "shipped" form: generic `Erro
 
 - [x] **Step 4: Parent-spec §12.1 Phase 6 stub**
 
-Confirm the hint is present (spec §12 says "*Done*"): *the Status cell's live `m:ss` backoff / cooldown countdown lands here; Phase 4 shows a static `attempt N of M` and leaves `JobSnapshot.cooldownUntil` nil.* It is already at line ~709 — verify wording, no change if it matches.
+Confirm the hint is present (spec §12 says "_Done_"): _the Status cell's live `m:ss` backoff / cooldown countdown lands here; Phase 4 shows a static `attempt N of M` and leaves `JobSnapshot.cooldownUntil` nil._ It is already at line ~709 — verify wording, no change if it matches.
 
 - [x] **Step 5: Parent-spec §9 and §12.2 rows**
 
@@ -2353,11 +2348,12 @@ Confirm the hint is present (spec §12 says "*Done*"): *the Status cell's live `
 - §12.2 `ErrorClass` row and row-action-bar row — confirm they name Phase 4 for the generic signatures / `FailurePresentation` / `key`, and `retry` + `showLog` live. (Lines ~739, ~743 — already present; verify, adjust only if stale.)
 - §7.5 — confirm the bounded flag line is present (line ~463). It is. No edit.
 
-(Most §12 edits are marked "*Done*" in the phase-4 spec §12 — this step is verification, not rewriting. Make an edit only where the parent spec's current text contradicts what shipped.)
+(Most §12 edits are marked "_Done_" in the phase-4 spec §12 — this step is verification, not rewriting. Make an edit only where the parent spec's current text contradicts what shipped.)
 
 - [x] **Step 6: Write the smoke checklist**
 
 Create `docs/superpowers/plans/2026-09-01-media-grabber-phase-4-smoke.md` from spec §10 "Manual smoke":
+
 - Force a classified non-recoverable failure (private / removed URL) → plain sentence, Retry disabled, `showLog` opens the raw log.
 - Disconnect mid-download → within ~45 s `Retrying — attempt 1 of N`, retries after backoff, stops at budget; Retry then resumes from `.part`.
 - Normal completion → Quality shows real resolution (`1080p → 720p` when the site served lower), integrity passes silently.
@@ -2385,19 +2381,15 @@ Run: `mise exec -- tuist generate --no-open` (from `apps/media-grabber/`)
 
 - [x] **Step 2: Full test suite** — 248 GrabberKitTests (1 live-net skip) + AppUnitTests, 0 failures
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test`
-Expected: all green. Paste the summary line into the task notes.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test` Expected: all green. Paste the summary line into the task notes.
 
 - [x] **Step 3: Lint, both tools, strict** — swiftformat + swiftlint --strict clean, 145 files
 
-Run: `mise exec -- swiftformat --lint .`
-Run: `mise exec -- swiftlint lint --strict`
-Expected: both clean, zero warnings.
+Run: `mise exec -- swiftformat --lint .` Run: `mise exec -- swiftlint lint --strict` Expected: both clean, zero warnings.
 
 - [x] **Step 4: Build** — BUILD SUCCEEDED. (launch + Console watch is a manual step)
 
-Run: `make`
-Confirm: launches, a real download completes, the Quality column shows a resolution, no crash in Console.
+Run: `make` Confirm: launches, a real download completes, the Quality column shows a resolution, no crash in Console.
 
 - [ ] **Step 5: Run the smoke checklist**
 
@@ -2418,7 +2410,7 @@ git commit --allow-empty -m "chore: Phase 4 verification pass — tests green, l
 **Spec coverage:**
 
 | Spec §1 item | Task |
-|---|---|
+| --- | --- |
 | `ProgressParser.classifyStderr` generic signatures → `ErrorClass` | Task 3 |
 | `FailurePresentation` value + `ErrorClass.key` / `.presentation` | Tasks 1, 2 |
 | Retry row action live (resume vs retry) | Task 12 |

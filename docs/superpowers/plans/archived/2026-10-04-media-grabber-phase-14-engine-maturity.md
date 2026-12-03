@@ -19,7 +19,7 @@
 - Per-host adaptive concurrency: prefs cap remains the **global** concurrent-download ceiling; host caps only limit that host's share.
 - Playlist persistence API (`QueuePersisting.savePlaylistGroups` / `loadPlaylistGroups`) stays; engine becomes the writer of truth that AppModel used to hold.
 - No git commands anywhere in this plan or its execution — the user commits.
-- Comments: single-line only, only for non-obvious *why*. No `///` doc comments, no stacked `//` blocks.
+- Comments: single-line only, only for non-obvious _why_. No `///` doc comments, no stacked `//` blocks.
 - Every source file path below is relative to `apps/media-grabber/` unless stated otherwise.
 - Lint after every task: `mise exec -- swiftformat --lint .` and `mise exec -- swiftlint lint --strict` (run from `apps/media-grabber/`).
 - Test after every task: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:<Suite>` (never bare `tuist test` while debugging).
@@ -38,10 +38,12 @@
 ### Task 1: Wire `.userReset` through `RatePolicy`
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/RateLimiting/RateLimiter.swift` (`resetCircuit`, `resetAllCircuits`)
 - Modify: `Tests/GrabberKitTests/RateLimiterTests.swift`
 
 **Interfaces:**
+
 - Consumes: `RatePolicy.next(state:event:now:tuning:)` with `.userReset` (already tested in `RatePolicyTests`).
 - Produces: `resetCircuit` / `resetAllCircuits` that apply policy instead of `states[host] = nil` when the host is `.circuitOpen`.
 
@@ -113,6 +115,7 @@ Run swiftformat + swiftlint from `apps/media-grabber/`.
 ### Task 2: Per-host adaptive concurrency
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/RateLimiting/RateLimiter.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngine+RateControl.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (evaluateSchedule / effectiveCap usage)
@@ -122,6 +125,7 @@ Run swiftformat + swiftlint from `apps/media-grabber/`.
 - Modify: any `adaptiveCapForTest` callers in `EngineRateLimitTests` / `RateLimiterWiringTests`
 
 **Interfaces:**
+
 - Consumes: existing `recordStrike` / `recordCleanSuccess` / `setPreferencesCap`.
 - Produces: `adaptiveCap(for: RateHost) -> Int`, `concurrencyReducedToOne(for: RateHost) -> Bool`, `hostCapBlockedIDs(jobs:running:now:) -> Set<UUID>` (or equivalent private helper on the engine). Global `adaptiveCap` property is removed or becomes a test-only aggregate — prefer removal and update tests to per-host.
 
@@ -221,6 +225,7 @@ Expected: PASS.
 ### Task 3: Probe-wait visibility
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/MetadataTokenBucket.swift`
 - Modify: `Sources/GrabberKit/Download/MetadataProbe.swift`
 - Modify: `Sources/GrabberKit/Download/JobSnapshot.swift`
@@ -233,6 +238,7 @@ Expected: PASS.
 - Test: `Tests/AppUnitTests/RowStatusTextTests.swift` (or new remark test)
 
 **Interfaces:**
+
 - Consumes: existing live `MetadataTokenBucket` in `EngineDependencies.live`.
 - Produces: `JobSnapshot.probeWaitUntil: Date?`, Remark line while waiting, bucket `acquire(onWait:)`.
 
@@ -312,6 +318,7 @@ Run MetadataTokenBucketTests, RowStatusTextTests / remark tests, and a focused e
 ### Task 4: Engine-owned playlist groups
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/PlaylistGroupSnapshot.swift` (or colocate in `QueueEvent.swift` if tiny)
 - Modify: `Sources/GrabberKit/Download/QueueEvent.swift` (`QueueSnapshot.playlistGroups`)
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` + new `DownloadEngine+PlaylistGroups.swift`
@@ -323,6 +330,7 @@ Run MetadataTokenBucketTests, RowStatusTextTests / remark tests, and a focused e
 - Modify: `Tests/AppUnitTests/RowStoreGroupTests.swift` / playlist AppModel tests
 
 **Interfaces:**
+
 - Consumes: `PersistedPlaylistGroup`, existing persistence load/save.
 - Produces:
 
@@ -391,6 +399,7 @@ Cover: upsert → snapshot contains group; collapse flips `isCollapsed` on next 
 ### Task 5: Drop `.shieldDown` parking + phase-tracking docs
 
 **Files:**
+
 - Modify: `docs/state-flow.md` §4 — ensure `.shieldDown` row is gone (already removed in the design pass; verify; add a one-line note under parked table that halt-on-dead-shield was rejected in Phase 14 if useful).
 - Modify: parent §12.1 Phase 14 stub only when shipping (leave `*(scope locked)*` until the phase completes — this task runs at end of implementation and flips to `*(shipped)*`).
 - Modify: `apps/media-grabber/ticket-backlog.md`, `apps/media-grabber/CLAUDE.md` — mark Phase 14 shipped, Next: Phase 15.

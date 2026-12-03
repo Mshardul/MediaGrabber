@@ -1,4 +1,4 @@
-/* The only file that holds literal colours: values mirror ../design-system.md. */
+/* The only file that holds literal colours and lengths: values mirror ../design-system.md. */
 
 @font-face{font-family:"MG Sora";src:url("../../Resources/Fonts/Sora/Sora.ttf");font-weight:400 800}
 @font-face{font-family:"MG Plex";src:url("../../Resources/Fonts/IBMPlexSans/IBMPlexSans-Regular.ttf");font-weight:400}
@@ -20,8 +20,31 @@
   --fs-hero:32px; --fs-onboarding:26px; --fs-section:18px; --fs-body:13px; --fs-small:12px;
   --fs-kicker:11px; --fs-data:11px; --fs-th:10px;
   --ease:cubic-bezier(.2,.7,.2,1); --dur:160ms;
-  --window-w:960px; --window-w-narrow:820px; --window-w-wide:1440px; --window-h:720px; --window-h-wide:900px;
-  --column-w:760px; --field-h:34px;
+  --doc-w:calc(var(--window-w-wide) + var(--sp-5) * 2); --window-w:960px; --window-w-narrow:820px; --window-w-wide:1440px; --window-h:720px; --window-h-wide:900px;
+  --column-w:760px; --page-gutter:var(--sp-6); --page-pad-y:var(--sp-5); --card-pad-x:var(--sp-5); --page-content-w:calc(var(--column-w) - var(--page-gutter) * 2); --field-h:34px;
+}
+
+/* Sizes by role: screens.css and the pages use these names, never a raw length */
+:root{
+  --sp-0:2px;
+  --hair-w:1px; --line-w:2px; --drop-w:3px; --underline-offset:3px;
+  --focus-w:2px; --focus-offset:2px; --focus-offset-tape:3px;
+  --lift:1px; --hard-shadow:3px; --glow-r:16px; --glow-focus-r:14px; --glow-press-r:12px;
+  --r-check:4px;
+  --tracking:.08em; --tracking-doc:.14em; --tracking-tight:-.03em;
+  --fs-brand:16px; --fs-page-title:20px; --fs-dialog-title:15px; --fs-btn-large:14px;
+  --icon-size:15px; --icon-size-head:19px; --icon-size-xs:11px; --icon-size-field:13px; --check-icon-size:12px;
+  --mark-size-inline:16px; --icon-nudge:-1px; --mark-nudge:3px;
+  --spinner-size:12px; --light-size:12px; --status-logo-size:14px; --logo-inset:2px;
+  --ring-thickness:3px; --ring-thickness-edge:2.5px;
+  --badge-min-w:18px; --badge-lh:16px; --th-filter-size:18px; --check-mixed-w:8px;
+  --thumb-row-w:36px; --thumb-row-h:22px; --picker-data-min-w:40px; --picker-size-min-w:64px;
+  --bar-h:6px; --rollup-bar-w:120px; --child-tick-w:14px;
+  --popover-max-w:340px; --popover-max-h:360px; --filter-pop-min-w:200px; --columns-pop-w:260px;
+  --help-sample-max-w:260px; --prose-max-w:54ch;
+  --number-field-w:96px; --stepper-value-min-w:32px; --swatch-w:56px; --swatch-h:38px;
+  --toggle-w:40px; --toggle-h:22px; --toggle-thumb:16px; --toggle-on-x:20px;
+  --orb-size-onboarding-narrow:300px;
 }
 
 /* Theme axes */
@@ -30,7 +53,7 @@
   --font-mono:"MG JetBrains",ui-monospace,monospace;
   --w-display:600; --w-strong:600;
   --r-window:18px; --r-card:14px; --r-control:9px; --r-pill:20px; --r-chip:7px;
-  --bw-structure:1px; --bw-small:1px;
+  --bw-structure:1px; --bw-small:1px; --ring-inset:-4px;
   --elev-window:0 24px 60px rgba(0,0,0,.6);
   --elev-console:0 0 0 1px var(--glow-a),0 0 32px var(--glow-b);
 }
@@ -39,7 +62,7 @@
   --font-mono:"MG DMMono",ui-monospace,monospace;
   --w-display:800; --w-strong:700;
   --r-window:14px; --r-card:12px; --r-control:8px; --r-pill:20px; --r-chip:6px;
-  --bw-structure:2px; --bw-small:1.5px;
+  --bw-structure:2px; --bw-small:1.5px; --ring-inset:-6px;
   --elev-window:8px 8px 0 rgba(0,0,0,.35);
   --elev-console:none;
 }
@@ -111,7 +134,7 @@
 :root{
   --titlebar-h:52px; --rail-w:200px; --rail-w-compact:56px; --chip-h:28px; --logo-size:24px;
   --btn-w-wide:184px; --btn-w-compact:144px; --btn-h-large:44px; --btn-h-standard:34px; --btn-h-compact:28px;
-  --dialog-w:420px; --alert-w:360px; --edge-gap:16px;
+  --dialog-w:460px; --dialog-w-compact:420px; --dialog-w-wide:520px; --alert-w:360px; --edge-gap:16px;
   --light-close:#FF5F57; --light-minimise:#FEBC2E; --light-zoom:#28C840; --light-off:#8D8D8D;
   --logo-fill:conic-gradient(#5EF2C8,#8B7BFF,#FF7A6B,#5EF2C8);
 }

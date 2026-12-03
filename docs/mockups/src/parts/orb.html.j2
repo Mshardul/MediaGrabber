@@ -4,7 +4,7 @@
 {% macro orb_state(mood, view=none) -%}
 {% if view %}
   {% set heading, message, action = data.EMPTY_VIEWS[view] %}
-  {% set actions = (action,) %}
+  {% set actions = (action,) if action else () %}
 {% else %}
   {% set heading, message, actions = data.ORB_MESSAGES[mood] %}
 {% endif %}

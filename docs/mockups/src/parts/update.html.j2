@@ -10,17 +10,19 @@
 {% set state = data.UPDATE_STATES[key] %}
 <div class="scrim">
   <div class="dialog" role="dialog" aria-modal="true" aria-label="{{ state.title }}">
-    <header class="dialog-title type-info">{{ update_icon(state.icon) }}<h3>{{ state.title }}</h3></header>
-    <p class="dialog-message">{{ state.message }}</p>
-    {% if key in ("found", "busy") %}<p class="dialog-extra">{{ text_link("What’s new in " ~ data.UPDATE_VERSION) }}</p>
-    {% elif key == "downloading" %}<div class="dialog-extra"><span class="bar progress-60"><i></i></span></div>
-    {% elif key == "installing" %}<div class="dialog-extra"><span class="bar progress-100"><i></i></span></div>{% endif %}
-    <div class="dialog-buttons">
+    <header class="dialog-head type-info">{{ update_icon(state.icon) }}<h3>{{ state.title }}</h3></header>
+    <div class="dialog-body">
+      <p class="dialog-message">{{ state.message }}</p>
+      {% if key in ("found", "busy") %}<p>{{ text_link("What’s new in " ~ data.UPDATE_VERSION) }}</p>
+      {% elif key == "downloading" %}<span class="bar progress-60"><i></i></span>
+      {% elif key == "installing" %}<span class="bar progress-100"><i></i></span>{% endif %}
+    </div>
+    <footer class="dialog-buttons">
       {% if key in ("checking", "downloading") %}{{ button("Cancel") }}
       {% elif key == "current" %}{{ button("OK", "main") }}
       {% elif key in ("found", "busy") %}{{ button("Skip", "plain") }}{{ button("Later") }}{{ button("Update", "main") }}
       {% elif key == "failed" %}{{ button("Close") }}{{ button("Try again", "main") }}{% endif %}
-    </div>
+    </footer>
   </div>
 </div>
 {%- endmacro %}

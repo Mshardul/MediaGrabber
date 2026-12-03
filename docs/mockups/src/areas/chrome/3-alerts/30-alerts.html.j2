@@ -1,14 +1,10 @@
 {% from "parts/window.html.j2" import window, rail %}
-{% from "parts/health.html.j2" import alert_stack %}
+{% from "parts/health.html.j2" import toasts %}
 {% set screen_id = "alerts" %}
 {% set title = "Alerts" %}
-{% set caption = "Bottom right, newest on top, three shown; an issue's alert has View, a saved download has Reveal." %}
+{% set caption = "An alert slides in at the bottom right when something happens, with the action under the text on the right. It leaves after its time or when closed, and stays on the Notifications page; the rail count goes up." %}
 {% set tickets = ["mg-216", "mg-217", "mg-242"] %}
 {% call window(health="several") %}
-<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
-{{ alert_stack([
-  ("healthy", "Slow-baked sourdough, start to finish saved", "Reveal"),
-  ("healthy", "The downloader is working again", none),
-  ("problem", "YouTube check stopped", "View"),
-], hidden=2) }}
+<div class="window-body">{{ rail("All", data.rail_with_alerts(4, "problem")) }}<div class="content"></div></div>
+{{ toasts([("problem", "YouTube check stopped", "View")]) }}
 {% endcall %}

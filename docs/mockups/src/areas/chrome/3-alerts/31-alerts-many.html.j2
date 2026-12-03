@@ -1,0 +1,14 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/health.html.j2" import toasts %}
+{% set screen_id = "alerts-many" %}
+{% set title = "Alerts, several at once" %}
+{% set caption = "Newest on top; at most three show. Older ones are already on the Notifications page." %}
+{% set tickets = ["mg-217"] %}
+{% call window(health="several") %}
+<div class="window-body">{{ rail("All", data.rail_with_alerts(7, "blocked")) }}<div class="content"></div></div>
+{{ toasts([
+  ("blocked", "Disk is full", "View"),
+  ("healthy", "The downloader is working again", none),
+  ("problem", "YouTube check stopped", "View"),
+]) }}
+{% endcall %}

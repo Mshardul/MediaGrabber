@@ -53,14 +53,21 @@
 </div>
 {%- endmacro %}
 
-{# Newest alert first. Three show; the rest sit behind an "N more" row that opens a scrolling list. #}
-{% macro alert_stack(items, hidden=0, open=false) -%}
-<div class="alerts">
-  <div class="alert-list{% if open %} open{% endif %}">
-    {% for level, text, action in items %}
-    {{ alert(level, text, action) }}
+{# Alerts arriving: newest on top, bottom right; the rest wait on the Notifications page. #}
+{% macro toasts(items) -%}
+<div class="alerts"><div class="alert-list">
+  {% for level, text, action in items %}{{ alert(level, text, action) }}{% endfor %}
+</div></div>
+{%- endmacro %}
+
+{# The Notifications page: every alert kept, newest first. #}
+{% macro notifications_page(rows) -%}
+<div class="content page-pane">
+  <header class="page-head"><div><h2>Notifications</h2><p>{{ rows | length }} kept, newest first</p></div><button type="button" class="btn btn-plain size-compact"><span class="btn-label">Clear all</span></button></header>
+  <ul class="log-list">
+    {% for level, text, action, when in rows %}
+    <li class="log-row">{{ mark(level) }}<div><b>{{ text }}</b><p>{{ when }}</p></div>{% if action %}{{ button(action, "standard", "compact") }}{% endif %}</li>
     {% endfor %}
-  </div>
-  {% if hidden %}<div class="alerts-more">{{ button("Show fewer" if open else hidden ~ " more", "plain", "compact") }}</div>{% endif %}
+  </ul>
 </div>
 {%- endmacro %}

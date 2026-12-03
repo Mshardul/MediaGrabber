@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Preferences: Network</title>
-<link rel="stylesheet" href="../tokens.css">
-<link rel="stylesheet" href="../screens.css">
-<script src="../screens.js"></script>
+<link rel="stylesheet" href="../tokens.css?v=9fa54faf20">
+<link rel="stylesheet" href="../screens.css?v=9fa54faf20">
+<script src="../screens.js?v=9fa54faf20"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
@@ -59,6 +59,11 @@
 <symbol id="aurora-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
 <symbol id="aurora-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
 <symbol id="aurora-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
+<symbol id="aurora-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></symbol>
+<symbol id="aurora-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2"/></symbol>
+<symbol id="aurora-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+<symbol id="aurora-question" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+<symbol id="aurora-person" viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM4 21a8 8 0 0 1 16 0"/></symbol>
 <symbol id="tapedeck-connection" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"/></symbol>
 <symbol id="tapedeck-signin" viewBox="0 0 24 24"><path d="M14 10a4 4 0 1 0-3.5 4L12 14h2v2h2v2h3v-3l-5-5M7.5 9h.01"/></symbol>
 <symbol id="tapedeck-tools" viewBox="0 0 24 24"><path d="M14.5 6a4.5 4.5 0 0 0-5.8 5.8L3 17.5 6.5 21l5.7-5.7A4.5 4.5 0 0 0 18 9.5l-3 3-3.5-3.5 3-3"/></symbol>
@@ -103,6 +108,11 @@
 <symbol id="tapedeck-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
 <symbol id="tapedeck-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
 <symbol id="tapedeck-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
+<symbol id="tapedeck-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></symbol>
+<symbol id="tapedeck-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2"/></symbol>
+<symbol id="tapedeck-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+<symbol id="tapedeck-question" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+<symbol id="tapedeck-person" viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM4 21a8 8 0 0 1 16 0"/></symbol>
 </svg>
 <header class="doc-bar">
   <nav class="doc-menu" aria-label="Pages">
@@ -180,13 +190,13 @@
     <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
 </div>
 <div class="window-body">
-<ul class="rail prefs-rail">
+<ul class="rail prefs-rail has-icons">
   <li class="rail-caption">General</li>
-<li>Downloads</li><li>Appearance</li>  <li class="rail-caption">Network &amp; sign-in</li>
-<li class="on" aria-current="true">Network</li><li>Sign-in &amp; cookies</li>  <li class="rail-caption">System</li>
-<li>Updates</li><li>Privacy</li><li>Licenses</li><li>Advanced</li><li>Diagnostics</li></ul>
-<div class="content prefs-page">
-  <header class="prefs-head">
+<li title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption">Network &amp; sign-in</li>
+<li class="on" aria-current="true" title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption">System</li>
+<li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Privacy"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lock"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lock"/></svg></span><span class="rail-label">Privacy</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
+<div class="content page-pane prefs-page">
+  <header class="page-head">
     <div><h2>Network</h2><p>Applied to new downloads.</p></div>
   </header>
   <div class="prefs-rows"><div class="prefs-row">
@@ -235,13 +245,13 @@
     <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
 </div>
 <div class="window-body">
-<ul class="rail prefs-rail">
+<ul class="rail prefs-rail has-icons">
   <li class="rail-caption">General</li>
-<li>Downloads</li><li>Appearance</li>  <li class="rail-caption">Network &amp; sign-in</li>
-<li class="on" aria-current="true">Network</li><li>Sign-in &amp; cookies</li>  <li class="rail-caption">System</li>
-<li>Updates</li><li>Privacy</li><li>Licenses</li><li>Advanced</li><li>Diagnostics</li></ul>
-<div class="content prefs-page">
-  <header class="prefs-head">
+<li title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption">Network &amp; sign-in</li>
+<li class="on" aria-current="true" title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption">System</li>
+<li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Privacy"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lock"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lock"/></svg></span><span class="rail-label">Privacy</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
+<div class="content page-pane prefs-page">
+  <header class="page-head">
     <div><h2>Network</h2><p>Applied to new downloads.</p></div>
   </header>
   <div class="prefs-rows"><div class="prefs-row">

@@ -14,7 +14,7 @@
 
 - **No git.** This plan contains no `git` commands. Each task ends by running lint + tests and handing the changed files to the user. Do not create branches, do not commit, do not stage.
 - **No phase / ticket / epic numbers anywhere in source or UI copy.** Not in comments, not in log strings, not in SwiftUI `Text`. The spec and this plan are the only places "Phase 8" appears.
-- **Comments: single-line only, only the *why*, only when names don't carry it.** No `///`. No stacked `//` blocks. Default to zero comments. `// MARK:` is fine.
+- **Comments: single-line only, only the _why_, only when names don't carry it.** No `///`. No stacked `//` blocks. Default to zero comments. `// MARK:` is fine.
 - **UI copy:** never "POT", "yt-dlp", or `player_client` in a user-visible string (existing onboarding "yt-dlp is missing" is unchanged). Playlist copy is spec §10.
 - **Swift 6 concurrency:** `NSLock` banned in async. `LockedBox` is TestSupport-only. Actors reentrant across `await`. `XCTestCase` is not `Sendable`.
 - **Lint after every task:** from `apps/media-grabber/`: `mise exec -- swiftformat --lint .` and `mise exec -- swiftlint lint --strict`. Traps: `function_body_length` 50, `type_body_length` 250, `cyclomatic_complexity` 10, `opening_brace` vs swiftformat — extract helpers.
@@ -41,7 +41,7 @@
 **New — `GrabberKit/Download/`:**
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `PlaylistLink.swift` | `PlaylistLinkKind` + `PlaylistLink.classify`. |
 | `PlaylistDump.swift` | `PlaylistDump`, `PlaylistEntry`, JSON decode. |
 | `MetadataTokenBucket.swift` | `MetadataTokenBucketing`, `UnlimitedMetadataTokenBucket`, `MetadataTokenBucket`. |
@@ -50,7 +50,7 @@
 **Modified — `GrabberKit`:**
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `Model/EngineTuning.swift` | `metadataProbeLimit` (3), `metadataProbeWindowSeconds` (60) + env keys. |
 | `Download/MetadataProbe.swift` | Bucket acquire; `probePlaylist`; cancel-safe tail; `MetadataProbing` grows `probePlaylist`. |
 | `Download/JobSnapshot.swift` | `playlistIndex: Int? = nil` after `playlistGroupID`. |
@@ -68,7 +68,7 @@
 **Modified — App:**
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `AppModel.swift` | Classify; `ResolvedLink`; picker; registry; Add M; restore groups. |
 | `AppModelDialogs.swift` | Unsupported-link copy; cancel-all confirm. |
 | `AppModelRowActions.swift` | Group pause/retry/cancel-all. |
@@ -92,10 +92,12 @@
 ## Task 0: `EngineTuning` probe budget
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Model/EngineTuning.swift`
 - Test: `Tests/GrabberKitTests/EngineTuningTests.swift` (extend; split sibling if `type_body_length`)
 
 **Interfaces:**
+
 - Consumes: existing defaulted `init` tail (`potRestartBackoffSeconds`).
 - Produces: `metadataProbeLimit: Int` (default 3), `metadataProbeWindowSeconds: Int` (default 60); `resolved()` reads `MG_METADATA_PROBE_LIMIT`, `MG_METADATA_PROBE_WINDOW_SECONDS`.
 
@@ -127,10 +129,12 @@ func testMetadataProbeTuningReadsEnv() {
 ## Task 1: `PlaylistLink`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/PlaylistLink.swift`
 - Test: `Tests/GrabberKitTests/PlaylistLinkTests.swift`
 
 **Interfaces:**
+
 - Consumes: `RateHost(urlString:).canonical`.
 - Produces:
 
@@ -216,11 +220,13 @@ func testNonYouTubeIsSingleVideo() {
 ## Task 2: `PlaylistDump` decode
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/PlaylistDump.swift`
 - Create: `Tests/GrabberKitTests/Fixtures/ytdlp-J-flat-playlist.json`
 - Test: `Tests/GrabberKitTests/PlaylistDumpTests.swift`
 
 **Interfaces:**
+
 - Produces:
 
 ```swift
@@ -320,10 +326,12 @@ Use the same `Fixture.text` helper other probe tests use (TestSupport). If the h
 ## Task 3: `MetadataTokenBucket`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/MetadataTokenBucket.swift`
 - Test: `Tests/GrabberKitTests/MetadataTokenBucketTests.swift`
 
 **Interfaces:**
+
 - Consumes: Task 0 tuning numbers (tests pass 3 and 60 explicitly); `Clock` / `FakeClock`.
 - Produces:
 
@@ -379,6 +387,7 @@ Do **not** use `XCTAssertTrue(await …)`.
 ## Task 4: `MetadataProbe` playlist + bucket + cancel
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/MetadataProbe.swift`
 - Modify: `Tests/TestSupport/FakeMetadataProbe.swift`
 - Modify: `Tests/AppUnitTests/Support/AppFakes.swift` (`FakeMetadataProbe`)
@@ -386,6 +395,7 @@ Do **not** use `XCTAssertTrue(await …)`.
 - Test: `Tests/GrabberKitTests/MetadataProbePlaylistTests.swift` (new; do not balloon `MetadataProbeTests`)
 
 **Interfaces:**
+
 - Consumes: Task 2 decode, Task 3 bucket.
 - Produces: `MetadataProbing.probePlaylist(_ url: String, context: ExtractorContext) async -> Result<PlaylistDump, MetadataError>`; `MetadataProbe.init(ytDlpURL:runner:bucket:)` with `bucket: any MetadataTokenBucketing = UnlimitedMetadataTokenBucket()`.
 
@@ -407,6 +417,7 @@ Do **not** use `XCTAssertTrue(await …)`.
 ## Task 5: `playlistIndex` + fill `playlistGroupID`
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/JobSnapshot.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadJob.swift`
 - Modify: `Sources/GrabberKit/Model/PersistedJob.swift`
@@ -415,6 +426,7 @@ Do **not** use `XCTAssertTrue(await …)`.
 - Test: `Tests/GrabberKitTests/PersistenceTests.swift` or new `PersistedJobPlaylistTests.swift`
 
 **Interfaces:**
+
 - Produces: `JobSnapshot.playlistIndex: Int?` defaulted `nil` (existing labeled inits compile). `DownloadJob.playlistGroupID` / `playlistIndex` stored, `snapshot` writes them (today `playlistGroupID: nil`). `PersistedJob.playlistIndex` decodeIfPresent. Restore copies both onto `DownloadJob`.
 
 - [ ] **Step 1: Failing test** — persist a job with `playlistGroupID` + `playlistIndex` 3; encode/decode; `XCTAssertEqual`. Also: `DownloadJob.snapshot` includes the id (construct a job, set the two fields, snapshot).
@@ -428,10 +440,12 @@ Do **not** use `XCTAssertTrue(await …)`.
 ## Task 6: `LogEvent.playlistEnqueued`
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Logging/LogEvent.swift` (`key`, `category`, `fields`, `jobID` if needed)
 - Test: `Tests/GrabberKitTests/LogEventPlaylistTests.swift`
 
 **Interfaces:**
+
 - Produces: `case playlistEnqueued(groupID: UUID, count: Int)` — `key`: `"playlist.enqueued"`; category `.scheduler`; fields `group_id`, `count`.
 
 - [ ] **Step 1:** Add the test asserting `key` / `category` / `fields`. Compile will fail until all switches are exhaustive — that **is** the implementation.
@@ -444,11 +458,13 @@ Do **not** use `XCTAssertTrue(await …)`.
 ## Task 7: Persistence groups merge
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Model/Persistence.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngineProtocol.swift` (`QueuePersisting`, `NoopPersisting`)
 - Test: `Tests/GrabberKitTests/PersistenceGroupTests.swift` (new)
 
 **Interfaces:**
+
 - Produces:
 
 ```swift
@@ -496,12 +512,14 @@ public protocol QueuePersisting: Sendable {
 ## Task 8: Protocol `previewPlaylist` + `submitPlaylistItems` + fakes
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngineProtocol.swift`
 - Create: `Sources/GrabberKit/Download/PlaylistSubmitItem.swift`
 - Modify: `Tests/AppUnitTests/Support/AppFakes.swift` `FakeEngine`
 - Modify: `Tests/GrabberKitTests/QuitCoordinatorTests.swift` private `FakeEngine`
 
 **Interfaces:**
+
 - Produces:
 
 ```swift
@@ -529,11 +547,13 @@ Fakes: `previewPlaylist` default `.failure(.malformedOutput)`; `submitPlaylistIt
 ## Task 9: Engine `previewPlaylist` + `submitPlaylistItems`
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine+Preview.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (`submit` stays; add batch)
 - Test: `Tests/GrabberKitTests/EnginePlaylistSubmitTests.swift`
 
 **Interfaces:**
+
 - Consumes: Task 4 `probe.probePlaylist`, Task 5 job fields, Task 6 log, Task 8 types.
 - Produces: real `previewPlaylist` (same gates as `preview`: network halt, host block, `makeContext` attempt 0); `submitPlaylistItems` appends all jobs then **one** snapshot + one `evaluateSchedule`.
 
@@ -555,11 +575,13 @@ Fakes: `previewPlaylist` default `.failure(.malformedOutput)`; `submitPlaylistIt
 ## Task 10: Probe cancel on job cancel/remove
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (`cancel`, `remove`)
 - Modify: `Sources/GrabberKit/Download/DownloadEngine+Mutations.swift` (`recordProbeResult`)
 - Test: `Tests/GrabberKitTests/EngineProbeCancelTests.swift`
 
 **Interfaces:**
+
 - Consumes: Task 4 cancel-safe probe; existing `probeTask`.
 - Produces: cancel/remove of `.probing` cancels `probeTask` (not only `childTasks[id]`). `recordProbeResult` no-ops on `state != .probing` except clearing `probeInFlight` / `probeTask` and `evaluateSchedule()`.
 
@@ -574,12 +596,14 @@ Fakes: `previewPlaylist` default `.failure(.malformedOutput)`; `submitPlaylistIt
 ## Task 11: `RequestBuilder` + `PlaylistPickerModel`
 
 **Files:**
+
 - Modify: `Sources/App/Rows/RequestBuilder.swift`
 - Create: `Sources/App/Home/PlaylistPickerModel.swift`
 - Test: `Tests/AppUnitTests/RequestBuilderTests.swift` (extend)
 - Test: `Tests/AppUnitTests/PlaylistPickerModelTests.swift`
 
 **Interfaces:**
+
 - Consumes: `PlaylistDump`, `PlaylistEntry`, `RunwayOverrides`, `Preferences`.
 - Produces:
 
@@ -639,12 +663,14 @@ Put `prefetch` on `RequestBuilder` or `PlaylistEntry` — **`RequestBuilder.pref
 ## Task 12: `AppModel` classify, dump, Add M, registry
 
 **Files:**
+
 - Modify: `Sources/App/AppModel.swift`
 - Modify: `Sources/App/AppModelDialogs.swift`
 - Modify: `Tests/AppUnitTests/Support/AppModelTestHelpers.swift` if `resolved` type changes
 - Test: `Tests/AppUnitTests/AppModelPlaylistTests.swift`
 
 **Interfaces:**
+
 - Consumes: Tasks 1, 8–11, 7 `savePlaylistGroups`.
 - Produces:
 
@@ -657,8 +683,7 @@ enum ResolvedLink: Equatable {
 
 Replace `resolved: MediaMetadata?` with `resolved: ResolvedLink?`. Computed `resolvedVideo: MediaMetadata?` for Home catalog seeding if that keeps Home small.
 
-`playlistGroups: [PersistedPlaylistGroup]`
-`isPlaylistPickerPresented: Bool`
+`playlistGroups: [PersistedPlaylistGroup]` `isPlaylistPickerPresented: Bool`
 
 `resolvePasted`: classify → unsupported copy **This link isn't a video or a playlist.** (no engine) → playlist `previewPlaylist` then present picker → else `preview`.
 
@@ -683,11 +708,13 @@ Load on init: `loadPlaylistGroups()` after restore. Drop orphan groups (no job i
 ## Task 13: `PlaylistPickerView` + Home sheet
 
 **Files:**
+
 - Create: `Sources/App/Home/PlaylistPickerView.swift`
 - Modify: `Sources/App/Home/HomeView.swift`
 - Test: `Tests/AppUnitTests/PlaylistPickerModelTests.swift` already covers logic; add a thin `PlaylistPickerView` existence test only if the target already snapshot-tests views — **if not, skip UI snapshot.** Wire Home: `.sheet(isPresented:)` / `.overlay` matching other modals (confirmation is a dialog host — picker is a **sheet/overlay** like design-system modal). Match `ConfirmationDialog` styling tokens (`theme`, `Spacing`).
 
 **Interfaces:**
+
 - Consumes: `PlaylistPickerModel`, `AppModel.addPlaylistSelection`.
 - Produces: visible modal: header, optional banner, Select all/none, filter, lazy list, footer, Cancel, Add M.
 
@@ -701,10 +728,12 @@ Load on init: `loadPlaylistGroups()` after restore. Drop orphan groups (no job i
 ## Task 14: `RowStore` groups
 
 **Files:**
+
 - Modify: `Sources/App/Rows/RowStore.swift`
 - Test: `Tests/AppUnitTests/RowStoreGroupTests.swift` (new; do not explode `RowStoreTests`)
 
 **Interfaces:**
+
 - Consumes: `JobSnapshot.playlistGroupID`, `playlistIndex`; AppModel must pass group registry into the store (**`RowStore.setGroups([PersistedPlaylistGroup])`** or include titles on apply). Pick **`func applyGroups(_ groups: [PersistedPlaylistGroup])`** called from AppModel whenever registry or snapshot changes.
 - Produces:
 
@@ -738,6 +767,7 @@ Rules: children by `playlistIndex`; group block key for default addedAt desc = m
 ## Task 15: Table header, spine, group actions
 
 **Files:**
+
 - Create: `Sources/App/Table/PlaylistGroupHeader.swift`
 - Modify: `Sources/App/Table/DownloadsTable.swift`
 - Modify: `Sources/App/Table/DownloadRow.swift`
@@ -748,6 +778,7 @@ Rules: children by `playlistIndex`; group block key for default addedAt desc = m
 - Test: `Tests/AppUnitTests/RowStoreGroupTests.swift` (actions are AppModel — `Tests/AppUnitTests/AppModelPlaylistGroupActionTests.swift`)
 
 **Interfaces:**
+
 - Consumes: `visibleItems`, spec §6.2 cancel-all copy, `suppressionKey: "playlist-cancel-all"`.
 - Produces: header UI (caret, title, `N items · M done`, mini bar, Pause all / Retry failed / Cancel all). Child indent + spine (design-system §4.2.4). Pause all → `pause` each running child; Retry failed → `retry` each `.failed`; Cancel all → `confirm` then `cancel` each cancellable child.
 
@@ -776,6 +807,7 @@ Disable Pause all when no running child; Retry failed when no `.failed`; Cancel 
 ## Task 16: Mockup + spec close verify
 
 **Files:**
+
 - Modify: `apps/media-grabber/docs/mockups/screens.html` §5.1 and §5.2
 - Verify (no rewrite unless drift): parent playlist paragraphs, `apps/media-grabber/docs/design-system.md` §4.3, `apps/media-grabber/ticket-backlog.md` Phase 8
 - Modify: `docs/superpowers/specs/archived/2026-09-08-media-grabber-phase-8.md` status if needed (plan path already set)
@@ -796,20 +828,20 @@ Disable Pause all when no running child; Retry failed when no `.failed`; Cancel 
 
 ## Spec coverage (self-review)
 
-| Spec | Task |
-|---|---|
-| §2 Classify | 1, 12 |
-| §3 Dump | 2, 4 |
-| §4 Picker UI | 11, 13 |
-| §5 Add M / join / force | 9, 11, 12 |
-| §6 Token bucket | 0, 3, 4 |
-| §6 Probe cancel | 4, 10, 15 |
-| §7 Table / chips / aggregates | 14, 15 |
-| §8 Persistence | 5, 7, 12 |
-| §9 AppModel | 12 |
-| §10 Copy | 12, 15 |
-| §11 Tests / smoke | each task + 16 |
-| §12 Docs | 16 |
-| §13 Out of scope | no tasks |
+| Spec                          | Task           |
+| ----------------------------- | -------------- |
+| §2 Classify                   | 1, 12          |
+| §3 Dump                       | 2, 4           |
+| §4 Picker UI                  | 11, 13         |
+| §5 Add M / join / force       | 9, 11, 12      |
+| §6 Token bucket               | 0, 3, 4        |
+| §6 Probe cancel               | 4, 10, 15      |
+| §7 Table / chips / aggregates | 14, 15         |
+| §8 Persistence                | 5, 7, 12       |
+| §9 AppModel                   | 12             |
+| §10 Copy                      | 12, 15         |
+| §11 Tests / smoke             | each task + 16 |
+| §12 Docs                      | 16             |
+| §13 Out of scope              | no tasks       |
 
 No `--playlist-items`. No `DownloadRequest.playlist`. Non-YouTube never `--flat-playlist`.

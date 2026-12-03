@@ -21,7 +21,7 @@
 - Share Extension tip must stand alone in its copy if the Settings deep-link fails; not blocking; shown once.
 - Full a11y sweep is the **last** task — every other UI task must be done and frozen first.
 - No git commands anywhere in this plan or its execution — file moves use `mv`; the user commits.
-- Comments: single-line only, only for non-obvious *why*. No `///` doc comments, no stacked `//` blocks.
+- Comments: single-line only, only for non-obvious _why_. No `///` doc comments, no stacked `//` blocks.
 - Every source file path below is relative to `apps/media-grabber/` unless stated otherwise.
 - Lint after every task: `mise exec -- swiftformat --lint .` and `mise exec -- swiftlint lint --strict` (run from `apps/media-grabber/`).
 - Test after every task: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:<Suite>` (never bare `tuist test` while debugging — it hides compiler errors).
@@ -32,12 +32,14 @@
 ### Task 1: Dedupe `hasGrabbedOnce` onto `AppModel`
 
 **Files:**
+
 - Modify: `Sources/App/AppModel.swift`
 - Modify: `Sources/App/Home/HomeView.swift:8,19-21,233,300`
 - Modify: `Sources/App/MainWindow.swift:10,158-160`
 - Test: `Tests/AppUnitTests/AppModelTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing new.
 - Produces: `AppModel.hasGrabbedOnce: Bool` (persisted via `UserDefaults`, key `"mg.hasGrabbedOnce"`), `AppModel.showsTable: Bool` (computed: `hasGrabbedOnce || !rowStore.rows.isEmpty`). Later tasks (empty-state audit, Task 5) read `appModel.showsTable` instead of re-deriving it.
 
@@ -82,8 +84,7 @@ If the file has no `makeIsolatedDefaults()` / `makeTempDirectory()` helpers, che
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests/test_showsTable_isFalseUntilFirstGrabOrNonEmptyQueue`
-Expected: FAIL — `AppModel` has no member `hasGrabbedOnce` or `showsTable`.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests/test_showsTable_isFalseUntilFirstGrabOrNonEmptyQueue` Expected: FAIL — `AppModel` has no member `hasGrabbedOnce` or `showsTable`.
 
 - [ ] **Step 3: Add `hasGrabbedOnce` + `showsTable` to `AppModel`**
 
@@ -109,6 +110,7 @@ Update `Tests/AppUnitTests/Support/AppModelTestHelpers.swift`'s `makeModel` to a
 - [ ] **Step 4: Update `HomeView` to read `appModel.showsTable`**
 
 In `Sources/App/Home/HomeView.swift`:
+
 - Delete line 8 (`@AppStorage("mg.hasGrabbedOnce") private var hasGrabbedOnce = false`).
 - Delete lines 19-21 (the `private var showsTable` computed property).
 - Line 26: change `if showsTable {` to `if appModel.showsTable {`.
@@ -118,14 +120,14 @@ In `Sources/App/Home/HomeView.swift`:
 - [ ] **Step 5: Update `MainWindow` to read `appModel.showsTable`**
 
 In `Sources/App/MainWindow.swift`:
+
 - Delete line 10 (`@AppStorage("mg.hasGrabbedOnce") private var hasGrabbedOnce = false`).
 - Delete lines 158-160 (`private var showsHomeRail`).
 - Line 148: change `if showsHomeRail {` to `if appModel.showsTable {`.
 
 - [ ] **Step 6: Run test to verify it passes**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests`
-Expected: PASS, including the two new tests.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests` Expected: PASS, including the two new tests.
 
 - [ ] **Step 7: Lint**
 
@@ -136,6 +138,7 @@ Run: `mise exec -- swiftformat --lint .` then `mise exec -- swiftlint lint --str
 ### Task 2: `ToastCenter` + `ToastHost` (queue, auto-dismiss, stacking)
 
 **Files:**
+
 - Create: `Sources/App/Toasts/ToastCenter.swift`
 - Create: `Sources/App/Toasts/ToastHost.swift`
 - Modify: `Sources/App/MainWindow.swift` (add `ToastHost` overlay, peer to `WarningBanner`/`ConfirmationDialog`)
@@ -143,6 +146,7 @@ Run: `mise exec -- swiftformat --lint .` then `mise exec -- swiftlint lint --str
 - Test: `Tests/AppUnitTests/ToastCenterTests.swift`
 
 **Interfaces:**
+
 - Consumes: `theme.palette` tokens (existing `Theme`/`PaletteTokens` from `Sources/App/Theme/Theme.swift`), the `BannerContent`-style pattern from `Sources/App/Chrome/WarningBanner.swift` for the `@Sendable async` action closure shape.
 - Produces: `ToastItem` (`id: UUID`, `text: String`, `actionTitle: String?`, `action: (@Sendable () async -> Void)?`), `ToastCenter.enqueue(_ item: ToastItem)`, `ToastCenter.items: [ToastItem]` (read-only, `@Observable`). Task 3 calls `appModel.toastCenter.enqueue(...)` directly — no intermediate API.
 
@@ -198,8 +202,7 @@ final class ToastCenterTests: XCTestCase {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/ToastCenterTests`
-Expected: FAIL — no such type `ToastCenter`/`ToastItem`.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/ToastCenterTests` Expected: FAIL — no such type `ToastCenter`/`ToastItem`.
 
 - [ ] **Step 3: Implement `ToastCenter`**
 
@@ -259,8 +262,7 @@ final class ToastCenter {
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/ToastCenterTests`
-Expected: PASS.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/ToastCenterTests` Expected: PASS.
 
 - [ ] **Step 5: Build `ToastHost` view**
 
@@ -337,8 +339,7 @@ In `Sources/App/MainWindow.swift`, add `ToastHost` as a peer to `WarningBanner` 
 
 - [ ] **Step 7: Run full AppUnitTests suite**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests`
-Expected: PASS.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests` Expected: PASS.
 
 - [ ] **Step 8: Lint**
 
@@ -349,12 +350,14 @@ Run: `mise exec -- swiftformat --lint .` then `mise exec -- swiftlint lint --str
 ### Task 3: Job completion/failure edge detection → toast / `NotificationRouter`
 
 **Files:**
+
 - Create: `Sources/App/Toasts/NotificationRouter.swift`
 - Modify: `Sources/App/AppModel.swift` (`runConsumer()`, `init`)
 - Test: `Tests/AppUnitTests/NotificationRouterTests.swift`
 - Test: `Tests/AppUnitTests/AppModelTests.swift` (edge-detection + toast firing)
 
 **Interfaces:**
+
 - Consumes: `ToastCenter.enqueue(_:)` (Task 2), `RowModel.snapshot: JobSnapshot` (existing, `Sources/App/Rows/RowModel.swift:62`), `RevealSink` protocol (existing, `Sources/App/AppModelTypes.swift:9`) for the toast's Reveal action.
 - Produces: `NotificationRouter` protocol-backed type with `func notifyJobFailed(title: String, reason: String) async`, an injectable `isAppActive: @Sendable () -> Bool` closure (so tests don't depend on real `NSApp.isActive`). `AppModel` gains a private edge-detection step inside `runConsumer()` — no new public API beyond what Task 2 already produced.
 
@@ -427,8 +430,7 @@ This test references `model.isAppActive`, `model.startConsumerForTesting()`, `Ap
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests/test_jobTransitionToCompleted_whileActive_enqueuesSuccessToast`
-Expected: FAIL — no such members.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests/test_jobTransitionToCompleted_whileActive_enqueuesSuccessToast` Expected: FAIL — no such members.
 
 - [ ] **Step 3: Implement `NotificationRouter`**
 
@@ -594,8 +596,7 @@ Update `AppModelTestHelpers.makeModel` in `Tests/AppUnitTests/Support/AppModelTe
 
 - [ ] **Step 6: Run tests to verify they pass**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests`
-Expected: PASS.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests` Expected: PASS.
 
 - [ ] **Step 7: Lint**
 
@@ -610,11 +611,13 @@ Nothing to do here beyond confirming lint + tests are green; the user commits se
 ### Task 4: Chip-refresh failure → error toast
 
 **Files:**
+
 - Modify: `Sources/App/AppModelDiagnostics.swift`
 - Modify: `Sources/App/MainWindow.swift` (shield/engine chip handlers)
 - Test: `Tests/AppUnitTests/AppModelTests.swift`
 
 **Interfaces:**
+
 - Consumes: `ToastCenter.enqueue(_:)` (Task 2), `YtDlpUpdateResult` (existing, `.success(newVersion:)` / `.failure(reason:)`, `Sources/GrabberKit/Diagnostics/YtDlpUpdater.swift`).
 - Produces: `AppModelDiagnostics.restartShield()` and `.restartYtDlp()` now report failure via `toastCenter`; no new public signatures (both stay `func ... async`, callers in `MainWindow.swift` are unchanged).
 
@@ -657,18 +660,20 @@ Check `Tests/AppUnitTests/Support/AppModelTestHelpers.swift` / `Tests/GrabberKit
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests/test_restartYtDlp_onFailure_enqueuesErrorToast`
-Expected: FAIL — `restartYtDlp()` never touches `toastCenter`.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests/test_restartYtDlp_onFailure_enqueuesErrorToast` Expected: FAIL — `restartYtDlp()` never touches `toastCenter`.
 
 - [ ] **Step 3: Give `restartShield()` a result type**
 
 `DownloadEngineProtocol.restartShield()` (`Sources/GrabberKit/Download/DownloadEngineProtocol.swift:31`) and its implementation (`Sources/GrabberKit/Download/DownloadEngine+Preview.swift:36`) currently return `Void`. Change both to return a `Bool` (`true` = shield now running):
 
 In `Sources/GrabberKit/Download/DownloadEngineProtocol.swift`, change:
+
 ```swift
     func restartShield() async
 ```
+
 to:
+
 ```swift
     func restartShield() async -> Bool
 ```
@@ -714,13 +719,11 @@ extension AppModel {
 
 - [ ] **Step 5: Run tests to verify they pass**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests`
-Expected: PASS.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests` Expected: PASS.
 
 - [ ] **Step 6: Run the full GrabberKit + App test suites** (the `restartShield()` signature change touches the engine layer)
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test`
-Expected: PASS. Fix any other call site of `restartShield()` that assumed `Void`.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test` Expected: PASS. Fix any other call site of `restartShield()` that assumed `Void`.
 
 - [ ] **Step 7: Lint**
 
@@ -731,11 +734,13 @@ Run: `mise exec -- swiftformat --lint .` then `mise exec -- swiftlint lint --str
 ### Task 5: Empty-state gap audit (AppKit grid emptied vs filtered)
 
 **Files:**
+
 - Modify: `Sources/App/Table/DownloadsGridController.swift` or `DownloadsGridView.swift` (whichever renders the empty-queue message — locate during implementation)
 - Modify: `Sources/App/Home/HomeView.swift` (if the audit finds `showsTable`/rail gaps beyond Task 1's dedupe)
 - Test: `Tests/AppUnitTests/` (whichever suite covers `TablePresentation` / empty predicates)
 
 **Interfaces:**
+
 - Consumes: `TablePresentation.emptyQueueMessage` / `.filteredEmptyMessage` (existing, per spec — locate the actual type during implementation with `grep -rn "emptyQueueMessage" Sources/`), `appModel.showsTable` (Task 1).
 - Produces: no new public API — this task closes gaps in existing wiring, it does not introduce new types.
 
@@ -748,6 +753,7 @@ Run: `grep -rn "emptyQueueMessage\|filteredEmptyMessage\|TablePresentation" Sour
 - [ ] **Step 2: Write a test asserting emptied-queue and filtered-empty are distinct**
 
 Once the real predicate location is known (likely on `RowStore` or a computed property the grid controller reads), write a test in the matching existing test file (do not create a new file if `RowStoreTests.swift` or similar already exists — check `Tests/AppUnitTests/` first) asserting:
+
 - Zero rows in `rowStore.rows` at all → emptied message.
 - Non-zero `rowStore.rows` but zero `rowStore.visibleRows` after a rail/column filter → filtered message, not the emptied one.
 
@@ -763,8 +769,7 @@ Confirm (via `MainWindow.swift`'s `rail` computed property, already reading `app
 
 - [ ] **Step 5: Run tests**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests`
-Expected: PASS.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests` Expected: PASS.
 
 - [ ] **Step 6: Lint**
 
@@ -775,11 +780,13 @@ Run: `mise exec -- swiftformat --lint .` then `mise exec -- swiftlint lint --str
 ### Task 6: Live column-width readout during resize
 
 **Files:**
+
 - Modify: `Sources/App/Table/DownloadsGridHeaders.swift` (`DownloadsGridHeaderView`)
 - Create: `Sources/App/Table/ColumnWidthReadoutView.swift`
 - Test: `Tests/AppUnitTests/` — AppKit drag interaction is not meaningfully unit-testable; this task's test coverage is the width-formatting helper only (see Step 1), the show/hide behavior is manual/UI-smoke per spec's testing notes.
 
 **Interfaces:**
+
 - Consumes: `DownloadsGridHeaderView.mouseDown(with:)` (existing, `Sources/App/Table/DownloadsGridHeaders.swift:115`), `NSTableColumn.width` (AppKit).
 - Produces: `ColumnWidthReadoutView` (a small borderless `NSView`/`NSTextField` overlay), no changes to any existing public closure signature (`onColumnWidthChange` stays as-is — the readout is purely visual, it doesn't feed back into persistence, which continues through the existing `tableViewColumnDidResize` → `onColumnWidthChange` → `ColumnConfig` path unchanged).
 
@@ -804,8 +811,7 @@ final class ColumnWidthReadoutTests: XCTestCase {
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/ColumnWidthReadoutTests`
-Expected: FAIL — no such type.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/ColumnWidthReadoutTests` Expected: FAIL — no such type.
 
 - [ ] **Step 3: Implement `ColumnWidthReadout` (formatting) + `ColumnWidthReadoutView` (the overlay)**
 
@@ -945,8 +951,7 @@ Run `make` from `apps/media-grabber/`, open the Downloads table with at least on
 
 - [ ] **Step 6: Run tests**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/ColumnWidthReadoutTests`
-Expected: PASS.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/ColumnWidthReadoutTests` Expected: PASS.
 
 - [ ] **Step 7: Lint**
 
@@ -957,6 +962,7 @@ Run: `mise exec -- swiftformat --lint .` then `mise exec -- swiftlint lint --str
 ### Task 7: Bundle Aurora fonts (Sora, Inter, JetBrains Mono)
 
 **Files:**
+
 - Create: `Resources/Fonts/Sora/` (vendored `.ttf`/`.otf` files, OFL-licensed)
 - Create: `Resources/Fonts/Inter/`
 - Create: `Resources/Fonts/JetBrainsMono/`
@@ -966,6 +972,7 @@ Run: `mise exec -- swiftformat --lint .` then `mise exec -- swiftlint lint --str
 - Test: `Tests/AppUnitTests/FontBundlingTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing new.
 - Produces: no API change — `Theme.resolvedFont` (`Sources/App/Theme/Theme.swift:46`) already does the right lookup (`NSFont(name: family, size: size)`); this task's only job is making that lookup succeed instead of silently falling back.
 
@@ -1000,8 +1007,7 @@ This test only passes when run against the actual built `.app` bundle (Info.plis
 
 - [ ] **Step 3: Run test to verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/FontBundlingTests`
-Expected: FAIL — all three `NSFont(name:...)` calls return `nil` (system fallback).
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/FontBundlingTests` Expected: FAIL — all three `NSFont(name:...)` calls return `nil` (system fallback).
 
 - [ ] **Step 4: Wire fonts through `Project.swift`**
 
@@ -1010,10 +1016,13 @@ Read `Project.swift:1-60` in full before editing (the exact key ordering/style m
 Add `"ATSApplicationFontsPath": "Fonts"` to the `infoPlist: .extendingDefault(with: [...])` dictionary at line 30 (alongside the existing `LSMinimumSystemVersion`, `CFBundleDisplayName`, etc. keys).
 
 Change the `resources:` array at line 57 from:
+
 ```swift
 resources: ["PRIVACY.md"],
 ```
+
 to:
+
 ```swift
 resources: ["PRIVACY.md", "Resources/Fonts/**"],
 ```
@@ -1026,8 +1035,7 @@ Run: `mise exec -- tuist generate --no-open`
 
 - [ ] **Step 6: Run test to verify it passes**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/FontBundlingTests`
-Expected: PASS. If it still fails, inspect the built `.app`'s `Contents/Resources/Fonts/` layout (`find build/Build/Products/Debug/MediaGrabber.app/Contents/Resources/Fonts`) to confirm the glob copied files to the path the `ATSApplicationFontsPath` value expects, and adjust the plist value (not the glob) to match reality.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/FontBundlingTests` Expected: PASS. If it still fails, inspect the built `.app`'s `Contents/Resources/Fonts/` layout (`find build/Build/Products/Debug/MediaGrabber.app/Contents/Resources/Fonts`) to confirm the glob copied files to the path the `ATSApplicationFontsPath` value expects, and adjust the plist value (not the glob) to match reality.
 
 - [ ] **Step 7: Verify AppKit grid cells resolve the same families**
 
@@ -1046,6 +1054,7 @@ Run: `mise exec -- swiftformat --lint .` then `mise exec -- swiftlint lint --str
 ### Task 8: Debug menu — relaunch actions (Force Onboarding, Reset State) + live Concurrency Cap
 
 **Files:**
+
 - Create: `Sources/App/Debug/DebugMenuCommands.swift`
 - Create: `Sources/App/Debug/AppRelauncher.swift`
 - Modify: `Sources/App/MediaGrabberApp.swift` (`.commands { ... }`)
@@ -1054,6 +1063,7 @@ Run: `mise exec -- swiftformat --lint .` then `mise exec -- swiftlint lint --str
 - Test: `Tests/AppUnitTests/AppModelTests.swift` (live concurrency override)
 
 **Interfaces:**
+
 - Consumes: `DebugFlags.parse(_:)` (existing, `Sources/App/DebugFlags.swift`), `AppModel.maxConcurrentDownloads` (existing computed property, `Sources/App/AppModel.swift:76-78`).
 - Produces: `AppRelauncher.relaunch(withExtraArguments: [String])` (protocol-backed, injectable for tests), `AppModel.debugConcurrencyCapOverride: Int?` (settable, live — replaces the read-only `debugFlags.concurrencyCapOverride` as the value `maxConcurrentDownloads` resolves against).
 
@@ -1079,18 +1089,20 @@ If `originalDefault` happens to already be `1` in test defaults, adjust the guar
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests/test_setDebugConcurrencyCapOverride_changesMaxConcurrentDownloadsLive`
-Expected: FAIL — no such member `debugConcurrencyCapOverride`.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests/test_setDebugConcurrencyCapOverride_changesMaxConcurrentDownloadsLive` Expected: FAIL — no such member `debugConcurrencyCapOverride`.
 
 - [ ] **Step 3: Make the concurrency cap override live-settable**
 
 In `Sources/App/AppModel.swift`, replace the existing computed property:
+
 ```swift
     var maxConcurrentDownloads: Int {
         debugFlags.concurrencyCapOverride ?? prefs.maxConcurrentDownloads
     }
 ```
+
 with:
+
 ```swift
     var debugConcurrencyCapOverride: Int?
 
@@ -1100,17 +1112,18 @@ with:
 ```
 
 In `init(...)`, seed the live override from the launch-time flag so CLI-launched debug sessions keep working unchanged:
+
 ```swift
         self.debugConcurrencyCapOverride = debugFlags.concurrencyCapOverride
 ```
+
 (add this line in the body, near where `self.debugFlags = debugFlags` is already set).
 
 Check whether `maxConcurrentDownloads` actually feeds a live scheduler read (i.e., whether the engine re-reads it on every scheduling pass, or only at construction via `EngineDebugFlags(concurrencyCapOverride:)` in `MediaGrabberApp.swift:21-22`) — if the engine only reads the cap once at construction, this live setter changes `AppModel.maxConcurrentDownloads` but won't actually affect the running engine's concurrency. Grep `Sources/GrabberKit/` for where `EngineDebugFlags.concurrencyCapOverride` or `Preferences.maxConcurrentDownloads` is read during scheduling to confirm; if it's construction-only, this task's "live" claim needs the engine to expose a live setter too (`engine.setConcurrencyCap(_:)` or similar) — add one if missing, following whatever pattern `DownloadEngineProtocol` already uses for other live-mutable settings (e.g. how `prefs.maxConcurrentDownloads` changes propagate today, if they do at all).
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests/test_setDebugConcurrencyCapOverride_changesMaxConcurrentDownloadsLive`
-Expected: PASS.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppModelTests/test_setDebugConcurrencyCapOverride_changesMaxConcurrentDownloadsLive` Expected: PASS.
 
 - [ ] **Step 5: Write the failing test for `AppRelauncher`**
 
@@ -1142,8 +1155,7 @@ final class SpyProcessLauncher: RelaunchProcessLaunching {
 
 - [ ] **Step 6: Run test to verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppRelauncherTests`
-Expected: FAIL — no such types.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppRelauncherTests` Expected: FAIL — no such types.
 
 - [ ] **Step 7: Implement `AppRelauncher`**
 
@@ -1184,8 +1196,7 @@ struct AppRelauncher {
 
 - [ ] **Step 8: Run test to verify it passes**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppRelauncherTests`
-Expected: PASS.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/AppRelauncherTests` Expected: PASS.
 
 - [ ] **Step 9: Build the Debug menu commands**
 
@@ -1251,8 +1262,7 @@ In `Sources/App/MediaGrabberApp.swift`, add `.commands { DebugMenuCommands(appMo
 
 - [ ] **Step 11: Run full test suite**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests`
-Expected: PASS.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests` Expected: PASS.
 
 - [ ] **Step 12: Manual verification**
 
@@ -1267,11 +1277,13 @@ Run: `mise exec -- swiftformat --lint .` then `mise exec -- swiftlint lint --str
 ### Task 9: Share Extension first-enable tip
 
 **Files:**
+
 - Create: `Sources/App/Home/ShareExtensionTipView.swift`
 - Modify: `Sources/App/Home/HomeView.swift` (surface the tip after first Grab, inside `tableLayout`)
 - Test: `Tests/AppUnitTests/AppModelTests.swift` or a new `ShareExtensionTipTests.swift` (dismiss-forever persistence)
 
 **Interfaces:**
+
 - Consumes: `AppModel.hasGrabbedOnce` (Task 1), `WorkspaceOpenURLSink`/`OpenURLSink` (existing, `Sources/App/AppModelTypes.swift:22-33`) for the best-effort Settings deep-link.
 - Produces: `ShareExtensionTipView` (SwiftUI), an `AppStorage`-backed `mg.shareExtensionTipDismissed` flag (kept as plain `@AppStorage` in the view itself, per spec — this one is genuinely view-local one-shot UI state, unlike `hasGrabbedOnce` which needed cross-view agreement; no dedup concern here since only one view ever reads it).
 
@@ -1300,8 +1312,7 @@ This test only proves `UserDefaults` semantics — it's a thin guard, not a real
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/ShareExtensionTipTests`
-Expected: PASS immediately (this test doesn't depend on any new production code — it's pure `UserDefaults`). Since TDD's red step doesn't apply here, proceed directly; note this in the PR description rather than forcing an artificial failure.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests/ShareExtensionTipTests` Expected: PASS immediately (this test doesn't depend on any new production code — it's pure `UserDefaults`). Since TDD's red step doesn't apply here, proceed directly; note this in the PR description rather than forcing an artificial failure.
 
 - [ ] **Step 3: Build `ShareExtensionTipView`**
 
@@ -1377,12 +1388,11 @@ Confirm `appModel.openURLSink` is accessible (it's declared `let openURLSink: Op
 
 - [ ] **Step 5: Manual verification**
 
-Run `make`. Perform a first Grab. Confirm the tip appears above the table after the grab completes. Click "Open System Settings" and confirm it opens *something* reasonable (Extensions pane if the URL resolves, System Settings root otherwise — do not fail this check if it lands on the root, per spec's best-effort framing). Click Dismiss, relaunch the app, confirm the tip does not reappear.
+Run `make`. Perform a first Grab. Confirm the tip appears above the table after the grab completes. Click "Open System Settings" and confirm it opens _something_ reasonable (Extensions pane if the URL resolves, System Settings root otherwise — do not fail this check if it lands on the root, per spec's best-effort framing). Click Dismiss, relaunch the app, confirm the tip does not reappear.
 
 - [ ] **Step 6: Run tests**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests`
-Expected: PASS.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:AppUnitTests` Expected: PASS.
 
 - [ ] **Step 7: Lint**
 
@@ -1393,10 +1403,12 @@ Run: `mise exec -- swiftformat --lint .` then `mise exec -- swiftlint lint --str
 ### Task 10: Full accessibility sweep (last — after every UI task above is frozen)
 
 **Files:**
+
 - Modify: any view flagged during the sweep (Home, Preferences, About, Onboarding, playlist picker, Downloads AppKit island, plus every new view from Tasks 2-9: `ToastHost`, `ShareExtensionTipView`, Debug menu items, `ColumnWidthReadoutView`)
 - Test: manual VoiceOver + keyboard smoke per spec's testing notes; no new automated a11y test infra is introduced (none exists in the codebase to extend — confirm via `grep -rn "accessibilityLabel\|accessibilityIdentifier" Sources/App/` before assuming any pattern to follow).
 
 **Interfaces:**
+
 - Consumes: every existing view surface in the app.
 - Produces: no new types — this task adds `.accessibilityLabel(...)`, `.accessibilityHidden(...)`, keyboard focus modifiers, and `prefers-reduced-motion` gating to existing views.
 
@@ -1428,8 +1440,7 @@ Explicitly re-check every view this plan added: `ToastHost` (toast text + Reveal
 
 - [ ] **Step 7: Run full test suite one final time**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test`
-Expected: PASS, full suite (`GrabberKitTests` + `AppUnitTests`), confirming nothing in the a11y pass broke existing behavior.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test` Expected: PASS, full suite (`GrabberKitTests` + `AppUnitTests`), confirming nothing in the a11y pass broke existing behavior.
 
 - [ ] **Step 8: Lint**
 

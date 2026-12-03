@@ -37,11 +37,13 @@ No git commands anywhere. Each task ends at its gate (`make lint` plus the named
 ### Task 1: The helper resolves only from the bundle
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/PotProvider/PotPluginInstaller.swift` (`nodeEntry`, `appSupportMainJS`, `pluginSource`)
 - Modify: `Sources/GrabberKit/Onboarding/ShieldInstaller.swift` (`supportServer`, `supportPlugin`, `install`)
 - Modify: `Tests/GrabberKitTests/PotPluginInstallerTests.swift`, `Tests/GrabberKitTests/ShieldInstallerTests.swift`
 
 **Interfaces:**
+
 - Produces: the helper server and plugin are found only through `ManagedTools.shieldServer` and `shieldPlugin`.
 
 - [x] **Step 1: Rewrite the tests.** In `PotPluginInstallerTests` replace `testFallsBackToNodeAndAppSupportMainJS` with `testIgnoresALeftoverAppSupportServer` (node and an Application Support `main.js` exist, no bundled server: `resolveServerLaunch(port:)` is nil), and rewrite `testPluginDirsCopiesYtDlpPluginsBesideMainJS` so plugins come from the bundled zip only. In `ShieldInstallerTests` add `testLeftoverSupportFilesDoNotCountAsInstalled` (support server and zip exist, bundled ones do not: `install()` returns `.failed`).
@@ -52,14 +54,16 @@ No git commands anywhere. Each task ends at its gate (`make lint` plus the named
 ### Task 2: Licenses
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Licenses/LicenseCatalog.swift`, `Sources/App/Preferences/Panes/LicensesPane.swift`, `Tests/GrabberKitTests/LicenseCatalogTests.swift`, `Resources/Licenses/.gitkeep`
 - Modify: `Sources/App/Preferences/PreferencesPane.swift` (case `licenses`, group `.system`, placed after the logs pane, which is still named `logsPrivacy` until Task 5), `Sources/App/Preferences/PreferencesView.swift` (route), `Sources/App/AppModelInstall.swift` (`openNotices` replaced by `showLicenses()` and `openLicenseText(id:in:)`), `Sources/App/About/AboutView.swift` (`noticesRow` opens the pane), `Tests/AppUnitTests/PreferencesPaneTests.swift`, `Tests/AppUnitTests/AppModelUpdatingTests.swift`
 - Modify: `scripts/fetch-tools.sh`, `scripts/tools.lock`, `scripts/tests/test_fetch_tools.sh`, `Project.swift`, `.gitignore`, `Makefile`, `.github/workflows/ci.yml`
 - Create: `scripts/release-assets.sh`, `scripts/tests/test_release_assets.sh`
 
 **Interfaces:**
+
 - Produces: `public struct LicenseEntry: Sendable, Equatable { id: String; name: String; licenseName: String; summary: String; textFile: String }`; `public enum LicenseCatalog { static let entries: [LicenseEntry]; static func componentID(forLockName: String) -> String? }`. Ids: `yt-dlp`, `ffmpeg`, `lame`, `node`, `shield`, `sparkle`; `textFile` is `"<id>.txt"` under `Contents/Resources/Licenses/`.
-- Produces: `AppModel.showLicenses() (navigates to `.preferences(.licenses)`) and `AppModel.openLicenseText(id: String, in bundle: Bundle = .main)` (opens the text through `openURLSink`; opens nothing when the file is absent).
+- Produces: `AppModel.showLicenses() (navigates to `.preferences(.licenses)`) and `AppModel.openLicenseText(id: String, in bundle: Bundle = .main)`(opens the text through`openURLSink`; opens nothing when the file is absent).
 - Produces: `scripts/release-assets.sh sources <outdir>` (downloads every `mirror` entry, verifies its sha256, writes `<name>-<version>.<ext>`), `allowed <X.Y.Z>` (allowed asset names, sorted, one per line), `check <X.Y.Z>` (reads actual names on stdin; exits non-zero naming each missing or unexpected one). `tools.lock` gets a fifth field `mirror` on `ffmpeg`, `lame` and `shield-source`, and entries `yt-dlp-license` and `sparkle-license` (raw LICENSE files at the pinned tags, sha256-pinned).
 
 - [x] **Step 1: Write the tests.** `LicenseCatalogTests`: ids unique and exactly the six above; `textFile == "\(id).txt"`; `summary` and `licenseName` non-empty and free of `configure`, `--` and `./`; every name in `scripts/tools.lock` (read via `#filePath` from the repo root) maps through `componentID(forLockName:)` (`shield-plugin` and `shield-source` map to `shield`; the two license entries map to their component). `PreferencesPaneTests.test_railOrder` gains the new case. Replace `test_openNotices_opensTheBundledLicensesFile` with `test_openLicenseText_opensTheBundledTextFile` (temp bundle with `Contents/Resources/Licenses/ffmpeg.txt`; `FakeOpenURLSink` records `ffmpeg.txt`) and `test_openLicenseText_missingFile_opensNothing`. `test_fetch_tools.sh`: a fixture archive with a license file yields a non-empty `Resources/Licenses/node.txt`; an empty or missing text makes the script exit non-zero; `fetch-tools.sh` contains `--disable-gpl` and `--disable-nonfree`. `test_release_assets.sh` (fixture lock via `MG_TOOLS_LOCK`): `allowed 0.1.0` lists the dmg, `SHA256SUMS`, `appcast.xml` and one file per `mirror` line; `check` passes on that list and fails on a missing source, an unexpected extra file, and a `mirror` entry added with an unchanged list; `sources` rejects a wrong checksum and leaves nothing in the output dir.
@@ -73,6 +77,7 @@ No git commands anywhere. Each task ends at its gate (`make lint` plus the named
 ### Task 3: Release scripts and their tests
 
 **Files:**
+
 - Create: `scripts/release/derive-version.sh`, `verify-app.sh`, `package-dmg.sh`, `verify-dmg.sh`, `sign-update.sh`, `check-signature.sh`, `publish-release.sh`, `check-feed.sh`
 - Create: `scripts/ed25519.swift`, `scripts/e2e/fixture-server.py`
 - Create: `scripts/tests/test_publish_release.sh`, `scripts/tests/test_check_feed.sh`, `scripts/tests/test_check_signature.sh`, `scripts/tests/stubs/gh`
@@ -80,6 +85,7 @@ No git commands anywhere. Each task ends at its gate (`make lint` plus the named
 - Modify: `Makefile`, `.github/workflows/ci.yml`
 
 **Interfaces:**
+
 - Produces: `derive-version.sh` (reads `EVENT_NAME`, `REF_NAME`, `INPUT_VERSION`; prints the bare version; exits non-zero on a malformed version or a missing or empty `release-notes/<version>.md`). `verify-app.sh <app>` (`codesign --verify --deep --strict`, then the existing `SUFeedURL` and `SUPublicEDKey` checks, with `EXPECTED_KEY` and `DRY` from the environment). `package-dmg.sh <app> <version> <assets-dir>` (the existing inline packaging into `<assets-dir>/MediaGrabber-<version>.dmg`, the `mirror` source files through `scripts/release-assets.sh sources`, and `SHA256SUMS` over all of them, verified with `shasum -c`). `verify-dmg.sh <dmg> <version>` (mount, require the app's version and `codesign --verify --deep --strict` on the mounted app, detach the volume on any exit). `sign-update.sh <dmg> <version> <assets-dir>` (the existing Sparkle signing and `appcast.py` call; writes `<assets-dir>/appcast.xml`).
 - Produces: `fixture-server.py --root DIR [--port N] [--redirect FROM=TO]...` serves files, answers `HEAD` and `Range`, prints `listening http://127.0.0.1:<port>`, stays up until killed; port 0 picks a free port.
 - Produces: `swift scripts/ed25519.swift keygen | sign <privateB64> <file> | verify <publicB64> <sigB64> <file>` (CryptoKit only; verify exits 0 or 1).
@@ -96,10 +102,12 @@ No git commands anywhere. Each task ends at its gate (`make lint` plus the named
 ### Task 4: End-to-end script
 
 **Files:**
+
 - Create: `scripts/e2e/run.sh`
 - Modify: `Makefile` (`e2e`)
 
 **Interfaces:**
+
 - Consumes: `scripts/e2e/fixture-server.py` (Task 3).
 - Produces: `scripts/e2e/run.sh <app>` and `make e2e`.
 
@@ -112,11 +120,13 @@ No git commands anywhere. Each task ends at its gate (`make lint` plus the named
 ### Task 5: Connections, front door, checklist and release recipe
 
 **Files:**
+
 - Modify: `PRIVACY.md`, `README.md`, `Makefile` (`release` recipe), `docs/development.md`, `CLAUDE.md` (Release section), `Project.swift` (resource `Resources/Privacy.txt` replaces `PRIVACY.md`), `Sources/App/Preferences/PreferencesPane.swift` (`logsPrivacy` becomes `logs`, new `privacy`; rail order `updates, logs, privacy, licenses, advanced, diagnostics`), `Sources/App/Preferences/PreferencesView.swift`, `Tests/AppUnitTests/PreferencesPaneTests.swift`, `docs/design-system.md` (§4.6: the System rail lists `Updates · Logs · Privacy · Licenses · Advanced · Diagnostics`; rename the Logs & privacy section to Logs and drop its Privacy details row; add Privacy and Licenses sections with their rows), every other use of the old case (find with a search)
 - Rename: `Sources/App/Preferences/Panes/LogsPrivacyPane.swift` to `LogsPane.swift` (the "Privacy details" row is removed)
 - Create: `Sources/App/Preferences/Panes/PrivacyPane.swift`, `Tests/AppUnitTests/PrivacyTextTests.swift`, `scripts/privacy-text.sh`, `scripts/tests/test_privacy_text.sh`, `Resources/Privacy.txt`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/problem-report.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `docs/release-checklist.md`
 
 **Interfaces:**
+
 - Produces: `scripts/privacy-text.sh [--out FILE]` converts `PRIVACY.md` to plain text (heading marks, bold markers and backticks removed, link text kept, bullets kept as `- `), to stdout or the file.
 - Produces: `PrivacyText.load(from bundle: Bundle = .main) -> String?` reading `Privacy.txt`; `PrivacyPane` shows it in a scrollable, selectable text and shows "The privacy statement could not be loaded." when it is nil.
 
@@ -133,9 +143,11 @@ No git commands anywhere. Each task ends at its gate (`make lint` plus the named
 ### Task 6: `release.yml` as a list of calls
 
 **Files:**
+
 - Modify: `.github/workflows/release.yml`
 
 **Interfaces:**
+
 - Consumes: every script from Tasks 2 to 4.
 
 - [x] **Step 1: Rewrite the job** so each step is one call, in this order: `derive-version.sh`; the existing main-ancestor check; tool fetch; build; locate and sign; `verify-app.sh`; `scripts/e2e/run.sh` on the signed app; `package-dmg.sh` (assets folder with the disk image, sources and `SHA256SUMS`); `verify-dmg.sh`; `sign-update.sh`; `check-signature.sh`; `publish-release.sh` (which ends with the feed check). Pin `jdx/mise-action` and `maxim-lobanov/setup-xcode` to full commit SHAs (look each up with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`, follow a tag object to its commit) with the tag in a comment. The end-to-end step sets `MG_E2E_LAUNCH=1`. Remove the old inline smoke step. Dry runs run everything before publishing, skip the publish and feed check, and skip the signing steps and `check-signature.sh` when their secrets are unset, as today.
@@ -144,12 +156,14 @@ No git commands anywhere. Each task ends at its gate (`make lint` plus the named
 ### Task 7: One logo in every theme
 
 **Files:**
+
 - Modify: `Sources/App/Theme/MotifView.swift`, `Sources/App/Theme/Theme.swift` (remove `MotifKind` and `motif`)
 - Modify: `Sources/App/Theme/Palette.swift` (remove `orbStops` from every palette; the fixed stops live in `MotifView`), and the `orbStops.count` assertion in `Tests/AppUnitTests/ThemeTests.swift`
 - Modify: `Tests/AppUnitTests/ThemeTests.swift`
 - Modify: `docs/design-system.md` (§2 motif rows, §3 line on the motif, token table `--orb`), `docs/mockups/screens.css` and `screens.html` only where they draw the reel
 
 **Interfaces:**
+
 - Produces: `MotifView` draws the same orb, with the same fixed colours, under every theme and palette. The Dock icon and the in-app mark are the same image.
 
 - [x] **Step 1: Rewrite the tests.** Replace `test_auroraTheme_motifIsOrb` with `testLogoIsTheSameUnderEveryTheme`: the mark's colour stops are identical for Aurora and Tape Deck and for every palette. Keep `test_motifView_staticUnderReduceMotion`.

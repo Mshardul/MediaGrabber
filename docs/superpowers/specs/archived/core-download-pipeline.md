@@ -1,21 +1,14 @@
 # Core download pipeline (Phase 1)
 
-**Status:** built (archived). Plan: `docs/superpowers/plans/archived/2026-08-29-media-grabber-phase-1.md`.
-Parent spec: `docs/superpowers/specs/2026-08-28-youtube-downloader-mac-design.md` §12.1.
+**Status:** built (archived). Plan: `docs/superpowers/plans/archived/2026-08-29-media-grabber-phase-1.md`. Parent spec: `docs/superpowers/specs/2026-08-28-youtube-downloader-mac-design.md` §12.1.
 
-The load-bearing path everything else layers onto: onboarding → paste → probe →
-download engine → saved file → Reveal.
+The load-bearing path everything else layers onto: onboarding → paste → probe → download engine → saved file → Reveal.
 
 ---
 
 ## Phase 1 — "one file, start to finish"
 
-**Definition of done:** launch the app → if `yt-dlp` or `ffmpeg` is missing, a
-blocking onboarding screen installs them → paste one URL → the title resolves
-and the runway arms on defaults → press Grab → a real progress bar runs to a
-saved file → the row shows "saved" with Reveal. Aurora / Mint & Iris only, no
-picker. No queue, persistence, resilience, playlist, cookies, POT provider,
-Preferences UI, Diagnostics, toasts, or banner.
+**Definition of done:** launch the app → if `yt-dlp` or `ffmpeg` is missing, a blocking onboarding screen installs them → paste one URL → the title resolves and the runway arms on defaults → press Grab → a real progress bar runs to a saved file → the row shows "saved" with Reveal. Aurora / Mint & Iris only, no picker. No queue, persistence, resilience, playlist, cookies, POT provider, Preferences UI, Diagnostics, toasts, or banner.
 
 Build order (each step is a TDD unit; its DoD is noted):
 
@@ -39,6 +32,6 @@ Build order (each step is a TDD unit; its DoD is noted):
 
 10. **`DownloadEngine`** (GrabberKit/Download) — single job. An actor. `submit(DownloadRequest) -> DownloadJob`: probe (fill the title) → spawn one `yt-dlp` (`YtDlpArguments` via `ProcessRunner`) → feed lines to `ProgressParser` → update `job` on the main actor → exit 0 resolves `outputFiles` and `.completed`; non-zero → `.failed(class)`. No scheduler, queue, rate-state, or retry — a second `submit` while busy waits FIFO in-actor. Cancellation → SIGTERM + `.cancelled`. **Tests:** a fake `ProcessRunner` scripts a progress + exit sequence → assert the job timeline; non-zero → `.failed`; cancel → `.cancelled` plus the child killed. **DoD:** a headless test drives a full fake download; a real run lands an actual video.
 
-11. **`HomeView` + `MainWindow` + `AppModel` + `LogWriter`** (App + GrabberKit/Logging). `MainWindow`: the brand row + a health strip (static "online" only) + nav (Home active; Preferences / Diagnostics present but empty) + the page switch; no banner. `AppModel` (`@Observable`): `deps`, `job: DownloadJob?` (single), `page`. `HomeView`: the first-run state (field + 3 step cards, no table, no runway) → paste → `MetadataProbe` → on resolve the field shows `✓ title`, the runway appears (all slots filled from defaults), Grab arms → Grab submits to `DownloadEngine`, the step cards vanish, a one-row list shows the job with a live bar + status → completion shows "saved" + Reveal. `LogWriter` (an actor): JSON Lines to `~/Library/Logs/MediaGrabber/app.log` + the `os.Logger` mirror; Phase 1 events — launch, probe done, job state changes, process launch / exit; redaction per §8.5. **Tests:** `AppModel` logic with a fake engine; `LogWriter` schema + redaction. **DoD:** *the phase is done* — launch → (onboarding if needed) → paste a real URL → Grab on defaults → watch the bar → the file is in `~/Downloads` → "saved" → Reveal opens Finder.
+11. **`HomeView` + `MainWindow` + `AppModel` + `LogWriter`** (App + GrabberKit/Logging). `MainWindow`: the brand row + a health strip (static "online" only) + nav (Home active; Preferences / Diagnostics present but empty) + the page switch; no banner. `AppModel` (`@Observable`): `deps`, `job: DownloadJob?` (single), `page`. `HomeView`: the first-run state (field + 3 step cards, no table, no runway) → paste → `MetadataProbe` → on resolve the field shows `✓ title`, the runway appears (all slots filled from defaults), Grab arms → Grab submits to `DownloadEngine`, the step cards vanish, a one-row list shows the job with a live bar + status → completion shows "saved" + Reveal. `LogWriter` (an actor): JSON Lines to `~/Library/Logs/MediaGrabber/app.log` + the `os.Logger` mirror; Phase 1 events — launch, probe done, job state changes, process launch / exit; redaction per §8.5. **Tests:** `AppModel` logic with a fake engine; `LogWriter` schema + redaction. **DoD:** _the phase is done_ — launch → (onboarding if needed) → paste a real URL → Grab on defaults → watch the bar → the file is in `~/Downloads` → "saved" → Reveal opens Finder.
 
 12. **Leaf docs + smoke.** `apps/media-grabber/README.md` (build steps plus the one-time Gatekeeper "Open Anyway"), `PRIVACY.md`, `ticket-backlog.md`. The Phase 1 manual smoke checklist: fresh-machine onboarding · happy-path video · happy-path audio · bad URL · cancel mid-download · quit mid-download (it is killed; no resume yet — a documented gap). **DoD:** the checklist passes on a real machine.

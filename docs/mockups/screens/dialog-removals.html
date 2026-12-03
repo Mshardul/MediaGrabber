@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Dialogs: Removals and stops</title>
-<link rel="stylesheet" href="../tokens.css">
-<link rel="stylesheet" href="../screens.css">
-<script src="../screens.js"></script>
+<link rel="stylesheet" href="../tokens.css?v=9fa54faf20">
+<link rel="stylesheet" href="../screens.css?v=9fa54faf20">
+<script src="../screens.js?v=9fa54faf20"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
@@ -59,6 +59,11 @@
 <symbol id="aurora-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
 <symbol id="aurora-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
 <symbol id="aurora-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
+<symbol id="aurora-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></symbol>
+<symbol id="aurora-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2"/></symbol>
+<symbol id="aurora-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+<symbol id="aurora-question" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+<symbol id="aurora-person" viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM4 21a8 8 0 0 1 16 0"/></symbol>
 <symbol id="tapedeck-connection" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"/></symbol>
 <symbol id="tapedeck-signin" viewBox="0 0 24 24"><path d="M14 10a4 4 0 1 0-3.5 4L12 14h2v2h2v2h3v-3l-5-5M7.5 9h.01"/></symbol>
 <symbol id="tapedeck-tools" viewBox="0 0 24 24"><path d="M14.5 6a4.5 4.5 0 0 0-5.8 5.8L3 17.5 6.5 21l5.7-5.7A4.5 4.5 0 0 0 18 9.5l-3 3-3.5-3.5 3-3"/></symbol>
@@ -103,6 +108,11 @@
 <symbol id="tapedeck-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
 <symbol id="tapedeck-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
 <symbol id="tapedeck-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
+<symbol id="tapedeck-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></symbol>
+<symbol id="tapedeck-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2"/></symbol>
+<symbol id="tapedeck-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+<symbol id="tapedeck-question" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+<symbol id="tapedeck-person" viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM4 21a8 8 0 0 1 16 0"/></symbol>
 </svg>
 <header class="doc-bar">
   <nav class="doc-menu" aria-label="Pages">
@@ -153,12 +163,16 @@
   <p class="screen-planned"><span class="planned" data-ticket="mg-251">Planned · mg-251</span> <span class="planned" data-ticket="mg-252">Planned · mg-252</span> </p>
 <div class="dialog-gallery">
 <div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Remove this download?">
-  <header class="dialog-title type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Remove this download?</h3></header>
-  <p class="dialog-message">Saved files stay. Partial files and logs are deleted.</p>
-<label class="dialog-ask"><span class="check" role="checkbox" aria-checked="false" aria-label="Don&#39;t ask again"></span><span>Don’t ask again</span></label>  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Remove</span></button></footer>
+  <header class="dialog-head type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Remove this download?</h3></header>
+  <div class="dialog-body">
+    <p class="dialog-message">Saved files stay. Partial files and logs are deleted.</p>
+<label class="dialog-ask"><span class="check" role="checkbox" aria-checked="false" aria-label="Don&#39;t ask again"></span><span>Don’t ask again</span></label>  </div>
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Remove</span></button></footer>
 </div></div><div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Remove 3 downloads?">
-  <header class="dialog-title type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Remove 3 downloads?</h3></header>
-  <p class="dialog-message">Saved files stay. Partial files and logs are deleted.</p>
+  <header class="dialog-head type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Remove 3 downloads?</h3></header>
+  <div class="dialog-body">
+    <p class="dialog-message">Saved files stay. Partial files and logs are deleted.</p>
+  </div>
   <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Remove</span></button></footer>
 </div></div></div>
 </figure>
@@ -167,13 +181,17 @@
   <p class="screen-planned"><span class="planned" data-ticket="mg-250">Planned · mg-250</span> </p>
 <div class="dialog-gallery">
 <div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Cancel this playlist?">
-  <header class="dialog-title type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Cancel this playlist?</h3></header>
-  <p class="dialog-message">Unfinished videos stop. Saved files stay.</p>
-<label class="dialog-ask"><span class="check" role="checkbox" aria-checked="false" aria-label="Don&#39;t ask again"></span><span>Don’t ask again</span></label>  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Keep downloading</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Cancel downloads</span></button></footer>
+  <header class="dialog-head type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Cancel this playlist?</h3></header>
+  <div class="dialog-body">
+    <p class="dialog-message">Unfinished videos stop. Saved files stay.</p>
+<label class="dialog-ask"><span class="check" role="checkbox" aria-checked="false" aria-label="Don&#39;t ask again"></span><span>Don’t ask again</span></label>  </div>
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Keep downloading</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Cancel downloads</span></button></footer>
 </div></div><div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Cancel selected downloads?">
-  <header class="dialog-title type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Cancel selected downloads?</h3></header>
-  <p class="dialog-message">Unfinished downloads stop. Saved files stay.</p>
-<label class="dialog-ask"><span class="check" role="checkbox" aria-checked="false" aria-label="Don&#39;t ask again"></span><span>Don’t ask again</span></label>  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Keep downloading</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Cancel downloads</span></button></footer>
+  <header class="dialog-head type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Cancel selected downloads?</h3></header>
+  <div class="dialog-body">
+    <p class="dialog-message">Unfinished downloads stop. Saved files stay.</p>
+<label class="dialog-ask"><span class="check" role="checkbox" aria-checked="false" aria-label="Don&#39;t ask again"></span><span>Don’t ask again</span></label>  </div>
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Keep downloading</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Cancel downloads</span></button></footer>
 </div></div></div>
 </figure>
 <figure class="screen" id="dialogs-app">
@@ -181,20 +199,28 @@
   <p class="screen-planned"><span class="planned" data-ticket="mg-250">Planned · mg-250</span> <span class="planned" data-ticket="mg-112">Planned · mg-112</span> </p>
 <div class="dialog-gallery">
 <div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Reset settings?">
-  <header class="dialog-title type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Reset settings?</h3></header>
-  <p class="dialog-message">Preferences reset. Downloads and columns stay.</p>
+  <header class="dialog-head type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Reset settings?</h3></header>
+  <div class="dialog-body">
+    <p class="dialog-message">Preferences reset. Downloads and columns stay.</p>
+  </div>
   <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Reset</span></button></footer>
 </div></div><div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Quit MediaGrabber?">
-  <header class="dialog-title type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Quit MediaGrabber?</h3></header>
-  <p class="dialog-message">Unfinished downloads stay in your list for next time.</p>
+  <header class="dialog-head type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Quit MediaGrabber?</h3></header>
+  <div class="dialog-body">
+    <p class="dialog-message">Unfinished downloads stay in your list for next time.</p>
+  </div>
   <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Quit anyway</span></button></footer>
 </div></div><div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Remove MediaGrabber?">
-  <header class="dialog-title type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Remove MediaGrabber?</h3></header>
-  <p class="dialog-message">App data is deleted; downloads stay. 3 unfinished stop.</p>
+  <header class="dialog-head type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Remove MediaGrabber?</h3></header>
+  <div class="dialog-body">
+    <p class="dialog-message">App data is deleted; downloads stay. 3 unfinished stop.</p>
+  </div>
   <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Remove</span></button></footer>
 </div></div><div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Remove MediaGrabber?">
-  <header class="dialog-title type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Remove MediaGrabber?</h3></header>
-  <p class="dialog-message">App data is deleted; downloads stay.</p>
+  <header class="dialog-head type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Remove MediaGrabber?</h3></header>
+  <div class="dialog-body">
+    <p class="dialog-message">App data is deleted; downloads stay.</p>
+  </div>
   <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Remove</span></button></footer>
 </div></div></div>
 </figure>
@@ -230,10 +256,14 @@
   <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-probing"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-probing"/></svg></span><span class="rail-label">Downloading</span></li>
   <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-completed"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-completed"/></svg></span><span class="rail-label">Done</span></li>
   <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-paused"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-paused"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
+  <li class="rail-divider" role="separator"></li>
+  <li title="Notifications"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></span><span class="rail-label">Notifications</span></li>
 </ul><div class="content"></div></div>
 <div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-label="Quit MediaGrabber?">
-  <header class="dialog-title type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Quit MediaGrabber?</h3></header>
-  <p class="dialog-message">Unfinished downloads stay in your list for next time.</p>
+  <header class="dialog-head type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-error"/></svg><h3>Quit MediaGrabber?</h3></header>
+  <div class="dialog-body">
+    <p class="dialog-message">Unfinished downloads stay in your list for next time.</p>
+  </div>
   <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Quit anyway</span></button></footer>
 </div></div>
 

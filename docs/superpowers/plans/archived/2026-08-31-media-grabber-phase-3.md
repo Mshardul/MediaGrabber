@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - **Deployment target macOS 14.** `Synchronization.Mutex` needs macOS 15 — banned. `NSLock.lock()/.unlock()` banned in async contexts (use the `os_unfair_lock`-backed `LockedBox` pattern).
-- **Comments: one line, or zero.** Only to explain *why*, only when type/function names don't already carry it. No `///` doc comments. No stacked `//` blocks. A wrapped comment is never acceptable. `// MARK:` is fine.
+- **Comments: one line, or zero.** Only to explain _why_, only when type/function names don't already carry it. No `///` doc comments. No stacked `//` blocks. A wrapped comment is never acceptable. `// MARK:` is fine.
 - **No phase / ticket / epic reference anywhere in code OR in shipped UI copy.** Not in comments, not in strings, not in placeholder-pane copy, not in `Info.plist`. The spec and this plan are the only place phase numbers live. `screens.html` is a meta file — phase references are allowed there, minimally.
 - **`swiftformat --lint` + `swiftlint --strict` must be clean.** Do not inline a multi-line `if` condition (`||` / `,`) — extract a named predicate function. `swiftformat` promotes a `//` directly above a declaration to `///` unless `docComments` is disabled (it is — keep it).
 - **`ProcessRunner` is the ONLY place `Foundation.Process` is touched. `DownloadEngine` is the ONLY component that spawns download processes.**
@@ -34,7 +34,7 @@
 **New — App target:**
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `Sources/App/Controls/SkinnedSegment.swift` | Skinned 2–3-option segmented control. Equal-width segments, control hugs content, flush right. |
 | `Sources/App/Controls/SkinnedPicker.swift` | Skinned trigger button + popover list (NOT a modal). Content-sized popover width, clamped `[trigger … 340pt]`. |
 | `Sources/App/Preferences/PreferencesView.swift` | The page: left rail + selected-pane switch. Holds `@State selectedPane`. |
@@ -54,14 +54,14 @@
 **New — GrabberKit:**
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `Sources/GrabberKit/Download/GlobalDownloadOptions.swift` | `struct GlobalDownloadOptions: Sendable, Equatable` — proxy / IPv4 / speed limit. |
 | `Sources/GrabberKit/Model/MediaType.swift` | `public enum MediaType: String, Codable, Sendable, CaseIterable { case video, audio }` (or add to `Preferences.swift` — see Task 3). |
 
 **Renamed files:**
 
 | Old | New |
-|---|---|
+| --- | --- |
 | `Sources/App/Theme/Skin.swift` | `Sources/App/Theme/Theme.swift` |
 | `Sources/App/Theme/SkinEnvironment.swift` | `Sources/App/Theme/ThemeEnvironment.swift` |
 
@@ -76,9 +76,11 @@
 The visual source of truth for every later task. Mechanical, single file, no code. Do this first.
 
 **Files:**
+
 - Rewrite: `apps/media-grabber/docs/mockups/screens.html`
 
 **Interfaces:**
+
 - Consumes: spec §8.2 (the build brief), the current `screens.html` (structure to carry forward), `apps/media-grabber/docs/design-system.md` (token values).
 - Produces: the rendered target-state mockup. No code symbols.
 
@@ -117,13 +119,13 @@ Replace the single Screen 6 (Downloads + Appearance) with seven blocks, each a f
 
 Per-pane rows — labels, helpers, and controls exactly per spec §5.1–5.7:
 
-- **3.1 Downloads** — sub *"Defaults for new downloads. Change any of these per download on the Home screen."* Rows: Downloads folder (folder button `~/Downloads`, **no chevron**) · Simultaneous downloads (stepper `2`, range 1–6) · Automatic retries (stepper `3`) · Media type (segment Video|Audio) · Video quality (picker trigger `1080p ▾`) · Audio format (segment M4A|MP3) · Filename format (picker trigger `Title ▾`) · Clipboard detection (toggle on). Helpers per spec (label-only rows: Downloads folder, Media type, Audio format, Filename format).
-- **3.2 Appearance** — sub *"Pick a look. Theme sets the personality; palette sets the colours."* Rows: Theme (segment Aurora|Tape Deck) · Palette (3 split-fill swatches ~38pt, name below, selected has a 2pt `--accent` outline at 2pt offset). Helper on Theme only.
-- **3.3 Network** — sub *"Applied to new downloads."* Rows: Proxy server (text field, helper `http://host:port` — blank for none.) · Force IPv4 (toggle, helper "Can help when connections stall.") · Speed limit (stepper showing `Off`, helper "Applies to each download separately.").
-- **3.4 Sign-in & cookies** — stepless. Sub *"Sign in to reach private or age-restricted videos."* Body line (`--faint`): *"Cookie sign-in is coming in a later update."*
-- **3.5 Updates** — stepless. Sub *"Check for new versions of the app and the downloader."* Body line: *"Update checks are coming in a later update."*
-- **3.6 Logs & privacy** — sub *"What the app records, and where to find it."* Rows: Log files (button "Show in Finder") · Verbose logging (toggle, helper "More detail for troubleshooting.") · Privacy details (button "Open").
-- **3.7 Advanced** — sub *"Reset options. These don't touch your downloaded files."* Rows: App data (button "Show in Finder") · Reset columns (button "Reset", helper "Table layout back to default.") · Reset settings (button "Reset…" in `--danger` style, helper "All preferences back to default. Downloads are untouched.").
+- **3.1 Downloads** — sub _"Defaults for new downloads. Change any of these per download on the Home screen."_ Rows: Downloads folder (folder button `~/Downloads`, **no chevron**) · Simultaneous downloads (stepper `2`, range 1–6) · Automatic retries (stepper `3`) · Media type (segment Video|Audio) · Video quality (picker trigger `1080p ▾`) · Audio format (segment M4A|MP3) · Filename format (picker trigger `Title ▾`) · Clipboard detection (toggle on). Helpers per spec (label-only rows: Downloads folder, Media type, Audio format, Filename format).
+- **3.2 Appearance** — sub _"Pick a look. Theme sets the personality; palette sets the colours."_ Rows: Theme (segment Aurora|Tape Deck) · Palette (3 split-fill swatches ~38pt, name below, selected has a 2pt `--accent` outline at 2pt offset). Helper on Theme only.
+- **3.3 Network** — sub _"Applied to new downloads."_ Rows: Proxy server (text field, helper `http://host:port` — blank for none.) · Force IPv4 (toggle, helper "Can help when connections stall.") · Speed limit (stepper showing `Off`, helper "Applies to each download separately.").
+- **3.4 Sign-in & cookies** — stepless. Sub _"Sign in to reach private or age-restricted videos."_ Body line (`--faint`): _"Cookie sign-in is coming in a later update."_
+- **3.5 Updates** — stepless. Sub _"Check for new versions of the app and the downloader."_ Body line: _"Update checks are coming in a later update."_
+- **3.6 Logs & privacy** — sub _"What the app records, and where to find it."_ Rows: Log files (button "Show in Finder") · Verbose logging (toggle, helper "More detail for troubleshooting.") · Privacy details (button "Open").
+- **3.7 Advanced** — sub _"Reset options. These don't touch your downloaded files."_ Rows: App data (button "Show in Finder") · Reset columns (button "Reset", helper "Table layout back to default.") · Reset settings (button "Reset…" in `--danger` style, helper "All preferences back to default. Downloads are untouched.").
 
 - [ ] **Step 6: Add §3.8 Control details**
 
@@ -140,6 +142,7 @@ In the `:root[data-theme="tapedeck"][data-palette="…"]` blocks, replace `--war
 - [ ] **Step 8: Add §4 Dialogs**
 
 Two blocks, each a 980×720 window with a dimmed Advanced pane behind a scrim:
+
 - **4.1 destructive** — centered card `max-width 420`, `--panel-solid` fill, theme border + `cardRadius` + elevation. Warn glyph tinted `--danger`, title "Reset settings?", message "All preferences go back to their defaults. Your downloads and table columns aren't affected.", buttons right-aligned: `Cancel` (plain) then `Reset` (`--danger` fill). Initial focus ring on Cancel.
 - **4.2 notice** — same card, no glyph, title "Those files were moved", message text, single `OK` button.
 
@@ -160,12 +163,14 @@ Report the rebuilt file to the user for review.
 ## Task 2: Rename `Skin` → `Theme` (types + files + env, no behaviour change)
 
 **Files:**
+
 - Rename: `Sources/App/Theme/Skin.swift` → `Theme.swift`; `Sources/App/Theme/SkinEnvironment.swift` → `ThemeEnvironment.swift`
 - Modify: `Sources/GrabberKit/Model/Preferences.swift` (`SkinKind` → `ThemeKind`, `skin` → `theme`, key `mg.skin` → `mg.theme`)
 - Modify: every file listed in "Modified (rename sweep)" that references `Skin` / `SkinKind` / `ResolvedTheme` / `theme.skin`
 - Test: `Tests/AppUnitTests/ThemeTests.swift`, `Tests/GrabberKitTests/PreferencesTests.swift`, `Tests/AppUnitTests/ConfirmationTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing new.
 - Produces:
   - `public enum ThemeKind: String, Codable, Sendable, CaseIterable { case tapeDeck, aurora }` (GrabberKit) — raw values unchanged.
@@ -193,8 +198,7 @@ Update `PreferencesTests.test_defaults` (`prefs.skin` → `prefs.theme`, expect 
 
 - [ ] **Step 2: Run the tests, verify they fail (compile error)**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests/ThemeTests`
-Expected: FAIL — `Theme` undefined / `prefs.theme` undefined.
+Run: `xcodebuild ... test -only-testing:AppUnitTests/ThemeTests` Expected: FAIL — `Theme` undefined / `prefs.theme` undefined.
 
 - [ ] **Step 3: Rename the GrabberKit type + field**
 
@@ -214,8 +218,7 @@ In `Preferences.swift`: `enum SkinKind` → `enum ThemeKind` (keep `public`, kee
 
 - [ ] **Step 7: Regenerate, build, run the full suite**
 
-Run: `mise exec -- tuist generate --no-open`, then `xcodebuild ... build`, then `xcodebuild ... test`.
-Expected: builds clean; all tests pass (this is a pure rename — no behaviour change).
+Run: `mise exec -- tuist generate --no-open`, then `xcodebuild ... build`, then `xcodebuild ... test`. Expected: builds clean; all tests pass (this is a pure rename — no behaviour change).
 
 - [ ] **Step 8: Lint**
 
@@ -228,6 +231,7 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 3: Rename `AudioCodec` → `AudioFormat`, promote `KindSelector` → `MediaType`
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadRequest.swift` (`AudioCodec` → `AudioFormat`, `DownloadKind.audio(codec:)` → `.audio(format:)`)
 - Create: `Sources/GrabberKit/Model/MediaType.swift`
 - Modify: `Sources/GrabberKit/Model/Preferences.swift` (drop the private `KindSelector`)
@@ -236,6 +240,7 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 - Test: `Tests/GrabberKitTests/DownloadRequestTests.swift`, `ValueTypesTests.swift`, `YtDlpArgumentsTests.swift`, `PreferencesTests.swift`, `Tests/AppUnitTests/RequestBuilderTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing new.
 - Produces:
   - `public enum AudioFormat: String, Codable, Sendable, CaseIterable { case m4a, mp3 }` (was `AudioCodec`) — raw values unchanged.
@@ -248,8 +253,7 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 
 - [ ] **Step 2: Run, verify fail**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/DownloadRequestTests -only-testing:GrabberKitTests/ValueTypesTests`
-Expected: FAIL — `AudioFormat` / `MediaType` undefined.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/DownloadRequestTests -only-testing:GrabberKitTests/ValueTypesTests` Expected: FAIL — `AudioFormat` / `MediaType` undefined.
 
 - [ ] **Step 3: Rename `AudioCodec`, add `MediaType`**
 
@@ -265,8 +269,7 @@ In `DownloadRequest.swift`: `enum AudioCodec` → `enum AudioFormat`; `case audi
 
 - [ ] **Step 6: Regenerate, run full suite**
 
-Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... test`.
-Expected: all pass (pure rename).
+Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... test`. Expected: all pass (pure rename).
 
 - [ ] **Step 7: Lint**
 
@@ -279,6 +282,7 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 4: Rename `Preferences` fields + `DownloadRequest.outputTemplate`; collapse `ResolvedTheme`
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Model/Preferences.swift` (7 field renames + `mg.*` keys)
 - Modify: `Sources/GrabberKit/Download/DownloadRequest.swift` (`outputTemplate` → `filenameTemplate`), `YtDlpArguments.swift` (`-o` arg), `JobLog.swift` (`describe`)
 - Modify: `Sources/App/Theme/ThemeEnvironment.swift` (collapse `ResolvedTheme` → env value is `Theme`)
@@ -286,6 +290,7 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 - Test: `PreferencesTests`, `RequestBuilderTests`, `AppModelTests`, `PersistenceTests`, `DownloadRequestTests`, `YtDlpArgumentsTests`, `ThemeTests`, `ConfirmationTests`
 
 **Interfaces:**
+
 - Consumes: `Theme`, `ThemeKind`, `MediaType`, `AudioFormat` (Tasks 2–3).
 - Produces:
   - `Preferences`: `defaultDownloadFolder`, `lastUsedDownloadFolder`, `defaultVideoHeight`, `defaultAudioFormat`, `filenameTemplate`, `maxAutoRetries`, `defaultMediaType` (now **public**). Keys `mg.defaultDownloadFolder` / `mg.lastUsedDownloadFolder` / `mg.defaultVideoHeight` / `mg.defaultAudioFormat` / `mg.filenameTemplate` / `mg.maxAutoRetries` / `mg.defaultMediaType`. `defaultKind` (computed), `maxConcurrentDownloads`, `verboseLogging`, `palette` unchanged.
@@ -307,8 +312,7 @@ func test_renamedKeys_oldKeysIgnored() {
 
 - [ ] **Step 2: Run, verify fail**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests`
-Expected: FAIL — new field names undefined.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests` Expected: FAIL — new field names undefined.
 
 - [ ] **Step 3: Rename the `Preferences` fields + keys**
 
@@ -328,8 +332,7 @@ Every `theme.style.xxx` → `theme.xxx`. `MediaGrabberApp.swift` — `.theme(Res
 
 - [ ] **Step 7: Regenerate, build, full suite**
 
-Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`, `xcodebuild ... test`.
-Expected: all pass.
+Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`, `xcodebuild ... test`. Expected: all pass.
 
 - [ ] **Step 8: Lint**
 
@@ -342,10 +345,12 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 5: `Preferences` — new fields
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Model/Preferences.swift`
 - Test: `Tests/GrabberKitTests/PreferencesTests.swift`
 
 **Interfaces:**
+
 - Consumes: `MediaType`, `AudioFormat` (Task 3).
 - Produces:
   - `Preferences.detectClipboardLinks: Bool` (default `true`)
@@ -397,8 +402,7 @@ func test_lastSelected_roundTripIncludingIntMax() {
 
 - [ ] **Step 2: Run, verify fail**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests`
-Expected: FAIL — fields undefined.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests` Expected: FAIL — fields undefined.
 
 - [ ] **Step 3: Implement**
 
@@ -453,8 +457,7 @@ public var lastAudioFormat: AudioFormat? {
 
 - [ ] **Step 4: Run, verify pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests` Expected: PASS.
 
 - [ ] **Step 5: Lint**
 
@@ -467,10 +470,12 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 6: `Preferences.resetToDefaults()`
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Model/Preferences.swift`
 - Test: `Tests/GrabberKitTests/PreferencesTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing new.
 - Produces: `Preferences.resetToDefaults()` — removes every `mg.*` key the model owns. Getters fall back to defaults.
 
@@ -505,8 +510,7 @@ func test_resetToDefaults_restoresEveryField() {
 
 - [ ] **Step 2: Run, verify fail**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests`
-Expected: FAIL — `resetToDefaults` undefined.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests` Expected: FAIL — `resetToDefaults` undefined.
 
 - [ ] **Step 3: Implement**
 
@@ -529,8 +533,7 @@ Cross-check this list against every `forKey:` literal in the file — it must be
 
 - [ ] **Step 4: Run, verify pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests` Expected: PASS.
 
 - [ ] **Step 5: Lint**
 
@@ -543,11 +546,13 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 7: `GlobalDownloadOptions` + `YtDlpArguments` options
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/GlobalDownloadOptions.swift`
 - Modify: `Sources/GrabberKit/Download/YtDlpArguments.swift`
 - Test: `Tests/GrabberKitTests/GlobalDownloadOptionsTests.swift` (new), `Tests/GrabberKitTests/YtDlpArgumentsTests.swift`
 
 **Interfaces:**
+
 - Consumes: `DownloadRequest`.
 - Produces:
 
@@ -623,8 +628,7 @@ func test_redacted_identicalWhenNoProxyCreds() {
 
 - [ ] **Step 2: Run, verify fail**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/YtDlpArgumentsTests -only-testing:GrabberKitTests/GlobalDownloadOptionsTests`
-Expected: FAIL.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/YtDlpArgumentsTests -only-testing:GrabberKitTests/GlobalDownloadOptionsTests` Expected: FAIL.
 
 - [ ] **Step 3: Create the type**
 
@@ -686,8 +690,7 @@ The pre-existing `test_redactedEqualsBuild_phase1` calls the no-arg forms — `.
 
 - [ ] **Step 5: Regenerate, run, verify pass**
 
-Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... test -only-testing:GrabberKitTests/YtDlpArgumentsTests -only-testing:GrabberKitTests/GlobalDownloadOptionsTests`
-Expected: PASS.
+Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... test -only-testing:GrabberKitTests/YtDlpArgumentsTests -only-testing:GrabberKitTests/GlobalDownloadOptionsTests` Expected: PASS.
 
 - [ ] **Step 6: Lint**
 
@@ -700,10 +703,12 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 8: `DownloadEngine` passes `GlobalDownloadOptions` at spawn
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (`launchDownload(id:)`, the `YtDlpArguments.build(for: request)` call ~line 261)
 - Test: a focused test in `Tests/GrabberKitTests/` (see Step 1)
 
 **Interfaces:**
+
 - Consumes: `preferences.proxyURL` / `.forceIPv4` / `.speedLimitKBps` (Task 5), `GlobalDownloadOptions` (Task 7).
 - Produces: behaviour change only — the spawned `yt-dlp` argv carries the global flags.
 
@@ -731,8 +736,7 @@ Capture `options` (a `Sendable` value) into the `Task` alongside `request`. Chan
 
 - [ ] **Step 4: Run, verify pass + no regression**
 
-Run the new test plus `-only-testing:GrabberKitTests/DownloadEngineTests -only-testing:GrabberKitTests/DownloadEngineSchedulerTests`.
-Expected: PASS.
+Run the new test plus `-only-testing:GrabberKitTests/DownloadEngineTests -only-testing:GrabberKitTests/DownloadEngineSchedulerTests`. Expected: PASS.
 
 - [ ] **Step 5: Lint**
 
@@ -745,11 +749,13 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 9: `PreferencesPane` + deep-link on `AppModel.Page`
 
 **Files:**
+
 - Create: `Sources/App/Preferences/PreferencesPane.swift`
 - Modify: `Sources/App/AppModel.swift` (`Page` enum), `Sources/App/MainWindow.swift` (nav target + `page` switch — minimal; full `PreferencesView` in Task 13)
 - Test: `Tests/AppUnitTests/PreferencesPaneTests.swift` (new)
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces:
 
@@ -798,8 +804,7 @@ final class PreferencesPaneTests: XCTestCase {
 
 - [ ] **Step 2: Run, verify fail**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests/PreferencesPaneTests`
-Expected: FAIL.
+Run: `xcodebuild ... test -only-testing:AppUnitTests/PreferencesPaneTests` Expected: FAIL.
 
 - [ ] **Step 3: Create `PreferencesPane.swift`**
 
@@ -826,8 +831,7 @@ private func isActive(_ page: AppModel.Page, _ target: AppModel.Page) -> Bool {
 
 - [ ] **Step 6: Regenerate, run, verify pass**
 
-Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... test -only-testing:AppUnitTests/PreferencesPaneTests -only-testing:AppUnitTests/AppModelTests`.
-Expected: PASS.
+Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... test -only-testing:AppUnitTests/PreferencesPaneTests -only-testing:AppUnitTests/AppModelTests`. Expected: PASS.
 
 - [ ] **Step 7: Lint**
 
@@ -840,10 +844,12 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 10: `SkinnedSegment`
 
 **Files:**
+
 - Create: `Sources/App/Controls/SkinnedSegment.swift`
 - Test: none (SwiftUI rendering not unit-tested — spec §9). Verified by compiling into panes + the manual smoke.
 
 **Interfaces:**
+
 - Consumes: `@Environment(\.theme)` → `Theme` (Task 4 collapsed it — `theme.chipRadius`, `theme.palette`, `theme.bodyFont`).
 - Produces:
 
@@ -918,8 +924,7 @@ struct SkinnedSegment<Option: Hashable>: View {
 
 - [ ] **Step 2: Regenerate + build**
 
-Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`.
-Expected: clean.
+Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`. Expected: clean.
 
 - [ ] **Step 3: Lint**
 
@@ -932,10 +937,12 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 11: `SkinnedPicker`
 
 **Files:**
+
 - Create: `Sources/App/Controls/SkinnedPicker.swift`
 - Test: none (rendering + popover geometry excluded — spec §9).
 
 **Interfaces:**
+
 - Consumes: `@Environment(\.theme)` → `Theme`.
 - Produces:
 
@@ -975,8 +982,7 @@ private var isAurora: Bool { theme.kind == .aurora }   // expose `kind` on Theme
 
 - [ ] **Step 2: Regenerate + build**
 
-Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`.
-Expected: clean.
+Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`. Expected: clean.
 
 - [ ] **Step 3: Lint**
 
@@ -989,10 +995,12 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 12: `FileNamingPreset` + `ConcurrencyNote` + `RunwaySeed`
 
 **Files:**
+
 - Create: `Sources/App/Preferences/FileNamingPreset.swift`, `Sources/App/Preferences/ConcurrencyNote.swift`, `Sources/App/Home/RunwaySeed.swift`
 - Test: `Tests/AppUnitTests/FileNamingPresetTests.swift`, `ConcurrencyNoteTests.swift`, `RunwaySeedTests.swift`
 
 **Interfaces:**
+
 - Consumes: `Preferences`, `MediaType`, `AudioFormat`.
 - Produces:
 
@@ -1068,8 +1076,7 @@ func test_prefersLastSelected() {
 
 - [ ] **Step 2: Run, verify fail**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests/FileNamingPresetTests -only-testing:AppUnitTests/ConcurrencyNoteTests -only-testing:AppUnitTests/RunwaySeedTests`
-Expected: FAIL.
+Run: `xcodebuild ... test -only-testing:AppUnitTests/FileNamingPresetTests -only-testing:AppUnitTests/ConcurrencyNoteTests -only-testing:AppUnitTests/RunwaySeedTests` Expected: FAIL.
 
 - [ ] **Step 3: Implement `ConcurrencyNote.swift`**
 
@@ -1164,8 +1171,7 @@ func runwaySeed(from prefs: Preferences) -> RunwaySeed {
 
 - [ ] **Step 6: Regenerate, run, verify pass**
 
-Run: `mise exec -- tuist generate --no-open`, the three suites from Step 2.
-Expected: PASS.
+Run: `mise exec -- tuist generate --no-open`, the three suites from Step 2. Expected: PASS.
 
 - [ ] **Step 7: Lint**
 
@@ -1178,11 +1184,13 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 13: `PrefRow` + `PreferencesView` shell + stepless panes
 
 **Files:**
+
 - Create: `Sources/App/Preferences/PrefRow.swift`, `Sources/App/Preferences/PreferencesView.swift`, `Sources/App/Preferences/Panes/SignInCookiesPane.swift`, `Sources/App/Preferences/Panes/UpdatesPane.swift`
 - Modify: `Sources/App/MainWindow.swift` (`page` switch → `PreferencesView(initialPane:)`)
 - Test: none (view shell; pane resolution covered by Task 9).
 
 **Interfaces:**
+
 - Consumes: `PreferencesPane` / `PreferencesRailGroup` (Task 9), `@Environment(\.theme)`, `@Environment(AppModel.self)`.
 - Produces:
 
@@ -1224,8 +1232,7 @@ struct UpdatesPane: View {
 
 - [ ] **Step 5: Regenerate, build, run AppUnitTests**
 
-Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`, `xcodebuild ... test -only-testing:AppUnitTests`.
-Expected: builds; tests green.
+Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`, `xcodebuild ... test -only-testing:AppUnitTests`. Expected: builds; tests green.
 
 - [ ] **Step 6: Lint**
 
@@ -1238,17 +1245,19 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 14: Downloads pane
 
 **Files:**
+
 - Create/replace-stub: `Sources/App/Preferences/Panes/DownloadsPane.swift`
 - Test: none new.
 
 **Interfaces:**
+
 - Consumes: `@Environment(AppModel.self)` → `appModel.prefs`, `appModel.rowStore.rows`; `SkinnedSegment`, `SkinnedPicker`, `FileNamingPreset` + `shouldShowConcurrencyNote` + `ConcurrencyNote`, `PrefRow`, `MediaType`, `AudioFormat`.
 - Produces: `struct DownloadsPane: View`.
 
 Rows per spec §5.1 (labels/helpers exact):
 
 | Label | Helper | Control | Backs |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Downloads folder | — | folder button `~/Downloads` (abbreviated path), **no chevron** → `NSOpenPanel` dirs-only | `defaultDownloadFolder` |
 | Simultaneous downloads | Automatically reduced if a site rate-limits you. | `Stepper` 1–6 · `ConcurrencyNote` under it when `shouldShowConcurrencyNote(newValue: prefs.maxConcurrentDownloads, runningCount:)` | `maxConcurrentDownloads` |
 | Automatic retries | Attempts before the app asks you what to do. | `Stepper` 1–5 | `maxAutoRetries` |
@@ -1261,6 +1270,7 @@ Rows per spec §5.1 (labels/helpers exact):
 - [ ] **Step 1: Implement**
 
 Key details:
+
 - `runningCount = appModel.rowStore.rows.filter { $0.snapshot.state == .running }.count`.
 - Quality ladder: `[("2160p", 2160), ("1440p", 1440), ("1080p", 1080), ("720p", 720), ("480p", 480), ("Best available", Int.max)]`. `SkinnedPicker` rows keyed by height; `caption: "Resolution"`; trigger label = matching row label, fallback `"\(prefs.defaultVideoHeight)p"`.
 - Media type: `Binding` onto `prefs.defaultMediaType` (now public).
@@ -1271,8 +1281,7 @@ Key details:
 
 - [ ] **Step 2: Regenerate + build**
 
-Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`.
-Expected: clean.
+Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`. Expected: clean.
 
 - [ ] **Step 3: Lint**
 
@@ -1285,17 +1294,19 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 15: Appearance pane + palette swatch
 
 **Files:**
+
 - Create/replace-stub: `Sources/App/Preferences/Panes/AppearancePane.swift`
 - Test: none new.
 
 **Interfaces:**
+
 - Consumes: `appModel.prefs.theme` / `.palette`, `ThemeKind` / `PaletteKind`, `palette(for:)` (App-target free function), `SkinnedSegment`, `PrefRow`, `@Environment(\.theme)`.
 - Produces: `struct AppearancePane: View`.
 
 Rows per spec §5.2:
 
 | Label | Helper | Control | Backs |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Theme | Aurora is dark and luminous. Tape Deck is warm and light. | `SkinnedSegment([.aurora, .tapeDeck]) { $0 == .aurora ? "Aurora" : "Tape Deck" }` | `theme` |
 | Palette | — | 3 swatches for the selected theme | `palette` |
 
@@ -1319,8 +1330,7 @@ Note: `palette(for:)` currently returns Aurora Mint tokens for every kind — sw
 
 - [ ] **Step 2: Regenerate + build**
 
-Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`.
-Expected: clean.
+Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`. Expected: clean.
 
 - [ ] **Step 3: Lint**
 
@@ -1333,17 +1343,19 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 16: Network pane
 
 **Files:**
+
 - Create/replace-stub: `Sources/App/Preferences/Panes/NetworkPane.swift`
 - Test: none new (field behaviour covered in Task 5; argv wiring Task 7).
 
 **Interfaces:**
+
 - Consumes: `appModel.prefs.proxyURL` / `.forceIPv4` / `.speedLimitKBps`, `PrefRow`, `@Environment(\.theme)`.
 - Produces: `struct NetworkPane: View`.
 
 Rows per spec §5.3:
 
 | Label | Helper | Control | Backs |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Proxy server | `http://host:port` — blank for none. | `TextField` | `proxyURL` |
 | Force IPv4 | Can help when connections stall. | `Toggle` | `forceIPv4` |
 | Speed limit | Applies to each download separately. | KB/s stepper, "Off" at 0 | `speedLimitKBps` |
@@ -1357,8 +1369,7 @@ Rows per spec §5.3:
 
 - [ ] **Step 2: Regenerate + build**
 
-Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`.
-Expected: clean.
+Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... build`. Expected: clean.
 
 - [ ] **Step 3: Lint**
 
@@ -1371,11 +1382,13 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 17: Logs & privacy + Advanced panes + `AppModel.resetAllSettings()`
 
 **Files:**
+
 - Create/replace-stub: `Sources/App/Preferences/Panes/LogsPrivacyPane.swift`, `Sources/App/Preferences/Panes/AdvancedPane.swift`
 - Modify: `Sources/App/AppModel.swift` (add `resetAllSettings()`), `apps/media-grabber/Project.swift` (PRIVACY.md resource, if not present)
 - Test: `Tests/AppUnitTests/AppModelTests.swift`
 
 **Interfaces:**
+
 - Consumes: `appModel.prefs`, `appModel.columnConfig`, `appModel.confirm(_:)`, `ConfirmationRequest` (GrabberKit), `NSWorkspace`, `PrefRow`.
 - Produces:
   - `AppModel.resetAllSettings()` → `prefs.resetToDefaults()`.
@@ -1403,8 +1416,7 @@ func test_resetAllSettings_restoresDefaults() {
 
 - [ ] **Step 2: Run, verify fail**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests/AppModelTests`
-Expected: FAIL — `resetAllSettings` undefined.
+Run: `xcodebuild ... test -only-testing:AppUnitTests/AppModelTests` Expected: FAIL — `resetAllSettings` undefined.
 
 - [ ] **Step 3: Implement `AppModel.resetAllSettings()`**
 
@@ -1417,14 +1429,17 @@ func resetAllSettings() {
 - [ ] **Step 4: Implement the two panes**
 
 `LogsPrivacyPane` — three `PrefRow`s:
+
 - "Log files" → `Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([logFolderURL]) }` where `logFolderURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/MediaGrabber")`.
 - "Verbose logging" → `Toggle("", isOn: $prefs.verboseLogging)`, helper "More detail for troubleshooting."
 - "Privacy details" → `Button("Open") { if let u = Bundle.main.url(forResource: "PRIVACY", withExtension: "md") { NSWorkspace.shared.open(u) } }`.
 
 `AdvancedPane` — three `PrefRow`s:
+
 - "App data" → `Button("Show in Finder")` → reveal `~/Library/Application Support/MediaGrabber`.
 - "Reset columns" → `Button("Reset") { appModel.columnConfig = .default }`, helper "Table layout back to default."
 - "Reset settings" → `Button("Reset\u{2026}")` styled `--danger`; on tap:
+
   ```swift
   Task {
       let ok = await appModel.confirm(ConfirmationRequest(
@@ -1438,6 +1453,7 @@ func resetAllSettings() {
       if ok { appModel.resetAllSettings() }
   }
   ```
+
   Match `ConfirmationRequest.init` labels to `Sources/GrabberKit/App/Confirming.swift` exactly (verify: `title`, `message`, `confirmTitle`, `cancelTitle`, `isDestructive`, `suppressionKey`).
 
 - [ ] **Step 5: PRIVACY.md bundle resource**
@@ -1446,8 +1462,7 @@ Check `apps/media-grabber/Project.swift` — if the App target's `resources` doe
 
 - [ ] **Step 6: Regenerate, run, verify pass**
 
-Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... test -only-testing:AppUnitTests`.
-Expected: PASS. Build the app; manually confirm "Reset settings" re-themes live (Task 19 smoke). If a bulk `removeObject` doesn't fire `@Observable` observation and the theme goes stale, add a minimal fix: a `@ObservationIgnored`-free stored `var revision = 0` on `Preferences` bumped in `resetToDefaults()`, referenced once in `MediaGrabberApp`'s `.theme(...)` closure so a reset re-evaluates it.
+Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... test -only-testing:AppUnitTests`. Expected: PASS. Build the app; manually confirm "Reset settings" re-themes live (Task 19 smoke). If a bulk `removeObject` doesn't fire `@Observable` observation and the theme goes stale, add a minimal fix: a `@ObservationIgnored`-free stored `var revision = 0` on `Preferences` bumped in `resetToDefaults()`, referenced once in `MediaGrabberApp`'s `.theme(...)` closure so a reset re-evaluates it.
 
 - [ ] **Step 7: Lint**
 
@@ -1460,10 +1475,12 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 18: Runway — skinned controls + `lastSelected*` seeding
 
 **Files:**
+
 - Modify: `Sources/App/Home/RunwayView.swift`, `Sources/App/Home/HomeView.swift`, `Sources/App/AppModel.swift` (`grab` writes `last*`), `Sources/App/Rows/RequestBuilder.swift` (only if `RunwayOverrides` needs a change)
 - Test: `Tests/AppUnitTests/RunwaySeedTests.swift` (Task 12 — add a HomeView-seed assertion if useful), `Tests/AppUnitTests/AppModelTests.swift`
 
 **Interfaces:**
+
 - Consumes: `SkinnedSegment`, `SkinnedPicker`, `MediaType`, `AudioFormat`, `runwaySeed(from:)` (Task 12), `Preferences.last*` (Task 5).
 - Produces:
   - `RunwayView` uses `MediaType` (nested `KindSelector` already deleted in Task 3).
@@ -1487,8 +1504,7 @@ Match `makeAppModel` + resolved-metadata setup to the existing helpers.
 
 - [ ] **Step 2: Run, verify fail**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests/AppModelTests`
-Expected: FAIL — `grab` doesn't write `last*`.
+Run: `xcodebuild ... test -only-testing:AppUnitTests/AppModelTests` Expected: FAIL — `grab` doesn't write `last*`.
 
 - [ ] **Step 3: Wire `HomeView` seeding**
 
@@ -1541,8 +1557,7 @@ if let kind = overrides.kind {
 
 - [ ] **Step 6: Regenerate, run, verify pass**
 
-Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... test -only-testing:AppUnitTests`.
-Expected: PASS. Full app build clean.
+Run: `mise exec -- tuist generate --no-open`, `xcodebuild ... test -only-testing:AppUnitTests`. Expected: PASS. Full app build clean.
 
 - [ ] **Step 7: Lint**
 
@@ -1555,11 +1570,13 @@ mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ## Task 19: design-system.md · full test pass · manual smoke · DoD
 
 **Files:**
+
 - Modify: `apps/media-grabber/docs/design-system.md`
 - Modify: parent spec `docs/superpowers/specs/2026-08-28-youtube-downloader-mac-design.md` §12.1 / §12.2
 - Create: a manual smoke checklist file (check where prior phases kept theirs; if none, put it beside the plan)
 
 **Interfaces:**
+
 - Consumes: everything from Tasks 1–18.
 - Produces: nothing new.
 
@@ -1580,11 +1597,13 @@ xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -d
 mise exec -- swiftformat --lint .
 mise exec -- swiftlint lint --strict
 ```
+
 Expected: all green, both linters clean.
 
 - [ ] **Step 3: Manual smoke (spec §9)**
 
 `make` to build + launch. Walk:
+
 - Open each of the 7 panes from the rail; rail doesn't scroll, Downloads pane does.
 - Change Theme (Aurora ↔ Tape Deck) and Palette — whole app re-themes on click.
 - Start a download, lower "Simultaneous downloads" below the running count — note appears; finish a download so running ≤ new value — note clears.
@@ -1622,7 +1641,7 @@ Report the full Phase 3 build to the user for review.
 **1. Spec coverage:**
 
 | Spec section | Task |
-|---|---|
+| --- | --- |
 | §1 7-pane `PreferencesView`, rail no-scroll, right pane scrolls | 9, 13 |
 | §1 filled panes | 14, 15, 16, 17 |
 | §1 stepless panes, "coming in a later update", no phase ref | 13 |
@@ -1662,6 +1681,7 @@ No gaps.
 **2. Placeholder scan:** every code step has real code or a precise description with exact symbol names, paths, copy. Tape Deck `--warn` hexes are "start from ≈X, verify AA, record final" — a real step, not a placeholder. Pane subtitle strings and a few button labels are quoted verbatim from spec §5. `makeAppModel` / poll-helper names in Tasks 8/17/18 say "match the existing helper" — acceptable, the helpers exist and the task says to use them.
 
 **3. Type consistency:**
+
 - `ThemeKind` / `Theme` — Task 2 renames both; `Theme` env value after Task 4 collapse; all later tasks use `theme.xxx` (not `theme.skin.xxx` / `theme.style.xxx`).
 - `AudioFormat` / `MediaType` — Task 3 creates them; Tasks 5, 12, 14, 18 consume the same names; `DownloadKind.audio(format:)` consistent across 3, 7, 8, 18.
 - `Preferences` field names — Task 4 renames; Tasks 5, 6, 12, 14, 15, 16, 17, 18 all use the post-rename names (`defaultDownloadFolder`, `defaultVideoHeight`, `defaultAudioFormat`, `filenameTemplate`, `maxAutoRetries`, `defaultMediaType`, `theme`).

@@ -18,7 +18,7 @@
 - `ShareExtractor.extractURL(from:)` lives in `GrabberKit/Link/` (not appex-private) — pure, unit-tested by the existing `GrabberKitTests` target. No new XCTest target.
 - The appex shows no custom UI of its own — default OS spinner-then-dismiss behavior only.
 - No new mockups — reuses Phase 9's existing Home-field screens in `docs/mockups/screens.html`.
-- Comments: single-line only, only for non-obvious *why* (per `apps/media-grabber/CLAUDE.md`).
+- Comments: single-line only, only for non-obvious _why_ (per `apps/media-grabber/CLAUDE.md`).
 - After adding/removing files: `mise exec -- tuist generate --no-open`. Lint: `mise exec -- swiftformat --lint .` and `mise exec -- swiftlint lint --strict`. Test: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:<suite>`. Do not use `tuist test` while debugging (hides compiler errors).
 - No git commands of any kind (no `git add`/`commit`/`mv`) — file moves use `mv`, each task ends with the working tree left for the user to review and commit.
 
@@ -27,10 +27,12 @@
 ### Task 1: `ShareExtractor` pure extraction logic + tests
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Link/ShareExtractor.swift`
 - Test: `Tests/GrabberKitTests/ShareExtractorTests.swift`
 
 **Interfaces:**
+
 - Consumes: `LinkExtractor.extract(from:) -> URL?` (existing, `Sources/GrabberKit/Link/LinkExtractor.swift:4`)
 - Produces: `public enum ShareExtractor { public static func extractURL(from items: [NSExtensionItem]) async -> URL? }` — Task 3 (the appex view controller) calls this with `extensionContext?.inputItems as? [NSExtensionItem] ?? []`.
 
@@ -101,8 +103,7 @@ final class ShareExtractorTests: XCTestCase {
 
 - [ ] **Step 2: Run tests to verify they fail**
 
-Run: `mise exec -- xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/ShareExtractorTests`
-Expected: FAIL — `ShareExtractor` not defined.
+Run: `mise exec -- xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/ShareExtractorTests` Expected: FAIL — `ShareExtractor` not defined.
 
 - [ ] **Step 3: Write the implementation**
 
@@ -146,14 +147,11 @@ public enum ShareExtractor {
 
 - [ ] **Step 4: Run tests to verify they pass**
 
-Run: `mise exec -- xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/ShareExtractorTests`
-Expected: PASS, all 6 tests.
+Run: `mise exec -- xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/ShareExtractorTests` Expected: PASS, all 6 tests.
 
 - [ ] **Step 5: Lint**
 
-Run: `mise exec -- swiftformat --lint Sources/GrabberKit/Link/ShareExtractor.swift Tests/GrabberKitTests/ShareExtractorTests.swift && mise exec -- swiftlint lint --strict --path Sources/GrabberKit/Link/ShareExtractor.swift --path Tests/GrabberKitTests/ShareExtractorTests.swift`
-Fix any violations (run `mise exec -- swiftformat` without `--lint` to autofix, then hand-fix anything swiftlint still flags).
-Expected: clean.
+Run: `mise exec -- swiftformat --lint Sources/GrabberKit/Link/ShareExtractor.swift Tests/GrabberKitTests/ShareExtractorTests.swift && mise exec -- swiftlint lint --strict --path Sources/GrabberKit/Link/ShareExtractor.swift --path Tests/GrabberKitTests/ShareExtractorTests.swift` Fix any violations (run `mise exec -- swiftformat` without `--lint` to autofix, then hand-fix anything swiftlint still flags). Expected: clean.
 
 No commit step — this repo's changes are left uncommitted for the user (per Global Constraints).
 
@@ -162,10 +160,12 @@ No commit step — this repo's changes are left uncommitted for the user (per Gl
 ### Task 2: `ShareExtension` Tuist target + appex Info.plist
 
 **Files:**
+
 - Create: `Sources/ShareExtension/Info.plist` (via Tuist `infoPlist`, inlined in `Project.swift` — see below; no standalone file needed since the app target uses `.extendingDefault(with:)` inline, follow the same pattern)
 - Modify: `Project.swift`
 
 **Interfaces:**
+
 - Consumes: nothing (target scaffold only, no code yet — that's Task 3).
 - Produces: a buildable, empty `ShareExtension` target that Task 3's view controller and `NSExtension` Info.plist keys attach to. `MediaGrabber` target's `dependencies` gains `.target(name: "ShareExtension")` so the appex embeds in the app bundle.
 
@@ -242,18 +242,15 @@ final class ShareViewController: NSObject {}
 
 - [ ] **Step 4: Regenerate the Tuist project**
 
-Run: `mise exec -- tuist generate --no-open`
-Expected: succeeds, no errors. `ShareExtension.appex` target now visible in the generated Xcode project, embedded under `MediaGrabber.app`.
+Run: `mise exec -- tuist generate --no-open` Expected: succeeds, no errors. `ShareExtension.appex` target now visible in the generated Xcode project, embedded under `MediaGrabber.app`.
 
 - [ ] **Step 5: Build**
 
-Run: `make`
-Expected: BUILD SUCCEEDED, app launches. (The appex isn't wired to do anything yet — this only confirms the target scaffold, entitlements, and Info.plist keys are valid and the embed step doesn't break the app build.)
+Run: `make` Expected: BUILD SUCCEEDED, app launches. (The appex isn't wired to do anything yet — this only confirms the target scaffold, entitlements, and Info.plist keys are valid and the embed step doesn't break the app build.)
 
 - [ ] **Step 6: Lint**
 
-Run: `mise exec -- swiftformat --lint Sources/ShareExtension/ && mise exec -- swiftlint lint --strict --path Sources/ShareExtension/`
-Expected: clean (autofix with `swiftformat` sans `--lint` if needed).
+Run: `mise exec -- swiftformat --lint Sources/ShareExtension/ && mise exec -- swiftlint lint --strict --path Sources/ShareExtension/` Expected: clean (autofix with `swiftformat` sans `--lint` if needed).
 
 No commit step.
 
@@ -262,9 +259,11 @@ No commit step.
 ### Task 3: `ShareViewController` — real extraction + scheme handoff
 
 **Files:**
+
 - Modify: `Sources/ShareExtension/ShareViewController.swift`
 
 **Interfaces:**
+
 - Consumes: `ShareExtractor.extractURL(from:) async -> URL?` (Task 1, `Sources/GrabberKit/Link/ShareExtractor.swift`).
 - Produces: nothing further downstream — this is the appex's terminal logic. The URL it opens is consumed entirely by the existing Phase 9 `IncomingLinkScheme.openURL(from:)` / `IncomingLinkController.handleOpenURL(_:)` path in the main app, unchanged by this plan.
 
@@ -318,13 +317,11 @@ final class ShareViewController: NSViewController {
 
 - [ ] **Step 2: Regenerate + build**
 
-Run: `mise exec -- tuist generate --no-open && make`
-Expected: BUILD SUCCEEDED, app launches.
+Run: `mise exec -- tuist generate --no-open && make` Expected: BUILD SUCCEEDED, app launches.
 
 - [ ] **Step 3: Lint**
 
-Run: `mise exec -- swiftformat --lint Sources/ShareExtension/ && mise exec -- swiftlint lint --strict --path Sources/ShareExtension/`
-Expected: clean.
+Run: `mise exec -- swiftformat --lint Sources/ShareExtension/ && mise exec -- swiftlint lint --strict --path Sources/ShareExtension/` Expected: clean.
 
 No commit step.
 
@@ -338,13 +335,11 @@ No commit step.
 
 - [ ] **Step 1: Full workspace test run**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test`
-Expected: GrabberKitTests and AppUnitTests both green, `ShareExtractorTests` included in the GrabberKitTests count, no regressions in existing suites (`IncomingLinkSchemeTests`, `IncomingLinkControllerTests`, etc. — unchanged, still passing).
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test` Expected: GrabberKitTests and AppUnitTests both green, `ShareExtractorTests` included in the GrabberKitTests count, no regressions in existing suites (`IncomingLinkSchemeTests`, `IncomingLinkControllerTests`, etc. — unchanged, still passing).
 
 - [ ] **Step 2: Repo-wide lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean across the whole repo, including the new `Sources/ShareExtension/` files.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean across the whole repo, including the new `Sources/ShareExtension/` files.
 
 - [ ] **Step 3: Manual smoke — share a link from Safari**
 

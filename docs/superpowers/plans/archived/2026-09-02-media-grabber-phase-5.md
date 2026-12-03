@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- **Comments:** single-line only, only to explain *why*, only when names don't carry it. No `///` doc comments, no stacked `//` blocks. If the "why" needs two lines, restructure instead.
+- **Comments:** single-line only, only to explain _why_, only when names don't carry it. No `///` doc comments, no stacked `//` blocks. If the "why" needs two lines, restructure instead.
 - **No phase / ticket / epic references** anywhere in source, tests, UI copy, log strings, mockup HTML, or `Info.plist`. The plan and specs are the only place phase numbers live.
 - **No git.** No plan step commits, branches, tags, or mentions VCS. Each task's gate is a clean lint + test pass, then hand off. File moves use `mv`.
 - **Every change is built to the app's final-app form** — no stubs a later phase must replace. `CookieSource`, `CookieResolver`, and the filled pane are the shapes the app keeps.
@@ -36,7 +36,7 @@
 ### New — `Sources/GrabberKit/Cookies/`
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `CookieSource.swift` | The `CookieSource` enum + `browserKey` + `ytDlpSpec` + `isNone`; `Codable` |
 | `FirefoxProfile.swift` | `FirefoxProfile` value — `{ name, path, isDefault }`, `Identifiable` |
 | `CookieVerdict.swift` | `SafariCookieAccess`, `CookieVerdict`, `CookieResolution` value types |
@@ -47,14 +47,14 @@
 ### New — App target
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `Sources/App/Preferences/CookiePaneModel.swift` | `@Observable` bridge: `CookieResolver` ↔ pane rows; deep-link sinks |
 | `Sources/App/Preferences/SettingsLinkOpening.swift` | Protocol + `WorkspaceSettingsLink` for the FDA System-Settings deep link |
 
 ### Modified — `GrabberKit`
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `Sources/GrabberKit/Model/Preferences.swift` | `+ cookiesFromBrowser: CookieSource` (default `.none`); key in `ownedKeys` |
 | `Sources/GrabberKit/Download/DownloadJob.swift` | `+ var forceCookies: Bool` (default `false`) |
 | `Sources/GrabberKit/Model/PersistedJob.swift` | `+ forceCookies: Bool` round-trip |
@@ -70,7 +70,7 @@
 ### Modified — App target
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `Sources/App/Preferences/Panes/SignInCookiesPane.swift` | Replace the stepless placeholder with the filled pane |
 | `Sources/App/AppModel.swift` | `+ pendingCookieRetryJobID`, `resolveCookieRetry()`, `page didSet` clear |
 | `Sources/App/AppModelRowActions.swift` | Fill the `.retryWithCookies` case |
@@ -78,14 +78,14 @@
 ### Modified — mockups + parent spec
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `docs/mockups/screens.html` | Screen 3.4 fills (both Firefox and Safari states); Screen 1.2 `cookieReadFailed` row gets the real sentence + enabled `🔑` |
 | `docs/superpowers/specs/2026-08-28-youtube-downloader-mac-design.md` | §5 model, §7.2, §7.3, §9, §12.1 Phase 5 stub + onboarding row, §12.2 rows |
 
 ### Modified — test fakes
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `Tests/AppUnitTests/Support/AppFakes.swift` | `FakeEngine + retryWithCookies` recorder |
 | `Tests/GrabberKitTests/QuitCoordinatorTests.swift` | its private `FakeEngine + retryWithCookies` stub |
 | `Tests/GrabberKitTests/DownloadEngineTestHelpers.swift` | `EngineFixture.engine` accepts an optional `FileManaging` |
@@ -95,11 +95,13 @@
 ## Task 1: `CookieSource` value type
 
 **Files:**
+
 - Create: `apps/media-grabber/Sources/GrabberKit/Cookies/CookieSource.swift`
 - Create: `apps/media-grabber/Sources/GrabberKit/Cookies/FirefoxProfile.swift`
 - Test: `apps/media-grabber/Tests/GrabberKitTests/CookieSourceTests.swift`
 
 **Interfaces:**
+
 - Produces:
   - `public enum CookieSource: Sendable, Equatable, Codable { case none, safari, chrome, brave, edge; case firefox(profile: String?) }`
   - `public var browserKey: String` — `"none" | "safari" | "chrome" | "brave" | "edge" | "firefox"`
@@ -153,8 +155,7 @@ final class CookieSourceTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/CookieSourceTests`
-Expected: FAIL — `cannot find 'CookieSource' in scope`.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/CookieSourceTests` Expected: FAIL — `cannot find 'CookieSource' in scope`.
 
 - [x] **Step 3: Write `FirefoxProfile.swift`**
 
@@ -217,24 +218,24 @@ public enum CookieSource: Sendable, Equatable, Codable {
 
 - [x] **Step 5: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieSourceTests` (after `mise exec -- tuist generate --no-open`)
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieSourceTests` (after `mise exec -- tuist generate --no-open`) Expected: PASS.
 
 - [x] **Step 6: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean.
 
 ---
 
 ## Task 2: `FileManaging` protocol + `CookieVerdict` value types
 
 **Files:**
+
 - Create: `apps/media-grabber/Sources/GrabberKit/Cookies/FileManaging.swift`
 - Create: `apps/media-grabber/Sources/GrabberKit/Cookies/CookieVerdict.swift`
 - Test: `apps/media-grabber/Tests/GrabberKitTests/FileManagingTests.swift`
 
 **Interfaces:**
+
 - Produces:
   - `public protocol FileManaging: Sendable { func fileExists(atPath path: String) -> Bool; func contentsOfDirectory(at url: URL) -> [URL]; func dataReadable(at url: URL) -> Bool }`
   - `public struct FoundationFileManager: FileManaging { public init() }` — `contentsOfDirectory` returns `[]` on throw; `dataReadable` opens `O_RDONLY` and immediately closes, `true` only on a successful open
@@ -283,8 +284,7 @@ final class FileManagingTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/FileManagingTests`
-Expected: FAIL — `cannot find 'FoundationFileManager' in scope`.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/FileManagingTests` Expected: FAIL — `cannot find 'FoundationFileManager' in scope`.
 
 - [x] **Step 3: Write `CookieVerdict.swift`**
 
@@ -352,32 +352,31 @@ public struct FoundationFileManager: FileManaging {
 
 - [x] **Step 5: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/FileManagingTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/FileManagingTests` Expected: PASS.
 
 - [x] **Step 6: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean.
 
 ---
 
 ## Task 3: `CookieResolver.firefoxProfiles()`
 
 **Files:**
+
 - Create: `apps/media-grabber/Sources/GrabberKit/Cookies/CookieResolver.swift`
 - Test: `apps/media-grabber/Tests/GrabberKitTests/CookieResolverFirefoxTests.swift`
 - Create: `apps/media-grabber/Tests/GrabberKitTests/Support/FakeFileManaging.swift`
 
 **Interfaces:**
+
 - Consumes: `FileManaging` (Task 2), `FirefoxProfile` (Task 1).
 - Produces:
   - `public struct CookieResolver: Sendable { public init(fileManager: FileManaging = FoundationFileManager(), home: URL = FileManager.default.homeDirectoryForCurrentUser) }`
   - `public func firefoxProfiles() -> [FirefoxProfile]` — parses `<home>/Library/Application Support/Firefox/profiles.ini`; absent file → `[]`; unparseable sections skipped, never thrown
   - `struct FakeFileManaging: FileManaging` (test support) — scripted `files: Set<String>`, `dirs: [String: [URL]]`, `readable: Set<String>`, `contents: [String: String]` (path → text, for the INI read via `contentsOfDirectory`-independent reads — see note below)
 
-**Note on reading `profiles.ini`:** `FileManaging` has no "read file text" method. `firefoxProfiles()` reads the INI through `String(contentsOf:)` guarded by `fileManager.fileExists(atPath:)` and `fileManager.dataReadable(at:)`. To keep it testable, add one method to `FileManaging`:
-`func fileContents(at url: URL) -> String?` (real impl: `try? String(contentsOf: url, encoding: .utf8)`). Update Task 2's protocol, `FoundationFileManager`, and `FileManagingTests` in this task (add a `fileContents` assertion on `#filePath`).
+**Note on reading `profiles.ini`:** `FileManaging` has no "read file text" method. `firefoxProfiles()` reads the INI through `String(contentsOf:)` guarded by `fileManager.fileExists(atPath:)` and `fileManager.dataReadable(at:)`. To keep it testable, add one method to `FileManaging`: `func fileContents(at url: URL) -> String?` (real impl: `try? String(contentsOf: url, encoding: .utf8)`). Update Task 2's protocol, `FoundationFileManager`, and `FileManagingTests` in this task (add a `fileContents` assertion on `#filePath`).
 
 - [x] **Step 1: Add `fileContents(at:)` to `FileManaging` and `FoundationFileManager`**
 
@@ -507,8 +506,7 @@ final class CookieResolverFirefoxTests: XCTestCase {
 
 - [x] **Step 4: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieResolverFirefoxTests`
-Expected: FAIL — `cannot find 'CookieResolver' in scope`.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieResolverFirefoxTests` Expected: FAIL — `cannot find 'CookieResolver' in scope`.
 
 - [x] **Step 5: Write `CookieResolver.swift` (firefoxProfiles only for now)**
 
@@ -595,23 +593,23 @@ public struct CookieResolver: Sendable {
 
 - [x] **Step 6: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieResolverFirefoxTests -only-testing:GrabberKitTests/FileManagingTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieResolverFirefoxTests -only-testing:GrabberKitTests/FileManagingTests` Expected: PASS.
 
 - [x] **Step 7: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean. Watch `cyclomatic_complexity` on `parseProfiles` / `iniSections` — split further if it trips.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean. Watch `cyclomatic_complexity` on `parseProfiles` / `iniSections` — split further if it trips.
 
 ---
 
 ## Task 4: `CookieResolver.safariAccess()`
 
 **Files:**
+
 - Modify: `apps/media-grabber/Sources/GrabberKit/Cookies/CookieResolver.swift`
 - Test: `apps/media-grabber/Tests/GrabberKitTests/CookieResolverSafariTests.swift`
 
 **Interfaces:**
+
 - Produces: `public func safariAccess() -> SafariCookieAccess` — targets `<home>/Library/Containers/com.apple.Safari/Data/Library/Cookies/Cookies.binarycookies`. Not `fileExists` → `.noContainer`; `fileExists` + `dataReadable` → `.granted`; `fileExists` + not `dataReadable` → `.denied`.
 
 - [x] **Step 1: Write the failing test**
@@ -652,8 +650,7 @@ final class CookieResolverSafariTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieResolverSafariTests`
-Expected: FAIL — `value of type 'CookieResolver' has no member 'safariAccess'`.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieResolverSafariTests` Expected: FAIL — `value of type 'CookieResolver' has no member 'safariAccess'`.
 
 - [x] **Step 3: Add `safariAccess()` to `CookieResolver`**
 
@@ -669,30 +666,30 @@ Expected: FAIL — `value of type 'CookieResolver' has no member 'safariAccess'`
 
 - [x] **Step 4: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieResolverSafariTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieResolverSafariTests` Expected: PASS.
 
 - [x] **Step 5: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean.
 
 ---
 
 ## Task 5: `CookieResolver.resolve(source:jobOverride:)`
 
 **Files:**
+
 - Modify: `apps/media-grabber/Sources/GrabberKit/Cookies/CookieResolver.swift`
 - Test: `apps/media-grabber/Tests/GrabberKitTests/CookieResolverResolveTests.swift`
 
 **Interfaces:**
+
 - Consumes: `CookieSource` (Task 1), `firefoxProfiles()` (Task 3), `safariAccess()` (Task 4).
 - Produces: `public func resolve(source: CookieSource, jobOverride: Bool) -> CookieResolution`
 
 **Decision table:**
 
 | `source` | `jobOverride` | `argument` | `verdict` |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `.none` | `false` | `nil` | `.unconfigured` |
 | `.none` | `true` | substituted browser's spec, or `nil` | `.ready(browserKey:)` / `.unconfigured` |
 | `.safari` | either | `"safari"` if `safariAccess() == .granted`, else `nil` | `.ready("safari")` / `.needsFullDiskAccess` |
@@ -703,6 +700,7 @@ Expected: clean.
 - `.none + jobOverride` substitution order: `.safari` when `safariAccess() != .denied` (i.e. `.granted` or `.noContainer` — but `.noContainer` yields `argument: nil` from the Safari arm, so effectively only `.granted` produces `"safari"`); else the first of `.chrome` / `.brave` / `.edge` / `.firefox` whose browser-support directory exists; else `argument: nil`, `.unconfigured`.
 
 **Browser support directories** (existence check via `fileManager.contentsOfDirectory(at:).isEmpty == false` OR `fileManager.fileExists(atPath:)` on the dir):
+
 - Chrome: `<home>/Library/Application Support/Google/Chrome`
 - Brave: `<home>/Library/Application Support/BraveSoftware/Brave-Browser`
 - Edge: `<home>/Library/Application Support/Microsoft Edge`
@@ -826,8 +824,7 @@ final class CookieResolverResolveTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieResolverResolveTests`
-Expected: FAIL — `value of type 'CookieResolver' has no member 'resolve'`.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieResolverResolveTests` Expected: FAIL — `value of type 'CookieResolver' has no member 'resolve'`.
 
 - [x] **Step 3: Add `resolve(source:jobOverride:)` and helpers to `CookieResolver`**
 
@@ -907,24 +904,23 @@ Note: `.firefox(profile: nil).ytDlpSpec` is `"firefox"`; the substitution loop y
 
 - [x] **Step 4: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieResolverResolveTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieResolverResolveTests` Expected: PASS.
 
 - [x] **Step 5: Run the whole Cookies suite + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieSourceTests -only-testing:GrabberKitTests/FileManagingTests -only-testing:GrabberKitTests/CookieResolverFirefoxTests -only-testing:GrabberKitTests/CookieResolverSafariTests -only-testing:GrabberKitTests/CookieResolverResolveTests`
-Then: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: all PASS, lint clean. `resolve`'s `switch` mixes `case let` with grouped `.chrome, .brave, .edge` — if `cyclomatic_complexity` trips, the helper split above already isolates each arm; move the `.none` branch into its own `noneResolution(jobOverride:)` helper.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieSourceTests -only-testing:GrabberKitTests/FileManagingTests -only-testing:GrabberKitTests/CookieResolverFirefoxTests -only-testing:GrabberKitTests/CookieResolverSafariTests -only-testing:GrabberKitTests/CookieResolverResolveTests` Then: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: all PASS, lint clean. `resolve`'s `switch` mixes `case let` with grouped `.chrome, .brave, .edge` — if `cyclomatic_complexity` trips, the helper split above already isolates each arm; move the `.none` branch into its own `noneResolution(jobOverride:)` helper.
 
 ---
 
 ## Task 6: `CookieHelpURL`
 
 **Files:**
+
 - Create: `apps/media-grabber/Sources/GrabberKit/Cookies/CookieHelpURL.swift`
 - Test: `apps/media-grabber/Tests/GrabberKitTests/CookieHelpURLTests.swift`
 
 **Interfaces:**
+
 - Produces: `public enum CookieHelpURL { public static func url(forBrowserKey key: String) -> URL }`
 
 - [x] **Step 1: Write the failing test**
@@ -947,8 +943,7 @@ final class CookieHelpURLTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieHelpURLTests`
-Expected: FAIL — `cannot find 'CookieHelpURL' in scope`.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieHelpURLTests` Expected: FAIL — `cannot find 'CookieHelpURL' in scope`.
 
 - [x] **Step 3: Write `CookieHelpURL.swift`**
 
@@ -970,23 +965,23 @@ public enum CookieHelpURL {
 
 - [x] **Step 4: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieHelpURLTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/CookieHelpURLTests` Expected: PASS.
 
 - [x] **Step 5: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean. `swiftlint force_unwrapping` is not in the strict default rule set for a static known-good URL literal; if a project override flags it, wrap in a `guard let ... else { preconditionFailure(...) }`.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean. `swiftlint force_unwrapping` is not in the strict default rule set for a static known-good URL literal; if a project override flags it, wrap in a `guard let ... else { preconditionFailure(...) }`.
 
 ---
 
 ## Task 7: `Preferences.cookiesFromBrowser`
 
 **Files:**
+
 - Modify: `apps/media-grabber/Sources/GrabberKit/Model/Preferences.swift`
 - Test: `apps/media-grabber/Tests/GrabberKitTests/PreferencesTests.swift` (add cases)
 
 **Interfaces:**
+
 - Consumes: `CookieSource` (Task 1).
 - Produces: `public var cookiesFromBrowser: CookieSource` (get/set), default `.none`, stored as JSON under `mg.cookiesFromBrowser`, decode failure → `.none`. Key added to `ownedKeys`; `resetToDefaults` clears it.
 
@@ -1024,8 +1019,7 @@ Add to `PreferencesTests`:
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests`
-Expected: FAIL — `value of type 'Preferences' has no member 'cookiesFromBrowser'`.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests` Expected: FAIL — `value of type 'Preferences' has no member 'cookiesFromBrowser'`.
 
 - [x] **Step 3: Add the property to `Preferences`**
 
@@ -1057,23 +1051,23 @@ Add `"mg.cookiesFromBrowser"` to the `ownedKeys` array.
 
 - [x] **Step 4: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/PreferencesTests` Expected: PASS.
 
 - [x] **Step 5: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean.
 
 ---
 
 ## Task 8: `YtDlpArguments` cookie argument
 
 **Files:**
+
 - Modify: `apps/media-grabber/Sources/GrabberKit/Download/YtDlpArguments.swift`
 - Test: `apps/media-grabber/Tests/GrabberKitTests/YtDlpArgumentsTests.swift` (add cases)
 
 **Interfaces:**
+
 - Produces:
   - `public static func build(for:options:tuning:cookieArgument: String? = nil) -> [String]` — emits `["--cookies-from-browser", cookieArgument]` after the resilience flags and before the URL when non-nil
   - `public static func redacted(for:options:tuning:cookieArgument: String? = nil) -> [String]` — same position, emits `["--cookies-from-browser", "<redacted>"]` when non-nil
@@ -1108,8 +1102,7 @@ Add to `YtDlpArgumentsTests`:
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/YtDlpArgumentsTests`
-Expected: FAIL — extra argument 'cookieArgument' in call.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/YtDlpArgumentsTests` Expected: FAIL — extra argument 'cookieArgument' in call.
 
 - [x] **Step 3: Thread `cookieArgument` through `YtDlpArguments`**
 
@@ -1146,26 +1139,27 @@ Expected: FAIL — extra argument 'cookieArgument' in call.
 
 - [x] **Step 4: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/YtDlpArgumentsTests`
-Expected: PASS. (Existing argv-position assertions in that suite still hold — cookie tokens are absent by default.)
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/YtDlpArgumentsTests` Expected: PASS. (Existing argv-position assertions in that suite still hold — cookie tokens are absent by default.)
 
 - [x] **Step 5: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean.
 
 ---
 
 ## Task 9: `cookieReadFailed` stderr signatures
 
 **Files:**
+
 - Modify: `apps/media-grabber/Sources/GrabberKit/Download/ErrorSignatures.swift`
 - Test: `apps/media-grabber/Tests/GrabberKitTests/ErrorSignaturesTests.swift` (add cases)
 
 **Interfaces:**
+
 - Produces: `ErrorSignatures.table` gains a `.cookieReadFailed` entry, **first** in the array. Each of its fragment groups is an AND of substrings on one line. `ErrorSignatures.firstMatch(in:)` returns `.cookieReadFailed` when any group's every fragment is present (case-insensitive).
 
 **Fragment groups (AND within a group, OR across groups):**
+
 - `could not find` + `cookies database`
 - `permission denied` + `cookies`
 - `failed to decrypt`
@@ -1207,8 +1201,7 @@ Add to `ErrorSignaturesTests`:
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/ErrorSignaturesTests`
-Expected: FAIL — `firstMatch` returns `nil` / `.private` for the cookie lines.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/ErrorSignaturesTests` Expected: FAIL — `firstMatch` returns `nil` / `.private` for the cookie lines.
 
 - [x] **Step 3: Add the AND-group check to `ErrorSignatures`**
 
@@ -1237,23 +1230,23 @@ Expected: FAIL — `firstMatch` returns `nil` / `.private` for the cookie lines.
 
 - [x] **Step 4: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/ErrorSignaturesTests -only-testing:GrabberKitTests/ProgressParserTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/ErrorSignaturesTests -only-testing:GrabberKitTests/ProgressParserTests` Expected: PASS.
 
 - [x] **Step 5: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean. `firstMatch`'s two-`contains`-closure nesting can trip `closure_body_length` / `cyclomatic_complexity` — if so, extract `private static func matchesCookieReadFailed(_ lowered: String) -> Bool`.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean. `firstMatch`'s two-`contains`-closure nesting can trip `closure_body_length` / `cyclomatic_complexity` — if so, extract `private static func matchesCookieReadFailed(_ lowered: String) -> Bool`.
 
 ---
 
 ## Task 10: `FailurePresentation` widened actions
 
 **Files:**
+
 - Modify: `apps/media-grabber/Sources/GrabberKit/Download/FailurePresentation.swift`
 - Test: `apps/media-grabber/Tests/GrabberKitTests/FailurePresentationTests.swift` (add cases)
 
 **Interfaces:**
+
 - Produces: `FailurePresentation.for(_:).offeredActions` —
   - `.cookieReadFailed` → `[.retry, .retryWithCookies]`
   - `.ageRestricted` → `[.retryWithCookies]`
@@ -1299,8 +1292,7 @@ Add to `FailurePresentationTests`:
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/FailurePresentationTests`
-Expected: FAIL — `.cookieReadFailed` returns `[.retry]`, `.ageRestricted` returns `[]`.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/FailurePresentationTests` Expected: FAIL — `.cookieReadFailed` returns `[.retry]`, `.ageRestricted` returns `[]`.
 
 - [x] **Step 3: Update `FailurePresentation.actions(for:)`**
 
@@ -1322,8 +1314,7 @@ Expected: FAIL — `.cookieReadFailed` returns `[.retry]`, `.ageRestricted` retu
 
 - [x] **Step 4: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/FailurePresentationTests -only-testing:GrabberKitTests/AvailableActionsTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/FailurePresentationTests -only-testing:GrabberKitTests/AvailableActionsTests` Expected: PASS.
 
 - [x] **Step 5: Add an `AvailableActionsTests` case for the flow-through**
 
@@ -1350,21 +1341,21 @@ Add to `AvailableActionsTests`:
 
 - [x] **Step 6: Run + lint**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/FailurePresentationTests -only-testing:GrabberKitTests/AvailableActionsTests`
-Then: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: PASS, clean.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/FailurePresentationTests -only-testing:GrabberKitTests/AvailableActionsTests` Then: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: PASS, clean.
 
 ---
 
 ## Task 11: `DownloadJob.forceCookies` + persistence round-trip
 
 **Files:**
+
 - Modify: `apps/media-grabber/Sources/GrabberKit/Download/DownloadJob.swift`
 - Modify: `apps/media-grabber/Sources/GrabberKit/Model/PersistedJob.swift`
 - Modify: `apps/media-grabber/Sources/GrabberKit/Download/DownloadEngine+State.swift`
 - Test: `apps/media-grabber/Tests/GrabberKitTests/PersistenceRetryTests.swift` (add cases) or a new `PersistenceCookieTests.swift` if `type_body_length` trips
 
 **Interfaces:**
+
 - Produces:
   - `DownloadJob.var forceCookies: Bool` — default `false`, set in `init` to `false`
   - `PersistedJob.var forceCookies: Bool` — new stored property with `init` default `false`; synthesized `Codable` decodes a missing key... **no** — synthesized `Codable` on a non-optional without a default fails to decode a missing key. Make it `public var forceCookies: Bool = false` in the declaration AND give the memberwise `init` param a default; add an explicit `init(from decoder:)`? No — simplest: declare `public var forceCookies: Bool = false` (a stored property default). Swift's synthesized `Decodable` **does** skip missing keys only for optionals. So use a custom `CodingKeys` + `decodeIfPresent`. See Step 3.
@@ -1411,8 +1402,7 @@ final class PersistenceCookieTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/PersistenceCookieTests`
-Expected: FAIL — `extra argument 'forceCookies'` / missing member.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/PersistenceCookieTests` Expected: FAIL — `extra argument 'forceCookies'` / missing member.
 
 - [x] **Step 3: Add `forceCookies` to `PersistedJob` with tolerant decode**
 
@@ -1486,24 +1476,22 @@ In `init`, after `attempt = 0`: `forceCookies = false`.
 
 - [x] **Step 5: Wire the mappers in `DownloadEngine+State.swift`**
 
-`persistedJob(from:)` — add `forceCookies: job.forceCookies,` after `attempt: job.attempt,`.
-`downloadJob(from:)` — add `job.forceCookies = persisted.forceCookies` after `job.attempt = persisted.attempt`.
+`persistedJob(from:)` — add `forceCookies: job.forceCookies,` after `attempt: job.attempt,`. `downloadJob(from:)` — add `job.forceCookies = persisted.forceCookies` after `job.attempt = persisted.attempt`.
 
 - [x] **Step 6: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/PersistenceCookieTests -only-testing:GrabberKitTests/PersistenceTests -only-testing:GrabberKitTests/PersistenceRetryTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/PersistenceCookieTests -only-testing:GrabberKitTests/PersistenceTests -only-testing:GrabberKitTests/PersistenceRetryTests` Expected: PASS.
 
 - [x] **Step 7: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean. `PersistedJob`'s `init(from:)` is long — if `function_body_length` trips (strict default 40 for body), split into `init(from:)` calling a private helper, or accept that `PersistenceRetryTests` shows the pattern is tolerated. If `type_body_length` trips on `PersistedJob.swift`, move `init(from:)` to a `PersistedJob+Codable.swift` extension.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean. `PersistedJob`'s `init(from:)` is long — if `function_body_length` trips (strict default 40 for body), split into `init(from:)` calling a private helper, or accept that `PersistenceRetryTests` shows the pattern is tolerated. If `type_body_length` trips on `PersistedJob.swift`, move `init(from:)` to a `PersistedJob+Codable.swift` extension.
 
 ---
 
 ## Task 12: `EngineDependencies.fileManager` + spawn-time cookie resolution
 
 **Files:**
+
 - Modify: `apps/media-grabber/Sources/GrabberKit/Download/DownloadEngineProtocol.swift`
 - Modify: `apps/media-grabber/Sources/GrabberKit/Download/DownloadEngine.swift`
 - Modify: `apps/media-grabber/Sources/GrabberKit/Download/DownloadEngine+Mutations.swift`
@@ -1511,6 +1499,7 @@ Expected: clean. `PersistedJob`'s `init(from:)` is long — if `function_body_le
 - Test: `apps/media-grabber/Tests/GrabberKitTests/EngineCookieSpawnTests.swift`
 
 **Interfaces:**
+
 - Consumes: `CookieResolver` (Task 5), `FileManaging` (Task 2), `CookieSource` (Task 1), `YtDlpArguments.build(...cookieArgument:)` (Task 8).
 - Produces:
   - `EngineDependencies.var fileManager: FileManaging` — new stored property, `init` default `FoundationFileManager()`, `.live(...)` leaves the default
@@ -1588,20 +1577,22 @@ final class EngineCookieSpawnTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineCookieSpawnTests`
-Expected: FAIL — `extra arguments 'fileManager', 'resolverHome'` / missing member.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineCookieSpawnTests` Expected: FAIL — `extra arguments 'fileManager', 'resolverHome'` / missing member.
 
 - [x] **Step 3: Add `fileManager` to `EngineDependencies`**
 
 In `DownloadEngineProtocol.swift`, `EngineDependencies`:
+
 - Add stored property `public var fileManager: FileManaging`
 - Add `init` param `fileManager: FileManaging = FoundationFileManager()` (place it near `runner`), assign it
 - `.live(...)` — no change needed (the default applies)
 
 Also add to the protocol:
+
 ```swift
     func retryWithCookies(_ id: UUID) async
 ```
+
 (Implemented in Task 14; add a `{}` -free real impl there. For this task, add the protocol requirement and a temporary `DownloadEngine` stub is NOT allowed — instead, order Task 14 before wiring the protocol, OR add `retryWithCookies` to the protocol in Task 14. **Decision:** move the protocol line to Task 14. This task touches only `fileManager`.)
 
 - [x] **Step 4: Resolve the cookie argument in `launchDownload`**
@@ -1614,10 +1605,10 @@ In `DownloadEngine.swift`, `launchDownload(id:)`, in the synchronous setup block
             .argument
 ```
 
-For test injection of `home`, add an optional stored `cookieResolverHome: URL?` to `EngineDependencies` (default `nil`) and build the resolver as
-`CookieResolver(fileManager: dependencies.fileManager, home: dependencies.cookieResolverHome ?? FileManager.default.homeDirectoryForCurrentUser)`.
+For test injection of `home`, add an optional stored `cookieResolverHome: URL?` to `EngineDependencies` (default `nil`) and build the resolver as `CookieResolver(fileManager: dependencies.fileManager, home: dependencies.cookieResolverHome ?? FileManager.default.homeDirectoryForCurrentUser)`.
 
 Inside the launcher `Task`, pass `cookieArgument` to `YtDlpArguments.build`:
+
 ```swift
                 arguments: YtDlpArguments.build(
                     for: request,
@@ -1628,6 +1619,7 @@ Inside the launcher `Task`, pass `cookieArgument` to `YtDlpArguments.build`:
 ```
 
 And to `recordExit`:
+
 ```swift
             await self?.recordExit(
                 id,
@@ -1655,6 +1647,7 @@ In `DownloadEngine+Mutations.swift`, add the parameter to `recordExit`'s signatu
 ```
 
 Replace the `classifyExit` line in the failure path:
+
 ```swift
         let errorClass = classifiedFailure(
             result: result, lastError: lastError, cookiesRequested: cookiesRequested
@@ -1662,6 +1655,7 @@ Replace the `classifyExit` line in the failure path:
 ```
 
 Add:
+
 ```swift
     private func classifiedFailure(
         result: ProcessResult,
@@ -1706,24 +1700,24 @@ Add:
 
 - [x] **Step 7: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineCookieSpawnTests -only-testing:GrabberKitTests/DownloadEngineTests -only-testing:GrabberKitTests/DownloadEngineSchedulerTests`
-Expected: PASS. Fix any fixture in other engine suites that constructed `EngineDependencies` positionally (search `EngineDependencies(` across `Tests/`).
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineCookieSpawnTests -only-testing:GrabberKitTests/DownloadEngineTests -only-testing:GrabberKitTests/DownloadEngineSchedulerTests` Expected: PASS. Fix any fixture in other engine suites that constructed `EngineDependencies` positionally (search `EngineDependencies(` across `Tests/`).
 
 - [x] **Step 8: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean.
 
 ---
 
 ## Task 13: The `Extracted 0 cookies` override
 
 **Files:**
+
 - Modify: `apps/media-grabber/Sources/GrabberKit/Download/DownloadEngine.swift` (`DownloadDrainOutcome`, `drainDownload`)
 - Modify: `apps/media-grabber/Sources/GrabberKit/Download/DownloadEngine+Mutations.swift` (`classifiedFailure`, `recordExit` signature threading `outcome`)
 - Test: `apps/media-grabber/Tests/GrabberKitTests/EngineZeroCookiesTests.swift`
 
 **Interfaces:**
+
 - Consumes: `cookiesRequested: Bool` (Task 12), `DownloadDrainOutcome` (private struct in `DownloadEngine.swift`).
 - Produces:
   - `DownloadDrainOutcome.var extractedZeroCookies = false` — set `true` in `drainDownload` when any drained line (stdout or stderr) contains `"Extracted 0 cookies"`
@@ -1822,8 +1816,7 @@ final class EngineZeroCookiesTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineZeroCookiesTests`
-Expected: FAIL — first test classifies `.botCheck` or `.unknown`, not `.cookieReadFailed`.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineZeroCookiesTests` Expected: FAIL — first test classifies `.botCheck` or `.unknown`, not `.cookieReadFailed`.
 
 - [x] **Step 3: Add `extractedZeroCookies` to `DownloadDrainOutcome` + `drainDownload`**
 
@@ -1848,6 +1841,7 @@ In `drainDownload`, after `jobLog.append(line)` (works for both stdout/stderr �
 - [x] **Step 4: Thread `extractedZeroCookies` into `recordExit`**
 
 Launcher `Task` call:
+
 ```swift
             await self?.recordExit(
                 id, result,
@@ -1860,6 +1854,7 @@ Launcher `Task` call:
 ```
 
 `recordExit` signature (`DownloadEngine+Mutations.swift`):
+
 ```swift
     func recordExit(
         _ id: UUID,
@@ -1873,6 +1868,7 @@ Launcher `Task` call:
 ```
 
 Fill `classifiedFailure`:
+
 ```swift
     private func classifiedFailure(
         result: ProcessResult,
@@ -1891,19 +1887,18 @@ Update its one call site in `recordExit` to pass `extractedZeroCookies`.
 
 - [x] **Step 5: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineZeroCookiesTests -only-testing:GrabberKitTests/DownloadEngineTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineZeroCookiesTests -only-testing:GrabberKitTests/DownloadEngineTests` Expected: PASS.
 
 - [x] **Step 6: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean. `recordExit` is now a longer function — if `function_body_length` trips, the `classifiedFailure` extraction already helps; move the exit-0 integrity block into a `private func handleSuccessfulExit(...)` helper if needed.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean. `recordExit` is now a longer function — if `function_body_length` trips, the `classifiedFailure` extraction already helps; move the exit-0 integrity block into a `private func handleSuccessfulExit(...)` helper if needed.
 
 ---
 
 ## Task 14: `engine.retryWithCookies(_:)`
 
 **Files:**
+
 - Modify: `apps/media-grabber/Sources/GrabberKit/Download/DownloadEngine+Retry.swift`
 - Modify: `apps/media-grabber/Sources/GrabberKit/Download/DownloadEngineProtocol.swift` (protocol requirement)
 - Modify: `apps/media-grabber/Tests/AppUnitTests/Support/AppFakes.swift` (`FakeEngine`)
@@ -1911,6 +1906,7 @@ Expected: clean. `recordExit` is now a longer function — if `function_body_len
 - Test: `apps/media-grabber/Tests/GrabberKitTests/EngineRetryWithCookiesTests.swift`
 
 **Interfaces:**
+
 - Consumes: `FailurePresentation.offeredActions` (Task 10), `job.forceCookies` (Task 11), `RowAction.retryWithCookies`.
 - Produces:
   - `public func retryWithCookies(_ id: UUID) async` on `DownloadEngine` — guard: job exists, `case let .failed(errorClass) = job.state`, `errorClass.presentation.offeredActions.contains(.retryWithCookies)`. Sets `job.forceCookies = true`, `job.attempt = 0`, resets `state`/`finishedAt`/`progress`/`sizeBytes`/`integrityVerdict`/`actualQuality` (same fields as `retry`'s from-scratch branch), `deletePartFiles`, `move(job, toTail: true)`, `logEvent(.jobRetried(id:))`, `bump()` / `emitSnapshot()` / `evaluateSchedule()`. Always from-scratch, never resume. `forceCookies` stays set for the job's life.
@@ -2019,8 +2015,7 @@ final class EngineRetryWithCookiesTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineRetryWithCookiesTests`
-Expected: FAIL — `value of type 'DownloadEngine' has no member 'retryWithCookies'`.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineRetryWithCookiesTests` Expected: FAIL — `value of type 'DownloadEngine' has no member 'retryWithCookies'`.
 
 - [x] **Step 3: Implement `retryWithCookies` in `DownloadEngine+Retry.swift`**
 
@@ -2054,6 +2049,7 @@ Expected: FAIL — `value of type 'DownloadEngine' has no member 'retryWithCooki
 - [x] **Step 4: Add the protocol requirement**
 
 `DownloadEngineProtocol.swift`, after `func retry(_ id: UUID) async`:
+
 ```swift
     func retryWithCookies(_ id: UUID) async
 ```
@@ -2061,6 +2057,7 @@ Expected: FAIL — `value of type 'DownloadEngine' has no member 'retryWithCooki
 - [x] **Step 5: Update the two `FakeEngine` conformers**
 
 `Tests/AppUnitTests/Support/AppFakes.swift` — add to `State`: `var retriedWithCookies: [UUID] = []`; add accessor `var retriedWithCookiesIDs: [UUID] { box.read { $0.retriedWithCookies } }`; add method:
+
 ```swift
     func retryWithCookies(_ jobID: UUID) async {
         box.mutate { $0.retriedWithCookies.append(jobID) }
@@ -2071,24 +2068,24 @@ Expected: FAIL — `value of type 'DownloadEngine' has no member 'retryWithCooki
 
 - [x] **Step 6: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineRetryWithCookiesTests -only-testing:GrabberKitTests/QuitCoordinatorTests -only-testing:GrabberKitTests/EngineRetryTests -only-testing:GrabberKitTests/EngineRetryIntentTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:GrabberKitTests/EngineRetryWithCookiesTests -only-testing:GrabberKitTests/QuitCoordinatorTests -only-testing:GrabberKitTests/EngineRetryTests -only-testing:GrabberKitTests/EngineRetryIntentTests` Expected: PASS.
 
 - [x] **Step 7: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean. `DownloadEngine+Retry.swift` gains a second ~20-line function — if `type_body_length` on the extension trips, that's unlikely for an extension file; if `file_length` trips, split `retryWithCookies` into `DownloadEngine+RetryWithCookies.swift`.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean. `DownloadEngine+Retry.swift` gains a second ~20-line function — if `type_body_length` on the extension trips, that's unlikely for an extension file; if `file_length` trips, split `retryWithCookies` into `DownloadEngine+RetryWithCookies.swift`.
 
 ---
 
 ## Task 15: `AppModel` — `retryWithCookies` row action + pending-retry handoff
 
 **Files:**
+
 - Modify: `apps/media-grabber/Sources/App/AppModel.swift`
 - Modify: `apps/media-grabber/Sources/App/AppModelRowActions.swift`
 - Test: `apps/media-grabber/Tests/AppUnitTests/AppModelRowActionTests.swift` (add cases) or a new `AppModelCookieRetryTests.swift`
 
 **Interfaces:**
+
 - Consumes: `engine.retryWithCookies(_:)` (Task 14), `prefs.cookiesFromBrowser` (Task 7), `AppModel.Page.preferences(.cookies)`.
 - Produces:
   - `AppModel.private(set) var pendingCookieRetryJobID: UUID?`
@@ -2169,8 +2166,7 @@ final class AppModelCookieRetryTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests/AppModelCookieRetryTests`
-Expected: FAIL — `value of type 'AppModel' has no member 'pendingCookieRetryJobID'`.
+Run: `xcodebuild ... test -only-testing:AppUnitTests/AppModelCookieRetryTests` Expected: FAIL — `value of type 'AppModel' has no member 'pendingCookieRetryJobID'`.
 
 - [x] **Step 3: Add the state + method to `AppModel`**
 
@@ -2179,6 +2175,7 @@ Expected: FAIL — `value of type 'AppModel' has no member 'pendingCookieRetryJo
 ```
 
 Change `var page: Page = .home` to add a `didSet`:
+
 ```swift
     var page: Page = .home {
         didSet {
@@ -2213,24 +2210,24 @@ Change `var page: Page = .home` to add a `didSet`:
 
 - [x] **Step 5: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests/AppModelCookieRetryTests -only-testing:AppUnitTests/AppModelRowActionTests -only-testing:AppUnitTests/AppModelTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:AppUnitTests/AppModelCookieRetryTests -only-testing:AppUnitTests/AppModelRowActionTests -only-testing:AppUnitTests/AppModelTests` Expected: PASS.
 
 - [x] **Step 6: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean.
 
 ---
 
 ## Task 16: `SettingsLinkOpening` + `CookiePaneModel`
 
 **Files:**
+
 - Create: `apps/media-grabber/Sources/App/Preferences/SettingsLinkOpening.swift`
 - Create: `apps/media-grabber/Sources/App/Preferences/CookiePaneModel.swift`
 - Test: `apps/media-grabber/Tests/AppUnitTests/CookiePaneModelTests.swift`
 
 **Interfaces:**
+
 - Consumes: `CookieResolver` (Task 5), `CookieSource` (Task 1), `FirefoxProfile`, `SafariCookieAccess`, `CookieHelpURL` (Task 6), `OpenURLSink` (existing in `AppModel.swift`), `Preferences.cookiesFromBrowser` (Task 7).
 - Produces:
   - `@MainActor protocol SettingsLinkOpening { func open(_ url: URL) }` + `struct WorkspaceSettingsLink: SettingsLinkOpening`
@@ -2369,8 +2366,7 @@ final class FakeSettingsLink: SettingsLinkOpening {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests/CookiePaneModelTests`
-Expected: FAIL — `cannot find 'CookiePaneModel' in scope`.
+Run: `xcodebuild ... test -only-testing:AppUnitTests/CookiePaneModelTests` Expected: FAIL — `cannot find 'CookiePaneModel' in scope`.
 
 - [x] **Step 3: Write `SettingsLinkOpening.swift`**
 
@@ -2484,29 +2480,30 @@ Note: `refresh()`'s `if case let ... , let name, !contains` is a multi-clause `i
 
 - [x] **Step 5: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests/CookiePaneModelTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:AppUnitTests/CookiePaneModelTests` Expected: PASS.
 
 - [x] **Step 6: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean.
 
 ---
 
 ## Task 17: The filled Sign-in & cookies pane
 
 **Files:**
+
 - Modify: `apps/media-grabber/Sources/App/Preferences/Panes/SignInCookiesPane.swift`
 - Modify: `apps/media-grabber/Sources/App/AppModel.swift` (expose `pendingCookieRetryJobID` job title lookup helper if needed) — actually the pane reads `appModel.pendingCookieRetryJobID` and looks the title up via `appModel.rowStore.rows`
 - Modify: `apps/media-grabber/Sources/App/Preferences/PreferencesView.swift` (no change — `SignInCookiesPane()` already routed)
 - Test: `apps/media-grabber/Tests/AppUnitTests/PreferencesPaneTests.swift` (add a pane-row-visibility assertion via `CookiePaneModel`, not SwiftUI rendering)
 
 **Interfaces:**
+
 - Consumes: `CookiePaneModel` (Task 16), `SkinnedPicker` / `SkinnedPickerRow` (existing), `PrefRow` / `PrefPaneHeader` (existing), `AppModel.pendingCookieRetryJobID` + `resolveCookieRetry()` (Task 15).
 - Produces: a `SignInCookiesPane` view with the five row types + the pending-retry banner. No new public API — this is a view. Its logic-bearing parts (row visibility) are already covered by `CookiePaneModelTests`; this task's test asserts the pending-retry banner text builder if extracted.
 
 **Pane structure:**
+
 1. `PrefPaneHeader(.cookies)`
 2. Pending-retry banner row (only when `appModel.pendingCookieRetryJobID != nil`): `--warn` styled, text `Pick a browser to retry "\(jobTitle)" with your sign-in.` where `jobTitle` = `appModel.rowStore.rows.first { $0.id == pendingID }?.snapshot.title ?? "this download"`.
 3. **Browser** `PrefRow("Browser", helper: "Use your browser's YouTube sign-in for age-restricted or private videos.")` → `SkinnedPicker<CookieSource>` with rows `None`, `Safari`, `Chrome`, `Brave`, `Microsoft Edge`, `Firefox`. Selecting Firefox → `.firefox(profile: nil)`. The picker's binding is `model.source` (via a local `Binding` mapping the 6 display cases to `CookieSource`; the `.firefox` row maps to `.firefox(profile: nil)` and displays selected for any `.firefox(_)`).
@@ -2520,6 +2517,7 @@ Expected: clean.
 `onChange(of: model.source)`: when it moves off `.none` and `appModel.pendingCookieRetryJobID != nil` → `Task { await appModel.resolveCookieRetry() }`.
 
 `.onAppear { model.onAppear() }`. `@State private var model: CookiePaneModel` built in `init` from `appModel.prefs` — but `SignInCookiesPane` currently has no `init` and reads `@Environment(AppModel.self)`. Use `@State private var model: CookiePaneModel?` set in `.onAppear`, or a `CookiePaneModelBox`. **Simplest:** give the pane an `init()` that can't see the environment; instead lazily create the model in `.task`/`.onAppear`:
+
 ```swift
 struct SignInCookiesPane: View {
     @Environment(AppModel.self) private var appModel
@@ -2527,6 +2525,7 @@ struct SignInCookiesPane: View {
     // build model in .onAppear from appModel.prefs; guard the body on model != nil
 }
 ```
+
 Match whatever pattern the other panes use for view-models if one exists; `NetworkPane` / `DownloadsPane` read `appModel.prefs` directly with `@Bindable`, no view-model — so the `@State CookiePaneModel?` lazy-init is the local precedent to establish.
 
 - [x] **Step 1: Write the failing test**
@@ -2544,8 +2543,7 @@ Match whatever pattern the other panes use for view-models if one exists; `Netwo
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests/PreferencesPaneTests`
-Expected: FAIL — no `displayName` member.
+Run: `xcodebuild ... test -only-testing:AppUnitTests/PreferencesPaneTests` Expected: FAIL — no `displayName` member.
 
 - [x] **Step 3: Write the pane**
 
@@ -2553,41 +2551,38 @@ Build `SignInCookiesPane.swift` per the structure above. Keep `displayName(for:)
 
 - [x] **Step 4: Run tests to verify they pass**
 
-Run: `xcodebuild ... test -only-testing:AppUnitTests/PreferencesPaneTests -only-testing:AppUnitTests/CookiePaneModelTests`
-Expected: PASS.
+Run: `xcodebuild ... test -only-testing:AppUnitTests/PreferencesPaneTests -only-testing:AppUnitTests/CookiePaneModelTests` Expected: PASS.
 
 - [x] **Step 5: Build the app to catch SwiftUI compile errors**
 
-Run: `mise exec -- tuist generate --no-open && xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' build`
-Expected: BUILD SUCCEEDED.
+Run: `mise exec -- tuist generate --no-open && xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' build` Expected: BUILD SUCCEEDED.
 
 - [x] **Step 6: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean. If `SignInCookiesPane.swift` exceeds `type_body_length` / `file_length`, split the row builders into a `SignInCookiesPane+Rows.swift` extension.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean. If `SignInCookiesPane.swift` exceeds `type_body_length` / `file_length`, split the row builders into a `SignInCookiesPane+Rows.swift` extension.
 
 ---
 
 ## Task 18: Full test sweep + `screens.html` + parent-spec edits
 
 **Files:**
+
 - Modify: `docs/mockups/screens.html`
 - Modify: `docs/superpowers/specs/2026-08-28-youtube-downloader-mac-design.md`
 - No source changes.
 
 - [x] **Step 1: Run the entire test suite**
 
-Run: `mise exec -- tuist generate --no-open && xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test`
-Expected: all suites PASS. Fix any fallout — especially other `EngineDependencies(` / `PersistedJob(` / `FakeEngine` construction sites in `Tests/` that the new parameters broke.
+Run: `mise exec -- tuist generate --no-open && xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test` Expected: all suites PASS. Fix any fallout — especially other `EngineDependencies(` / `PersistedJob(` / `FakeEngine` construction sites in `Tests/` that the new parameters broke.
 
 - [x] **Step 2: Full lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean across the whole tree.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean across the whole tree.
 
 - [x] **Step 3: Update `screens.html` — Screen 3.4**
 
 Replace the `<div class="stepless">...</div>` inside `#s3-4`'s `.main` with the filled pane markup, matching the existing pane-row CSS classes used in screens 3.1–3.3:
+
 - A browser row: label `Browser`, helper `Use your browser's YouTube sign-in for age-restricted or private videos.`, a `SkinnedPicker`-style trigger showing `Firefox`.
 - A Firefox-profile row: label `Firefox profile`, a picker trigger showing `default-release`, with a second profile `dev-edition` in the popover sketch (or just the trigger).
 - A `Learn more` link row: `Cookie access for Firefox — Learn more ↗`.
@@ -2604,11 +2599,14 @@ Find the failed row in the Home table (id `#s1-2`) that currently reads like a c
 - [x] **Step 5: Update the parent spec — §5 model**
 
 Line ~238–239: replace the two bullets
+
 ```
 - `cookiesFromBrowser: BrowserChoice` — `.none | .safari | .chrome | .brave | .firefox | .edge` (default `.safari`)
 - `firefoxProfile: String?` — used only when `cookiesFromBrowser == .firefox`
 ```
+
 with one bullet:
+
 ```
 - `cookiesFromBrowser: CookieSource` — `.none | .safari | .chrome | .brave | .edge | .firefox(profile:)` (default `.none`). Cookies are opt-in; nothing reads a browser's sign-in unless the user picks one here or presses Retry-with-cookies on a failed row. The Firefox profile rides inside `.firefox(profile:)`.
 ```
@@ -2616,6 +2614,7 @@ with one bullet:
 - [x] **Step 6: Update the parent spec — §7.2**
 
 The passage ending line ~435 ("...as `cookieReadFailed` only if the download then fails.") describes an always-on-cookies model with a silent fallback. Reword the cookie portion of §7.2 to: cookies are opt-in, default `.none`; `cookieReadFailed` fires on a direct user-requested cookie read that failed (a chosen browser or a Retry-with-cookies). Attach the "always on, default `.safari`, silent-fallback-then-classify-`cookieReadFailed`-only-if-the-download-fails" behaviour as a note for a future always-on-cookies phase, e.g.:
+
 ```
 > A later always-on-cookies model would default `cookiesFromBrowser` to `.safari`, attempt the cookie read on every download, silently fall back to no cookies on a read failure, and classify `cookieReadFailed` only if the cookieless download then also fails. `CookieResolver` is built to support that unchanged.
 ```
@@ -2623,6 +2622,7 @@ The passage ending line ~435 ("...as `cookieReadFailed` only if the download the
 - [x] **Step 7: Update the parent spec — §7.3**
 
 Keep the existing bullets. Add:
+
 - to the Safari bullet (line ~441): note the FDA check is a just-in-time probe-read of `Cookies.binarycookies` from the Preferences pane — no onboarding step.
 - a bullet: Chrome (v127+) app-bound encryption prints no error; it is detected from a `Extracted 0 cookies` line on a run that carried a cookie argument and then failed downstream → `cookieReadFailed`.
 
@@ -2633,9 +2633,11 @@ Line ~544: the sentence "Phase 5 wires `cookieReadFailed`" stays accurate. No ch
 - [x] **Step 9: Update the parent spec — §12.1 Phase 5 stub**
 
 Replace the Phase 5 bullet (line ~706) and its hint (line ~707) with the shipped surface:
+
 ```
 - **Phase 5 — Cookies.** `CookieSource` (`.none | .safari | .chrome | .brave | .edge | .firefox(profile:)`) + `CookieResolver` (Firefox `profiles.ini` enumeration, Safari Full-Disk-Access probe-read, spawn-time argument resolution). Opt-in, `Preferences.cookiesFromBrowser` default `.none`. The Sign-in & cookies pane filled: browser picker, Firefox-profile picker (shown at 2+ profiles), a just-in-time Full Disk Access status row + System Settings deep link (Safari only), a "Learn more" link, the recommended-setup tip. `--cookies-from-browser` threaded through `YtDlpArguments` (redacted in logs). `cookieReadFailed` classifier — stderr signatures plus an `Extracted 0 cookies` + downstream-failure override (the Chrome app-bound-encryption case). The `🔑` Retry-with-cookies row action, offered on `cookieReadFailed` / `ageRestricted` / `private`; `engine.retryWithCookies` does a from-scratch retry with `job.forceCookies` (persisted). `CookieHelpURL`. No Full-Disk-Access onboarding step — onboarding stays 4 steps.
 ```
+
 Drop the old hint entirely (its content is now shipped / captured in this plan and Task 3–4 of screens.html).
 
 - [x] **Step 10: Update the parent spec — §12.1 onboarding step row + §12.2 rows**
@@ -2653,12 +2655,14 @@ Re-read §5, §7.2, §7.3, §9, §12.1, §12.2 in one pass. No "always-on" / "de
 - [x] **Step 12: Final full test + lint + build**
 
 Run:
+
 ```
 mise exec -- tuist generate --no-open
 xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test
 mise exec -- swiftformat --lint .
 mise exec -- swiftlint lint --strict
 ```
+
 Expected: all green.
 
 ---
@@ -2681,7 +2685,7 @@ Run on a real machine after Task 18. (Hand to the user — not an automated step
 **Spec coverage:**
 
 | Spec §1 item | Task |
-|---|---|
+| --- | --- |
 | `CookieSource` value type | 1 |
 | `CookieResolver` (`firefoxProfiles`, `safariAccess`, `resolve`) | 3, 4, 5 |
 | `FileManaging` protocol + injection | 2, 3 |

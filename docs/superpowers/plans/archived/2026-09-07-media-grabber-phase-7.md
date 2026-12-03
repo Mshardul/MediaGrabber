@@ -14,7 +14,7 @@
 
 - **No git.** This plan contains no `git` commands. Each task ends by running lint + tests and handing the changed files to the user. Do not create branches, do not commit, do not stage.
 - **No phase / ticket / epic numbers anywhere in source or UI copy.** Not in comments, not in log strings, not in SwiftUI `Text`. The spec and this plan are the only places "Phase 7" appears.
-- **Comments: single-line only, only the *why*, only when names don't carry it.** No `///`. No stacked `//` blocks. Default to zero comments. `// MARK:` is fine.
+- **Comments: single-line only, only the _why_, only when names don't carry it.** No `///`. No stacked `//` blocks. Default to zero comments. `// MARK:` is fine.
 - **UI copy:** "bot-check shield", "couldn't verify you". Never "POT", "yt-dlp", or `player_client` in a user-visible string.
 - **Swift 6 concurrency:** `NSLock` banned in async. `LockedBox` is TestSupport-only. Actors reentrant across `await`. `XCTestCase` is not `Sendable`.
 - **`@Observable` classes using `URL` / `Foundation` types need `import Foundation`.**
@@ -50,7 +50,7 @@
 **New — `GrabberKit/PotProvider/`:**
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `ShieldStatus.swift` | `enum ShieldStatus` (`running(port:)` / `down` / `missing`). |
 | `PotProviding.swift` | `protocol PotProviding` + `MissingPotProvider`. |
 | `PotPluginInstaller.swift` | Resolve plugin dir + server launch (`ProcessLaunch?`). Filesystem injected. |
@@ -59,7 +59,7 @@
 **New — `GrabberKit/Download/`:**
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `ExtractorContext.swift` | Shared argv context. |
 | `PlayerClientRotation.swift` | Config constant + `client(forAttempt:)`. |
 | `AudioLanguage.swift` | `AudioLanguage`, `AudioLanguagePolicy`, `LastAudioLanguage`. |
@@ -68,13 +68,13 @@
 **New — `GrabberKit/Network/`:**
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `VPNDetecting.swift` | `protocol VPNDetecting` + `InterfaceVPNDetector` + `FakeVPNDetector` (TestSupport). |
 
 **Modified — `GrabberKit`:**
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `Model/EngineTuning.swift` | Two defaulted fields + `resolved()` env keys. |
 | `Download/DownloadEngineProtocol.swift` | `potProvider` on deps (default `MissingPotProvider`); protocol gains `preview` / `ensureShield` / `restartShield`; `.live` constructs `PotProviderProcess`. |
 | `Download/YtDlpArguments.swift` | `context: ExtractorContext = .none`; language spliced into `-f`. |
@@ -95,7 +95,7 @@
 **Modified — App:**
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `MediaGrabberApp.swift` | Stop constructing `MetadataProbe`. |
 | `AppModel.swift` | Drop `probe:`; `resolvePasted` → `engine.preview`; `ensureShield` on appear / onboarding; `grab` writes `lastAudioLanguage`. |
 | `AppModelDialogs.swift` | `.hostBlocked` + VPN `.botCheck` copy. |
@@ -120,10 +120,12 @@
 ## Task 0: `EngineTuning` shield timeouts
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Model/EngineTuning.swift`
 - Test: `Tests/GrabberKitTests/EngineTuningTests.swift` (extend; split sibling if `type_body_length`)
 
 **Interfaces:**
+
 - Consumes: existing `EngineTuning.init` (later fields already defaulted).
 - Produces: `potHealthTimeoutSeconds: Int` (default 2), `potRestartBackoffSeconds: Int` (default 2); `resolved()` reads `MG_POT_HEALTH_TIMEOUT`, `MG_POT_RESTART_BACKOFF`.
 
@@ -155,6 +157,7 @@ func testPotTuningReadsEnv() {
 ## Task 1: `ShieldStatus`, `PlayerClientRotation`, `ExtractorContext`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/ShieldStatus.swift` (or `PotProvider/ShieldStatus.swift` — pick **`PotProvider/ShieldStatus.swift`**)
 - Create: `Sources/GrabberKit/Download/PlayerClientRotation.swift`
 - Create: `Sources/GrabberKit/Download/ExtractorContext.swift`
@@ -162,6 +165,7 @@ func testPotTuningReadsEnv() {
 - Test: `Tests/GrabberKitTests/ExtractorContextTests.swift` (new — Equatable / `.none`)
 
 **Interfaces:**
+
 - Produces:
 
 ```swift
@@ -221,11 +225,13 @@ func testNoneHasNilFlags() {
 ## Task 2: `PotProviding` + `MissingPotProvider` + `EngineDependencies.potProvider`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/PotProvider/PotProviding.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngineProtocol.swift` (`EngineDependencies`)
 - Test: `Tests/GrabberKitTests/MissingPotProviderTests.swift` (new)
 
 **Interfaces:**
+
 - Consumes: `ShieldStatus` (Task 1).
 - Produces:
 
@@ -245,9 +251,7 @@ public struct MissingPotProvider: PotProviding {
 }
 ```
 
-`EngineDependencies` gains `public var potProvider: any PotProviding`.
-`init` gains `potProvider: any PotProviding = MissingPotProvider()`.
-`.live` still does **not** construct a real process this task — keep the default stub so Task 10 can swap `.live` to `PotProviderProcess` in one place. (If you construct live now, unit tests that accidentally call `.live` would bind a port. Do not.)
+`EngineDependencies` gains `public var potProvider: any PotProviding`. `init` gains `potProvider: any PotProviding = MissingPotProvider()`. `.live` still does **not** construct a real process this task — keep the default stub so Task 10 can swap `.live` to `PotProviderProcess` in one place. (If you construct live now, unit tests that accidentally call `.live` would bind a port. Do not.)
 
 - [ ] **Step 1: Failing test** — `await MissingPotProvider().status == .missing`.
 - [ ] **Step 2: Run — fail.**
@@ -260,10 +264,12 @@ public struct MissingPotProvider: PotProviding {
 ## Task 3: `YtDlpArguments` extractor context (not language yet)
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/YtDlpArguments.swift`
 - Modify: `Tests/GrabberKitTests/YtDlpArgumentsTests.swift`
 
 **Interfaces:**
+
 - Consumes: `ExtractorContext` (Task 1).
 - Produces: `build(…, context: ExtractorContext = .none, concurrentFragments:)` and matching `redacted`. Put `context` **before** `concurrentFragments` with a default so existing `concurrentFragments:` labeled calls still compile.
 
@@ -352,6 +358,7 @@ Reuse the existing `request(kind:)` helper in `YtDlpArgumentsTests`.
 ## Task 4: `AudioLanguage` on `DownloadRequest` + format selector
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/AudioLanguage.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadRequest.swift`
 - Modify: `Sources/GrabberKit/Download/YtDlpArguments.swift` (`formatSelector`)
@@ -359,6 +366,7 @@ Reuse the existing `request(kind:)` helper in `YtDlpArgumentsTests`.
 - Modify: `Tests/GrabberKitTests/YtDlpArgumentsTests.swift`
 
 **Interfaces:**
+
 - Produces:
 
 ```swift
@@ -400,6 +408,7 @@ Audio-only: prepend `-f` `ba[language=ja]/ba` (or original filter) before `-x --
 ## Task 5: `MediaMetadata` catalog + probe decode + probe argv context
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/FormatCatalog.swift` (`FormatAvailability`, `AudioTrack`; seed helpers can wait for Task 14)
 - Modify: `Sources/GrabberKit/Download/MetadataProbe.swift` (`MediaMetadata`, `MetadataProbing`, decode, argv)
 - Modify: `Tests/TestSupport/FakeMetadataProbe.swift` (and App's duplicate `FakeMetadataProbe` in `AppFakes.swift` if it still has its own `probe`)
@@ -411,6 +420,7 @@ Audio-only: prepend `-f` `ba[language=ja]/ba` (or original filter) before `-x --
   - `ytdlp-J-no-formats.json`
 
 **Interfaces:**
+
 - Consumes: `ExtractorContext` (Task 1).
 - Produces:
 
@@ -515,6 +525,7 @@ Probe argv: `["-J", "--no-warnings", "--no-playlist", "--no-update"] + YtDlpArgu
 ## Task 6: YouTube `ErrorClass` emit + presentation + `hostBlocked` mapping
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/ErrorSignatures.swift`
 - Modify: `Sources/GrabberKit/Download/MetadataProbe.swift` (delete `botCheckSignatures`; bridge `firstMatch`)
 - Modify: `Sources/GrabberKit/Download/FailurePresentation.swift`
@@ -545,7 +556,7 @@ Then:
 **Presentation:**
 
 | key | `fixedSentences` | `noRetryKeys` | `cookieRetryKeys` |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `bot_check` | Couldn't verify you. Try again, or add browser cookies in Preferences. | no | add |
 | `sabr_gated` | YouTube isn't offering a downloadable video for this link. | add | no |
 | `formats_missing` | The quality you picked isn't available for this video. | no | add |
@@ -568,6 +579,7 @@ Then:
 ## Task 7: VPN detector + bot-check copy variant
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Network/VPNDetecting.swift`
 - Create: `Tests/TestSupport/FakeVPNDetector.swift`
 - Modify: `Sources/App/Rows/RowStatusText.swift`
@@ -624,6 +636,7 @@ enum BotCheckCopy {
 ## Task 8: `QueueSnapshot.shieldStatus` + `LogEvent` + `JobLog` header
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/QueueEvent.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngine+State.swift` (`buildSnapshot` — pass `.missing` until Task 11 reads the provider)
 - Modify: `Sources/GrabberKit/Logging/LogEvent.swift`
@@ -632,6 +645,7 @@ enum BotCheckCopy {
 - Modify: `Tests/GrabberKitTests/LogEventTests.swift` (or create `LogEventShieldTests.swift` if body-length)
 
 **Interfaces:**
+
 - `QueueSnapshot.init(..., isOnline: Bool, shieldStatus: ShieldStatus = .missing)`
 - `buildSnapshot()` currently omit → uses default; Task 11 will pass live status.
 - `LogEvent`: `.shieldStarted(port: Int)`, `.shieldExited(code: Int32)`, `.shieldRestarted(reason: String)`, `.shieldMissing`
@@ -651,6 +665,7 @@ enum BotCheckCopy {
 ## Task 9: Protocol `preview` / `ensureShield` / `restartShield` + fakes
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngineProtocol.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (stubs that compile: `preview` → `.failure(.network)` until Task 11; `ensureShield`/`restartShield` no-op until Task 11)
 - Modify: `Tests/AppUnitTests/Support/AppFakes.swift`
@@ -665,6 +680,7 @@ func restartShield() async
 ```
 
 `AppFakes.FakeEngine`:
+
 - State: `previewResult: Result<MediaMetadata, MetadataError> = .failure(.malformedOutput)`, `previewed: [String] = []`, `ensureCount`, `restartCount`
 - `func stubPreview(_ result: Result<MediaMetadata, MetadataError>)`
 - `preview` appends URL, returns stub
@@ -682,6 +698,7 @@ QuitCoordinator fake: `preview` → `.failure(.network)`; ensure/restart no-ops 
 ## Task 10: `PotPluginInstaller` + `PotProviderProcess`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/PotProvider/PotPluginInstaller.swift`
 - Create: `Sources/GrabberKit/PotProvider/PotProviderProcess.swift`
 - Create: `Tests/GrabberKitTests/PotPluginInstallerTests.swift`
@@ -758,6 +775,7 @@ Live pinger: `URLSession` GET, 2xx = true. Tests: `FakePinger`.
 ## Task 11: Engine `preview`, spawn context, shield intents, `playerClientUsed`
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngine+State.swift`
 - Modify: `Sources/GrabberKit/Logging/JobLog.swift` call site in `launchDownload`
@@ -797,6 +815,7 @@ private func makeContext(url: String, attempt: Int, forceCookies: Bool) async ->
 ```
 
 `preview(_ url:)`:
+
 1. Refresh `self.shieldStatus = await dependencies.potProvider.status`.
 2. If `queueHalt == .networkDown` → `.failure(.network)`.
 3. If `rateLimiter.blocked(host: RateHost(urlString: url), now: dependencies.clock.now)` → `.failure(.hostBlocked)`. (Do **not** use `blockedProbeHostIDs` — that is a `Set<UUID>` of jobs, not hosts.)
@@ -810,9 +829,7 @@ private func makeContext(url: String, attempt: Int, forceCookies: Bool) async ->
 
 `launchProbe`: `probe.probe(url, context: await makeContext(url: url, attempt: 0, forceCookies: job.forceCookies))`.
 
-`ensureShield()`: `await potProvider.ensure()`; `shieldStatus = await potProvider.status`; `emitSnapshot()`; no `evaluateSchedule()`.
-`restartShield()`: same with `restart()`.
-`shutdown()`: existing cancels, then `await potProvider.stop()`; `shieldStatus = await potProvider.status`.
+`ensureShield()`: `await potProvider.ensure()`; `shieldStatus = await potProvider.status`; `emitSnapshot()`; no `evaluateSchedule()`. `restartShield()`: same with `restart()`. `shutdown()`: existing cancels, then `await potProvider.stop()`; `shieldStatus = await potProvider.status`.
 
 `buildSnapshot()` stays sync: pass `self.shieldStatus`. Do **not** make it async.
 
@@ -838,6 +855,7 @@ private func makeContext(url: String, attempt: Int, forceCookies: Bool) async ->
 ## Task 12: AppModel drops `probe`; paste uses `engine.preview`
 
 **Files:**
+
 - Modify: `Sources/App/AppModel.swift`
 - Modify: `Sources/App/MediaGrabberApp.swift`
 - Modify: `Tests/AppUnitTests/Support/AppModelTestHelpers.swift`
@@ -896,11 +914,13 @@ Helpers: drop `probe:`. `test_resolvePasted_success` does `engine.stubPreview(.s
 ## Task 13: Preferences audio language + Downloads pane
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Model/Preferences.swift`
 - Modify: `Sources/App/Preferences/Panes/DownloadsPane.swift`
 - Modify: `Tests/GrabberKitTests/PreferencesTests.swift`
 
 **Interfaces:**
+
 - `defaultAudioLanguagePolicy` key `mg.defaultAudioLanguagePolicy`, default `.youtubeDefault`
 - `lastAudioLanguage: LastAudioLanguage?` key `mg.lastAudioLanguage`
 - `ownedKeys` + `resetToDefaults` include both
@@ -916,6 +936,7 @@ Helpers: drop `probe:`. `test_resolvePasted_success` does `engine.stubPreview(.s
 ## Task 14: Runway Language slot + quality/language seed
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/FormatCatalog.swift` (add `VideoQualityOptions` + `AudioLanguageSeed`)
 - Modify: `Sources/App/Rows/RequestBuilder.swift` (`RunwayOverrides.audioLanguage`)
 - Modify: `Sources/App/Home/RunwayView.swift`
@@ -929,6 +950,7 @@ Helpers: drop `probe:`. `test_resolvePasted_success` does `engine.stubPreview(.s
 **Seed rules (copy from spec §7.2 / §7.3):**
 
 `VideoQualityOptions.offered`:
+
 - `.unknown` → `[2160, 1440, 1080, 720, 480, Int.max]`
 - `.listed` with max height H → ladder rungs `<= H` plus `Int.max`
 - `.listed` empty heights → `[Int.max]`
@@ -971,6 +993,7 @@ Reuse `RunwayView.qualityLadder` labels for offered rungs — filter the existin
 ## Task 15: Shield chip + live `↻`
 
 **Files:**
+
 - Modify: `Sources/App/Chrome/HealthController.swift`
 - Modify: `Sources/App/Chrome/HealthStrip.swift`
 - Modify: `Sources/App/MainWindow.swift`
@@ -996,6 +1019,7 @@ func update(snapshot: QueueSnapshot, now _: Date) {
 ```
 
 Existing tests: `chips[0]` was online — **update** them. After this task, `chips[0]` is the shield (default snapshot `.missing` → attention + refresh) and online is `chips[1]`. Helper `snapshot(online:summary:shield:)` default `.missing`. Cooldown tests that used `chips[1]` become `chips[2]`.
+
 - `HealthStrip`: split `case .none, .refresh`. `.refresh` is a `Button` showing `chipBody` + trailing `Text("↻")`. `onRefresh: ((HealthChip) -> Void)? = nil`.
 - `MainWindow`: `HealthStrip(chips:onRefresh:)` → if `chip.id == "shield"` `{ Task { await appModel.restartShield() } }`
 - `AppModel.restartShield()` → `await engine.restartShield()` then the next snapshot updates the controller (consumer already calls `healthController.update`).
@@ -1012,11 +1036,13 @@ No toast.
 ## Task 16: `potProviderDown` banner
 
 **Files:**
+
 - Modify: `Sources/App/Chrome/BannerResolver.swift`
 - Modify: `Sources/App/Chrome/AppModel+Banner.swift`
 - Modify: `Tests/AppUnitTests/BannerResolverTests.swift`
 
 **Behavior:**
+
 - `BannerReason.potProviderDown`
 - `bannerPriority` append last
 - `bannerCopy`: text `"Bot-check protection is offline — some downloads may fail or be low-res."`, button `"Restart"`, action = the `onRetry` closure **or** a new `onRestart` parameter. Do **not** reuse circuit "Retry now" copy. Add `onRestart: (@Sendable () async -> Void)? = nil` to `bannerCopy` / pass `onRetry` only for circuit and `onRestart` for pot. Simplest: the existing `onRetry` closure is **provided by AppModel per reason** — change `recomputeBanner` to pass `{ await self?.restartShield() }` when the resolved reason is pot, and `{ await self?.resetAllCircuits() }` when circuit.
@@ -1044,6 +1070,7 @@ bannerContent = bannerCopy(...) { [weak self] in
 ## Task 17: Mockup, verify docs, full suite
 
 **Files:**
+
 - Modify: `docs/mockups/screens.html` (under `apps/media-grabber/docs/mockups/screens.html`)
 - Verify (no rewrite unless drift): `docs/superpowers/specs/2026-08-28-youtube-downloader-mac-design.md`, `apps/media-grabber/docs/design-system.md`, `apps/media-grabber/ticket-backlog.md`, spec header still "design complete" until ship
 
@@ -1062,7 +1089,7 @@ bannerContent = bannerCopy(...) { [weak self] in
 ## Self-review (plan vs spec)
 
 | Spec | Task |
-|---|---|
+| --- | --- |
 | EngineTuning pot keys | 0 |
 | PlayerClientRotation, ExtractorContext, ShieldStatus | 1 |
 | PotProviding default stub, EngineDependencies | 2 |

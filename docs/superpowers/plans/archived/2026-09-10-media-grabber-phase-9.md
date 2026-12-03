@@ -14,7 +14,7 @@
 
 - **No git.** This plan contains no `git` commands. Each task ends by running lint + tests and handing the changed files to the user. Do not create branches, do not commit, do not stage.
 - **No phase / ticket / epic numbers anywhere in source or UI copy.** Not in comments, not in log strings, not in SwiftUI `Text`. The spec and this plan are the only places "Phase 9" appears.
-- **Comments: single-line only, only the *why*, only when names don't carry it.** No `///`. No stacked `//` blocks. Default to zero comments. `// MARK:` is fine.
+- **Comments: single-line only, only the _why_, only when names don't carry it.** No `///`. No stacked `//` blocks. Default to zero comments. `// MARK:` is fine.
 - **UI copy:** never "POT", "yt-dlp", or `player_client` in a user-visible string (existing onboarding exception unchanged). Dialog strings are verbatim from the spec.
 - **Swift 6 concurrency:** `NSLock` banned in async. `LockedBox` is TestSupport-only. Actors reentrant across `await`. `XCTestCase` is not `Sendable`.
 - **Lint after every task:** from `apps/media-grabber/`: `mise exec -- swiftformat --lint .` and `mise exec -- swiftlint lint --strict`.
@@ -38,13 +38,13 @@
 **New — GrabberKit:**
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `Sources/GrabberKit/Link/LinkExtractor.swift` | Pure `LinkExtractor.extract(from: String) -> URL?` |
 
 **New — App:**
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `Sources/App/Ingress/PasteboardReading.swift` | `PasteboardReading` + `PasteboardWriting` seams; live NSPasteboard adapters |
 | `Sources/App/Ingress/IncomingLinkScheme.swift` | Parse `mediagrabber://open?url=` → `Result<URL, IncomingLinkSchemeError>` |
 | `Sources/App/Ingress/IncomingLinkController.swift` | All ingress policy + clipboard observe |
@@ -53,7 +53,7 @@
 **Modified:**
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `Sources/App/AppModel.swift` | `homeFieldText`; `isHomeBusy`; `applyIncomingURL(_:)`; conform `IncomingLinkHome` |
 | `Sources/App/AppModelDialogs.swift` | Busy offer + scheme-failure notice builders |
 | `Sources/App/Home/HomeView.swift` | Bind field to `appModel.homeFieldText`; `onDrop` |
@@ -67,7 +67,7 @@
 **Tests:**
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `Tests/GrabberKitTests/LinkExtractorTests.swift` | Extract cases |
 | `Tests/AppUnitTests/IncomingLinkSchemeTests.swift` | Scheme parse |
 | `Tests/AppUnitTests/IncomingLinkControllerTests.swift` | Idle/busy/clipboard/scheme policy with fakes |
@@ -78,10 +78,12 @@
 ## Task 0: `LinkExtractor`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Link/LinkExtractor.swift`
 - Test: `Tests/GrabberKitTests/LinkExtractorTests.swift`
 
 **Interfaces:**
+
 - Produces:
 
 ```swift
@@ -131,6 +133,7 @@ func testRejectsEmpty() {
 ## Task 1: Home field on `AppModel`
 
 **Files:**
+
 - Modify: `Sources/App/AppModel.swift`
 - Modify: `Sources/App/Home/HomeView.swift`
 - Modify: any AppUnitTests that construct Home-adjacent state if they assume local paste only
@@ -139,6 +142,7 @@ func testRejectsEmpty() {
 **Why:** Ingress must set the Home field; `@State pastedURL` in `HomeView` cannot be the long-term owner.
 
 **Interfaces:**
+
 - Produces on `AppModel` (`@MainActor`):
 
 ```swift
@@ -161,12 +165,14 @@ func applyIncomingURL(_ url: URL) async
 ## Task 2: Dialogs + `IncomingLinkHome` seam
 
 **Files:**
+
 - Create: `Sources/App/Ingress/IncomingLinkHome.swift`
 - Modify: `Sources/App/AppModelDialogs.swift`
 - Modify: `Sources/App/AppModel.swift` (conform)
 - Test: extend `AppModelHomeFieldTests` or `IncomingLinkDialogsTests.swift`
 
 **Interfaces:**
+
 - Produces:
 
 ```swift
@@ -200,10 +206,12 @@ Scheme failure (spec §7): title `Couldn’t open that link`, message `The link 
 ## Task 3: Scheme parser
 
 **Files:**
+
 - Create: `Sources/App/Ingress/IncomingLinkScheme.swift`
 - Test: `Tests/AppUnitTests/IncomingLinkSchemeTests.swift`
 
 **Interfaces:**
+
 - Produces:
 
 ```swift
@@ -232,11 +240,13 @@ Accept host/path form `mediagrabber://open?url=` (host `open` **or** path `/open
 ## Task 4: `IncomingLinkController` core (idle / busy / scheme)
 
 **Files:**
+
 - Create: `Sources/App/Ingress/IncomingLinkController.swift`
 - Test: `Tests/AppUnitTests/IncomingLinkControllerTests.swift`
 - Test support: `Tests/TestSupport/FakePasteboard.swift` (minimal; clipboard wired Task 5)
 
 **Interfaces:**
+
 - Consumes: `IncomingLinkHome`, `LinkExtractor`, `IncomingLinkScheme`
 - Produces:
 
@@ -271,6 +281,7 @@ Do not start clipboard observing in this task (Task 5).
 ## Task 5: Pasteboard seams + clipboard policy
 
 **Files:**
+
 - Create: `Sources/App/Ingress/PasteboardReading.swift` (protocols + `NSPasteboard` live types)
 - Modify: `Sources/App/Ingress/IncomingLinkController.swift`
 - Modify: `Tests/TestSupport/FakePasteboard.swift`
@@ -278,6 +289,7 @@ Do not start clipboard observing in this task (Task 5).
 - Modify: any Copy report / diagnostic clipboard write sites to call `markAppPasteboardWrite()` **immediately before** writing
 
 **Interfaces:**
+
 - Produces:
 
 ```swift
@@ -311,6 +323,7 @@ Polling vs `NSPasteboard` notifications: use a lightweight timer (e.g. 0.5–1.0
 ## Task 6: Info.plist URL types + Services + AppDelegate
 
 **Files:**
+
 - Modify: `Project.swift` (`infoPlist`)
 - Modify: `Sources/App/AppDelegate.swift`
 - Modify: `Sources/App/MediaGrabberApp.swift`
@@ -344,6 +357,7 @@ Polling vs `NSPasteboard` notifications: use a lightweight timer (e.g. 0.5–1.0
 ## Task 7: Drag onto Home window
 
 **Files:**
+
 - Modify: `Sources/App/Home/HomeView.swift` (and/or `MainWindow.swift` if drops must cover the table chrome)
 
 **Behavior:** `onDrop` of `UTType.url` and `UTType.plainText` → read providers → `handlePlainText` / URL absoluteString via controller (Environment or callback from MainWindow). Idle/busy handled inside controller.
@@ -357,6 +371,7 @@ Polling vs `NSPasteboard` notifications: use a lightweight timer (e.g. 0.5–1.0
 ## Task 8: Mockups + doc verify + full suite
 
 **Files:**
+
 - Modify: `docs/mockups/screens.html` (§4 busy offer + scheme failure notice; optional §1 drop caption)
 - Verify: parent §12.1 Phase 9 stub still points here; design-system clipboard row; Share Extension stub untouched
 - Do **not** archive until ship closeout after SDD final review
@@ -370,18 +385,18 @@ Polling vs `NSPasteboard` notifications: use a lightweight timer (e.g. 0.5–1.0
 
 ## Self-review (plan vs spec)
 
-| Spec | Task |
-|---|---|
-| Link extract §5 | 0 |
-| Home apply / busy signals §3, §9 | 1–2 |
-| Offer + scheme failure dialogs §4, §7 | 2 |
-| Scheme parse §7 | 3 |
-| Controller idle/busy §3, §9 | 4 |
-| Clipboard §6 | 5 |
-| Services + plist + openURL §7–8 | 6 |
-| Drag §2 | 7 |
-| Mockups / suite §11–13 | 8 |
-| Share Extension out of scope | — (no task) |
+| Spec                                  | Task        |
+| ------------------------------------- | ----------- |
+| Link extract §5                       | 0           |
+| Home apply / busy signals §3, §9      | 1–2         |
+| Offer + scheme failure dialogs §4, §7 | 2           |
+| Scheme parse §7                       | 3           |
+| Controller idle/busy §3, §9           | 4           |
+| Clipboard §6                          | 5           |
+| Services + plist + openURL §7–8       | 6           |
+| Drag §2                               | 7           |
+| Mockups / suite §11–13                | 8           |
+| Share Extension out of scope          | — (no task) |
 
 **Spec imprecision fixed here:** `mediagrabber://open?url=` canonical `URL` shape is locked by round-trip tests in Task 3 (Foundation’s host vs path parsing).
 

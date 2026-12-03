@@ -1,8 +1,6 @@
 # Queue Foundation and Window Chrome (Phase 2) Implementation Plan
 
-> **Phase status:** Tasks 1–16 §1–5 complete (tests + lint green). **Task 16 §6**
-> (12-step manual smoke on a real machine) is the remaining gate before archiving
-> this spec/plan per parent §12.
+> **Phase status:** Tasks 1–16 §1–5 complete (tests + lint green). **Task 16 §6** (12-step manual smoke on a real machine) is the remaining gate before archiving this spec/plan per parent §12.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -35,7 +33,7 @@ Copied verbatim from the spec and `apps/media-grabber/CLAUDE.md`. Every task's r
 - **Engine mutation invariant (Phase 2 onward):** `DownloadEngine` state changes happen only in synchronous, non-`async` methods. Async work (child spawn, metadata probe, deferral timers) runs outside actor isolation and re-enters through those sync methods, keyed by job id, never holding a reference to mutable job state across an `await`. Every sync mutation bumps `revision` and emits the appropriate `QueueEvent`.
 - **`revision` is the authoritative ordering signal** — strictly increasing across both event kinds, session-scoped, starts at 0 each launch, never persisted or compared across sessions. `generatedAt` is display / diagnostics only, never used for ordering.
 - **Progress is a delta; every other change is a full snapshot.** A progress line that also flips a job terminal emits `.snapshot`.
-- **Code style:** single-line comments only, only to explain *why*, only when type/function names don't already carry it. No `///` doc comments. No stacked `//` blocks — if the "why" needs more than one line, restructure the code. `// MARK:` is fine.
+- **Code style:** single-line comments only, only to explain _why_, only when type/function names don't already carry it. No `///` doc comments. No stacked `//` blocks — if the "why" needs more than one line, restructure the code. `// MARK:` is fine.
 - **Lint traps:** do not inline a multi-line `||` / `,` `if` condition — extract it into a named predicate function (`swiftformat` and `swiftlint` disagree on brace placement otherwise). `.swiftformat` has `--disable docComments` — keep it.
 - **`ProcessRunner` is the ONLY place `Foundation.Process` is touched. `DownloadEngine` is the ONLY component that spawns download processes.**
 - **No network in tests.** Real-network tests gated behind `MG_LIVE_TESTS=1`, off in CI. Network-failure stderr on macOS says "Failed to resolve … nodename nor servname provided" — keep macOS phrasing.
@@ -58,7 +56,7 @@ All paths relative to `apps/media-grabber/`.
 ### GrabberKit (headless framework, no SwiftUI)
 
 | Path | Responsibility |
-|---|---|
+| --- | --- |
 | `Sources/GrabberKit/Download/JobSnapshot.swift` | The immutable per-job value + `JobState` (moved here from `DownloadJob.swift`), `RowAction`, `IntegrityVerdict`, `QueueHaltReason` |
 | `Sources/GrabberKit/Download/QueueEvent.swift` | `QueueEvent`, `QueueSnapshot` |
 | `Sources/GrabberKit/Download/SubmitResult.swift` | `SubmitResult`, `PersistedState`, `DeferReason` |
@@ -75,7 +73,7 @@ All paths relative to `apps/media-grabber/`.
 ### App target (SwiftUI over GrabberKit)
 
 | Path | Responsibility |
-|---|---|
+| --- | --- |
 | `Sources/App/Rows/RowModel.swift` | `@Observable final class` per job id, cached display strings |
 | `Sources/App/Rows/RowStore.swift` | Turns `QueueEvent` into `RowModel`s; owns `rows` / `visibleRows` / `groups` / `chipCounts`; `PlaylistGroup` type |
 | `Sources/App/Rows/RequestBuilder.swift` | Pure `DownloadRequest` builder + `RunwayOverrides` |
@@ -96,7 +94,7 @@ All paths relative to `apps/media-grabber/`.
 ### Tests
 
 | Path | Responsibility |
-|---|---|
+| --- | --- |
 | `Tests/TestSupport/**` | New framework target: `LockedBox`, `FakeClock`, `FakeProcessRunner`, `FakeMetadataProbe`, `FakeEnvironmentProbe`, `FakeEngine`, `EventCollector`, `FakeQueuePersisting`, `FakeConfirmer`, `Fixture` |
 | `Tests/GrabberKitTests/**` | Rewritten `DownloadEngineTests`, new scheduler / intents / force-start / seam / actions / JobLog / persistence / wiring suites |
 | `Tests/AppUnitTests/**` | `RowStore` / `RequestBuilder` / `ColumnConfig` / confirmation / table suites |
@@ -104,7 +102,7 @@ All paths relative to `apps/media-grabber/`.
 ### Docs
 
 | Path | Responsibility |
-|---|---|
+| --- | --- |
 | `apps/media-grabber/docs/design-system.md` | New §4.8 (confirmation dialog) written in Task 13 |
 | `apps/media-grabber/README.md`, `ticket-backlog.md`, `PRIVACY.md` | Updated in Task 16 for the Phase 2 surface |
 
@@ -113,7 +111,7 @@ All paths relative to `apps/media-grabber/`.
 ## Clusters (one working session each)
 
 | Cluster | Tasks | Theme |
-|---|---|---|
+| --- | --- | --- |
 | **A** | 1–3 | TestSupport target + value types + pure scheduler functions |
 | **B** | 4 | Engine rebuild (alone — largest task; ported Phase 1 tests + new scheduler tests) |
 | **C** | 5–7 | Intents / force-start / deferred-start seam + systemic halt + `revalidate` |
@@ -132,6 +130,7 @@ Cluster boundaries are the natural review checkpoints. The per-task checkbox gat
 ### Task 1: `TestSupport` target
 
 **Files:**
+
 - Modify: `Project.swift` (add the `TestSupport` framework target; add it as a dependency of `GrabberKitTests` and `AppUnitTests`)
 - Create: `Tests/TestSupport/LockedBox.swift` (the single canonical copy)
 - Create: `Tests/TestSupport/FakeClock.swift`
@@ -142,6 +141,7 @@ Cluster boundaries are the natural review checkpoints. The per-task checkbox gat
 - Delete: the `LockedBox` copy in `Tests/AppUnitTests/Support/AppFakes.swift` (import from `TestSupport` instead)
 
 **Interfaces:**
+
 - Consumes: nothing (first task).
 - Produces:
   - `TestSupport` is a `.framework` target with `@testable import GrabberKit`, depended on by `GrabberKitTests` and `AppUnitTests`.
@@ -179,8 +179,7 @@ final class FakeClockTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/FakeClockTests`
-Expected: FAIL — `TestSupport` target does not exist / `FakeClock` not found.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/FakeClockTests` Expected: FAIL — `TestSupport` target does not exist / `FakeClock` not found.
 
 - [x] **Step 3: Add the `TestSupport` target to `Project.swift`**
 
@@ -262,14 +261,11 @@ public enum Fixture {
 
 - [x] **Step 6: `tuist generate` and run the moved fakes' existing tests**
 
-Run: `mise exec -- tuist generate --no-open`
-Then: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/ProcessRunnerTests -only-testing:GrabberKitTests/MetadataProbeTests -only-testing:GrabberKitTests/EnvironmentProbeTests -only-testing:GrabberKitTests/FakeClockTests`
-Expected: PASS — all four suites green.
+Run: `mise exec -- tuist generate --no-open` Then: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/ProcessRunnerTests -only-testing:GrabberKitTests/MetadataProbeTests -only-testing:GrabberKitTests/EnvironmentProbeTests -only-testing:GrabberKitTests/FakeClockTests` Expected: PASS — all four suites green.
 
 - [x] **Step 7: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean.
 
 **DoD:** `tuist generate` clean, both test targets build, the moved fakes' existing tests pass, `FakeClock` + `Fixture` work.
 
@@ -278,6 +274,7 @@ Expected: clean.
 ### Task 2: Value types
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/JobSnapshot.swift`
 - Create: `Sources/GrabberKit/Download/QueueEvent.swift`
 - Create: `Sources/GrabberKit/Download/SubmitResult.swift`
@@ -286,6 +283,7 @@ Expected: clean.
 - Test: `Tests/GrabberKitTests/ValueTypesTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing new. `JobState` already exists (currently in `DownloadJob.swift`) — cases: `queued, probing, running, paused, waitingForNetwork, cooldown(until:), completed, cancelled, failed(ErrorClass)`. `Progress` (Phase 1). `ErrorClass` (Phase 1, full enum).
 - Produces:
 
@@ -393,8 +391,7 @@ final class ValueTypesTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/ValueTypesTests`
-Expected: FAIL — types not defined.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/ValueTypesTests` Expected: FAIL — types not defined.
 
 - [x] **Step 3: Write the value types**
 
@@ -402,13 +399,11 @@ Create the three files with the exact declarations from the Interfaces block. Mo
 
 - [x] **Step 4: Run test to verify it passes**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/ValueTypesTests`
-Expected: PASS.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/ValueTypesTests` Expected: PASS.
 
 - [x] **Step 5: Full GrabberKit build + existing suites**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests`
-Expected: PASS — existing suites unaffected (the `MediaMetadata` init change is source-compatible via the default).
+Run: `xcodebuild … test -only-testing:GrabberKitTests` Expected: PASS — existing suites unaffected (the `MediaMetadata` init change is source-compatible via the default).
 
 - [x] **Step 6: Lint**
 
@@ -421,10 +416,12 @@ Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
 ### Task 3: `nextDownloads` + `nextProbe` + `SchedulerInput`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/Scheduler.swift`
 - Test: `Tests/GrabberKitTests/SchedulerTests.swift`
 
 **Interfaces:**
+
 - Consumes: `JobSnapshot`, `JobState` (Task 2).
 - Produces:
 
@@ -531,8 +528,7 @@ final class SchedulerTests: XCTestCase {
 
 - [x] **Step 2: Run test to verify it fails**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/SchedulerTests`
-Expected: FAIL — `Scheduler` not defined.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/SchedulerTests` Expected: FAIL — `Scheduler` not defined.
 
 - [x] **Step 3: Write the implementation**
 
@@ -564,8 +560,7 @@ enum Scheduler {
 
 - [x] **Step 4: Run test to verify it passes**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/SchedulerTests`
-Expected: PASS — every case.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/SchedulerTests` Expected: PASS — every case.
 
 - [x] **Step 5: Lint**
 
@@ -580,6 +575,7 @@ Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
 ### Task 4: `DownloadEngine` rebuild — scheduler core + `EngineDependencies`
 
 **Files:**
+
 - Create: `Tests/TestSupport/EventCollector.swift`
 - Rewrite: `Tests/GrabberKitTests/DownloadEngineTests.swift` + split the scheduler/cap scenarios into `DownloadEngineSchedulerTests.swift` and shared helpers into `DownloadEngineTestHelpers.swift` (this repo's `swiftlint --strict` enforces `type_body_length` 250 / `file_length` 400)
 - Rewrite: `Sources/GrabberKit/Download/DownloadEngine.swift`; the protocol + `EngineDependencies` + `EngineDebugFlags` live in `DownloadEngineProtocol.swift`, the static helpers (`availableActions`, `errorClass`, `titleStem`, `resolveOutputFiles`) in `DownloadEngine+Helpers.swift`, and the scheduling section in a same-file `extension DownloadEngine` — again to stay under the length rules
@@ -589,6 +585,7 @@ Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
 - Modify: `Sources/GrabberKit/Logging/LogEvent.swift` (add `jobStartedByScheduler`, `jobEnqueued`, `consumerStreamEnded` — the cases Task 4 emits; the rest arrive in later tasks)
 
 **Interfaces:**
+
 - Consumes: `Scheduler.nextDownloads` / `nextProbe` / `SchedulerInput` (Task 3); `JobSnapshot` / `QueueSnapshot` / `QueueEvent` / `SubmitResult` (Task 2); `MetadataProbing` / `MediaMetadata` (Phase 1); `ProcessRunning` / `ProcessLaunch` / `ProcessResult` (Phase 1); `YtDlpArguments.build` (Phase 1); `ProgressParser` (Phase 1).
 - Produces:
 
@@ -711,8 +708,7 @@ Use a `capOverride` on `EngineDebugFlags` (or a test-only `setCap(_:)` on the en
 
 - [x] **Step 3: Run tests to verify they fail**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/DownloadEngineTests`
-Expected: FAIL — new `DownloadEngine` API absent.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/DownloadEngineTests` Expected: FAIL — new `DownloadEngine` API absent.
 
 - [x] **Step 4: Rewrite `DownloadJob` (demoted model)**
 
@@ -744,6 +740,7 @@ final class DownloadJob {          // actor-isolated to DownloadEngine; not Send
 - [x] **Step 5: Rewrite `DownloadEngine`**
 
 Structure:
+
 - `private var jobs: [DownloadJob]` — one ordered list (active + terminal).
 - `private var revision: UInt64 = 0`.
 - `private var queueHalt: QueueHaltReason?` (set in Task 7; declared now).
@@ -764,20 +761,19 @@ Structure:
 
 - [x] **Step 6: Run tests to verify they pass**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/DownloadEngineTests`
-Expected: PASS — all 19 scenarios.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/DownloadEngineTests` Expected: PASS — all 19 scenarios.
 
 - [x] **Step 7: Fix fallout in the App target and other suites**
 
 `AppModel` calls `engine.submit(request)` → `DownloadJob`, reads `job.outputFiles` / `job.state`; `HomeView` / `MainWindow` bind a `DownloadJob` directly. Minimal bridging only (full rewire is Task 16):
+
 - `AppModel`: drop `job: DownloadJob?`, add `lastSubmittedJobID: UUID?`; `grab()` calls `submit(_:force:prefetchedMetadata:)` and keeps the returned id; `reveal()` becomes a no-op call, `cancelJob()` cancels `lastSubmittedJobID`. No `#warning` needed — no stub return is unavoidable.
 - `HomeView`: delete the Phase-1 `jobRow` / `rowAction` / `statusWord` / `statusColor` / `failureCopy` (they need `DownloadJob`); the layout gate reads `lastSubmittedJobID == nil`. `MainWindow.jobRunning` returns `false`. Task 15/16 rebuild this region as the Downloads table.
 - `MediaGrabberApp` builds the engine with `.live(ytDlpURL:log:)`.
 - `AppFakes.FakeEngine` conforms to the new protocol (records calls, canned `SubmitResult` via `stubNextResult`, an `AsyncStream` the tests can feed via `emit`). `AppModelTests` `test_reveal_callsWorkspaceWithOutputFiles` is `XCTSkip`ped — its premise depends on `RowStore`, not yet built.
 - `DownloadEngineLiveTests` is rewritten to the new API + `EventCollector`.
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests -only-testing:AppUnitTests`
-Expected: PASS — GrabberKit fully green; AppUnitTests green with the one tracked skip.
+Run: `xcodebuild … test -only-testing:GrabberKitTests -only-testing:AppUnitTests` Expected: PASS — GrabberKit fully green; AppUnitTests green with the one tracked skip.
 
 - [x] **Step 8: Lint**
 
@@ -792,12 +788,14 @@ Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
 ### Task 5: Intents — pause / resume / cancel / remove
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift`
 - Modify: `Sources/GrabberKit/Logging/LogEvent.swift` (add `jobPaused(id:)`, `jobResumed(id:)`, `jobRemoved(id:, wasRunning:)`)
 - Test: `Tests/GrabberKitTests/EngineIntentsTests.swift`
 
 **Interfaces:**
-- Consumes: the engine from Task 4; `JobLog` file effects are *specified* here but the `JobLog` type lands in Task 9 — `EngineDependencies.deleteJobLog: (@Sendable (UUID) -> Void)?` (nil default) is called by `remove(_:)` only, so Task 9 wires the real thing without touching intent code. (`cancel` keeps the log, so it never calls it.)
+
+- Consumes: the engine from Task 4; `JobLog` file effects are _specified_ here but the `JobLog` type lands in Task 9 — `EngineDependencies.deleteJobLog: (@Sendable (UUID) -> Void)?` (nil default) is called by `remove(_:)` only, so Task 9 wires the real thing without touching intent code. (`cancel` keeps the log, so it never calls it.)
 - Produces: `pause` / `resume` / `cancel` / `remove` bodies per spec § "Intent semantics":
   - `pause(id)` — running → SIGTERM child, `.part` kept, state `.paused`, job **leaves the pending queue** (scheduler ignores it, does not count against cap). Log `jobPaused`. Then `evaluateSchedule()` (a queued job takes the slot).
   - `resume(id)` — `.paused` → `.queued` **at the tail** (old position lost), no `.resuming` state. `.part` makes the eventual spawn resume. A fresh spawn re-sets `sizeBytes`. Log `jobResumed`. `evaluateSchedule()`.
@@ -816,15 +814,13 @@ Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
 
 - [x] **Step 2: Run to verify it fails**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineIntentsTests`
-Expected: FAIL.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineIntentsTests` Expected: FAIL.
 
 - [x] **Step 3: Implement the four intents** in `DownloadEngine` (sync mutation methods + the detached SIGTERM handed off after the mutation returns; `.part` / log-file effects as file ops).
 
 - [x] **Step 4: Run to verify it passes**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineIntentsTests`
-Expected: PASS.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineIntentsTests` Expected: PASS.
 
 - [x] **Step 5: Full GrabberKit suite + lint**
 
@@ -837,17 +833,19 @@ Run: `xcodebuild … test -only-testing:GrabberKitTests` then `mise exec -- swif
 ### Task 6: Force-start
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift`; the snapshot/emit + job-list helpers move to a new `DownloadEngine+State.swift` and the engine's stored properties become `internal` (so the split extensions reach them) — `swiftlint --strict` `file_length` 400 forces the split
 - Modify: `Sources/GrabberKit/Logging/LogEvent.swift` (add `jobForceStarted(id:, evicted: UUID?)`)
 - Test: `Tests/GrabberKitTests/EngineForceStartTests.swift`
 
 **Interfaces:**
+
 - Consumes: `DownloadJob.startedAt` (added in Task 4), the engine from Task 5.
 - Produces: `forceStart(_ id: UUID) async` per spec § "Intent semantics" — **one atomic sync mutation**:
   1. within a single non-`await` method: move the forced job to the queue head; if `running == cap`, move the oldest-`startedAt` running job to `.queued` **at the tail** and mark the forced job `.running`; else just mark the forced job `.running`.
   2. bump `revision` **once**, emit **one** `.snapshot` (forced-running + victim-queued-at-tail simultaneously).
   3. `evaluateSchedule()` against that consistent state.
-  4. *After* the sync method returns: hand the victim's child SIGTERM and the forced job's spawn to the detached launcher.
+  4. _After_ the sync method returns: hand the victim's child SIGTERM and the forced job's spawn to the detached launcher.
   - Not offered on a non-queued job (guard; `availableActions` in Task 8 also excludes it).
 
 - [x] **Step 1: Write the failing test** — `EngineForceStartTests`:
@@ -859,15 +857,13 @@ Run: `xcodebuild … test -only-testing:GrabberKitTests` then `mise exec -- swif
 
 - [x] **Step 2: Run to verify it fails**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineForceStartTests`
-Expected: FAIL.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineForceStartTests` Expected: FAIL.
 
 - [x] **Step 3: Implement `forceStart`** as the single sync mutation described.
 
 - [x] **Step 4: Run to verify it passes**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineForceStartTests`
-Expected: PASS.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineForceStartTests` Expected: PASS.
 
 - [x] **Step 5: Full GrabberKit suite + lint**
 
@@ -878,6 +874,7 @@ Expected: PASS.
 ### Task 7: Deferred-start seam + systemic halt + `revalidate`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Download/Clock.swift` (`protocol Clock: Sendable { var now: Date { get }; func sleep(until: Date) async }`; a `SystemClock` struct for production; `FakeClock` in `TestSupport` gains `: Clock`)
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift`; the sync mutations move to `DownloadEngine+Mutations.swift` and the deferral seam to `DownloadEngine+Deferral.swift` (`swiftlint --strict` `type_body_length` 250); `cap` / `bump` become `internal`
 - Modify: `DownloadEngineProtocol.swift` — `EngineDependencies.clock: any Clock` (default `SystemClock()`, so the Task 4–6 test helpers need no change)
@@ -886,6 +883,7 @@ Expected: PASS.
 - Test: `Tests/GrabberKitTests/EngineDeferralTests.swift`, `Tests/GrabberKitTests/EngineHaltTests.swift`
 
 **Interfaces:**
+
 - Consumes: `FakeClock` (Task 1), `Scheduler.nextDownloads` (already skips `deferredIDs` — Task 3), `EnvironmentProbing` (Phase 1), `ProcessRunner`'s launch-failure signature (exit `127` + `"launch failed:"` stderr line, Phase 1).
 - Produces:
   - `func deferStart(_ id: UUID, until: Date)` — inserts `(id, until)` into the sorted `deferrals` list; lazily creates a single sleep-`Task` that awaits `clock.sleep(until: earliestDeadline)`, then removes fired entries and calls `evaluateSchedule()`; re-arms for the next-earliest; suspends (nils the task) when the list empties. **No Phase 2 code calls `deferStart`** — it is the Phase 4/6 seam. Unit-tested via a `func deferStartForTest(_:until:)` passthrough.
@@ -908,15 +906,13 @@ Expected: PASS.
 
 - [x] **Step 2: Run to verify they fail**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineDeferralTests -only-testing:GrabberKitTests/EngineHaltTests`
-Expected: FAIL.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineDeferralTests -only-testing:GrabberKitTests/EngineHaltTests` Expected: FAIL.
 
 - [x] **Step 3: Implement** the `Clock` protocol, the sorted deferral list + lazy sleep-`Task`, `deferStart`, the `depMissing` classification + halt, and `revalidate`. Thread `any Clock` through `EngineDependencies` (`.live` uses `SystemClock`).
 
 - [x] **Step 4: Run to verify they pass**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineDeferralTests -only-testing:GrabberKitTests/EngineHaltTests`
-Expected: PASS.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineDeferralTests -only-testing:GrabberKitTests/EngineHaltTests` Expected: PASS.
 
 - [x] **Step 5: Full GrabberKit suite + lint** (the `EngineDependencies` clock change touches Task 4's tests — update their construction to pass a `FakeClock`).
 
@@ -929,16 +925,18 @@ Expected: PASS.
 ### Task 8: `availableActions`
 
 **Files:**
+
 - Test: `Tests/GrabberKitTests/AvailableActionsTests.swift`
 
 `DownloadEngine.availableActions(for:)` was already built to its final form in Task 4 (`DownloadEngine+Helpers.swift`) and is called from `buildSnapshot` for every job — this task is only the test.
 
 **Interfaces:**
+
 - Consumes: `JobState`, `RowAction` (Task 2).
 - Produces: `availableActions(for:)` per the spec § "JobSnapshot" table:
 
 | Job state | `availableActions` |
-|---|---|
+| --- | --- |
 | `.queued` | pause, cancel, forceStart, remove, openInBrowser |
 | `.probing` | cancel, remove, openInBrowser |
 | `.running` | pause, cancel, remove, openInBrowser |
@@ -953,8 +951,7 @@ Expected: PASS.
 
 - [x] **Step 2: Run to verify it fails**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/AvailableActionsTests`
-Expected: FAIL (if Task 4 shipped an inline stub, the exact sets / `.probing`-has-no-`pause` case will differ).
+Run: `xcodebuild … test -only-testing:GrabberKitTests/AvailableActionsTests` Expected: FAIL (if Task 4 shipped an inline stub, the exact sets / `.probing`-has-no-`pause` case will differ).
 
 - [x] **Step 3: Implement** `availableActions(for:)` and call it from the snapshot builder for every job.
 
@@ -967,12 +964,14 @@ Expected: FAIL (if Task 4 shipped an inline stub, the exact sets / `.probing`-ha
 ### Task 9: `JobLog`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Logging/JobLog.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (write to `JobLog` from the line-pump; delete on `remove`; enforce the 200-file cap by `finishedAt` alongside the in-memory + `history` caps)
 - Modify: `Sources/GrabberKit/Logging/LogEvent.swift` (no new case needed — `JobLog` is files, not `LogEvent`; but wire the Task 5 `jobLogSink` to `JobLog.delete(id:)`)
 - Test: `Tests/GrabberKitTests/JobLogTests.swift`
 
 **Interfaces:**
+
 - Consumes: `LogRedaction.redact` (Phase 1, §8.5 — home paths → `~`, credentials stripped), `ProcessLine` (Phase 1).
 - Produces:
 
@@ -1001,8 +1000,7 @@ One file per job at `<dir>/<id>.log`. Eviction keyed on the **owning job's `fini
 
 - [x] **Step 2: Run to verify it fails**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/JobLogTests`
-Expected: FAIL.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/JobLogTests` Expected: FAIL.
 
 - [x] **Step 3: Implement `JobLog`** and wire the engine: `launchDownload` opens a `JobLog` on spawn, `writeHeader()`, `append` every `ProcessLine`; on a terminal transition `enforceTerminalCap()` drops oldest-`finishedAt` jobs + their log files; `EngineDependencies.deleteJobLog` defaults to `JobLog.delete`.
 
@@ -1017,6 +1015,7 @@ Expected: FAIL.
 ### Task 10: `Persistence`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/Model/Persistence.swift` — `final class Persistence` (protocol needs sync `saveX`) with a `Locked`-guarded synchronous pending stash + an inner `actor Writer` for file IO + the write-failure flag
 - Create: `Sources/GrabberKit/Model/Locked.swift` — `os_unfair_lock` box, GrabberKit-internal (the `LockedBox` copy stays test-only in `TestSupport`)
 - Create: `Sources/GrabberKit/Model/ColumnConfig.swift` — `ColumnID` (16 cases) + `ColumnConfig` **in GrabberKit, not App** (`Persistence` can't import App). Built to final form now: invariant enforcement (Actions pinned last + visible, Title visible, unknown dropped, missing appended), lenient `Codable`. Task 14's `DownloadsTable` consumes it.
@@ -1026,6 +1025,7 @@ Expected: FAIL.
 - Test: `Tests/GrabberKitTests/PersistenceTests.swift`
 
 **Interfaces:**
+
 - Consumes: `DownloadRequest` (Phase 1, `Codable`), `PersistedState` (Task 2), `FakeClock` (Task 1). `ColumnConfig` is created here in full (it lives in GrabberKit, not App — see Files); Task 14 only adds the table UI on top.
 - Produces:
 
@@ -1067,6 +1067,7 @@ final class Persistence: QueuePersisting {
 ```
 
 Behaviour:
+
 - `schemaVersion == 1`.
 - On write: clamp `running` / `probing` → `queued`; `cooldown` / `waitingForNetwork` → `queued`.
 - `failed` persists a **raw reason string** (`PersistedState.failed(reason:)`), not `ErrorClass`. On restore → `JobState.failed(.unknown(raw: reason))`.
@@ -1093,8 +1094,7 @@ Behaviour:
 
 - [x] **Step 2: Run to verify it fails**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/PersistenceTests`
-Expected: FAIL.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/PersistenceTests` Expected: FAIL.
 
 - [x] **Step 3: Implement `Persistence`** + `FakeQueuePersisting` (records `saveQueue` / `saveHistory` / `saveColumns` call args, canned `load*` returns, a no-op `flushNow`).
 
@@ -1107,6 +1107,7 @@ Expected: FAIL.
 ### Task 11: Engine ⇄ Persistence wiring + launch resume
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (hold `any QueuePersisting` from deps; terminal transitions → history projection; other job-list changes → queue projection; both debounced. Implement `restore(active:history:)`.)
 - Modify: `Sources/GrabberKit/Download/DownloadEngineProtocol.swift` (add `persistence: any QueuePersisting` to `EngineDependencies`, default `NoopPersisting()`; `.live` takes `persistence:`; `MediaGrabberApp` builds a real `Persistence(log:)`)
 - Test: `Tests/GrabberKitTests/EnginePersistenceWiringTests.swift`
@@ -1114,6 +1115,7 @@ Expected: FAIL.
 The projection hook is a single `persistProjections()` call inside `emitSnapshot()` — every structural change reprojects (`saveQueue` active, `saveHistory` terminal); `emitProgress` never persists. `restore` exposes `producedJobsOnRestore` for the App's `hasGrabbedOnce` force.
 
 **Interfaces:**
+
 - Consumes: `Persistence` / `QueuePersisting` / `PersistedJob` (Task 10); the engine (Tasks 4–9).
 - Produces:
   - After every sync mutation: if a job crossed to a terminal state, project the terminal jobs (≤ 200 by `finishedAt`) and call `persistence.saveHistory`; project the non-terminal jobs in list order and call `persistence.saveQueue`. (Both debounced inside `Persistence`; `.progress` events never call either.)
@@ -1130,8 +1132,7 @@ The projection hook is a single `persistProjections()` call inside `emitSnapshot
 
 - [x] **Step 2: Run to verify it fails**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/EnginePersistenceWiringTests`
-Expected: FAIL.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/EnginePersistenceWiringTests` Expected: FAIL.
 
 - [x] **Step 3: Implement** the wiring + `restore`.
 
@@ -1146,11 +1147,13 @@ Expected: FAIL.
 ### Task 12: `RowStore` + `RowModel`
 
 **Files:**
+
 - Create: `Sources/App/Rows/RowModel.swift`
 - Create: `Sources/App/Rows/RowStore.swift`
 - Create: `Tests/AppUnitTests/RowStoreTests.swift`
 
 **Interfaces:**
+
 - Consumes: `QueueEvent` / `QueueSnapshot` / `JobSnapshot` (GrabberKit); `DownloadKind` + `ColumnConfig` / `ColumnID` (all GrabberKit — created in Task 10). `JobSnapshot` gains `kind: DownloadKind` here (the type/quality derivation needs `request.kind` and `RowStore` only sees the snapshot). Also: the unused `enum GrabberKit` namespace in `Sources/GrabberKit/GrabberKit.swift` is deleted (it shadowed the module name, blocking `GrabberKit.Progress` disambiguation in App); a `public typealias DownloadProgress = Progress` replaces it for App call sites importing both `Foundation` and `GrabberKit`.
 - Produces:
 
@@ -1201,8 +1204,7 @@ struct PlaylistGroup {   // defined now, empty this phase
 
 - [x] **Step 2: Run to verify it fails**
 
-Run: `xcodebuild … test -only-testing:AppUnitTests/RowStoreTests`
-Expected: FAIL.
+Run: `xcodebuild … test -only-testing:AppUnitTests/RowStoreTests` Expected: FAIL.
 
 - [x] **Step 3: Implement** `RowModel` + `RowStore`.
 
@@ -1217,8 +1219,9 @@ Expected: FAIL.
 ### Task 13: Confirmation dialog + design-system §4.8
 
 **Files:**
+
 - Modify: `apps/media-grabber/docs/design-system.md` (write §4.8; add it to the ToC after §4.7)
-- Create: `Sources/GrabberKit/App/Confirming.swift` (`ConfirmationRequest`, `Confirming` — in GrabberKit so `QuitCoordinator` can use it UI-free; the *host view* is App-side)
+- Create: `Sources/GrabberKit/App/Confirming.swift` (`ConfirmationRequest`, `Confirming` — in GrabberKit so `QuitCoordinator` can use it UI-free; the _host view_ is App-side)
 - Create: `Sources/App/ConfirmationDialog.swift` (the skinned dialog host)
 - Modify: `Sources/App/AppModel.swift` (add `pendingConfirmation: ConfirmationRequest?`, `func confirm(_:) async -> Bool`)
 - Modify: `Sources/App/MainWindow.swift` (one dialog host bound to `pendingConfirmation`)
@@ -1226,6 +1229,7 @@ Expected: FAIL.
 - Create: `Tests/AppUnitTests/ConfirmationTests.swift`
 
 **Interfaces:**
+
 - Consumes: `Skin` / `SkinEnvironment` / `Palette` (App theme, Phase 1); `AppStorage` for suppression.
 - Produces:
 
@@ -1261,8 +1265,7 @@ Suppression is an injected `SuppressionStore` protocol (App-side, `@MainActor`) 
 
 - [x] **Step 3: Run to verify it fails**
 
-Run: `xcodebuild … test -only-testing:AppUnitTests/ConfirmationTests`
-Expected: FAIL.
+Run: `xcodebuild … test -only-testing:AppUnitTests/ConfirmationTests` Expected: FAIL.
 
 - [x] **Step 4: Implement** `ConfirmationRequest` / `Confirming` / `AppModel.confirm` / the dialog host / `SuppressionStore` / `FakeConfirmer`.
 
@@ -1275,6 +1278,7 @@ Expected: FAIL.
 ### Task 14: `ColumnConfig` + `DownloadsTable` + `DownloadRow` + `ColumnsMenu`
 
 **Files:**
+
 - Modify/replace: `Sources/App/Table/ColumnConfig.swift` (the full `Codable` model + `ColumnID` + invariants — replacing the minimal version from Task 10)
 - Create: `Sources/App/Table/DownloadsTable.swift`
 - Create: `Sources/App/Table/DownloadRow.swift`
@@ -1283,6 +1287,7 @@ Expected: FAIL.
 - Create: `Tests/AppUnitTests/ColumnConfigTests.swift`, `Tests/AppUnitTests/DownloadsTableTests.swift`
 
 **Interfaces:**
+
 - Consumes: `RowModel` / `RowStore` (Task 12); `RowAction` / `JobState` (GrabberKit); `Persistence.saveColumns` (Task 10); `Skin` tokens.
 - Produces:
 
@@ -1315,8 +1320,7 @@ struct ColumnConfig: Codable, Equatable {
 
 - [x] **Step 2: Run to verify it fails**
 
-Run: `xcodebuild … test -only-testing:AppUnitTests/ColumnConfigTests -only-testing:AppUnitTests/DownloadsTableTests`
-Expected: FAIL.
+Run: `xcodebuild … test -only-testing:AppUnitTests/ColumnConfigTests -only-testing:AppUnitTests/DownloadsTableTests` Expected: FAIL.
 
 - [x] **Step 3: Implement** `ColumnConfig` (full), `DownloadsTable`, `DownloadRow`, `ColumnsMenu`, and the `AppModel.columnConfig` `didSet` wiring.
 
@@ -1331,6 +1335,7 @@ Expected: FAIL.
 ### Task 15: `RequestBuilder` + Home restructure
 
 **Files:**
+
 - Create: `Sources/App/Rows/RequestBuilder.swift`
 - Modify: `Sources/App/Home/HomeView.swift` (restructure)
 - Modify: `Sources/App/Home/RunwayView.swift` (surface Type / Format / Save-to as bindable `@State` the parent reads)
@@ -1338,6 +1343,7 @@ Expected: FAIL.
 - Create: `Tests/AppUnitTests/RequestBuilderTests.swift`
 
 **Interfaces:**
+
 - Consumes: `MediaMetadata` (GrabberKit), `Preferences` (GrabberKit), `DownloadRequest` / `DownloadKind` (GrabberKit).
 - Produces:
 
@@ -1363,8 +1369,7 @@ enum RequestBuilder {
 
 - [x] **Step 2: Run to verify it fails**
 
-Run: `xcodebuild … test -only-testing:AppUnitTests/RequestBuilderTests`
-Expected: FAIL.
+Run: `xcodebuild … test -only-testing:AppUnitTests/RequestBuilderTests` Expected: FAIL.
 
 - [x] **Step 3: Implement** `RequestBuilder` + the `HomeView` restructure + the runway wiring in `grab()`.
 
@@ -1377,6 +1382,7 @@ Expected: FAIL.
 ### Task 16: `MainWindow` chrome + shells + `AppModel` rewire + `QuitCoordinator` + `AppDelegate` + `DebugFlags` + leaf docs + smoke
 
 **Files:**
+
 - Create: `Sources/App/Chrome/WarningBanner.swift`
 - Create: `Sources/App/Chrome/HealthStrip.swift`
 - Create: `Sources/App/DebugFlags.swift`
@@ -1391,6 +1397,7 @@ Expected: FAIL.
 - Create: `Tests/AppUnitTests/QuitCoordinatorTests.swift`, `Tests/GrabberKitTests/QuitCoordinatorTests.swift` (whichever target `QuitCoordinator` lands testable in — it is GrabberKit)
 
 **Interfaces:**
+
 - Consumes: everything from Tasks 1–15.
 - Produces:
 
@@ -1457,48 +1464,47 @@ final class QuitCoordinator: Sendable {
 
 - [x] **Step 2: Run to verify it fails**
 
-Run: `xcodebuild … test -only-testing:AppUnitTests -only-testing:GrabberKitTests/QuitCoordinatorTests`
-Expected: FAIL.
+Run: `xcodebuild … test -only-testing:AppUnitTests -only-testing:GrabberKitTests/QuitCoordinatorTests` Expected: FAIL.
 
 - [x] **Step 3: Implement** the shells, `DebugFlags`, `AppDelegate`, `QuitCoordinator`, the `AppModel` rewire, the `MainWindow` hosting, the `MediaGrabberApp` launch resume + window config, the emptied-table state, and the leaf-doc updates.
 
 - [x] **Step 4: Run to verify it passes**
 
-Run: `mise exec -- tuist generate --no-open` then the full suite: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test`
-Expected: PASS — every suite, both targets.
+Run: `mise exec -- tuist generate --no-open` then the full suite: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test` Expected: PASS — every suite, both targets.
 
 - [x] **Step 5: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean.
 
 - [ ] **Step 6: Manual smoke checklist (on a real machine)**
 
 Work through the spec's Phase 2 smoke checklist in order:
-  1. Queue three URLs → two download at `cap == 2` while a third probes, then downloads.
-  2. Pause a running job → it stops, a queued one takes the slot.
-  3. Resume it → runs at the tail.
-  4. Force-start a queued job → a running one is evicted to the tail.
-  5. Paste an already-queued URL + Grab → the duplicate dialog → "Download Again" → a second job + a `(1)` file.
-  6. Cancel one → row stays, Done filter shows it.
-  7. Remove one → row gone.
-  8. Delete a completed job's file on disk, hit Reveal → the "file moved" notice.
-  9. Quit with a job running → confirm sheet → children die → relaunch → the queue is back in order, the job resumes from its `.part`, restored jobs with full metadata do not re-probe.
-  10. Rename `yt-dlp` away mid-session → the queue halts, Onboarding takes over → put it back, finish onboarding → the queue resumes.
-  11. Hide / reorder / sort a column, relaunch → the column state persisted.
-  12. Toggle a skin → the confirmation dialog restyles.
+
+1. Queue three URLs → two download at `cap == 2` while a third probes, then downloads.
+2. Pause a running job → it stops, a queued one takes the slot.
+3. Resume it → runs at the tail.
+4. Force-start a queued job → a running one is evicted to the tail.
+5. Paste an already-queued URL + Grab → the duplicate dialog → "Download Again" → a second job + a `(1)` file.
+6. Cancel one → row stays, Done filter shows it.
+7. Remove one → row gone.
+8. Delete a completed job's file on disk, hit Reveal → the "file moved" notice.
+9. Quit with a job running → confirm sheet → children die → relaunch → the queue is back in order, the job resumes from its `.part`, restored jobs with full metadata do not re-probe.
+10. Rename `yt-dlp` away mid-session → the queue halts, Onboarding takes over → put it back, finish onboarding → the queue resumes.
+11. Hide / reorder / sort a column, relaunch → the column state persisted.
+12. Toggle a skin → the confirmation dialog restyles.
 
 Record the result of each step. Any failure → fix before closing the phase.
 
-**DoD:** *the phase is done* — the checklist passes on a real machine and every prior step's DoD still holds.
+**DoD:** _the phase is done_ — the checklist passes on a real machine and every prior step's DoD still holds.
 
 ---
 
 ## Self-Review
 
-*(Run against the spec after writing; issues fixed inline above.)*
+_(Run against the spec after writing; issues fixed inline above.)_
 
 **1. Spec coverage.** Every spec section maps to a task:
+
 - Architecture / engine mutation invariant / scheduler → Tasks 3, 4, 7 + Global Constraints.
 - Systemic halt / `revalidate` → Task 7. The two deliberate deletions → Task 4 (drain loop + `DownloadJob` demotion, stated as deliberate).
 - `JobSnapshot` / enums / `DownloadEngineProtocol` / `EngineDependencies` → Tasks 2, 4.
@@ -1514,6 +1520,7 @@ Record the result of each step. Any failure → fix before closing the phase.
 **2. Placeholder scan.** No "TBD" / "add error handling" / "write tests for the above" / "similar to Task N" left. Every code step carries real code or an exact interface block. `FakeClock`, `EventCollector`, `Scheduler`, `JobLog`, `Persistence`, `QuitCoordinator` all have full signatures. The one soft spot — the confirmation-dialog host rendering assertions (Task 13, Step 2) — names concrete fallbacks (`showsCancel` computed property, `body` evaluation, `.accessibilityAddTraits(.isModal)`) rather than "test the UI".
 
 **3. Type consistency.**
+
 - `nextDownloads` / `nextProbe` / `SchedulerInput` named identically in Tasks 3, 4, 7.
 - `EngineDependencies` gains fields across Tasks 4 (`runner`, `probe`, `clock`, `ytDlpURL`, `debugFlags`), 7 (`clock` → `any Clock`, `environmentProbe`), 11 (`persistence`) — additive, `.live` factory absorbs each, call sites using the factory unchanged (spec requirement).
 - `QueuePersisting` method names (`saveQueue` / `saveHistory` / `saveColumns` / `flushNow` / `loadQueue` / `loadHistory` / `loadColumns`) identical in Tasks 10, 11, 16.
@@ -1524,7 +1531,7 @@ Record the result of each step. Any failure → fix before closing the phase.
 
 **4. Task ordering.** Spec build order 1–16 preserved as Tasks 1–16. Cluster boundaries (A:1–3, B:4, C:5–7, D:8–9, E:10–11, F:12, G:13–14, H:15–16) match the spec's suggested session grouping. The one forward-reference (`ColumnConfig` needed in step 10, owned by step 14) is handled by splitting data (step 10) from behaviour+views (step 14), documented in both tasks.
 
-**5. Non-executable DoDs.** Each task's final "Run: … Expected: PASS/FAIL" is a real command (`xcodebuild … -only-testing:<suite>`). Task 16's DoD ends in the manual smoke checklist with a per-step record requirement — executable by a human on a real machine, as the spec intends ("*the phase is done*").
+**5. Non-executable DoDs.** Each task's final "Run: … Expected: PASS/FAIL" is a real command (`xcodebuild … -only-testing:<suite>`). Task 16's DoD ends in the manual smoke checklist with a per-step record requirement — executable by a human on a real machine, as the spec intends ("_the phase is done_").
 
 ---
 

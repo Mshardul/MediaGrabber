@@ -165,7 +165,7 @@ The `warning` glyph is reused for the Preferences concurrency note (§4.6) — n
 - **Width** — a button's width comes from where it sits, never from its label. There are two fixed widths, the tokens `--btn-w-wide` (184pt) and `--btn-w-compact` (144pt), and no other. Use them like this:
   - **Wide** — pages, forms and Preferences rows, link cards, picker footers and empty views. Dropdown pickers use it too.
   - **Compact** — dialogs, popups, alerts, issue lists, toolbars, the Developer links and Grab.
-  - **Text-only buttons** hug their label, because they have no visible box to equalise.
+  - **Text-only buttons** hug their label, because they have no visible box to equalise. The label takes the accent colour (Tape Deck: the link colour) so it reads as clickable at rest, and is underlined on hover; a link is underlined at rest.
   - **Pickers that share a row with other controls** fill their share of it, like fields (the Home choices row, §4.2.2).
   - **Icon-only buttons** are square at the same heights.
   - A new button takes the width of its context. A new width, `auto` or a one-off value is a change to this section first. Labels are written to fit 144pt, with the longest today at 141pt including padding.
@@ -174,13 +174,15 @@ The `warning` glyph is reused for the Preferences concurrency note (§4.6) — n
 
 Every page laid out as one centred column (the Grab view, About, Developer, Help and later pages of the same kind) uses the same width: 760pt at most with 30pt padding each side, so 700pt of content in the default window. It narrows with the window. Cards in dialogs and the playlist picker keep their own widths.
 
+Page sizes come from named role tokens in `tokens.css`, never from numbers in a page rule: `--page-gutter` (30pt, side padding of every page), `--page-pad-y` (22pt, top and bottom padding), `--column-w` (760pt including the gutters), `--page-content-w` (700pt, the content width), `--card-pad-x` (22pt, side padding of cards and dialog bands). The Notifications page uses the same column and padding. Preferences is left-aligned beside its rail on the same gutter, with rows no wider than `--page-content-w`. Tables run the full width of the content area. Every other size (icons, strokes, nudges, control widths, radii of glows) is a role token in the same file; the mockup checker fails on any literal length in `screens.css`.
+
 ### 3.7 Window sizes
 
 The window opens at 960pt wide and is never narrower than 820pt. Three layouts follow its width. Text sizes, control sizes, button heights and widths (§3.5) and the logo are the same in all three; only the layout and the large decorative parts change.
 
 | Layout | Width | What changes |
 | --- | --- | --- |
-| Compact | 820–959pt | The rail shows icons only, with labels on hover and for VoiceOver, and badges stay. The orb is smaller. |
+| Compact | 820–959pt | Every rail (Home, Preferences, Help, About) shows icons only, with labels on hover and for VoiceOver, and badges stay; Preferences' group captions become dividers. The orb is smaller. |
 | Regular | 960–1439pt | The layout drawn throughout this document. The default window. |
 | Wide | 1440pt and up | Page columns keep the §3.6 width, centred. Extra table width goes to Title. The orb is larger. |
 
@@ -208,7 +210,7 @@ Each theme answers the pointer, a press and the keyboard in its own character. D
 - **Title bar** — the app extends into the macOS title bar and keeps the system's close, minimise and zoom buttons; the system title is hidden. It holds the wordmark (logo + name) on the left and, on the right, the nav (`Home · Preferences · Help · About`) as in-app page links; the active page gets a filled background (Aurora: `--panel-hi`, on the tinted bar; Tape Deck: `--panel`). Diagnostics is not a nav item — it is a Preferences pane (§4.6); Help (§4.12) and About (§4.8) are also top-level destinations. The health strip sits on the row below. The title bar is the only chrome that stays fixed regardless of page. Dragging and double-clicking its empty areas behave as in any macOS window, and it dims when the window is inactive.
 - **Logo** — while anything is downloading, a ring around it shows overall progress, drawn in the chosen theme and palette gradient and never in an issue colour (Aurora: `--accent` to `--accent-2`; Tape Deck: the palette's amber, `--ring-a`, to `--accent`, since its title bar is `--accent-2`). Only unfinished downloads count. Each gets an equal share of the ring; one whose progress is unknown counts as zero. No ring when nothing is downloading. One click goes Home; a triple-click opens the hidden orb view.
 - **Left rail** — one persistent rail, same visual shell, sits below the health strip on every page; its _content_ changes with the active page while the rail's position, width, and row styling stay identical everywhere:
-  - **Home** — **Grab** first, then a divider, then the status filters (§4.2.3: All · Downloading · Done · Inactive). Shown from first launch. **Grab** opens the Grab view (§4.2.1); each filter opens the table.
+  - **Home** — **Grab** first, then a divider, then the status filters (§4.2.3: All · Downloading · Done · Inactive), then a second divider and **Notifications** (§4.4). Shown from first launch. **Grab** opens the Grab view (§4.2.1); each filter opens the table.
   - **Preferences** — the pane rail (§4.6).
   - **Help** — a section rail (§4.12); each row opens its own page.
   - **About** — the tab rail (§4.8: The Product / The Person). Selecting a rail row updates the app's current page state directly (e.g. `.preferences(.diagnostics)`), so the rail's own selection and the page's content can never drift apart.
@@ -319,7 +321,7 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 
 **Layout:** the shared **left rail** (§4.1) + table body (not top filter chips), with no paste field above it.
 
-- **Rail** — `All · Downloading · Done · Inactive`. Inactive shows a count badge when > 0 (failed + cancelled). Mapping: Downloading = probing, running, queued, paused, waitingForNetwork, cooldown; Done = completed; Inactive = failed, cancelled.
+- **Rail** — `All · Downloading · Done · Inactive`. Inactive shows a count badge when > 0 (failed + cancelled). Every rail count caps at 99 and reads `99+` from 100, in the full and the icon-only rail alike; in the icon-only rail the badge starts at the icon's centre and grows rightward. Mapping: Downloading = probing, running, queued, paused, waitingForNetwork, cooldown; Done = completed; Inactive = failed, cancelled.
 - **`⊞ Columns` button** — opens a list of columns in the current order, each with a checkbox. Rows can be reordered there by dragging or by keyboard. **Reset columns** sits at the bottom (Preferences → Advanced keeps its own reset).
 - **Hidden rows** — while any column filter is active, the Columns-button row shows how many rows are shown (such as "2 of 40 shown") and **Clear filters**, beside any selection actions.
 
@@ -399,11 +401,13 @@ Opens from **Grab all N**, after the choices on Home are set, and **before** any
 
 ### 4.4 Alerts
 
-- **Bottom-right**, sliding in from the right and stacked, **newest on top**. 360pt wide: one line of text, with an optional action under it, left-aligned with the text; every alert can be closed by hand.
-- **Three at a time** — the newest three show; older ones sit behind an **N more** row, which opens a list that stops inside the window and scrolls, with **Show fewer** to close it.
+- **Bottom-right**, sliding in from the right and stacked, **newest on top** (see Arriving). 360pt wide: one line of text, with an optional action under it, right-aligned; every alert can be closed by hand.
+- **Notifications page** — an alert shows once, when it happens; afterwards every alert is kept on the **Notifications** page, a row in the left rail under the filters and below a divider. The page is a plain page pane, not a card: a page head (title, a "kept, newest first" count line and **Clear all** at the right), then full-width rows split by hairlines. Each row has the level mark, the text with when it happened under it, and the action button at the right on the same line; the list scrolls under the head. It shares the pane padding and head with Preferences (§3.6). Its rail row shows a count badge, in the worst level held (Blocked, then Problem) or neutral when none is a problem. Empty, it uses the oracle orb (§4.2.5) with **No notifications**.
+- **Arriving** — alerts slide in at the bottom right, newest on top, at most three at a time; older ones are already on the page. A new alert never opens the page or changes the view.
+- **Leaving** — a closed or expired alert leaves the screen but stays on the page until **Clear all** (the same as closing each one there).
 - **Issue alerts** carry **View**, which opens that chip's dialog, never the issue's own fix: an alert is not edited when the issue clears, so a fix button on it could be stale.
 - **Level mark** — each alert starts with the mark of §4.1: the issue's level, or the Healthy check for a cleared problem and a saved download.
-- **Timed** alerts hide themselves after about 4s. **Untimed** alerts stay until closed by hand.
+- **Timed** alerts leave the screen after about 4s. **Untimed** alerts stay on screen until closed by hand; both stay on the page.
 - Every alert sits 16pt from the window's right edge, whatever its length.
 - A playlist raises one summary alert and one summary notification, not one per video. VoiceOver announces each new alert once.
 - **Unreadable download list** — its alert is untimed, with **Show copy** or **Show file**. When no copy could be made, Storage also lists a Problem while changes go unsaved.
@@ -602,11 +606,11 @@ Both pages are drawn in `docs/mockups/screens/about.html`; The Product's text is
 
 #### One card
 
-Confirmation, notice, passcode and health chip dialogs (§4.1) share one card: same width, title row, spacing and button placement. A field, progress, an issue list or a **Details** disclosure sits between the message and the buttons.
+Confirmation, notice, passcode and health chip dialogs (§4.1) share one card: same width, header, spacing and button placement. A field, progress, an issue list or a **Details** disclosure sits in the body with the message.
 
 - **Scrim** — the whole window dims behind a `--ground` fill at ~60% alpha; clicks on the scrim do nothing (the choice is explicit).
-- **Card** — centred, max width ~420pt, `--panel-solid` fill, theme border, `cardRadius` and elevation shadow. Padding `s5` all round.
-- **Title row** — type icon at 19×19 beside the title, never above it. A health chip dialog shows the mark of its most severe level there instead (§4.1), the Healthy check when nothing is wrong. Title is `displayFont` 15 semibold, `--headline`.
+- **Card** — centred, `--panel-solid` fill, theme border, `cardRadius` and elevation shadow. Width follows the window layout: 420pt at Compact, 460pt at Regular, 520pt at Wide; text and buttons keep their size (§3.7). Three bands split by hairline dividers: header, body and button row, each padded `s5` at the sides. A health chip dialog has no button row; its actions sit under each issue.
+- **Header** — type icon at 19×19 beside the title, never above it, at least as tall as a compact button; only the health chip dialog has a close button. A health chip dialog shows the mark of its most severe level there instead (§4.1), the Healthy check when nothing is wrong. Title is `displayFont` 15 semibold, `--headline`.
 - **Message** — `bodyFont` 13, `--dim`, one line. Wording is written to fit; the ellipsis is a safety limit. A link as the message is shortened in the middle.
 - Optional **Don't ask again** checkbox (not a switch).
 - **Buttons** — right-aligned, `s2` gap, sentence case, sized by §3.5. Cancel is plain `--panel` and is left out of a notice. The confirm button is filled: `--danger` when destructive, else `--accent` (the `--go` gradient on Aurora), with an `--onAccent` label.

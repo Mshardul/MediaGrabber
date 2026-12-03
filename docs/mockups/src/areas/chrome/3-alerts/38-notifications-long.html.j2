@@ -1,0 +1,9 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/health.html.j2" import notifications_page %}
+{% set screen_id = "notifications-long" %}
+{% set title = "Notifications page, a long list" %}
+{% set caption = "The list scrolls inside the card; the header stays." %}
+{% set tickets = ["mg-217"] %}
+{% call window(health="several") %}
+<div class="window-body">{{ rail("Notifications", data.rail_with_alerts(10, "blocked")) }}{{ notifications_page(data.NOTIFICATIONS) }}</div>
+{% endcall %}

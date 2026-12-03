@@ -1,5 +1,6 @@
 """Renders the mockup pages from src/: screens.html and the area pages in screens/."""
 
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -82,12 +83,21 @@ def load_areas(env):
     return built
 
 
+def asset_version():
+    """A short hash of the shared files, so a browser fetches them again whenever they change."""
+    digest = hashlib.sha256()
+    for name in ("tokens.css", "screens.css", "screens.js"):
+        digest.update((ROOT / name).read_bytes())
+    return digest.hexdigest()[:10]
+
+
 def render():
     """Returns every generated page as {path relative to the mockups folder: html}."""
     env = environment()
     built = load_areas(env)
     shared = {
         "marker": Markup(MARKER),
+        "asset_version": asset_version(),
         "areas": data.AREAS,
         "built": built,
         "themes": data.THEMES,

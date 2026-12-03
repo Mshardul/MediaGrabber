@@ -1,11 +1,13 @@
-{# The one card every dialog uses: type icon and title, message, optional field, buttons. #}
+{# The one card every dialog uses: header with type icon and title, body with message and optional field, buttons. #}
 {% from "parts/controls.html.j2" import icon, button, check %}
 
 {% macro question_card(spec) -%}
 <div class="dialog" role="dialog" aria-modal="true" aria-label="{{ spec.title }}">
-  <header class="dialog-title type-{{ spec.kind }}">{{ icon(spec.kind) }}<h3>{{ spec.title }}</h3></header>
-  <p class="dialog-message">{{ spec.message }}</p>
-  {% if spec.dont_ask %}<label class="dialog-ask">{{ check("false", "Don't ask again") }}<span>Don’t ask again</span></label>{% endif %}
+  <header class="dialog-head type-{{ spec.kind }}">{{ icon(spec.kind) }}<h3>{{ spec.title }}</h3></header>
+  <div class="dialog-body">
+    <p class="dialog-message">{{ spec.message }}</p>
+    {% if spec.dont_ask %}<label class="dialog-ask">{{ check("false", "Don't ask again") }}<span>Don’t ask again</span></label>{% endif %}
+  </div>
   <footer class="dialog-buttons">{% for label, style in spec.buttons %}{{ button(label, style) }}{% endfor %}</footer>
 </div>
 {%- endmacro %}
@@ -16,12 +18,15 @@
 </div>
 {%- endmacro %}
 
-{% macro dialog(kind, title, message) -%}
+{% macro dialog(kind, title, message, buttons) -%}
 <div class="scrim">
   <div class="dialog" role="dialog" aria-modal="true" aria-label="{{ title }}">
-    <header class="dialog-title type-{{ kind }}">{{ icon(kind) }}<h3>{{ title }}</h3></header>
-    <p class="dialog-message">{{ message }}</p>
-    {{ caller() }}
+    <header class="dialog-head type-{{ kind }}">{{ icon(kind) }}<h3>{{ title }}</h3></header>
+    <div class="dialog-body">
+      <p class="dialog-message">{{ message }}</p>
+      {{ caller() }}
+    </div>
+    <footer class="dialog-buttons">{% for label, style, disabled in buttons %}{{ button(label, style, disabled=disabled) }}{% endfor %}</footer>
   </div>
 </div>
 {%- endmacro %}

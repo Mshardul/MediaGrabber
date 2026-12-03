@@ -17,7 +17,7 @@
 - **Xcode pin:** an `XCODE_VERSION` env var declared identically at the top `env:` block of BOTH workflow files. The value `16.1` in this plan is a placeholder — replace it in Task 12 with a real version present on both `macos-14` and `macos-15` runner images (check the [actions/runner-images](https://github.com/actions/runner-images) manifests for `macos-14` and `macos-15` at implementation time; pick a version listed for both).
 - **Tag format:** release tags are `media-grabber-v<MAJOR>.<MINOR>.<PATCH>` (e.g. `media-grabber-v0.1.0`). Every derived string — `MARKETING_VERSION`, `CFBundleShortVersionString`, DMG filename, `bump-version.sh` I/O — is the **bare** `MAJOR.MINOR.PATCH`, no `v`.
 - **Versioning:** manual SemVer, pre-1.0. The `0.0.0` string is the "nothing released yet" sentinel; it is never itself tagged.
-- **Comments:** single-line only, only to explain *why*, only where names don't carry it. No stacked `//` or `#` blocks, no multi-line doc comments, in any file type (Swift, shell, YAML, Make, TOML). This is a hard repo rule — see `apps/media-grabber/CLAUDE.md`. Design rationale from the spec does NOT get transcribed into code as comments.
+- **Comments:** single-line only, only to explain _why_, only where names don't carry it. No stacked `//` or `#` blocks, no multi-line doc comments, in any file type (Swift, shell, YAML, Make, TOML). This is a hard repo rule — see `apps/media-grabber/CLAUDE.md`. Design rationale from the spec does NOT get transcribed into code as comments.
 - **Git:** never run `git` commands except where a task step explicitly says to. The `make release-*` targets invoke `git` because the user runs them deliberately — that is allowed; ambient `git status` / `git log` while implementing is not.
 - **No `git commit` inside CI or scripts.** The only `git` writes are in the `make release` recipe (`git tag`, `git push`), run by a human.
 - **Signing:** ad-hoc only (`codesign --sign -`). No `--deep`, no `--options runtime`. A repository variable `MG_SIGN_IDENTITY` overrides the identity; unset means `-`.
@@ -31,7 +31,7 @@
 **New files:**
 
 | Path | Responsibility |
-|---|---|
+| --- | --- |
 | `apps/media-grabber/scripts/bump-version.sh` | Pure SemVer arithmetic: `<current> <patch\|minor\|major>` → next bare version on stdout. No git, no network. |
 | `apps/media-grabber/scripts/tests/test_bump_version.sh` | Test harness for `bump-version.sh`, shape of `.github/scripts/tests/test_py_test_matrix.sh`. |
 | `apps/media-grabber/scripts/create-dmg` (+ `support/` if the pinned revision needs it) | Vendored andreyvit `create-dmg`, copied verbatim at a pinned upstream SHA recorded in a one-line comment at the top. |
@@ -40,7 +40,7 @@
 **Modified files:**
 
 | Path | Change |
-|---|---|
+| --- | --- |
 | `.github/workflows/media-grabber.yml` | Full rewrite: `concurrency`, `env.XCODE_VERSION`, weekly `schedule`, jobs `lint` / `scripts-test` / `test` (matrix) / `coverage`, caching. |
 | `apps/media-grabber/Project.swift` | Explicit `MediaGrabber-Workspace` scheme with coverage on for `GrabberKit` + `MediaGrabber`; `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` from `TUIST_MG_VERSION` env, default `0.0.0`. |
 | `apps/media-grabber/Makefile` | `release` / `release-patch` / `release-minor` / `release-major` targets; `CURRENT_VERSION` (lazy). |
@@ -67,10 +67,12 @@ Renumbered below into build order: 1 bump-version, 2 create-dmg, 3 Project.swift
 ### Task 1: `bump-version.sh` + test harness
 
 **Files:**
+
 - Create: `apps/media-grabber/scripts/bump-version.sh`
 - Test: `apps/media-grabber/scripts/tests/test_bump_version.sh`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: an executable `bump-version.sh` at `apps/media-grabber/scripts/bump-version.sh`. Contract: `bump-version.sh <current> <bump>` where `<current>` is `N.N.N` (non-negative integers) and `<bump>` is exactly `patch`, `minor`, or `major`. On success: prints the next bare `N.N.N` to stdout, exits 0. On bad input: prints a message to stderr, exits non-zero, prints nothing to stdout. `minor` resets patch to 0; `major` resets minor and patch to 0.
 
@@ -137,10 +139,12 @@ printf '\nall tests passed\n'
 - [ ] **Step 2: Make the test executable and run it — verify it fails**
 
 Run:
+
 ```bash
 chmod +x apps/media-grabber/scripts/tests/test_bump_version.sh
 apps/media-grabber/scripts/tests/test_bump_version.sh
 ```
+
 Expected: FAIL — `bump-version.sh` does not exist, every `ok_case` errors under `set -e` (the harness itself aborts at the first `$("$SCRIPT" ...)`).
 
 - [ ] **Step 3: Write `bump-version.sh`**
@@ -186,18 +190,22 @@ printf '%s.%s.%s\n' "$major" "$minor" "$patch"
 - [ ] **Step 4: Make executable and run the test — verify it passes**
 
 Run:
+
 ```bash
 chmod +x apps/media-grabber/scripts/bump-version.sh
 apps/media-grabber/scripts/tests/test_bump_version.sh
 ```
+
 Expected: PASS — `all tests passed`, every line `ok`.
 
 - [ ] **Step 5: Sanity-check the `1.2.x` rejection specifically**
 
 The glob `[0-9]*.[0-9]*.[0-9]*` matches `1.2.x` (the third component starts with... no, `x` is not `[0-9]`). Confirm the per-component numeric loop is what rejects it:
+
 ```bash
 apps/media-grabber/scripts/bump-version.sh 1.2.x patch; echo "exit: $?"
 ```
+
 Expected: `bump-version: current version must be N.N.N, got: '1.2.x'` on stderr, exit 1.
 
 - [ ] **Step 6: Commit**
@@ -212,13 +220,13 @@ git commit -m "feat(media-grabber): add bump-version.sh with test harness"
 ### Task 2: Vendor `create-dmg`
 
 **Files:**
+
 - Create: `apps/media-grabber/scripts/create-dmg` (and `apps/media-grabber/scripts/support/` only if the pinned revision references it)
 
 **Interfaces:**
+
 - Consumes: nothing.
-- Produces: an executable `apps/media-grabber/scripts/create-dmg`. Contract (andreyvit's): `create-dmg [options] <output.dmg> <source-folder-or-app>`. The release workflow (Task 6) calls it as
-  `scripts/create-dmg --volname "MediaGrabber <VERSION>" --app-drop-link 0 0 "MediaGrabber-<VERSION>.dmg" "<dir containing MediaGrabber.app>"`.
-  The exact option names must match the vendored revision — verify against the script's own `--help` / header after vendoring and adjust the Task 6 invocation to match.
+- Produces: an executable `apps/media-grabber/scripts/create-dmg`. Contract (andreyvit's): `create-dmg [options] <output.dmg> <source-folder-or-app>`. The release workflow (Task 6) calls it as `scripts/create-dmg --volname "MediaGrabber <VERSION>" --app-drop-link 0 0 "MediaGrabber-<VERSION>.dmg" "<dir containing MediaGrabber.app>"`. The exact option names must match the vendored revision — verify against the script's own `--help` / header after vendoring and adjust the Task 6 invocation to match.
 
 - [ ] **Step 1: Fetch the upstream script at a pinned SHA**
 
@@ -253,14 +261,17 @@ cd /tmp && rm -rf cdmg-smoke && mkdir -p cdmg-smoke/Payload.app/Contents && \
     --volname "smoke" cdmg-smoke/out.dmg cdmg-smoke/ 2>&1 | tail -5; \
   ls -la cdmg-smoke/out.dmg
 ```
+
 Expected: `out.dmg` created, non-zero size. If the option names differ from `--volname`, note the real ones — Task 6 references them.
 
 - [ ] **Step 5: Verify lint ignores it**
 
 The script is `.sh`-style with no extension; swiftformat/swiftlint only touch `.swift`. Confirm:
+
 ```bash
 cd apps/media-grabber && mise exec -- swiftformat --lint . 2>&1 | grep -i create-dmg || echo "not touched by swiftformat — good"
 ```
+
 Expected: `not touched by swiftformat — good`.
 
 - [ ] **Step 6: Commit**
@@ -275,16 +286,17 @@ git commit -m "chore(media-grabber): vendor create-dmg at pinned SHA"
 ### Task 3: `Project.swift` — version from environment
 
 **Files:**
+
 - Modify: `apps/media-grabber/Project.swift`
 
 **Interfaces:**
+
 - Consumes: the `TUIST_MG_VERSION` process env var (set by the release workflow; unset elsewhere).
 - Produces: the generated project's `MediaGrabber` and `GrabberKit` targets carry `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` equal to `$TUIST_MG_VERSION`, or `0.0.0` when unset. The built `.app`'s `Info.plist` has `CFBundleShortVersionString` and `CFBundleVersion` set to that value. Tuist reads `TUIST_MG_VERSION` via `Environment.mgVersion` (Tuist maps `Environment.foo` to the `TUIST_FOO` env var).
 
 - [ ] **Step 1: Read the current file**
 
-Run: `cat apps/media-grabber/Project.swift`
-Note the current `settings:` base dict on the `MediaGrabber` target (has `CODE_SIGN_IDENTITY`, `CODE_SIGN_STYLE`, `ENABLE_HARDENED_RUNTIME`, `ENABLE_APP_SANDBOX`) and the project-level `settings:` base (has `SWIFT_VERSION`, `MACOSX_DEPLOYMENT_TARGET`). Note `infoPlist: .extendingDefault(with: [...])` on `MediaGrabber` (has `LSMinimumSystemVersion`, `CFBundleDisplayName`, `NSHumanReadableCopyright`).
+Run: `cat apps/media-grabber/Project.swift` Note the current `settings:` base dict on the `MediaGrabber` target (has `CODE_SIGN_IDENTITY`, `CODE_SIGN_STYLE`, `ENABLE_HARDENED_RUNTIME`, `ENABLE_APP_SANDBOX`) and the project-level `settings:` base (has `SWIFT_VERSION`, `MACOSX_DEPLOYMENT_TARGET`). Note `infoPlist: .extendingDefault(with: [...])` on `MediaGrabber` (has `LSMinimumSystemVersion`, `CFBundleDisplayName`, `NSHumanReadableCopyright`).
 
 - [ ] **Step 2: Add the version constant at the top of the file**
 
@@ -321,10 +333,13 @@ mise exec -- tuist generate --no-open
   "$(find . -name 'MediaGrabber-Info.plist' -path '*Derived*' | head -1)" 2>/dev/null \
   || mise exec -- tuist build MediaGrabber 2>&1 | tail -3
 ```
+
 Then read the built app's plist:
+
 ```bash
 find . -name 'Info.plist' -path '*MediaGrabber.app*' -exec /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' {} \;
 ```
+
 Expected: `0.0.0`.
 
 - [ ] **Step 6: Verify the env override**
@@ -335,6 +350,7 @@ TUIST_MG_VERSION=1.2.3 mise exec -- tuist generate --no-open
 TUIST_MG_VERSION=1.2.3 mise exec -- tuist build MediaGrabber 2>&1 | tail -3
 find . -name 'Info.plist' -path '*MediaGrabber.app*' -exec /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' {} \;
 ```
+
 Expected: `1.2.3`. Then regenerate once more with no env so the checked-in generated project (if any) is not left with `1.2.3` — though generated files are gitignored (`*.xcodeproj`, `*.xcworkspace`, `Derived/`), so this is just hygiene.
 
 - [ ] **Step 7: Lint**
@@ -342,6 +358,7 @@ Expected: `1.2.3`. Then regenerate once more with no env so the checked-in gener
 ```bash
 cd apps/media-grabber && mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ```
+
 Expected: no output, exit 0.
 
 - [ ] **Step 8: Commit**
@@ -356,9 +373,11 @@ git commit -m "feat(media-grabber): version bundle from TUIST_MG_VERSION env"
 ### Task 4: `Project.swift` — explicit workspace scheme with coverage
 
 **Files:**
+
 - Modify: `apps/media-grabber/Project.swift`
 
 **Interfaces:**
+
 - Consumes: the `MediaGrabber`, `GrabberKit`, `GrabberKitTests`, `AppUnitTests` targets (already defined in the file).
 - Produces: a generated scheme named `MediaGrabber-Workspace` whose `TestAction` runs `GrabberKitTests` + `AppUnitTests` with code coverage enabled, gathering coverage for the `GrabberKit` and `MediaGrabber` targets only. `mise exec -- tuist test` (no scheme arg) and `xcodebuild ... -scheme MediaGrabber-Workspace ... test` both produce a coverage-bearing `.xcresult`.
 
@@ -368,6 +387,7 @@ git commit -m "feat(media-grabber): version bundle from TUIST_MG_VERSION env"
 cd apps/media-grabber
 grep -i codeCoverage MediaGrabber.xcworkspace/xcshareddata/xcschemes/MediaGrabber-Workspace.xcscheme || echo "no coverage attr — confirmed"
 ```
+
 Expected: `no coverage attr — confirmed`.
 
 - [ ] **Step 2: Add the explicit scheme to `Project.swift`**
@@ -400,6 +420,7 @@ cd apps/media-grabber
 mise exec -- tuist generate --no-open
 grep -i 'codeCoverageEnabled\|CodeCoverage' MediaGrabber.xcworkspace/xcshareddata/xcschemes/MediaGrabber-Workspace.xcscheme
 ```
+
 Expected: an attribute like `codeCoverageEnabled = "YES"` and `<CodeCoverageTargets>` listing the two targets.
 
 - [ ] **Step 4: Run the tests with coverage and confirm the `.xcresult` carries it**
@@ -410,6 +431,7 @@ mise exec -- tuist test 2>&1 | tail -5
 RESULT="$(find . -name '*.xcresult' -newer Project.swift | head -1)"
 xcrun xccov view --report --only-targets "$RESULT" 2>&1 | head -20
 ```
+
 Expected: `tuist test` passes; `xccov` prints a table with `GrabberKit` and `MediaGrabber` rows and coverage percentages. If `xccov` says "no coverage data", the scheme wiring did not take — revisit Step 2.
 
 - [ ] **Step 5: Lint**
@@ -417,6 +439,7 @@ Expected: `tuist test` passes; `xccov` prints a table with `GrabberKit` and `Med
 ```bash
 cd apps/media-grabber && mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict
 ```
+
 Expected: clean.
 
 - [ ] **Step 6: Commit**
@@ -431,16 +454,17 @@ git commit -m "feat(media-grabber): coverage-enabled MediaGrabber-Workspace sche
 ### Task 5: `Makefile` release targets
 
 **Files:**
+
 - Modify: `apps/media-grabber/Makefile`
 
 **Interfaces:**
+
 - Consumes: `apps/media-grabber/scripts/bump-version.sh` (Task 1).
 - Produces: `make release-patch`, `make release-minor`, `make release-major` targets that compute the next version from the latest `media-grabber-v*` tag, confirm interactively, then `git tag` + `git push` the new tag. Bare `make release` errors. No change to the existing `generate` / `build` / `run` targets or `.DEFAULT_GOAL`.
 
 - [ ] **Step 1: Read the current Makefile**
 
-Run: `cat apps/media-grabber/Makefile`
-Note: `.DEFAULT_GOAL := run`, existing `.PHONY: generate build run`, the `APP_NAME` / `BUNDLE_ID` / `DERIVED` / `APP` vars.
+Run: `cat apps/media-grabber/Makefile` Note: `.DEFAULT_GOAL := run`, existing `.PHONY: generate build run`, the `APP_NAME` / `BUNDLE_ID` / `DERIVED` / `APP` vars.
 
 - [ ] **Step 2: Append the release block**
 
@@ -480,26 +504,33 @@ release:
 ```bash
 cd apps/media-grabber && make release; echo "exit: $?"
 ```
+
 Expected: `pick one: make release-patch | release-minor | release-major`, exit 2 (make's error exit).
 
 - [ ] **Step 4: Verify `CURRENT_VERSION` resolves and the dirty-tree guard trips**
 
 With the working tree dirty from the previous tasks' uncommitted state — actually everything is committed, so make a scratch change:
+
 ```bash
 cd apps/media-grabber && touch /tmp/x && echo "// scratch" >> Makefile && make release-patch; echo "exit: $?"; git checkout Makefile 2>/dev/null || true
 ```
+
 Wait — do not `git checkout` (repo rule). Instead: verify the guard without dirtying. Print what `CURRENT_VERSION` resolves to:
+
 ```bash
 cd apps/media-grabber && make -n release-patch 2>&1 | head -3 && echo "---" && bash -c "git tag --list 'media-grabber-v*' --sort=-v:refname | head -1 | sed 's/^media-grabber-v//' | grep . || echo 0.0.0"
 ```
+
 Expected: with no `media-grabber-v*` tags yet, prints `0.0.0`. `make -n` (dry run) shows the recipe lines without executing.
 
 - [ ] **Step 5: Verify the `bump-version.sh` path is correct from the Makefile's cwd**
 
 The recipe calls `scripts/bump-version.sh` — `make` runs recipes from the Makefile's directory (`apps/media-grabber/`), so this resolves to `apps/media-grabber/scripts/bump-version.sh`. Confirm:
+
 ```bash
 cd apps/media-grabber && test -x scripts/bump-version.sh && echo "path ok"
 ```
+
 Expected: `path ok`.
 
 - [ ] **Step 6: Commit**
@@ -514,9 +545,11 @@ git commit -m "feat(media-grabber): make release-{patch,minor,major} targets"
 ### Task 6: Release workflow
 
 **Files:**
+
 - Create: `.github/workflows/media-grabber-release.yml`
 
 **Interfaces:**
+
 - Consumes: `apps/media-grabber/scripts/create-dmg` (Task 2), `Project.swift`'s `TUIST_MG_VERSION` wiring (Task 3), the repo variable `MG_SIGN_IDENTITY` (optional), `secrets.GITHUB_TOKEN` (auto-provided).
 - Produces: on a `media-grabber-v*` tag push or a `workflow_dispatch`, a GitHub Release for that tag with `MediaGrabber-<VERSION>.dmg` and `SHA256SUMS` attached. `workflow_dispatch` with `dry_run: true` builds + packages + verifies but does not publish.
 
@@ -729,6 +762,7 @@ cd /Users/shardul/Documents/Github/Tools && \
   /opt/homebrew/bin/mise exec -- ruby -ryaml -e 'YAML.load_file(".github/workflows/media-grabber-release.yml"); puts "yaml ok"' 2>/dev/null \
   || node -e 'require("fs").readFileSync(".github/workflows/media-grabber-release.yml","utf8"); console.log("read ok")'
 ```
+
 Expected: `yaml ok` or `read ok`. If neither runtime is present, visually inspect indentation.
 
 - [ ] **Step 11: Commit**
@@ -747,9 +781,11 @@ The release workflow cannot run until it is on the default branch. After this pl
 ### Task 7: CI workflow rewrite
 
 **Files:**
+
 - Modify: `.github/workflows/media-grabber.yml` (full replacement of contents)
 
 **Interfaces:**
+
 - Consumes: `apps/media-grabber/scripts/tests/test_bump_version.sh` (Task 1), the coverage-enabled scheme from `Project.swift` (Task 4).
 - Produces: four jobs — `lint`, `scripts-test`, `test` (matrix `macos-14` + `macos-15`), `coverage` (`needs: test`). A weekly `schedule` runs `test` against Xcode `latest`.
 
@@ -880,11 +916,13 @@ jobs:
 - [ ] **Step 3: Choke-point check — the `xccov --report --json` shape**
 
 The `targets` array and the `name` / `lineCoverage` / `coveredLines` / `executableLines` keys are the documented `xccov` JSON schema. Verify against the local `.xcresult` from Task 4 Step 4:
+
 ```bash
 cd apps/media-grabber
 r="$(find . -name '*.xcresult' | head -1)"
 xcrun xccov view --report --json "$r" | python3 -c 'import json,sys; d=json.load(sys.stdin); print([ (t["name"], t.get("lineCoverage"), t.get("coveredLines"), t.get("executableLines")) for t in d["targets"] ])'
 ```
+
 Expected: a list of tuples with `GrabberKit` and `MediaGrabber` present, numeric values. If a key name differs in this Xcode's `xccov`, fix the Python in Step 2 to match, then re-verify.
 
 - [ ] **Step 4: Verify the `schedule` conditional expression**
@@ -903,6 +941,7 @@ git commit -m "feat(media-grabber): split CI into lint/scripts-test/test-matrix/
 ```bash
 git push -u origin HEAD
 ```
+
 Expected on the PR: `lint` green, `scripts-test` green, `test (macos-14)` + `test (macos-15)` green, `coverage` green with a coverage table in its job summary. `fail-fast: false` means a single-leg failure still reports the other. If `coverage` is skipped, check whether a `test` leg failed (`needs: test` requires all).
 
 ---
@@ -910,16 +949,17 @@ Expected on the PR: `lint` green, `scripts-test` green, `test (macos-14)` + `tes
 ### Task 8: `CLAUDE.md` Release section
 
 **Files:**
+
 - Modify: `apps/media-grabber/CLAUDE.md`
 
 **Interfaces:**
+
 - Consumes: the behaviour of Tasks 5, 6, 7 as built.
 - Produces: a `## Release` section documenting how to cut a release and the pin-maintenance note.
 
 - [ ] **Step 1: Read the current CLAUDE.md structure**
 
-Run: `grep -n '^##' apps/media-grabber/CLAUDE.md`
-Pick the insertion point: after `## Build & test`, before `## Toolchain`.
+Run: `grep -n '^##' apps/media-grabber/CLAUDE.md` Pick the insertion point: after `## Build & test`, before `## Toolchain`.
 
 - [ ] **Step 2: Insert the section**
 
@@ -946,6 +986,7 @@ Pick the insertion point: after `## Build & test`, before `## Toolchain`.
 - [ ] **Step 3: Verify markdown renders and no line is a stacked comment**
 
 The bullets are prose in a doc, not code comments — fine. Confirm no accidental broken list nesting:
+
 ```bash
 sed -n '/^## Release/,/^## Toolchain/p' apps/media-grabber/CLAUDE.md
 ```
@@ -964,7 +1005,7 @@ git commit -m "docs(media-grabber): add Release section to CLAUDE.md"
 **1. Spec coverage:**
 
 | Spec section | Task |
-|---|---|
+| --- | --- |
 | CI jobs `lint` / `scripts-test` / `test` / `coverage` | Task 7 |
 | OS matrix `macos-14` + `macos-15` | Task 7 |
 | Coverage extracted, GrabberKit headline / MediaGrabber informational, no blend, no gate | Task 7 Step 2 |
@@ -994,6 +1035,7 @@ Gap check: the spec mentions the coverage parser "moves to `.github/scripts/mg-c
 **2. Placeholder scan:** `XCODE_VERSION: "16.1"` and the `create-dmg` SHA are flagged placeholders with explicit "replace at implementation time" instructions and a source to get the real value (Global Constraints, Task 2 Step 1). Not silent TODOs. No other placeholders.
 
 **3. Type consistency:**
+
 - `bump-version.sh` contract (`<current> <bump>` → stdout) — defined Task 1, consumed identically Task 5 (`scripts/bump-version.sh $(CURRENT_VERSION) $(BUMP)`) and Task 6 is independent of it.
 - `steps.version.outputs.version` — produced Task 6 Step 2, consumed Steps 4, 5, 6, 7, 9 with that exact name.
 - `steps.app.outputs.path` — produced Step 6, consumed Step 7.

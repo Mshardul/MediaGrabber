@@ -14,7 +14,7 @@
 
 - **No git.** This plan contains no `git` commands. Each task ends by running lint + tests and handing the changed files to the user. Do not create branches, do not commit, do not stage. The user handles all version control.
 - **No phase / ticket / epic numbers anywhere in source or UI copy.** Not in comments, not in log strings, not in SwiftUI `Text`, not in `Info.plist`. The spec and this plan are the only places "Phase 6" appears. User-facing copy for a not-yet-built thing says "coming in a future update", never a phase reference.
-- **Comments: single-line only, only the *why*, only when names don't carry it.** No `///` doc comments (`.swiftformat` has `--disable docComments`). No stacked `//` blocks. If the why needs two lines, restructure. Default to zero comments. `// MARK:` is fine.
+- **Comments: single-line only, only the _why_, only when names don't carry it.** No `///` doc comments (`.swiftformat` has `--disable docComments`). No stacked `//` blocks. If the why needs two lines, restructure. Default to zero comments. `// MARK:` is fine.
 - **No multi-line comments in any file type** — Swift, TOML, YAML, shell alike.
 - **Swift 6 concurrency:** `NSLock` is banned in async contexts (deployment target is macOS 14, `Synchronization.Mutex` needs 15). The `os_unfair_lock`-backed `LockedBox` lives in `Tests/TestSupport/LockedBox.swift` (public, `@unchecked Sendable`, `read` / `mutate`). **`GrabberKit` sources cannot import `TestSupport`** (the dependency runs the other way). Any `GrabberKit` type needing a lock (the live `NWPathNetworkMonitor`) serializes on its own `DispatchQueue` — do NOT try to reuse `LockedBox` there and do NOT promote it into sources. Actors are reentrant across `await` — actor isolation is not a queue. `XCTestCase` is not `Sendable` — build values before a `Task {}` and capture only `Sendable` locals.
 - **`@Observable` classes using `URL` / `Foundation` types need an explicit `import Foundation`** — `Observation` does not re-export it.
@@ -51,7 +51,7 @@
 **New — `GrabberKit/RateLimiting/`:**
 
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `RateHost.swift` | `struct RateHost` — normalized per-site key + alias table. |
 | `RateState.swift` | `enum RateState` (`normal` / `cooldown` / `circuitOpen`) + `HostRateDisplayState`. |
 | `RatePolicy.swift` | Pure `enum RatePolicy` — `next(state:event:now:tuning:)`. |
@@ -62,14 +62,14 @@
 **Modified — `Tests/TestSupport/`:**
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `FakeProcessRunner.swift` | **Task 0** — ordered-script API: `scripts([Script], forPathEndingIn:)` consumed one per launch, last repeats. |
 | `FakeNetworkMonitor.swift` (new) | Manually-toggled `NetworkPathMonitoring` fake. |
 
 **Modified — `GrabberKit/Download/`:**
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `JobSnapshot.swift` | `JobSnapshot` gains `rateHost: RateHost`; `QueueHaltReason` gains `.networkDown`, `.circuitOpen`; `availableActions` split of the `.cooldown` / `.waitingForNetwork` arm. |
 | `QueueEvent.swift` | `QueueSnapshot` gains `hostRateSummary: [RateHost: HostRateDisplayState]` and `isOnline: Bool`. |
 | `DownloadJob.swift` | gains `var cooldownUntil: Date?`; `snapshot(availableActions:)` stays one-arg, reads `self.rateHost`-derived + `self.cooldownUntil`. |
@@ -90,7 +90,7 @@
 **Modified — `App/`:**
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `Chrome/HealthController.swift` (new) | `@Observable HealthController` — `update(snapshot:now:) -> [HealthChip]`. |
 | `Chrome/HealthStrip.swift` | `ChipInteraction` gains `.popover(PopoverKind)`; the strip renders interaction (click → popover host). |
 | `Chrome/WarningBanner.swift` | `BannerContent.buttonTitle` / `action` optional; banner publishes its height. |
@@ -105,6 +105,7 @@
 | `Table/DownloadRow.swift` (Status cell) | wraps `statusDisplay` output in `TimelineView` + `CountdownFormat.mmss` when a future deadline exists. |
 
 **Modified tests (existing suites that break — each named in its task):**
+
 - `Tests/GrabberKitTests/AvailableActionsTests.swift` — `test_waitingForNetwork_and_cooldown` (Task 9).
 - `Tests/GrabberKitTests/EngineRetryTests.swift` — `test_autoRetryableExitDefersWithIncrementedAttempt` and any 429 test expecting `.queued` (Task 12).
 - `Tests/GrabberKitTests/BackoffTests.swift:57` — 3-arg `EngineTuning(` (Task 3 — defaulted params make it compile, but confirm).
@@ -119,16 +120,15 @@
 
 ## Task 0: `FakeProcessRunner` ordered-script support
 
-The current fake keys scripts by executable path, last-write-wins, so every launch
-of `yt-dlp` gets the same script. Phase 6 needs "attempt 1 rate-limited, attempt 2
-succeeds" for the cooldown-expiry, force-start, and circuit-reset tests. Add an
-ordered-script mode; the existing path-keyed API is untouched.
+The current fake keys scripts by executable path, last-write-wins, so every launch of `yt-dlp` gets the same script. Phase 6 needs "attempt 1 rate-limited, attempt 2 succeeds" for the cooldown-expiry, force-start, and circuit-reset tests. Add an ordered-script mode; the existing path-keyed API is untouched.
 
 **Files:**
+
 - Modify: `Tests/TestSupport/FakeProcessRunner.swift`
 - Test: `Tests/GrabberKitTests/FakeProcessRunnerTests.swift` (new — the fake is now non-trivial)
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces:
   - `func scripts(_ scripts: [FakeProcessRunner.Script], forPathEndingIn suffix: String)` — the Nth launch matching `suffix` uses `scripts[min(N, scripts.count - 1)]` (the last entry repeats for any further launches)
@@ -188,8 +188,7 @@ final class FakeProcessRunnerTests: XCTestCase {
 
 - [x] **Step 2: Run, verify fail**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/FakeProcessRunnerTests`
-Expected: FAIL — `value of type 'FakeProcessRunner' has no member 'scripts'`.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/FakeProcessRunnerTests` Expected: FAIL — `value of type 'FakeProcessRunner' has no member 'scripts'`.
 
 - [x] **Step 3: Implement**
 
@@ -229,13 +228,11 @@ Run: same as Step 2. Expected: PASS.
 
 - [x] **Step 5: Run the full suite** — `FakeProcessRunner` is used everywhere; the single-script path must be byte-for-byte unchanged.
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test`
-Expected: all green.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test` Expected: all green.
 
 - [x] **Step 6: Lint**
 
-Run: `mise exec -- tuist generate --no-open && mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean. `run(_:)`'s `box.mutate` closure may trip `cyclomatic_complexity` — extract the resolution into a private `func resolveScript(_ launch: ProcessLaunch, _ state: inout State) -> Script`.
+Run: `mise exec -- tuist generate --no-open && mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean. `run(_:)`'s `box.mutate` closure may trip `cyclomatic_complexity` — extract the resolution into a private `func resolveScript(_ launch: ProcessLaunch, _ state: inout State) -> Script`.
 
 - [x] **Step 7: Hand off** — report the two files to the user; no commit.
 
@@ -244,10 +241,12 @@ Expected: clean. `run(_:)`'s `box.mutate` closure may trip `cyclomatic_complexit
 ## Task 1: `RateHost`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/RateLimiting/RateHost.swift`
 - Test: `Tests/GrabberKitTests/RateHostTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces:
   - `public struct RateHost: Hashable, Sendable, CustomStringConvertible`
@@ -301,8 +300,7 @@ final class RateHostTests: XCTestCase {
 
 - [x] **Step 2: Run the test, verify it fails**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/RateHostTests`
-Expected: FAIL — `cannot find 'RateHost' in scope`.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test -only-testing:GrabberKitTests/RateHostTests` Expected: FAIL — `cannot find 'RateHost' in scope`.
 
 - [x] **Step 3: Create `RateHost`**
 
@@ -347,13 +345,11 @@ public struct RateHost: Hashable, Sendable, CustomStringConvertible {
 
 - [x] **Step 4: Run the test, verify it passes**
 
-Run: same as Step 2.
-Expected: PASS.
+Run: same as Step 2. Expected: PASS.
 
 - [x] **Step 5: Lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean. (`tuist generate --no-open` first if the new file is not yet in the project.)
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean. (`tuist generate --no-open` first if the new file is not yet in the project.)
 
 - [x] **Step 6: Hand off**
 
@@ -364,10 +360,12 @@ Report the two new files to the user; do not commit.
 ## Task 2: `RateState` and `HostRateDisplayState`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/RateLimiting/RateState.swift`
 - Test: `Tests/GrabberKitTests/RateStateTests.swift`
 
 **Interfaces:**
+
 - Consumes: `RateHost` (Task 1) — only in the display-state doc comment, not the type.
 - Produces:
   - `public enum RateState: Sendable, Equatable { case normal; case cooldown(until: Date, strikes: Int); case circuitOpen(since: Date, strikes: Int) }`
@@ -403,8 +401,7 @@ final class RateStateTests: XCTestCase {
 
 - [x] **Step 2: Run, verify fail**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/RateStateTests`
-Expected: FAIL — `cannot find 'RateState' in scope`.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/RateStateTests` Expected: FAIL — `cannot find 'RateState' in scope`.
 
 - [x] **Step 3: Create the file**
 
@@ -455,10 +452,12 @@ Run: same as Step 2. Expected: PASS.
 ## Task 3: `EngineTuning` — the seven Phase 6 fields
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Model/EngineTuning.swift`
 - Test: `Tests/GrabberKitTests/EngineTuningTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces — on `EngineTuning`:
   - `public var circuitStrikeThreshold: Int` (default 4)
@@ -520,8 +519,7 @@ final class EngineTuningRateLimitTests: XCTestCase {
 
 - [x] **Step 2: Run, verify fail**
 
-Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineTuningRateLimitTests`
-Expected: FAIL — `value of type 'EngineTuning' has no member 'circuitStrikeThreshold'`.
+Run: `xcodebuild … test -only-testing:GrabberKitTests/EngineTuningRateLimitTests` Expected: FAIL — `value of type 'EngineTuning' has no member 'circuitStrikeThreshold'`.
 
 - [x] **Step 3: Add the fields**
 
@@ -580,8 +578,7 @@ Append the seven params to the `init` signature (after `backoffCap`), each **wit
 
 - [x] **Step 4: Run, verify pass**
 
-Run: same as Step 2, plus the full `EngineTuningTests` suite AND `BackoffTests` (which has a 3-arg `EngineTuning(` at line 57 — the defaults must let it compile untouched).
-Expected: PASS. If `BackoffTests:57` fails to compile, the defaults were not applied — fix.
+Run: same as Step 2, plus the full `EngineTuningTests` suite AND `BackoffTests` (which has a 3-arg `EngineTuning(` at line 57 — the defaults must let it compile untouched). Expected: PASS. If `BackoffTests:57` fails to compile, the defaults were not applied — fix.
 
 - [x] **Step 5: Lint** — regenerate, then `swiftformat --lint` + `swiftlint --strict`. `function_body_length` on `resolved()` may trip — if so, extract the Phase 6 fields into a private `resolveRateLimitTuning(_ environment:) -> RateLimitTuningValues` returning a small private `struct` (avoid `large_tuple`).
 
@@ -592,10 +589,12 @@ Expected: PASS. If `BackoffTests:57` fails to compile, the defaults were not app
 ## Task 4: `RatePolicy` — the pure state machine
 
 **Files:**
+
 - Create: `Sources/GrabberKit/RateLimiting/RatePolicy.swift`
 - Test: `Tests/GrabberKitTests/RatePolicyTests.swift`
 
 **Interfaces:**
+
 - Consumes: `RateState` (Task 2), `EngineTuning` (Task 3), `Backoff` (Phase 4 — `Backoff.delay(attempt:retryAfter:tuning:jitter:)`).
 - Produces:
   - `public enum RatePolicyEvent: Sendable, Equatable { case strike(retryAfter: Int?); case cleanSuccess; case userReset }`
@@ -739,10 +738,12 @@ public enum RatePolicy {
 ## Task 5: `RateLimiter`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/RateLimiting/RateLimiter.swift`
 - Test: `Tests/GrabberKitTests/RateLimiterTests.swift`
 
 **Interfaces:**
+
 - Consumes: `RateHost` (T1), `RateState` / `HostRateDisplayState` (T2), `EngineTuning` (T3), `RatePolicy` / `RatePolicyEvent` (T4).
 - Produces — `struct RateLimiter` (not public; `internal` to `GrabberKit`, `@testable` reachable):
   - `init(tuning: EngineTuning, preferencesCap: Int)`
@@ -995,10 +996,12 @@ struct RateLimiter {
 ## Task 6: `CountdownFormat`
 
 **Files:**
+
 - Create: `Sources/GrabberKit/RateLimiting/CountdownFormat.swift`
 - Test: `Tests/GrabberKitTests/CountdownFormatTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: `public enum CountdownFormat { public static func mmss(until: Date, now: Date) -> String }` — `"0:00"` when `until <= now`, `"m:ss"` otherwise, minutes not zero-padded.
 
@@ -1048,16 +1051,18 @@ public enum CountdownFormat {
 ## Task 7: `NetworkPathMonitoring` protocol + fake + live impl
 
 **Files:**
+
 - Create: `Sources/GrabberKit/RateLimiting/NetworkPathMonitoring.swift`
 - Create: `Tests/TestSupport/FakeNetworkMonitor.swift`
 - Test: `Tests/GrabberKitTests/NetworkPathMonitorTests.swift`
 
 **Interfaces:**
+
 - Consumes: `EngineTuning` (T3) for the debounce constants.
 - Produces:
   - `public protocol NetworkPathMonitoring: Sendable { var isOnline: Bool { get async }; var stream: AsyncStream<Bool> { get } }`
   - `public final class NWPathNetworkMonitor: NetworkPathMonitoring` — live, wraps `NWPathMonitor`, debounced by `offlineGrace` / `onlineSettle` seconds
-  - `public final class FakeNetworkMonitor: NetworkPathMonitoring` (in `TestSupport`) — `func goOffline()` / `func goOnline()` push raw booleans; no debounce (the engine debounce is what tests exercise via the live impl, so the fake emits immediately and the *engine* task consumes; debounce for the fake is out of scope — see note)
+  - `public final class FakeNetworkMonitor: NetworkPathMonitoring` (in `TestSupport`) — `func goOffline()` / `func goOnline()` push raw booleans; no debounce (the engine debounce is what tests exercise via the live impl, so the fake emits immediately and the _engine_ task consumes; debounce for the fake is out of scope — see note)
 
   **Debounce location decision:** the debounce lives in `NWPathNetworkMonitor` (the live impl), driven by `Task.sleep` + the injected values. `FakeNetworkMonitor` emits raw transitions immediately; engine tests that need to prove debounce behavior use a **separate** small test of `NWPathNetworkMonitor` with an injected clock-like sleeper. To keep this task bounded: the live impl takes a `sleep: @Sendable (TimeInterval) async -> Void = { try? await Task.sleep(for: .seconds($0)) }` injection point; the debounce test drives it with a controllable sleeper.
 
@@ -1295,6 +1300,7 @@ This is the `EngineDependencies.init` default (Task 11) so the ~10 test files th
 ## Task 8: `JobSnapshot` / `QueueSnapshot` / `QueueHaltReason` field additions
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/JobSnapshot.swift`
 - Modify: `Sources/GrabberKit/Download/QueueEvent.swift`
 - Modify: `Sources/GrabberKit/Download/DownloadJob.swift` (`var cooldownUntil: Date?`; `snapshot(availableActions:)` stays one-arg)
@@ -1302,6 +1308,7 @@ This is the `EngineDependencies.init` default (Task 11) so the ~10 test files th
 - Test: `Tests/GrabberKitTests/ValueTypesTests.swift` (add cases)
 
 **Interfaces:**
+
 - Consumes: `RateHost` (T1), `HostRateDisplayState` (T2).
 - Produces:
   - `JobSnapshot` gains `public let rateHost: RateHost` — in the memberwise `init` **right after `url`**
@@ -1379,14 +1386,14 @@ func snapshot(availableActions: Set<RowAction>) -> JobSnapshot {
 - [ ] **Step 4: Update every `JobSnapshot(` / `QueueSnapshot(` construction site**
 
 Run: `grep -rn 'JobSnapshot(' Sources/ Tests/` and `grep -rn 'QueueSnapshot(' Sources/ Tests/`. Fix each:
+
 - `JobSnapshot(` — add `rateHost: RateHost(urlString: <the url arg used>)` right after `url:`. Known sites: `Sources/App/Rows/RowModel.swift` (`patchProgress` — use `known.rateHost`), `Tests/AppUnitTests/RowModelStatusTests.swift`, `RowStoreTests.swift`, `DownloadsTableTests.swift` (2×), `Tests/AppUnitTests/Support/AppModelTestHelpers.swift`, `Tests/GrabberKitTests/SchedulerTests.swift`, `Tests/GrabberKitTests/ValueTypesTests.swift`. The grep is authoritative — fix whatever it returns.
 - `QueueSnapshot(` — add `hostRateSummary: [:], isOnline: true` after `generatedAt:` (unless the test is specifically about those fields). Known sites: `Tests/AppUnitTests/Support/AppFakes.swift` (`FakeEngine.State.snapshot`), `AppModelTests.swift`, `AppModelRowActionTests.swift`, `QuitCoordinatorTests.swift`, `DownloadsTableTests.swift`, `Tests/AppUnitTests/Support/AppModelTestHelpers.swift`.
 - `DownloadJob.swift`'s `snapshot(availableActions:)` stays one-arg — no call-site change for that method.
 
 - [ ] **Step 5: Run the full test suite**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test`
-Expected: PASS. Fix any missed construction site (compile errors point straight at them).
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test` Expected: PASS. Fix any missed construction site (compile errors point straight at them).
 
 - [ ] **Step 6: Lint** — regenerate; `swiftformat --lint` + `swiftlint --strict`. `JobSnapshot`'s `init` is long — pre-existing, acceptable; do not restructure.
 
@@ -1397,10 +1404,12 @@ Expected: PASS. Fix any missed construction site (compile errors point straight 
 ## Task 9: `availableActions` — split the `.cooldown` / `.waitingForNetwork` arm
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine+Helpers.swift:4-23` (`availableActions(for:)`)
 - Test: `Tests/GrabberKitTests/AvailableActionsTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing new.
 - Produces: `availableActions(for: .cooldown(...))` → `[.forceStart, .cancel, .remove, .openInBrowser]`; `availableActions(for: .waitingForNetwork)` → `[.cancel, .remove, .openInBrowser]`.
 
@@ -1443,12 +1452,14 @@ case .cooldown:
 ## Task 10: `DeferReason.hostCooldown` + `cancelDeferral` + `fireDueDeferrals` cooldown flip
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/SubmitResult.swift:15` (`enum DeferReason`)
 - Modify: `Sources/GrabberKit/Logging/LogEvent.swift:157` (`deferredFields`)
 - Modify: `Sources/GrabberKit/Download/DownloadEngine+Deferral.swift`
 - Test: `Tests/GrabberKitTests/EngineDeferralTests.swift`
 
 **Interfaces:**
+
 - Consumes: nothing new.
 - Produces:
   - `DeferReason` gains `case hostCooldown(host: String, strikes: Int)`
@@ -1566,6 +1577,7 @@ private func resumeIfCooldownElapsed(_ id: UUID, now: Date) -> Bool {
 ## Task 11: Wire `RateLimiter` + `NetworkPathMonitoring` into the engine (no behavior yet)
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (stored properties, init, `effectiveCap`, `setCap`, `evaluateSchedule` re-clamp)
 - Modify: `Sources/GrabberKit/Download/DownloadEngineProtocol.swift` (`EngineDependencies` gains `networkMonitor`, default `AlwaysOnlineMonitor()`)
 - Modify: `Tests/GrabberKitTests/DownloadEngineTestHelpers.swift` (`EngineFixture.engine` gains `networkMonitor:` + `clock:` + `tuning:` params)
@@ -1573,6 +1585,7 @@ private func resumeIfCooldownElapsed(_ id: UUID, now: Date) -> Bool {
 - Test: `Tests/GrabberKitTests/RateLimiterWiringTests.swift`
 
 **Interfaces:**
+
 - Consumes: `RateLimiter` (T5), `NetworkPathMonitoring` / `FakeNetworkMonitor` / `AlwaysOnlineMonitor` (T7), `EngineTuning` (T3).
 - Produces:
   - `DownloadEngine` holds `var rateLimiter: RateLimiter`, seeded `RateLimiter(tuning: dependencies.tuning, preferencesCap: cap)` — **`cap`, the existing computed property** (folds `capOverrideForTests` / `debugFlags.concurrencyCapOverride` / `preferences.maxConcurrentDownloads`), not `preferences.maxConcurrentDownloads` directly.
@@ -1664,6 +1677,7 @@ In `evaluateSchedule()`, before building `SchedulerInput`: `rateLimiter.setPrefe
 `shutdown()` — add `networkTask?.cancel(); networkTask = nil`.
 
 `DownloadEngineTestHelpers.swift` — `EngineFixture.engine` gains four params, needed by Tasks 12–19:
+
 - `networkMonitor: (any NetworkPathMonitoring)? = nil` — passed straight through; `EngineDependencies`'s own default `AlwaysOnlineMonitor` covers nil, but pass a `FakeNetworkMonitor(startOnline: true)` by default here so a test can grab it. (Actually simplest: `networkMonitor: (any NetworkPathMonitoring)? = nil` → `EngineDependencies(networkMonitor:)`; a test that needs to toggle builds its own `FakeNetworkMonitor` and passes it.)
 - `clock: FakeClock? = nil` → `EngineDependencies(clock:)`, default `SystemClock`.
 - `tuning: EngineTuning = .default` → `EngineDependencies(tuning:)`.
@@ -1680,12 +1694,14 @@ In `evaluateSchedule()`, before building `SchedulerInput`: `rateLimiter.setPrefe
 ## Task 12: `recordExit` split — the strike + host-cooldown path
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine+Mutations.swift` (`recordExit`, `reQueueForBackoff`, `markRunning`)
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (`evaluateSchedule` — `cap` swap; `SchedulerInput` build)
 - Modify: `Sources/GrabberKit/Download/Scheduler.swift` (`SchedulerInput` + `nextDownloads` filter)
 - Test: `Tests/GrabberKitTests/EngineRateLimitTests.swift`
 
 **Interfaces:**
+
 - Consumes: `RateLimiter` (T5, engine-held from T11), `RatePolicy`, `Backoff`, `RateHost`.
 - Produces:
   - `SchedulerInput` gains `public var blockedHostIDs: Set<UUID>` and `public var blockedProbeHostIDs: Set<UUID>` (append to `init`, after `deferredIDs`)
@@ -1982,11 +1998,13 @@ private func describeRateState(_ s: RateState) -> String {
 ## Task 13: Network offline/online engine behavior
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (`applyNetworkChange`)
 - Modify: `Sources/GrabberKit/Download/DownloadEngine+State.swift` (`buildSnapshot` — `isOnline`)
 - Test: `Tests/GrabberKitTests/EngineNetworkTests.swift`
 
 **Interfaces:**
+
 - Consumes: `FakeNetworkMonitor` (T7), engine `isOnline` / `networkTask` (T11).
 - Produces:
   - `applyNetworkChange(false)` → `queueHalt = .networkDown`; every `.running` / `.probing` job → `childTasks[id]?.cancel()` (SIGTERM), `.waitingForNetwork`, `attempt` & `.part` unchanged
@@ -2131,6 +2149,7 @@ func effectiveQueueHalt() -> QueueHaltReason? { queueHalt }   // Task 14 extends
 ## Task 14: Derived `queueHalt.circuitOpen` + `forceStart` override + `revalidate` split
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/DownloadEngine+State.swift` (`effectiveQueueHalt` — replace the stub from Task 13)
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (`forceStart` accepts `.cooldown`; `revalidate` fix; `resetCircuit` / `resetAllCircuits`)
 - Modify: `Sources/GrabberKit/Download/DownloadEngineProtocol.swift` (protocol methods)
@@ -2139,6 +2158,7 @@ func effectiveQueueHalt() -> QueueHaltReason? { queueHalt }   // Task 14 extends
 - Test: `Tests/GrabberKitTests/EngineCircuitTests.swift`
 
 **Interfaces:**
+
 - Consumes: `RateLimiter` (T5), engine state (T11–13).
 - Produces:
   - `effectiveQueueHalt() -> QueueHaltReason?` — `.depMissing` (raw) → `.networkDown` (raw) → `.circuitOpen` when a circuit is open AND nothing is `.running`/`.probing` AND no `.queued` job could start → else nil
@@ -2369,11 +2389,13 @@ case nil: message = /* existing generic "a download is still running" */
 ## Task 15: `--concurrent-fragments` gated on host state
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Download/YtDlpArguments.swift` (`build`)
 - Modify: `Sources/GrabberKit/Download/DownloadEngine.swift` (`launchDownload` — pass the count)
 - Test: `Tests/GrabberKitTests/YtDlpArgumentsTests.swift` + `Tests/GrabberKitTests/EngineRateLimitTests.swift`
 
 **Interfaces:**
+
 - Consumes: `RateLimiter.state(for:)` (T5), `EngineTuning.concurrentFragmentsNormal/Throttled` (T3).
 - Produces: `YtDlpArguments.build` gains a **non-defaulted** `concurrentFragments: Int` param → appends `--concurrent-fragments <n>` to the args. Not sensitive → also appears verbatim in `redacted` output.
 
@@ -2451,10 +2473,12 @@ let fragments = rateLimiter.state(for: RateHost(urlString: request.url)) == .nor
 The real `LogEvent` accessor is **`key`** (verified `LogEvent.swift:44`), not `name`. Other accessors: `category` (44/73), `jobID` (91), `fields` (108). `DeferReason.hostCooldown` was added in Task 10.
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Logging/LogEvent.swift`
 - Test: `Tests/GrabberKitTests/LogEventRateLimitTests.swift` (new — no phase number in the name)
 
 **Interfaces:**
+
 - Consumes: nothing new.
 - Produces — `LogEvent` gains (each: a `key`, a `category` = `.scheduler`, a `fields` entry, and `jobID` where it has one):
   - `case hostRateStateChanged(host: String, from: String, to: String)` → key `"host.rate_state_changed"`, fields `{host, from, to}`
@@ -2521,6 +2545,7 @@ final class LogEventRateLimitTests: XCTestCase {
 ## Task 17: `HealthController` + `ChipInteraction.popover`
 
 **Files:**
+
 - Create: `Sources/App/SiteNames.swift`
 - Modify: `Sources/App/Chrome/HealthStrip.swift` (`ChipInteraction` → data, `PopoverKind`, `HealthChip.countdownUntil`, strip renders interaction)
 - Create: `Sources/App/Chrome/HealthController.swift`
@@ -2529,6 +2554,7 @@ final class LogEventRateLimitTests: XCTestCase {
 - Test: `Tests/AppUnitTests/HealthControllerTests.swift`
 
 **Interfaces:**
+
 - Consumes: `QueueSnapshot.hostRateSummary` / `.isOnline` (T8, T13), `RateHost`, `HostRateDisplayState`, `RateState`, `CountdownFormat` (T6), engine `resetCircuit` / `resetAllCircuits` (T14).
 - Produces:
   - `enum SiteNames { static func display(_ canonical: String) -> String }` — keyed by `RateHost.canonical` (`"youtube" → "YouTube"`, `"vimeo.com" → "Vimeo"`, `"archive.org" → "Internet Archive"`, else the canonical string). **Not** `RowModel.siteMap` (keyed by extractor — leave it alone).
@@ -2822,6 +2848,7 @@ Delete the old `var healthChips: [HealthChip] { [HealthChip(id: "online", …)] 
 ## Task 18: `BannerReason` resolver + `WarningBanner` optional button + `MainWindow` inset
 
 **Files:**
+
 - Create: `Sources/App/Chrome/BannerResolver.swift`
 - Modify: `Sources/App/Chrome/WarningBanner.swift` (`BannerContent` optional button; publish height)
 - Modify: `Sources/App/AppModel.swift` (`bannerContent` from the resolver)
@@ -2829,6 +2856,7 @@ Delete the old `var healthChips: [HealthChip] { [HealthChip(id: "online", …)] 
 - Test: `Tests/AppUnitTests/BannerResolverTests.swift`
 
 **Interfaces:**
+
 - Consumes: `QueueSnapshot.queueHalt` / `.hostRateSummary` (T8, T13), `SiteNames.display` (T17), `AppModel.resetAllCircuits` (T17).
 - Produces:
   - `enum BannerReason: Equatable { case depMissing; case networkDown; case circuitOpen }` — Phase 7 adds `.potProviderDown`
@@ -3002,6 +3030,7 @@ page
 **The Status cell renders `TablePresentation.statusDisplay(for:)` (verified `DownloadRow.swift:51`), NOT `row.statusText`.** `RowModel.statusText` (from `RowModel.status(for:)`) is used for: the `.failed` copy that `statusDisplay` reuses, and the status **filter value** (`RowStore.filterValue`, `RowStore.swift:206`). So this task touches BOTH — one shared prefix function feeding both, `statusDisplay` gets the lowercase form + the cell adds the live countdown.
 
 **Files:**
+
 - Create: `Sources/App/Rows/RowStatusText.swift` — `enum RowStatusText { static func text(for: JobSnapshot, maxAutoRetries: Int, rate: HostRateDisplayState?) -> String }` (the semantic prefix, Title-case, no countdown)
 - Modify: `Sources/App/Rows/RowModel.swift` — `status(for:)` delegates to `RowStatusText.text`; `patch` takes a `rate:` arg; store `private(set) var rateDisplay: HostRateDisplayState?` + `var hostCooldownDeadline: Date?` computed
 - Modify: `Sources/App/Table/TablePresentation.swift` — `statusDisplay(for:)` gains the cooling / circuit / retrying prefixes (lowercase)
@@ -3010,6 +3039,7 @@ page
 - Test: `Tests/AppUnitTests/RowModelStatusTests.swift`, `RowStoreTests.swift`, `DownloadsTableTests.swift`
 
 **Interfaces:**
+
 - Consumes: `JobSnapshot.rateHost` / `.cooldownUntil` (T8), `QueueSnapshot.hostRateSummary` (T8), `RateState`, `HostRateDisplayState`, `CountdownFormat` (T6).
 - Produces:
   - `RowStatusText.text(for:maxAutoRetries:rate:)` — the prefix table from spec §7.4
@@ -3192,6 +3222,7 @@ private var statusCell: some View {
 ## Task 20: Final verification + spec sync
 
 **Files:**
+
 - Modify: `docs/superpowers/specs/2026-08-28-youtube-downloader-mac-design.md` (§5.2, §5.6, §7.4, §7.6, §7.8, §12.1, §12.2)
 - Modify: `docs/superpowers/specs/2026-09-04-media-grabber-phase-6.md` (header, §3.2, §4, §5.2, §6.3, §7.1, §7.4, §7.5, §9 — see Step 5)
 - Create: nothing.
@@ -3202,18 +3233,15 @@ private var statusCell: some View {
 
 - [x] **Step 1: Run the full test suite once more**
 
-Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test`
-Expected: all green.
+Run: `xcodebuild -workspace MediaGrabber.xcworkspace -scheme MediaGrabber-Workspace -destination 'platform=macOS' test` Expected: all green.
 
 - [x] **Step 2: Run lint**
 
-Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict`
-Expected: clean.
+Run: `mise exec -- swiftformat --lint . && mise exec -- swiftlint lint --strict` Expected: clean.
 
 - [x] **Step 3: Build and launch the app**
 
-Run: `make`
-Expected: app builds, launches. Paste an `archive.org` URL, confirm a normal download still works (no regression).
+Run: `make` Expected: app builds, launches. Paste an `archive.org` URL, confirm a normal download still works (no regression).
 
 - [x] **Step 4: Update the parent design spec** — apply every bullet from the Phase 6 spec's §11 "Parent design spec updates" list:
   - §5.2 — offline indicator is passive, no re-poll control
@@ -3233,7 +3261,7 @@ Expected: app builds, launches. Paste an `archive.org` URL, confirm a normal dow
   - **§4** — `RateLimiter.recordStrike` gains `lastErrorKey: String` (feeds `HostRateDisplayState.lastErrorKey`). `displaySummary` takes `now:` (needed to drop expired cooldowns). Add `concurrencyReducedByStrike` to the listed API. `HostRateDisplayState` gains `concurrencyReducedToOne: Bool`.
   - **§6.3** — `QueueSnapshot.isOnline` is set by the engine's debounced monitor (already in the spec); confirm `hostRateSummary` is `[RateHost: HostRateDisplayState]`.
   - **§9** — `DeferReason.hostCooldown` lives in `SubmitResult.swift` (where `DeferReason` is defined), not `LogEvent.swift`. The `LogEvent` accessor is `key`, not `name`. Add `hostBlockOverridden(host:jobID:)` to the event list.
-  - **§5.2 / §7.5** — the "one `.cooldown` job per host" rule: only the job whose exit caused the *current* strike enters `.cooldown`; if another job for that host already holds `.cooldown`, this one stays `.queued` (gated by `blockedHostIDs`).
+  - **§5.2 / §7.5** — the "one `.cooldown` job per host" rule: only the job whose exit caused the _current_ strike enters `.cooldown`; if another job for that host already holds `.cooldown`, this one stays `.queued` (gated by `blockedHostIDs`).
   - **§7.1** — `HealthChip` carries the deadline as data (`countdownUntil: Date?`); the strip renders the live countdown, `HealthController` does not bake it into `label`. `ChipInteraction` is closure-free; actions dispatch through `AppModel`.
   - **§7.4** — the Status text function is `TablePresentation.statusDisplay` (plus the shared `RowStatusText` prefix), not `RowModel.statusText` alone.
 
@@ -3250,7 +3278,7 @@ Expected: app builds, launches. Paste an `archive.org` URL, confirm a normal dow
 **Spec coverage** (spec § → task):
 
 | Spec § | Task |
-|---|---|
+| --- | --- |
 | §2 `RateHost` + alias table | Task 1 |
 | §3 `RateState` + state machine | Task 2, Task 4 |
 | §3.2 `RatePolicy` (with `jitter:`) | Task 4 |
@@ -3283,6 +3311,7 @@ Gaps: none.
 **Harness note (the biggest revision from review):** Task 0 adds ordered-script support to `FakeProcessRunner`. Every engine-test body in Tasks 10, 12, 13, 14, 15 is written against the REAL harness — `EventCollector(engine.events)` (positional), `runner.script(_:forPathEndingIn:)` / `runner.scripts([...], forPathEndingIn:)`, `runner.launches`, `FakeMetadataProbe` with an explicit `.result(FakeMetadataProbe.success(...))`, `clock.advance(by:)` + `Task.sleep(20ms)` (no "fire deferrals" seam). No `enqueue`, `attach(to:)`, `recordedLaunches`, `holdOpen`, or `advanceAndFire` — those do not exist.
 
 **Existing tests updated (named in-task):**
+
 - Task 9 → `AvailableActionsTests.test_waitingForNetwork_and_cooldown`
 - Task 12 → `EngineRetryTests` 429 tests (wait for `.cooldown` not `.queued`; add `clock.advance`), `SchedulerTests` (`SchedulerInput` arity), `EngineDeferralTests` (`DeferReason` switch)
 - Task 13 → `hasActiveJobs` (+ `QuitCoordinatorTests` behavior), `EngineIntentsTests`
@@ -3293,6 +3322,7 @@ Gaps: none.
 - Task 8 → every `JobSnapshot(` / `QueueSnapshot(` / `EngineDependencies(` construction site (grep, not a fixed list); `BackoffTests:57` compiles only because Task 3's `EngineTuning` params are defaulted
 
 **Type consistency:**
+
 - `RateHost(urlString:)` — Tasks 1, 8, 12, 14, 15, 17, 19.
 - `RateLimiter.recordStrike(host:retryAfter:lastErrorKey:now:)` — Task 5, called in Task 12.
 - `RateLimiter.displaySummary(now:)` — Task 5, called in `buildSnapshot` (Task 13).

@@ -1,7 +1,6 @@
 {% from "parts/window.html.j2" import window, rail %}
 {% from "parts/home.html.j2" import link_card, grab_view %}
 {% from "parts/dialog.html.j2" import dialog %}
-{% from "parts/controls.html.j2" import button %}
 {% set screen_id = "home-passcode" %}
 {% set title = "Passcode popup" %}
 {% set caption = "It opens by itself when a link needs a passcode." %}
@@ -15,8 +14,7 @@
 {% endcall %}
   </div>
 </div>
-{% call dialog("info", "Enter passcode", "Enter the passcode the owner gave you.") %}
+{% call dialog("info", "Enter passcode", "Enter the passcode the owner gave you.", [("Cancel", "standard", false), ("Continue", "main", true)]) %}
 <div class="dialog-field">Passcode</div>
-<footer class="dialog-buttons">{{ button("Cancel") }}{{ button("Continue", "main", disabled=true) }}</footer>
 {% endcall %}
 {% endcall %}

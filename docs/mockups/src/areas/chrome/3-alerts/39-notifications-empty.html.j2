@@ -1,0 +1,9 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/orb.html.j2" import orb_state %}
+{% set screen_id = "notifications-empty" %}
+{% set title = "Notifications page, empty" %}
+{% set caption = "After Clear all, or before anything has happened; the rail row shows no count." %}
+{% set tickets = ["mg-217"] %}
+{% call window(health="healthy") %}
+<div class="window-body">{{ rail("Notifications", data.HOME_RAIL) }}<div class="content empty-view">{{ orb_state("resting", "Notifications") }}</div></div>
+{% endcall %}

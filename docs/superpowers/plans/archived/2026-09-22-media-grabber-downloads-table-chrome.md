@@ -32,13 +32,15 @@
 ## File Structure
 
 **New — GrabberKit:**
-| File | Responsibility |
-|---|---|
-| *(none required beyond ColumnConfig edits)* | Widths live on `ColumnConfig` |
+
+| File                                        | Responsibility                |
+| ------------------------------------------- | ----------------------------- |
+| _(none required beyond ColumnConfig edits)_ | Widths live on `ColumnConfig` |
 
 **New — App target:**
+
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `Sources/App/Table/RowSelection.swift` | Pure selection helpers: prune ∩ visible, Shift-range over visible child order, toggle |
 | `Sources/App/Table/BatchEligibility.swift` | Pure: which batch verbs to offer / which selected IDs each verb applies to |
 | `Sources/App/Table/SelectionBar.swift` | SwiftUI batch bar (`N selected` + verbs + clear) |
@@ -49,8 +51,9 @@
 | `Sources/App/AppModelBatchActions.swift` | `handleBatchAction(_:)` — confirms + loops eligible IDs via existing row handlers / engine |
 
 **New — Tests:**
+
 | File | Responsibility |
-|---|---|
+| --- | --- |
 | `Tests/AppUnitTests/RowSelectionTests.swift` | Prune, toggle, Shift-range |
 | `Tests/AppUnitTests/BatchEligibilityTests.swift` | Verb offer + apply sets; Force start single-eligible rule |
 | `Tests/AppUnitTests/ColumnWidthTests.swift` | Resolve / clamp / (optional) autofit measure helpers |
@@ -58,8 +61,9 @@
 | `Tests/AppUnitTests/AppModelBatchActionTests.swift` | Batch remove confirm / force-start gate |
 
 **Modified:**
+
 | File | Change |
-|---|---|
+| --- | --- |
 | `Sources/GrabberKit/Model/ColumnConfig.swift` | `columnWidths: [ColumnID: Double]`; Codable; `setColumnWidth` |
 | `Sources/App/Table/ColumnMetrics.swift` | `resolvedWidth(for:config:)`, `minWidth(for:)`, `clamped(_:for:)`, `isResizable(_:)` |
 | `Sources/App/Rows/RowStore.swift` | `selectedJobIDs`, `selectionAnchorID`, mutation APIs, prune in `recomputeVisible` / `applyGroups` |
@@ -74,8 +78,9 @@
 | Mockups | Add batch-bar fragment to `home.html` if missing |
 
 **Retire when grid is complete:**
+
 | File | Fate |
-|---|---|
+| --- | --- |
 | `Sources/App/Table/DownloadRow.swift` | Delete once AppKit cells cover the same columns/actions (or slim to shared string formatters moved elsewhere first) |
 | `Sources/App/Table/PlaylistGroupHeader.swift` | Delete once group header row is drawn in AppKit |
 
@@ -86,10 +91,12 @@
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Modify: `Sources/GrabberKit/Model/ColumnConfig.swift`
 - Modify: `Tests/AppUnitTests/ColumnConfigTests.swift`
 
 **Interfaces:**
+
 - Produces: `public var columnWidths: [ColumnID: Double]` on `ColumnConfig` (default `[:]`).
 - Produces: `public mutating func setColumnWidth(_ column: ColumnID, _ width: Double)` — ignores `.actions`; stores finite positive values only.
 - Codable: encode/decode under key `columnWidths` as `[String: Double]`; unknown column keys dropped (same pattern as `columnFilters`).
@@ -150,10 +157,12 @@ Add `columnWidths` to the struct, init (default `[:]`), `CodingKeys`, decode/enc
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Modify: `Sources/App/Table/ColumnMetrics.swift`
 - Create: `Tests/AppUnitTests/ColumnWidthTests.swift`
 
 **Interfaces:**
+
 - Produces:
   - `static func resolvedWidth(for column: ColumnID, config: ColumnConfig) -> CGFloat`
   - `static func minWidth(for column: ColumnID) -> CGFloat` — use 48 for compact cols (speed/eta/attempt), 80 default, 120 title minimum, checkbox handled outside
@@ -208,10 +217,12 @@ final class ColumnWidthTests: XCTestCase {
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Create: `Sources/App/Table/RowSelection.swift`
 - Create: `Tests/AppUnitTests/RowSelectionTests.swift`
 
 **Interfaces:**
+
 - Produces:
 
 ```swift
@@ -243,10 +254,12 @@ Range replaces selection with the inclusive slice (standard macOS table Shift be
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Create: `Sources/App/Table/BatchEligibility.swift`
 - Create: `Tests/AppUnitTests/BatchEligibilityTests.swift`
 
 **Interfaces:**
+
 - Consumes: `JobSnapshot.availableActions`, `RowAction`
 - Produces:
 
@@ -275,11 +288,13 @@ Force start rule: include `.forceStart` in `offeredVerbs` **only when** `applica
 **Status:** done (2026-09-22) — selection APIs live in `RowStore+Selection.swift`
 
 **Files:**
+
 - Modify: `Sources/App/Rows/RowStore.swift`
 - Create: `Tests/AppUnitTests/RowStoreSelectionTests.swift`
 - Modify: `Sources/App/Rows/RowStore+Groups.swift` if `applyGroups` / `recomputeVisible` need an explicit prune call site
 
 **Interfaces:**
+
 - Produces on `RowStore`:
   - `var selectedJobIDs: Set<UUID> = []`
   - `var selectionAnchorID: UUID? = nil`
@@ -301,11 +316,13 @@ Force start rule: include `.forceStart` in `offeredVerbs` **only when** `applica
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Create: `Sources/App/AppModelBatchActions.swift`
 - Create: `Tests/AppUnitTests/AppModelBatchActionTests.swift`
 - Modify: `Project.swift` / Tuist sources only if new file not auto-globbed (this repo usually globs — verify)
 
 **Interfaces:**
+
 - Produces:
 
 ```swift
@@ -316,6 +333,7 @@ extension AppModel {
 ```
 
 Behavior:
+
 - Resolve snapshots for `rowStore.selectedJobIDs`
 - `ids = BatchEligibility.applicableIDs(verb:action, snapshots:)`
 - `.remove`: if any selected snapshot `needsRemoveConfirm`, one confirm for the batch; on confirm remove all applicable (or all selected per §8 — **applicable only**)
@@ -333,10 +351,12 @@ Behavior:
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Create: `Sources/App/Table/SelectionBar.swift`
 - Modify: `Sources/App/Table/DownloadsTable.swift` — show bar above grid when selection non-empty (can sit above the still-SwiftUI body until Task 8 swaps the body)
 
 **Interfaces:**
+
 - `struct SelectionBar: View` — inputs: `selectedCount: Int`, `verbs: [RowAction]`, `onAction: (RowAction) -> Void`, `onClear: () -> Void`
 - Copy: `"\(selectedCount) selected"`; verb buttons use existing `RowAction` display titles from `Icon` / accessibility labels already used in `DownloadRow`
 - Hidden when `selectedCount == 0` (caller may also conditionally omit)
@@ -352,6 +372,7 @@ Behavior:
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Create: `Sources/App/Table/DownloadsGridView.swift`
 - Create: `Sources/App/Table/DownloadsGridController.swift`
 - Create: `Sources/App/Table/DownloadsGridColumns.swift`
@@ -359,6 +380,7 @@ Behavior:
 - Run: `mise exec -- tuist generate --no-open` if needed
 
 **Interfaces:**
+
 - `DownloadsGridView: NSViewRepresentable` — binds/observes `RowStore`, `ColumnConfig` binding, action closures matching current `DownloadsTable` (`onAction`, `onPlaylistGroupAction`, `onTogglePlaylistGroupCollapsed`)
 - Controller builds `NSScrollView` + `NSTableView` (or table inside scroll), one row per `visibleItems` entry
 - Columns: leading checkbox column (fixed id `"sel"`) + one `NSTableColumn` per `orderedVisibleColumns()`
@@ -379,10 +401,12 @@ Behavior:
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Modify: `DownloadsGridController.swift`
 - Relies on: Task 3–5
 
 **Behavior:**
+
 - Checkbox column toggles membership via `RowSelection.toggle` + `setSelectedJobIDs`
 - Row click: without modifiers → select only that child (and set anchor); ⌘ → toggle; Shift → `rangeSelecting`
 - Header checkbox → `selectAllVisibleChildren` / clear all visible
@@ -400,11 +424,13 @@ Behavior:
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Modify: `DownloadsGridController.swift`
 - Modify: `ColumnMetrics` / `DownloadsGridColumns` for min widths
 - `AppModel.columnConfig` didSet already calls `persistence?.saveColumns` — ensure width mutations go through the same binding
 
 **Behavior:**
+
 - User resize of a resizable column writes `config.setColumnWidth` + `clamped`
 - Actions + checkbox: `NSTableColumn` not user-resizable (`isResizable = false` / no resize divider)
 - Table total width = sum of resolved widths + checkbox
@@ -420,9 +446,11 @@ Behavior:
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Modify: `DownloadsGridController.swift`
 
 **Behavior:**
+
 - Enable column reordering on the table; on reorder, map identifiers to `ColumnID`s and call `columnConfig.moveColumn(from:to:)` then rebuild columns if needed
 - Actions column must remain last (enforce after drop; reject moves involving actions)
 - Checkbox column stays first and is not a `ColumnID` reorder target
@@ -436,10 +464,12 @@ Behavior:
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Modify: `DownloadsGridController.swift`
 - Optionally add pure helper `ColumnMetrics.autoFitWidth(sampleStrings:min:)` in App + test in `ColumnWidthTests`
 
 **Behavior:**
+
 - Double-click resize region on a resizable column → measure widest string among **currently visible** child rows for that column (use the same display string the cell shows) → `clamped` → `setColumnWidth`
 - One-shot (not continuous binding to content)
 
@@ -454,11 +484,13 @@ Behavior:
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Create: `Sources/App/Table/DownloadsGridTokens.swift`
 - Modify: `DownloadsGridController.swift` (custom `NSTableCellView` / `NSView` subclasses as needed)
 - Modify: design tokens access from existing `Theme` / `PaletteTokens`
 
 **Behavior:**
+
 - Body cells match Aurora/Tape Deck: title, progress bar, speed/ETA text, Actions icon buttons calling `onAction`
 - Group header: disclosure, title, rollup, group actions (parity with `PlaylistGroupHeader`)
 - Header cells: title + sort affordance + filter affordance where `ColumnMetrics.supportsFilter`; grip visual optional; resize edges native
@@ -479,6 +511,7 @@ Behavior:
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Delete: `DownloadRow.swift`, `PlaylistGroupHeader.swift` if fully replaced
 - Move any still-needed formatters into `TablePresentation` / small helpers first
 - Fix tests that imported deleted types
@@ -495,6 +528,7 @@ Behavior:
 **Status:** done (2026-09-22)
 
 **Files:**
+
 - Modify: parent design §5.3 / §5.4 (row selection + AppKit seam)
 - Modify: `apps/media-grabber/docs/design-system.md` §4.2
 - Modify: `apps/media-grabber/docs/mockups/screens/home.html` — add one fragment for batch bar if missing
@@ -509,22 +543,22 @@ Behavior:
 
 ## Spec coverage checklist (self-review)
 
-| Spec item | Task |
-|---|---|
-| AppKit entire grid + SwiftUI shell | 8–13 |
-| No default NSHostingView cells | 8, 13 |
-| Flat table + synthetic group rows | 8, 13 |
-| Selection SoT on RowStore + prune | 3, 5, 9 |
-| ⌘ / Shift / checkbox / select-all visible | 3, 5, 9 |
-| Batch bar above table | 7, 6 |
-| Per-row actions stay | 13 |
-| columnWidths persist | 1, 2, 10 |
-| Resize except Actions + checkbox | 2, 10 |
-| Double-click autofit | 12 |
-| moveColumn reorder | 11 |
-| No live readout | (explicit non-goal) |
-| No row drag-reorder | (explicit non-goal) |
-| Docs | 15 |
+| Spec item                                 | Task                |
+| ----------------------------------------- | ------------------- |
+| AppKit entire grid + SwiftUI shell        | 8–13                |
+| No default NSHostingView cells            | 8, 13               |
+| Flat table + synthetic group rows         | 8, 13               |
+| Selection SoT on RowStore + prune         | 3, 5, 9             |
+| ⌘ / Shift / checkbox / select-all visible | 3, 5, 9             |
+| Batch bar above table                     | 7, 6                |
+| Per-row actions stay                      | 13                  |
+| columnWidths persist                      | 1, 2, 10            |
+| Resize except Actions + checkbox          | 2, 10               |
+| Double-click autofit                      | 12                  |
+| moveColumn reorder                        | 11                  |
+| No live readout                           | (explicit non-goal) |
+| No row drag-reorder                       | (explicit non-goal) |
+| Docs                                      | 15                  |
 
 ---
 

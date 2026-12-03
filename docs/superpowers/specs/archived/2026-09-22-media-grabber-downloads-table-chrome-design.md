@@ -1,9 +1,6 @@
 # Downloads table chrome — design
 
-**Status:** shipped — archived at
-`docs/superpowers/specs/archived/2026-09-22-media-grabber-downloads-table-chrome-design.md`
-and
-`docs/superpowers/plans/archived/2026-09-22-media-grabber-downloads-table-chrome.md`.
+**Status:** shipped — archived at `docs/superpowers/specs/archived/2026-09-22-media-grabber-downloads-table-chrome-design.md` and `docs/superpowers/plans/archived/2026-09-22-media-grabber-downloads-table-chrome.md`.
 
 **Owner phase:** Phase 12 (Downloads table chrome).  
 **Parent:** `docs/superpowers/specs/2026-08-28-youtube-downloader-mac-design.md` §5.3/§5.4, §12.1 Phase 12.  
@@ -15,14 +12,9 @@ and
 
 ## Intent
 
-Ship Downloads **table chrome** on a durable substrate: column header
-drag-reorder, resizable widths (with double-click auto-fit), multi-select +
-batch actions, matching the locked manager Home (status rail; Status hidden
-by default). Progress / Speed / ETA stay separate columns.
+Ship Downloads **table chrome** on a durable substrate: column header drag-reorder, resizable widths (with double-click auto-fit), multi-select + batch actions, matching the locked manager Home (status rail; Status hidden by default). Progress / Speed / ETA stay separate columns.
 
-Long-term: **AppKit owns the entire Downloads table surface**; **SwiftUI owns
-the app chrome around it** (and the rest of the app). Phase 14 queue-row
-drag-reorder lands on the same AppKit grid — not in this phase.
+Long-term: **AppKit owns the entire Downloads table surface**; **SwiftUI owns the app chrome around it** (and the rest of the app). Phase 14 queue-row drag-reorder lands on the same AppKit grid — not in this phase.
 
 ## Not this phase
 
@@ -41,7 +33,7 @@ drag-reorder lands on the same AppKit grid — not in this phase.
 ## Locked product decisions (2026-09-22 and earlier)
 
 | Topic | Decision |
-|---|---|
+| --- | --- |
 | Row drag-reorder | Park Phase 14 |
 | Batch chrome | Bar **above** the table when selection non-empty (`N selected` + eligible verbs); hide when empty. Not a floating footer. |
 | Per-row Actions | Stay visible while selection active; batch bar is additive; row action targets that row only |
@@ -63,29 +55,21 @@ drag-reorder lands on the same AppKit grid — not in this phase.
 
 ---
 
-## §1 Architecture — boundaries *(decided)*
+## §1 Architecture — boundaries _(decided)_
 
 ### Why a second framework (justification)
 
 Two frameworks are allowed only when long-term gains beat the cost.
 
-**AppKit buys for Downloads:** native manager UX (selection, column
-resize/reorder, keyboard feel), virtualized scale for playlist-sized queues,
-and a substrate Phase 14 row-reorder can reuse — without reimplementing that
-machinery in SwiftUI.
+**AppKit buys for Downloads:** native manager UX (selection, column resize/reorder, keyboard feel), virtualized scale for playlist-sized queues, and a substrate Phase 14 row-reorder can reuse — without reimplementing that machinery in SwiftUI.
 
-**Cost we accept:** one maintained AppKit island (the Downloads grid),
-including AppKit-drawn headers and cells skinned via shared tokens.
+**Cost we accept:** one maintained AppKit island (the Downloads grid), including AppKit-drawn headers and cells skinned via shared tokens.
 
-**Cost we refuse:** hybrid rendering inside the grid (`NSHostingView` per
-row/header as the default path) — that pays dual-framework cost without a
-clean gain.
+**Cost we refuse:** hybrid rendering inside the grid (`NSHostingView` per row/header as the default path) — that pays dual-framework cost without a clean gain.
 
-**Why not AppKit for the whole app:** Home / Preferences / About / dialogs /
-skins are already SwiftUI and fit that stack; rewriting them is not justified.
+**Why not AppKit for the whole app:** Home / Preferences / About / dialogs / skins are already SwiftUI and fit that stack; rewriting them is not justified.
 
-**Why not SwiftUI-only for Downloads:** would mean owning a full table engine
-forever; we choose native grid capability over stack purity for this surface.
+**Why not SwiftUI-only for Downloads:** would mean owning a full table engine forever; we choose native grid capability over stack purity for this surface.
 
 ### The seam (locked)
 
@@ -109,10 +93,8 @@ One thick boundary: **inside the grid view’s bounds = AppKit; outside = SwiftU
 ### AppKit owns (entire Downloads table surface)
 
 - `NSTableView` (flat list; synthetic playlist group header rows)
-- Headers (grip affordance, title, sort/filter controls, resize edges) —
-  **drawn in AppKit**, not hosted SwiftUI headers
-- Body cells (Title, Progress, Actions, Remark, …) — **drawn in AppKit**
-  using the same palette / type / spacing tokens as SwiftUI skins
+- Headers (grip affordance, title, sort/filter controls, resize edges) — **drawn in AppKit**, not hosted SwiftUI headers
+- Body cells (Title, Progress, Actions, Remark, …) — **drawn in AppKit** using the same palette / type / spacing tokens as SwiftUI skins
 - Selection (checkbox column, highlight, ⌘/Shift, header select-all)
 - Column resize, reorder, width notifications
 - Vertical scroll; header ↔ body horizontal sync
@@ -120,14 +102,10 @@ One thick boundary: **inside the grid view’s bounds = AppKit; outside = SwiftU
 
 ### Bridge
 
-- One `NSViewRepresentable` wrapper (working name: `DownloadsGridView`) in the
-  slot today’s `DownloadsTable` body occupies
+- One `NSViewRepresentable` wrapper (working name: `DownloadsGridView`) in the slot today’s `DownloadsTable` body occupies
 - Data in: `RowStore.visibleItems` (and related presentation state)
-- Intents out: selection edits, `ColumnConfig.moveColumn`, width writes,
-  row / playlist-group actions → existing `AppModel` handlers
-- **No default `NSHostingView` cell path.** Exceptional hosting of a single
-  complex control requires an explicit design amendment — not a shortcut for
-  “reuse `DownloadRow` as-is.”
+- Intents out: selection edits, `ColumnConfig.moveColumn`, width writes, row / playlist-group actions → existing `AppModel` handlers
+- **No default `NSHostingView` cell path.** Exceptional hosting of a single complex control requires an explicit design amendment — not a shortcut for “reuse `DownloadRow` as-is.”
 
 ### Explicit non-goals for the substrate
 
@@ -138,7 +116,7 @@ One thick boundary: **inside the grid view’s bounds = AppKit; outside = SwiftU
 
 ---
 
-## §2 Selection + batch bar *(decided)*
+## §2 Selection + batch bar _(decided)_
 
 ### Source of truth — `RowStore`
 
@@ -150,25 +128,21 @@ One thick boundary: **inside the grid view’s bounds = AppKit; outside = SwiftU
 
   Clear `selectionAnchorID` if it left the set.
 
-- **Visible child IDs** = `.child` entries in `visibleItems` only
-  (collapsed playlist children are already absent from `visibleItems`)
+- **Visible child IDs** = `.child` entries in `visibleItems` only (collapsed playlist children are already absent from `visibleItems`)
 
 ### AppKit grid mirrors selection
 
 - Checkbox column + highlight driven from `selectedJobIDs`
-- Gestures update that set (checkbox, ⌘-click toggle, Shift-click range over
-  visible child order, header select-all = all visible children)
+- Gestures update that set (checkbox, ⌘-click toggle, Shift-click range over visible child order, header select-all = all visible children)
 - Grid must not keep a divergent selection model
 
 ### Batch bar (SwiftUI, above the grid)
 
 - Visible iff `!selectedJobIDs.isEmpty`
 - Label: `N selected`
-- Verb offered if **any** selected row is eligible; click applies only to
-  eligible selected rows (`job-status-and-actions.md` §8)
+- Verb offered if **any** selected row is eligible; click applies only to eligible selected rows (`job-status-and-actions.md` §8)
 - Force start: only when exactly one selected row is Force-start–eligible
-- Confirms (Cancel / Remove / Force-start eviction): same policies as
-  single-row / playlist group; one confirm for the batch
+- Confirms (Cancel / Remove / Force-start eviction): same policies as single-row / playlist group; one confirm for the batch
 - Esc / explicit clear deselects all when appropriate
 
 ### Per-row Actions
@@ -185,29 +159,21 @@ One thick boundary: **inside the grid view’s bounds = AppKit; outside = SwiftU
 
 ---
 
-## §3 Columns — resize, reorder, persist *(decided)*
+## §3 Columns — resize, reorder, persist _(decided)_
 
-- Drag-reorder wires existing `ColumnConfig.moveColumn`; Actions pinned last
-  and immovable; Title always visible but movable (parent §5.4)
+- Drag-reorder wires existing `ColumnConfig.moveColumn`; Actions pinned last and immovable; Title always visible but movable (parent §5.4)
 - Resize: all data columns except Actions + checkbox; min-width clamp
 - Double-click divider: one-shot auto-fit to widest **visible** cell
-- Widths stored on `ColumnConfig` and persisted with existing debounce to
-  `columns.json`
-- Default widths today live in `ColumnMetrics` — become defaults when a
-  column has no persisted override
-- **Playlist groups:** flat `NSTableView` + synthetic non-selectable group
-  header rows from `visibleItems` (collapse = children omitted). Not
-  `NSOutlineView`.
+- Widths stored on `ColumnConfig` and persisted with existing debounce to `columns.json`
+- Default widths today live in `ColumnMetrics` — become defaults when a column has no persisted override
+- **Playlist groups:** flat `NSTableView` + synthetic non-selectable group header rows from `visibleItems` (collapse = children omitted). Not `NSOutlineView`.
 - **Live width readout:** not in Phase 12 — Phase 13 polish. Resize + autofit
-  + persist still ship now.
-- **Header chrome:** AppKit-drawn inside the same island; sort / filter
-  controls call into existing `ColumnConfig` / filter presentation (popovers
-  or menus may be presented from the AppKit header without making the whole
-  header a SwiftUI hosting view)
+  - persist still ship now.
+- **Header chrome:** AppKit-drawn inside the same island; sort / filter controls call into existing `ColumnConfig` / filter presentation (popovers or menus may be presented from the AppKit header without making the whole header a SwiftUI hosting view)
 
 ---
 
-## §4 Data / persistence shape *(decided)*
+## §4 Data / persistence shape _(decided)_
 
 `ColumnConfig` gains:
 
@@ -215,32 +181,25 @@ One thick boundary: **inside the grid view’s bounds = AppKit; outside = SwiftU
 columnWidths: [ColumnID: Double]   // points; absent → ColumnMetrics default
 ```
 
-- Encode/decode with existing `columns.json` keys; unknown IDs dropped via
-  existing invariant helpers
-- Checkbox column is **not** a `ColumnID` — fixed width in the grid, not in
-  `columnWidths`
+- Encode/decode with existing `columns.json` keys; unknown IDs dropped via existing invariant helpers
+- Checkbox column is **not** a `ColumnID` — fixed width in the grid, not in `columnWidths`
 - `enforceInvariants` unchanged for Actions/Title visibility + order
 
 Selection is **not** persisted across launches (session UI state only).
 
 ---
 
-## §5 Testing posture *(decided)*
+## §5 Testing posture _(decided)_
 
-- Pure logic: selection ∩ visible, Shift-range over visible child order,
-  batch eligibility aggregation, width clamp / auto-fit measurement helpers
+- Pure logic: selection ∩ visible, Shift-range over visible child order, batch eligibility aggregation, width clamp / auto-fit measurement helpers
 - `ColumnConfig` Codable round-trip including `columnWidths`
-- UI / AppKit bridge: thin representable + focused tests where practical;
-  prefer logic outside the view
+- UI / AppKit bridge: thin representable + focused tests where practical; prefer logic outside the view
 
 ---
 
 ## Doc pointers to update when this design is approved for planning
 
-- Parent §5.3 / §5.4 — reverse “no row selection”; describe AppKit grid seam +
-  batch bar
-- `apps/media-grabber/docs/design-system.md` §4.2 — selection column, batch
-  bar, resize/reorder chrome; note AppKit-drawn table cells use shared tokens
-- Mockup batch-bar screen if missing (checkbox column already in Home /
-  column-interactions)
+- Parent §5.3 / §5.4 — reverse “no row selection”; describe AppKit grid seam + batch bar
+- `apps/media-grabber/docs/design-system.md` §4.2 — selection column, batch bar, resize/reorder chrome; note AppKit-drawn table cells use shared tokens
+- Mockup batch-bar screen if missing (checkbox column already in Home / column-interactions)
 - Phase 12 implementation plan (after this spec is approved)

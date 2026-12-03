@@ -1,11 +1,9 @@
 # Phase 14 — Engine maturity
 
-**Status:** shipped. Plan archived with this spec under
-`docs/superpowers/{specs,plans}/archived/`.
+**Status:** shipped. Plan archived with this spec under `docs/superpowers/{specs,plans}/archived/`.
 
 **Owner phase:** Phase 14 (Engine maturity).  
-**Parent:** `docs/superpowers/specs/2026-08-28-youtube-downloader-mac-design.md`
-§12.1 Phase 14, §6–§7 (rate / probe), `apps/media-grabber/docs/state-flow.md` §4.  
+**Parent:** `docs/superpowers/specs/2026-08-28-youtube-downloader-mac-design.md` §12.1 Phase 14, §6–§7 (rate / probe), `apps/media-grabber/docs/state-flow.md` §4.  
 **Leaf backlog:** `apps/media-grabber/ticket-backlog.md` Phase 14.  
 **Scope locked:** 2026-10-04 (engine-first cut; sibling phases 15–17 own the rest).
 
@@ -13,11 +11,7 @@
 
 ## Intent
 
-Close the engine gaps that everyday queue behaviour still fakes or papers over:
-playlist groups as engine state (not UI-only roll-up), a visible metadata-probe
-throttle (the bucket already exists but wait is silent), per-host adaptive
-concurrency (today’s cap is global), and an explicit ship-or-drop ruling on
-`.shieldDown` / `.userReset` so they stop living as diagram-only.
+Close the engine gaps that everyday queue behaviour still fakes or papers over: playlist groups as engine state (not UI-only roll-up), a visible metadata-probe throttle (the bucket already exists but wait is silent), per-host adaptive concurrency (today’s cap is global), and an explicit ship-or-drop ruling on `.shieldDown` / `.userReset` so they stop living as diagram-only.
 
 Working name stays `MediaGrabber`. Branding remains Phase 17.
 
@@ -26,7 +20,7 @@ Working name stays `MediaGrabber`. Branding remains Phase 17.
 ## Not this phase
 
 | Item | Destination |
-|---|---|
+| --- | --- |
 | Queue-row drag-reorder | Phase 15 |
 | Home banner → footer | Phase 15 |
 | Aurora body-face swap | Phase 15 |
@@ -44,7 +38,7 @@ Working name stays `MediaGrabber`. Branding remains Phase 17.
 ## Locked decisions (2026-10-04)
 
 | Topic | Decision |
-|---|---|
+| --- | --- |
 | Scope rule | pick = ship end-to-end; every IN item has a clear done line |
 | Cut | Engine-first; UI / site / branding are sibling phases 15–17 |
 | Playlist groups | Engine owns group registry + aggregate roll-up; UI reads engine truth; persistence keeps writing groups (already real on `Persistence`) |
@@ -135,7 +129,7 @@ Do not add `QueueHaltReason.shieldDown`. A dead POT provider already has chip + 
 ## Component map
 
 | Piece | Owns | Touches |
-|---|---|---|
+| --- | --- | --- |
 | `PlaylistGroupState` / snapshot | Engine registry + roll-up | `DownloadEngine`, `QueueSnapshot`, `Persistence` load/save path, `AppModel` / `RowStore` |
 | Probe wait field + Remark | Visibility while bucket blocks | `MetadataTokenBucket` / probe, `JobSnapshot`, Remark catalog / `TablePresentation` |
 | Per-host cap trio | Strike / clean / display | `RateLimiter`, scheduler input, rate logs, HealthStrip display state |
@@ -158,7 +152,7 @@ Do not add `QueueHaltReason.shieldDown`. A dead POT provider already has chip + 
 ## Risks
 
 | Risk | Mitigation |
-|---|---|
+| --- | --- |
 | Dual source of truth during boot (AppModel groups vs engine) | Single load path into the engine before UI binds; AppModel stops mutating a parallel registry |
 | Probe-wait field races with cancel | Cancel must unblock `acquire` (already cancellation-aware); clear `probeWaitUntil` on leave |
 | Per-host caps starve global fairness | Keep prefsCap as total concurrent downloads; per-host cap only limits that host’s share |

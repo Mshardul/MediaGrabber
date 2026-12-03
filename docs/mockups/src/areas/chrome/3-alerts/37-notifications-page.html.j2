@@ -1,0 +1,9 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/health.html.j2" import notifications_page %}
+{% set screen_id = "notifications" %}
+{% set title = "Notifications page" %}
+{% set caption = "Every alert kept, newest first, with when it happened and its action. Clear all empties it; the rail count follows the worst level held." %}
+{% set tickets = ["mg-217"] %}
+{% call window(health="several") %}
+<div class="window-body">{{ rail("Notifications", data.rail_with_alerts(4, "problem")) }}{{ notifications_page(data.NOTIFICATIONS[:4]) }}</div>
+{% endcall %}

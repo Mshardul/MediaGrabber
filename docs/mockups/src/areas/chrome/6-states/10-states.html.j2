@@ -1,11 +1,18 @@
-{% from "parts/states.html.j2" import states_column %}
+{% from "parts/states.html.j2" import state_control %}
 {% set screen_id = "interaction-states" %}
 {% set title = "Hover, pressed, focus and disabled" %}
 {% set caption = "Aurora glows on hover and dims inward when pressed; Tape Deck lifts on hover and loses its shadow when pressed. Pressed moves nothing. Focus rings differ by theme. Switch theme to compare." %}
+{% set columns = [("Rest", "rest"), ("Hover", "hover"), ("Keyboard focus", "focus"), ("Pressed", "pressed"), ("Disabled", "disabled")] %}
+{% set rows = [
+  ("Main button", "main"), ("Standard button", "standard"), ("Destructive button", "destructive"), ("Text-only button", "text"),
+  ("Icon button", "icon"), ("Chip, healthy", "chip-healthy"), ("Chip, with a problem", "chip-problem"), ("Field", "field"),
+  ("Checkbox", "check"), ("Segment", "segment"), ("Menu row", "menu"), ("List row", "list"), ("Link", "link"),
+] %}
 <div class="states-grid">
-  {{ states_column("Rest", "rest") }}
-  {{ states_column("Hover", "hover") }}
-  {{ states_column("Keyboard focus", "focus") }}
-  {{ states_column("Pressed", "pressed") }}
-  {{ states_column("Disabled", "disabled") }}
+  <span></span>
+  {% for label, state in columns %}<p class="states-head">{{ label }}</p>{% endfor %}
+  {% for row_label, kind in rows %}
+  <p class="states-row">{{ row_label }}</p>
+  {% for label, state in columns %}<div class="states-cell">{{ state_control(kind, state) }}</div>{% endfor %}
+  {% endfor %}
 </div>

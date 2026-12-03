@@ -262,6 +262,11 @@ EMPTY_VIEWS = {
         "Failed and cancelled downloads show up here.",
         "Grab a link",
     ),
+    "Notifications": (
+        "No notifications",
+        "Alerts you have seen are kept here until you clear them.",
+        "",
+    ),
     "Filtered": (
         "No downloads match",
         "Your column filters hide every download here.",
@@ -451,13 +456,46 @@ def offers(download, label, states):
 
 
 def table_rail(inactive):
-    return (*HOME_RAIL[:-1], ("Inactive", inactive))
+    return tuple(
+        ("Inactive", inactive) if name == "Inactive" else (name, badge) for name, badge in HOME_RAIL
+    )
 
+
+def rail_with_alerts(count, level, inactive=2):
+    """Home rail with the Notifications count; `level` is the worst level among the alerts held."""
+    return tuple(
+        (name, (count, level))
+        if name == "Notifications"
+        else (name, inactive if name == "Inactive" else badge)
+        for name, badge in HOME_RAIL
+    )
+
+
+# Level, text, action, when: newest first, as the Notifications page lists them.
+NOTIFICATIONS = (
+    ("problem", "YouTube check stopped", "View", "2 min ago"),
+    ("healthy", "The downloader is working again", None, "9 min ago"),
+    ("healthy", "Slow-baked sourdough, start to finish saved", "Reveal", "12 min ago"),
+    ("blocked", "Disk is full", "View", "1 hour ago"),
+    ("problem", "Browser needs permission", "View", "1 hour ago"),
+    ("healthy", "Restoring old hi-fi, 6 of 6 videos saved", "Reveal", "2 hours ago"),
+    ("blocked", "Vimeo is paused", "View", "Yesterday"),
+    ("healthy", "Tape hiss explained saved", "Reveal", "Yesterday"),
+    ("blocked", "You're offline", "View", "Yesterday"),
+    ("healthy", "The downloader is working again", None, "2 days ago"),
+)
 
 PAGES = ("Home", "Preferences", "Help", "About")
 # A row without a name is the divider between adding links and filtering downloads.
 _FILTERS = ("All", "Downloading", "Done")
-HOME_RAIL = (("Grab", 0), (None, 0), *((name, 0) for name in _FILTERS), ("Inactive", 2))
+HOME_RAIL = (
+    ("Grab", 0),
+    (None, 0),
+    *((name, 0) for name in _FILTERS),
+    ("Inactive", 2),
+    (None, 0),
+    ("Notifications", 0),
+)
 SIZES = (
     ("compact", "Compact 820"),
     ("regular", "Regular 960"),
@@ -471,8 +509,31 @@ RAIL_ICONS = {
     "Downloading": "state-probing",
     "Done": "state-completed",
     "Inactive": "state-paused",
+    "Notifications": "bell",
+    "Downloads": "folder",
+    "Appearance": "picture",
+    "Network": "connection",
+    "Sign-in & cookies": "signin",
+    "Updates": "restart",
+    "Privacy": "lock",
+    "Licenses": "log",
+    "Advanced": "tools",
+    "Diagnostics": "pulse",
+    "How it works": "info",
+    "What it can do": "check",
+    "Common questions": "question",
+    "Troubleshooting": "tools",
+    "The Product": "info",
+    "The Person": "person",
 }
-FIRST_RAIL = (("Grab", 0), (None, 0), *((name, 0) for name in _FILTERS), ("Inactive", 0))
+FIRST_RAIL = (
+    ("Grab", 0),
+    (None, 0),
+    *((name, 0) for name in _FILTERS),
+    ("Inactive", 0),
+    (None, 0),
+    ("Notifications", 0),
+)
 
 LEVELS = {"blocked": "Blocked", "problem": "Problem", "warning": "Warning", "healthy": "Healthy"}
 _SEVERITY = ("blocked", "problem", "warning", "healthy")

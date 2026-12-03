@@ -26,6 +26,7 @@ STYLE_ATTRIBUTES = {
 }
 COLOUR = re.compile(r"#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?)\(", re.I)
 SIZE = re.compile(r"(?<![\w.])\d*\.?\d+(?:px|pt|rem|em)\b")
+LENGTH = re.compile(r"(?<![\w.-])-?\d*\.?\d+(?:px|pt|rem|em|ch|vh|vw)\b")
 BANNED = (
     ("a phase reference", re.compile(r"\bphase\b", re.I)),
     ("a spec section reference", re.compile(r"§")),
@@ -152,6 +153,7 @@ def link_problems(name, link, parsed):
     if re.match(r"[a-z]+:", link):
         return [f"{name}: '{link}' loads from outside the repository"]
     path, _, anchor = link.partition("#")
+    path = path.partition("?")[0]
     folder = (ROOT / name).parent
     target = (folder / path).resolve() if path else (ROOT / name).resolve()
     relative = target.relative_to(ROOT).as_posix() if target.is_relative_to(ROOT) else None
@@ -192,6 +194,11 @@ def css_problems():
     problems = [
         f"screens.css: literal colour '{match.group()}'; define it in tokens.css"
         for match in COLOUR.finditer(components)
+    ]
+    uncommented = re.sub(r"/\*.*?\*/", "", components, flags=re.S)
+    problems += [
+        f"screens.css: literal length '{match.group()}'; define it in tokens.css"
+        for match in LENGTH.finditer(uncommented)
     ]
     defined = set(re.findall(r"(--[\w-]+)\s*:", tokens + components))
     for used in sorted(set(re.findall(r"var\((--[\w-]+)", tokens + components)) - defined):

@@ -1,12 +1,12 @@
 {% from "parts/window.html.j2" import window, rail %}
-{% from "parts/health.html.j2" import alert_stack %}
+{% from "parts/health.html.j2" import toasts %}
 {% set screen_id = "alert-failed-fix" %}
 {% set title = "Alert, a fix failed" %}
 {% set caption = "A fix that fails from a chip's dialog says why in a few words; the issue stays listed, so View opens that dialog." %}
 {% set tickets = ["mg-216", "mg-243"] %}
 {% call window(health="stopped") %}
-<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
-{{ alert_stack([
+<div class="window-body">{{ rail("All", data.rail_with_alerts(1, "problem")) }}<div class="content"></div></div>
+{{ toasts([
   ("problem", "Couldn't update the downloader: offline.", "View"),
 ]) }}
 {% endcall %}

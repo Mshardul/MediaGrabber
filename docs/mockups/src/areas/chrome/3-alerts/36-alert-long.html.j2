@@ -1,12 +1,12 @@
 {% from "parts/window.html.j2" import window, rail %}
-{% from "parts/health.html.j2" import alert_stack %}
+{% from "parts/health.html.j2" import toasts %}
 {% set screen_id = "alert-long" %}
 {% set title = "Alert, long title" %}
 {% set caption = "One line: a long title is cut short, and the action stays under the text." %}
 {% set tickets = ["mg-217", "mg-242"] %}
 {% call window(health="healthy") %}
-<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
-{{ alert_stack([
+<div class="window-body">{{ rail("All", data.rail_with_alerts(1, none)) }}<div class="content"></div></div>
+{{ toasts([
   ("healthy", "Slow-baked sourdough, start to finish: the complete eight-hour fermentation masterclass saved", "Reveal"),
 ]) }}
 {% endcall %}

@@ -1,0 +1,14 @@
+{% from "parts/window.html.j2" import logo %}
+{% set screen_id = "notification" %}
+{% set title = "Notification while in the background" %}
+{% set caption = "Macs draw it. Only Blocked and Problem issues notify; the text is the alert's, and a click opens that chip's dialog." %}
+{% set tickets = ["mg-072", "mg-105"] %}
+<div class="desktop">
+  {% for text in ("YouTube check stopped", "Disk is full") %}
+  <div class="mac-notification" role="status">
+    {{ logo() }}
+    <div><b>MediaGrabber</b><p>{{ text }}</p></div>
+    <span class="mac-time">now</span>
+  </div>
+  {% endfor %}
+</div>

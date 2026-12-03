@@ -4,10 +4,10 @@
 {% from "parts/health.html.j2" import mark %}
 
 {% macro prefs_rail(selected) -%}
-<ul class="rail prefs-rail">
+<ul class="rail prefs-rail has-icons">
   {% for caption, panes in data.PREFS_RAIL %}
   <li class="rail-caption">{{ caption }}</li>
-  {% for pane in panes %}<li{% if pane == selected %} class="on" aria-current="true"{% endif %}>{{ pane }}</li>{% endfor %}
+  {% for pane in panes %}<li{% if pane == selected %} class="on" aria-current="true"{% endif %} title="{{ pane }}"><span class="rail-icon">{{ icon(data.RAIL_ICONS[pane]) }}</span><span class="rail-label">{{ pane }}</span></li>{% endfor %}
   {% endfor %}
 </ul>
 {%- endmacro %}
@@ -17,8 +17,8 @@
 {% call window(active="Preferences") %}
 <div class="window-body">
 {{ prefs_rail(pane) }}
-<div class="content prefs-page">
-  <header class="prefs-head">
+<div class="content page-pane prefs-page">
+  <header class="page-head">
     <div><h2>{{ title }}</h2><p>{{ sub }}</p></div>
     {% if action %}{{ button(action) }}{% endif %}
   </header>
