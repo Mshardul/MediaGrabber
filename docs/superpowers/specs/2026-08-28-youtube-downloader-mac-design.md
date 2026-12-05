@@ -43,13 +43,13 @@ This design supersedes the CLI at `cli/youtube-downloader/`, which is left in pl
 | Min OS | macOS 14 (Sonoma) |
 | App shape | Regular windowed app, Dock icon, one window with in-app pages (Home · Preferences · Diagnostics). No separate macOS Settings scene. Onboarding is a full-window takeover. |
 | Engine | Shell out to `yt-dlp`, one child process per download; parse `--progress-template` output. |
-| Signing | **Ad-hoc signed, hardened runtime OFF** (no paid Apple Developer account). This lets the app spawn Homebrew's ad-hoc-signed binaries. Bundles **no** helper Mach-O — ad-hoc binaries are `SIGKILL`ed on other Macs. See §10. |
-| Binary deps | All external, installed by the in-app onboarding flow — nothing bundled. **`yt-dlp`** and **`ffmpeg`** via Homebrew. **POT provider** (`bgutil-ytdlp-pot-provider`) via `pipx` / `uv tool` — a Python package, supervised as a child process on `127.0.0.1`. See §7.2, §10. |
+| Signing | **Ad-hoc signed** (no paid Apple Developer account), hardened runtime off; the first launch needs **Open Anyway**. CI signs every bundled executable ad-hoc, then the app, inside-out. See §10. |
+| Binary deps | All bundled in the app; nothing is installed. **`yt-dlp`**, **`ffmpeg`**, **`ffprobe`** and **`node`** live in `Contents/Resources/Tools/`, and the **YouTube check** (the `bgutil-ytdlp-pot-provider` server and its plugin) in `Contents/Resources/Shield/`, supervised as a child process on `127.0.0.1`. `ManagedTools` resolves every tool; there is no `PATH` or Homebrew lookup. See §7.2, §10. |
 | Concurrency | Adaptive (default 2, Preferences cap 5), rate-limit-aware scheduler — not a fixed semaphore. |
 | Persistence | Queue, history, and table column state persisted to `~/Library/Application Support`; interrupted downloads resume on relaunch. |
 | Destination folder | Default set in Preferences (user-editable, `~/Downloads`); per-download override in the Home runway's "Save to" slot; last-used remembered. |
 | Add flows | Paste into the Home field; clipboard auto-detect on app activation; Services / Share ("Download with…"); drag a URL onto the window or Dock. Every flow lands in the same Home field. |
-| Sandbox | **Not sandboxed** — it shells to brew paths, reads browser cookie databases, runs a local POT-provider process, and writes to a user folder. Distributed as an ad-hoc-signed `.app` in a zip via GitHub Releases; the user does a one-time Gatekeeper "Open Anyway". See §10. |
+| Sandbox | **Not sandboxed** — it spawns bundled tools, reads browser cookie databases, runs a local POT-provider process, and writes to a user folder. Distributed as an ad-hoc-signed `.app` in a DMG via GitHub Releases; the user does a one-time Gatekeeper "Open Anyway". See §10. |
 | Privacy | All logs local, no telemetry, no network egress from logging. Redaction rules in §8. |
 | Publish | GitHub (this repo), free, MIT. |
 
@@ -95,15 +95,15 @@ Directory names use the working name `media-grabber` / `GrabberKit`; they are re
   - `DownloadsTable.swift` — column-model rendering: show/hide, column-header drag-reorder, per-column sort + filter menus, the synced 2-axis scroll, the virtualised row body, the playlist group header + spine (queue-row drag-reorder → Phase 12)
   - `DownloadRow.swift` — one video row: status pill, progress, contextual action buttons. No expansion.
   - `ColumnsMenu.swift` — the `⊞ Columns` checkbox menu
-- `HealthStrip.swift` — the ambient-state chips (shield, engine freshness, online, per-host cooldown). Refreshable chips (`shield`, `engine`) grow a `↻` that runs the background fix (restart the POT provider / reinstall yt-dlp to its declared minimum) and enter a uniform busy state while it runs; the online chip is passive. On success a refreshable chip goes green; on failure the chip stays bad (the error toast is Phase 13). The cooldown chip has no `↻` — clicking it opens a why / when-it-clears / Retry-now popover (Retry-now only for a circuit-open host).
+- `HealthStrip.swift` — the ambient-state chips (shield, online, per-host cooldown). The refreshable `shield` chip grows a `↻` that runs the background fix (restart the POT provider) and enter a uniform busy state while it runs; the online chip is passive. On success the chip goes green; on failure it stays bad (the error toast is Phase 13). The cooldown chip has no `↻` — clicking it opens a why / when-it-clears / Retry-now popover (Retry-now only for a circuit-open host).
 - `WarningBanner.swift` — the engine/host-level banner, chosen by a `BannerReason` priority resolver (circuit open, network down, POT provider down). Dependency-missing is the onboarding takeover, not a banner. Host cooldown is the chip + Status cell.
 - `Toasts.swift` — the bottom-right toast stack
 - **Preferences/**
   - `PreferencesView.swift` — grouped sidebar + pane host
   - `DownloadsSettings.swift`, `AppearanceSettings.swift` (skin + palette pickers), `NetworkSettings.swift`, `CookiesSettings.swift`, `UpdatesSettings.swift`, `LogsPrivacySettings.swift`, `AdvancedSettings.swift`, `DiagnosticsView.swift` (Run check → report card; Copy report; Share diagnostic bundle) — the 8 panes (contents in `docs/design-system.md` §4.6)
-- `OnboardingView.swift` — the first-run / deps-missing checklist (Homebrew, downloader + media tools, bot-check shield, test run); blocks Home until yt-dlp + ffmpeg are present
+- `OnboardingView.swift` — the first-run welcome screen: a plain status line, the canary check and Continue; a missing or damaged bundled tool shows the damaged-copy screen instead (`docs/design-system.md` §4.5)
 - **About/**
-  - `AboutView.swift` — the About tab: identity block, MediaGrabber / yt-dlp / ffmpeg version rows with certainty-tracked action buttons, a Diagnostics link
+  - `AboutView.swift` — the About page: identity, promise, the app's version with a Check for updates link, and a links row (`docs/design-system.md` §4.8)
   - `DeveloperView.swift` — the Developer tab: identity header, "Connect with me" platform links, credit rows
 - **Theme/**
   - `SkinEnvironment.swift` — resolves the active `Skin` + `Palette` into SwiftUI environment values (fonts, radii, colours, elevation modifier)
@@ -115,9 +115,8 @@ History has no separate screen — completed and cancelled jobs stay in the Down
 
 **Onboarding/**
 
-- `EnvironmentProbe.swift` — locate `brew`, `yt-dlp`, `ffmpeg`, `pipx`, and the POT provider; read versions; compare yt-dlp's version against the app's declared minimum to produce a drift verdict
-- `OnboardingInstaller.swift` — drive first-run setup: Homebrew (show the official install command + Copy, or run it in Terminal.app), then `brew install yt-dlp ffmpeg`, then `pipx install bgutil-ytdlp-pot-provider`; stream progress
-- `YtDlpUpdater.swift` — re-runs `brew reinstall yt-dlp` (or `upgrade`) to bring an installed version below the declared minimum back up to it; never an unconditional "upgrade to latest"; surface the result
+- `EnvironmentProbe.swift` — check that every bundled tool is present and runs, and read its version; a missing tool is a damaged copy
+- `OnboardingInstaller.swift` — run the first-run canary check; nothing is installed
 - `ProcessRunner.swift` — async `Process` launch + line-stream helper (pure, testable)
 
 **PotProvider/**
@@ -244,14 +243,14 @@ The full visual design — colour tokens, type scale, radii, spacing, per-skin r
 
 - **Brand row** — the wordmark (motif + name) on the left; nav (`Home · Preferences · About`) on the right as in-app page links. The active page has a filled background. Diagnostics is not a nav item — it is a Preferences pane (§5.9); the nav's third slot is About (§5.12), a destination most users open at least once, unlike Diagnostics.
 - **Left rail** — one persistent rail below the health strip, same position/width/row style on every page; only its content changes with the active page (Home's status filters §5.4, Preferences' pane list §5.9, About's tab list §5.12). Rail selection writes the page's own selection state directly, so rail and content can't disagree.
-- **Health strip** — below the brand row: small chips carrying ambient state — `bot-check shield`, `engine` (yt-dlp version drift against the app's declared minimum), `online` / `offline`, and a per-host cooldown / circuit chip shown only while a host is cooling or paused. A green dot means ok, amber means attention. A chip in a bad state may grow a `↻` icon at its right edge; clicking it runs that chip's background fix and enters a busy state while the fix runs — the `↻` glyph spins, the dot dims to a pulsing neutral state, and the icon is disabled for the duration so a second click can't overlap the action (disabled under `prefers-reduced-motion`, per §5.11). This busy treatment is uniform across every chip that can act, not specific to one chip:
+- **Health strip** — below the brand row: small chips carrying ambient state — `bot-check shield`, `online` / `offline`, and a per-host cooldown / circuit chip shown only while a host is cooling or paused. A green dot means ok, amber means attention. A chip in a bad state may grow a `↻` icon at its right edge; clicking it runs that chip's background fix and enters a busy state while the fix runs — the `↻` glyph spins, the dot dims to a pulsing neutral state, and the icon is disabled for the duration so a second click can't overlap the action (disabled under `prefers-reduced-motion`, per §5.11). This busy treatment is uniform across every chip that can act, not specific to one chip:
   - `shield · offline` → restart the POT provider process, re-run its health check
   - `engine · update available` → re-run the pinned yt-dlp reinstall (§10.1a), re-read the version
   - `engine · missing` (a dependency is gone) → _not a refresh_ — routes back to Onboarding as a hard block
 
   The **online / offline chip is passive** — no `↻`, no re-poll control. A single engine-owned, debounced `NWPathMonitor` subscription is the network truth (`QueueSnapshot.isOnline`); re-reading the monitor would not change it. On success a refreshable chip goes green and the icon disappears. On failure the chip stays bad; the error toast is Phase 13. The cooldown chip has no `↻`; clicking it opens a popover — which hosts are cooling or paused, the live `m:ss` until a cooldown clears, and a Retry-now button only for a circuit-open host.
 
-- **Warning banner** — docked to the bottom of the window, floating over the table, with the table reserving bottom padding so its last row never hides under it. Reserved for **engine / host-level** conditions only. Content is chosen by a `BannerReason` priority resolver (`depMissing` > `networkDown` > `circuitOpen`, then `potProviderDown`) — not a `switch` on `queueHalt`. One sentence; the action button is optional (`networkDown` has none). A host cooldown is the chip + Status cell, not a banner. yt-dlp version drift is the engine-freshness chip, not a banner.
+- **Warning banner** — docked to the bottom of the window, floating over the table, with the table reserving bottom padding so its last row never hides under it. Reserved for **engine / host-level** conditions only. Content is chosen by a `BannerReason` priority resolver (`depMissing` > `networkDown` > `circuitOpen`, then `potProviderDown`) — not a `switch` on `queueHalt`. One sentence; the action button is optional (`networkDown` has none). A host cooldown is the chip + Status cell, not a banner.
 
 ### 5.3 Home
 
@@ -295,24 +294,17 @@ A group header row sits above the playlist's videos: a collapse caret, the playl
 
 ### 5.8 Onboarding
 
-A full-window takeover on first run, or whenever `EnvironmentProbe` finds a required dependency missing. It **blocks Home** until `yt-dlp` and `ffmpeg` are present. The steps, each with a state icon:
-
-1. **Homebrew** — if missing, show the official install command with a Copy button and an "Open in Terminal" action; re-check on return.
-2. **Downloader + media tools** — `brew install yt-dlp ffmpeg`, run in-app with streamed progress. Required.
-3. **Bot-check shield** — set up by the app (download + build, no command shown). Recommended, not blocking; reachable later from the health-strip chip.
-4. **Test run** — a canary probe of a known-stable video; green-lights Home.
-
-The exact command is always shown even though the label uses plain language.
+A full-window takeover on first run. Nothing is installed: the downloader, media tools and YouTube check ship inside the app. It shows a plain status line while the **canary check** (a probe of a known-stable video) runs, and **Continue** waits for it; a failed check offers Try again and Continue anyway. A missing or damaged bundled tool shows the damaged-copy screen with Download again and Check again, and returning users see repair wording (`docs/design-system.md` §4.5).
 
 ### 5.9 Preferences
 
 An in-app page with a grouped left rail and a right pane of `label + control` fields, each with a one-line helper. Plain-language labels ("At the same time", not `maxConcurrentDownloads`). Eight panes — Downloads, Appearance, Network, Sign-in & cookies (YouTube group); Updates, Logs & privacy, Advanced, Diagnostics (System group). Full contents are in `docs/design-system.md` §4.6. Appearance holds the Skin and Palette pickers. Diagnostics sits in the System group rather than the top-level nav — it is a status/support tool a small share of users open, not a primary destination.
 
-**Updates** holds settings only: an "automatically check for app updates" toggle and an "notify when the downloader is outdated" toggle. It shows no version number and no action button — every version and every action (`Check for updates`, `Update`, `↻ Update`) lives on About (§5.12), never duplicated here.
+**Updates** shows the app's version with its Check and Update button and one On/Off for automatic checks (`docs/design-system.md` §4.6). The downloader and media tools never update on their own, so they have no setting here.
 
 ### 5.10 Diagnostics
 
-A Preferences pane (System group) rather than a top-level destination. Opening it pre-populates from state the engine and session already have — the shield, cooldown, and network chips are live in `HealthController` regardless of this page, so the report card shows their current values immediately; the canary row and the version rescans show their last-known values, marked "not yet run this session," until **Run check** — the page's one primary button, laid out beside the pane's title — refreshes everything. The report card is rows of `key : value` coloured by verdict: canary result and time, yt-dlp version and drift against the app's declared minimum, ffmpeg version, bot-check shield health and port, cookie source and readability, the detected client, the `player_client` rotation order, an active cooldown, and network / VPN status. A yt-dlp row behind the declared minimum shows an inline `↻ Update` button next to it (§10.1a) — the same action as the HealthStrip's `engine` chip.
+A Preferences pane (System group) rather than a top-level destination. Opening it pre-populates from state the engine and session already have — the shield, cooldown, and network chips are live in `HealthController` regardless of this page, so the report card shows their current values immediately; the canary row shows their last-known values, marked "not yet run this session," until **Run check** — the page's one primary button, laid out beside the pane's title — refreshes everything. The report card is rows of `key : value` coloured by verdict: canary result and time, the downloader and media tool state, bot-check shield health and port, cookie source and readability, the detected client, the `player_client` rotation order, an active cooldown, and network / VPN status.
 
 **Copy report** puts a redacted plain-text block on the clipboard. **Share diagnostic bundle** hands the `DiagnosticBundle` zip (app-log tail, the most-recent job's log, and this report) to the system share sheet (`NSSharingServicePicker` — Mail, AirDrop, Save to Files, and so on), the same mechanism the Phase 10 Share Extension already uses; that action lives only here. The two buttons carry equal visual weight — one produces clipboard text, the other hands off a file, and neither is more "primary" than the other.
 
@@ -326,13 +318,7 @@ The window is resizable and remembers its size and position across launches; min
 
 The third top-level nav destination, replacing Diagnostics there. A two-tab page (About, Developer), selected via the app chrome's shared left rail (§5.2) over a scrolling pane — same shell as Preferences. The HealthStrip stays global chrome — present here exactly as on Home and Preferences.
 
-**About** opens with a centred identity block (app mark, name, version), then every version this app tracks and every action that can change one of them — nothing here is duplicated in Preferences → Updates, which holds only the settings that govern _whether_ a check happens. Each version row's action button tracks how certain the app is that an update exists:
-
-- **No button** — current; nothing to do. Applies once a check has resolved and found nothing newer (the same "no lingering button" pattern already used for the Full Disk Access row once granted, §5.9's Sign-in & cookies pane).
-- **"Check for updates"** — shown only for MediaGrabber's own version, only before a GitHub-release check has resolved this session; a real network call is genuinely unresolved until it returns.
-- **"Update" / "↻ Update"** — shown once an update is confirmed available. "Update" (MediaGrabber) opens the release page for the user to download and replace the app manually (§10.2); "↻ Update" (yt-dlp) re-runs the pinned reinstall (§10.1a) inline, the same action as the HealthStrip `engine` chip and the Diagnostics report row.
-
-yt-dlp's row never shows "Check for updates" — its drift check is a local version compare against the app's declared minimum, always immediately certain, never a pending network call. A Diagnostics row also links from About, for the health-check / support-bundle actions that live there.
+**About** opens with a centred identity block (app mark, name, version) with a **Check for updates** link for MediaGrabber's own version. Only the app has an update: the downloader and media tools are bundled at a pinned version (§10.1a). A Diagnostics row also links from About, for the health-check / support-bundle actions that live there.
 
 **Developer** opens with the same identity-block treatment — an avatar, a name, a one-line headline — then a "Connect with me" row (label left, a row of platform icon-links right: GitHub, LinkedIn, personal site, X) and credit rows (source code, report an issue, license). GitHub and LinkedIn use their real brand marks as small bundled image assets; platforms with no standard mark use a generic icon.
 
@@ -368,7 +354,7 @@ This section is written around YouTube, the hardest case. The mechanisms are per
 
 ### 7.2 Client identity and PO tokens (per attempt)
 
-**POT provider (always on).** `bgutil-ytdlp-pot-provider` is _not_ installable with `pipx` (the PyPI package is only a yt-dlp plugin; `pipx install` fails with "No apps associated with package"). `ShieldInstaller` instead downloads the pinned release's plugin zip, builds its Node server from the release source (`npm ci` + `npx tsc`, Node >= 22, installing Node through Homebrew when needed) into `~/Library/Application Support/MediaGrabber`, and nothing is signed or bundled. It runs from onboarding, from the health-strip chip, and from the failure message. The engine owns `PotProviderProcess` on `127.0.0.1:<free port>` (`ensureShield` / `restartShield`, `GET /ping`, stop on quit) and points yt-dlp at its POT plugin via `--plugin-dirs`. yt-dlp then auto-negotiates per-video tokens. Paste and Grab share one `ExtractorContext` (`engine.preview` and download spawn) so the quality / language pickers match the first download attempt. This is the single biggest reliability lever in 2026 — it neutralises most bot-check, SABR, and "formats missing" failures. If the provider process is down, downloads still proceed (degraded) and a banner shows it; that is not a `QueueHaltReason`. `GrabberKit/PotProvider/` is structured so "bundled" vs "external" is a single swappable resolver if a Developer ID account is ever obtained.
+**POT provider (always on).** The `bgutil-ytdlp-pot-provider` server and its yt-dlp plugin are built in CI from the pinned release and bundled in `Contents/Resources/Shield/`; the plugin is copied into `~/Library/Application Support/MediaGrabber` on first use. The user never installs or sets anything up. The engine owns `PotProviderProcess` on `127.0.0.1:<free port>` (`ensureShield` / `restartShield`, `GET /ping`, stop on quit) and points yt-dlp at its POT plugin via `--plugin-dirs`. yt-dlp then auto-negotiates per-video tokens. Paste and Grab share one `ExtractorContext` (`engine.preview` and download spawn) so the quality / language pickers match the first download attempt. This is the single biggest reliability lever in 2026 — it neutralises most bot-check, SABR, and "formats missing" failures. If the provider process is down, downloads still proceed (degraded) and a banner shows it; that is not a `QueueHaltReason`.
 
 **player_client rotation** — `--extractor-args "youtube:player_client=<c>"`, rotating across retry attempts. The order, held as the config constant `PlayerClientRotation.default` so it can change without an app release (Phase 17 may fetch it from a small hosted JSON):
 
@@ -428,7 +414,7 @@ This section is written around YouTube, the hardest case. The mechanisms are per
 
 - **NetworkMonitor** — one engine-owned, debounced `NWPathMonitor` wrapper. No reachability probe. Offline after `networkOfflineGraceSeconds` (default 2) of continuous `.unsatisfied`; online after `networkOnlineSettleSeconds` (default 2) of continuous `.satisfied`. The committed truth is `QueueSnapshot.isOnline` — the App layer never subscribes on its own. Offline is a hard `queueHalt.networkDown`: running / probing jobs park as `.waitingForNetwork` (attempt and `.part` kept); queued jobs stay queued. Online clears that halt and re-queues parked jobs at the tail. Retries are not burned against a dead link.
 - **VPN hint** — a bot-check error plus an active VPN / utun interface → tell the user plainly: disable the VPN or add cookies.
-- **yt-dlp version drift** — on every launch (a local version compare, no network call, so no throttling is needed), compare the resolved yt-dlp's `--version` against a minimum-known-good version the app declares (a hardcoded constant, bumped by hand per app release — never fetched remotely, per §13). Older-than-declared is the only drift verdict; newer-than-declared reads as current — brew naturally moves forward and that is expected, not a problem. On drift the engine-freshness `HealthStrip` chip goes amber with a `↻` that re-runs a version-pinned brew install to bring yt-dlp back to the declared minimum (§10.1a) — never an unconditional "upgrade to latest," since an unpinned upgrade risks breaking the app against a yt-dlp release it has not been tested with. YouTube breakage is usually just an outdated binary, so this is high-value. Drift is a chip, never a banner.
+- **yt-dlp pin** — the app bundles one yt-dlp version (`scripts/tools.lock`) and never updates it. A newer yt-dlp reaches users only through a new app release, so there is no drift check, no updater and no chip for it.
 - **POT provider health** — if the `bgutil-pot` process is unhealthy or down, a banner: "Bot-check protection is offline — some downloads may fail or be low-res" with a Restart button.
 
 ### 7.9 Failure UX
@@ -456,7 +442,7 @@ This section is written around YouTube, the hardest case. The mechanisms are per
 - Every yt-dlp process: launch (argv **redacted**), exit code, wall time, bytes, average speed, `player_client` used.
 - Every rate-limit event: trigger (`429` / `throttle` / `botCheck`), host, concurrency at the time, cooldown length, backoff attempt number.
 - Scheduler decisions: concurrency raised / lowered (from → to, and why); circuit breaker open / close.
-- Dependency checks: found?, versions, yt-dlp drift verdict.
+- Dependency checks: found?, runs.
 - Error classification: the raw yt-dlp error (truncated) → the mapped `ErrorClass`.
 - Completion integrity: expected vs actual duration, verdict.
 - App lifecycle: launch; quit (clean / with N active); queue restored (N jobs).
@@ -492,27 +478,20 @@ One click runs a **canary**: probe a known-stable video and report the yt-dlp an
 
 **No paid Apple Developer account.** This shapes everything below.
 
-- **Not sandboxed, hardened runtime OFF, ad-hoc signed** (`codesign -s -`). Hardened runtime is only needed for notarization (not happening) and it _blocks_ spawning Homebrew's ad-hoc-signed binaries — so it stays off. An ad-hoc app **without** hardened runtime spawns brew / pipx binaries fine.
-- **Bundle no helper Mach-O.** Ad-hoc-signed binaries are `SIGKILL`ed by the kernel on any machine other than the one that signed them. So `yt-dlp`, `ffmpeg`, and the POT provider are **never** in the `.app` — all installed externally where their own toolchain already signed them.
-- **Distribution:** the ad-hoc-signed `.app` zipped and attached to GitHub Releases. No DMG or `.pkg` (a signed one also wants an account).
+- **Not sandboxed, hardened runtime off, ad-hoc signed** (`codesign -s -`). Hardened runtime is only needed for notarization, which is not happening.
+- **Bundled tools are signed in CI.** `yt-dlp`, `ffmpeg`, `ffprobe`, `node` and the YouTube check ship inside the `.app`; CI signs each executable ad-hoc, then the app, inside-out, so they run on other Macs. No `PATH` or Homebrew lookup exists.
+- **Distribution:** the ad-hoc-signed `.app` in a DMG attached to GitHub Releases. A signed DMG or `.pkg` also wants an account.
 - **First launch on another Mac** (macOS 15 Sequoia removed right-click → Open): the user hits "app is damaged / unverified" → **System Settings → Privacy & Security → Open Anyway** (the button shows for ~1 h after a failed launch), or `xattr -dr com.apple.quarantine /Applications/<App>.app`. One-time. Documented in the leaf README; the repo has a `quarantine-clear` tool.
 - `Info.plist`: `LSMinimumSystemVersion 14.0`; `CFBundleURLTypes` for a custom scheme (Services / other-app handoff); a Services declaration for "Download with …".
-- **If a Developer ID account is obtained (Phase 19):** switch to hardened runtime + notarization, bundle yt-dlp / ffmpeg / the POT provider, adopt Sparkle, and ship a DMG. The dependency layer (`EnvironmentProbe`, `PotProviderProcess`) is structured so "bundled" vs "external" is a single swappable resolver.
+- **If a Developer ID account is obtained:** switch to hardened runtime and notarization; the bundled tools and Sparkle are already in place.
 
-### 10.1 Dependency acquisition — the in-app onboarding
+### 10.1 Bundled tools and first run
 
-There is no separate installer. First run shows the onboarding screen (§5.8), which gets the environment ready:
+There is no installer and nothing to acquire. `yt-dlp`, `ffmpeg`, `ffprobe`, `node` and the YouTube check ship inside the app, and `ManagedTools` answers "where is this tool". First run performs the canary check (§5.8) and nothing else. `EnvironmentProbe` re-runs on launch; a missing or broken bundled tool is a damaged copy, reported as a Problem on the Tools chip with a Download again action, not a crash.
 
-1. **Homebrew** — if `brew` is missing: show the official `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"` with a **Copy** button and an **Open in Terminal** action. Re-check on return.
-2. **yt-dlp + ffmpeg** — `brew install yt-dlp ffmpeg`, run from the app with a streamed progress view.
-3. **POT provider** — `ShieldInstaller`: download the pinned release's plugin zip and source, build the Node server (`npm ci`, `npx tsc`). No Mach-O signing issue; the user sees plain progress, never the commands.
-4. **Ready check** — a canary probe of a known-stable video; green-lights the main UI.
+### 10.1a yt-dlp pin
 
-Ongoing: `EnvironmentProbe` re-runs on launch; a missing or broken dependency routes back to the relevant onboarding step, not a crash.
-
-### 10.1a yt-dlp version pin
-
-The app declares a minimum-known-good yt-dlp version as a hardcoded constant (alongside the other tunable constants in `EngineTuning`), bumped by hand when a compatibility issue is found or verified fixed — never fetched from a remote source (§13). Homebrew keeps no versioned formula for yt-dlp, so this is a _soft_ pin: the app cannot force an install onto an exact version, only detect and correct drift below its declared floor. `↻ Update` (on the HealthStrip chip, the Diagnostics report row, and About) re-runs `brew reinstall yt-dlp` (or `upgrade`) to bring the installed version back to at least the declared minimum — never an unconditional "upgrade to latest," since the app has not been tested against arbitrary future yt-dlp releases. A version string that cannot be parsed into comparable components is treated as unknown, not stale — never a false-alarm drift verdict on a future yt-dlp version-format change.
+The app bundles one yt-dlp version, pinned in `scripts/tools.lock` and bumped by hand when a compatibility issue is found or verified fixed, never fetched from a remote source (§13). The app has not been tested against arbitrary future yt-dlp releases, so it never updates yt-dlp on its own and offers no Update button for it.
 
 ### 10.2 App self-update
 
@@ -527,7 +506,7 @@ Xcode / Tuist test targets; `tuist test` runnable. Each phase (§12) has its own
 - `ProgressParser`: fixture yt-dlp progress lines → `ProgressEvent`s.
 - `ProgressParser` error classification: fixture stderr → `ErrorClass`.
 - `YtDlpArguments`: `DownloadRequest` + attempt context → the expected argv (including plugin-dirs, POT URL, the `player_client` for the attempt number); **and** the redacted view.
-- `EnvironmentProbe`: parse `brew` / `yt-dlp` / `ffmpeg` / `pipx` presence and versions from fixture output; the drift verdict against the declared minimum, including an unparseable version treated as unknown rather than stale.
+- `EnvironmentProbe`: bundled tool presence and versions from fixture output; a missing tool is a damaged copy.
 - `PlayerClientRotation`: attempt N → the correct client.
 - `PotProviderProcess`: health-check parsing; the restart-on-crash logic (with a fake process).
 - `Backoff`: jitter within bounds, the sequence, the cap, `Retry-After` honoured.
@@ -542,7 +521,7 @@ Xcode / Tuist test targets; `tuist test` runnable. Each phase (§12) has its own
 
 ### 11.3 Full-v1 manual smoke checklist (in the leaf)
 
-- Add via each of the four flows; a playlist add via the picker modal; cancel mid-download; quit-with-active then relaunch (resume); first-run onboarding (Homebrew + brew install + pipx); force a 429 (low sleep, high concurrency) and watch the cooldown UI, the banner, and the circuit breaker.
+- Add via each of the four flows; a playlist add via the picker modal; cancel mid-download; quit-with-active then relaunch (resume); first-run onboarding (the canary check); force a 429 (low sleep, high concurrency) and watch the cooldown UI, the banner, and the circuit breaker.
 
 The 429-forcing item is **Phase 6**'s smoke test — Phase 6 owns `RateState`, the cooldown UI, the banner cases, and the circuit breaker.
 

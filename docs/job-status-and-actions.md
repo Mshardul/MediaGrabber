@@ -37,6 +37,8 @@ Row UI shows these **1:1** (plain-language aliases only). No invented display st
 
 Badge on **Inactive** = count of failed + cancelled.
 
+A download that fails also raises an alert with **Restart** that opens the Notifications pane (design-system §4.4), and a macOS notification while the app is in the background; the row keeps its own reason.
+
 ## 3. State diagram (single-video job)
 
 ```mermaid

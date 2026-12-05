@@ -4,8 +4,8 @@
 {% set title = "Alert, long title" %}
 {% set caption = "One line: a long title is cut short, and the action stays under the text." %}
 {% set tickets = ["mg-217", "mg-242"] %}
-{% call window(health="healthy") %}
-<div class="window-body">{{ rail("All", data.rail_with_alerts(1, none)) }}<div class="content"></div></div>
+{% call window(health="healthy", alerts=(1, none)) %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
 {{ toasts([
   ("healthy", "Slow-baked sourdough, start to finish: the complete eight-hour fermentation masterclass saved", "Reveal"),
 ]) }}

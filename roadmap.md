@@ -6,6 +6,8 @@ An overview written from `tickets.md`. It never holds a decision the table does 
 
 - **0.1.0** — the first release. Its rows are the ones with Release `0.1.0` in `tickets.md`. It is ready when every one of them is `completed` or `dropped`, and `docs/release-checklist.md` passes.
 
+0.1.0 also holds every row for a design the mockups settle. Rows for designs not yet drawn or approved, such as the app tour, the hidden orb view, other apps, support links, the logo redesign, the README and the product page, have no release.
+
 Rows with an empty Release are not tied to a version yet.
 
 ## Epics

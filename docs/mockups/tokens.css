@@ -134,7 +134,7 @@
 :root{
   --titlebar-h:52px; --rail-w:200px; --rail-w-compact:56px; --chip-h:28px; --logo-size:24px;
   --btn-w-wide:184px; --btn-w-compact:144px; --btn-h-large:44px; --btn-h-standard:34px; --btn-h-compact:28px;
-  --dialog-w:460px; --dialog-w-compact:420px; --dialog-w-wide:520px; --alert-w:360px; --edge-gap:16px;
+  --dialog-w:460px; --dialog-w-compact:420px; --dialog-w-wide:520px; --alert-w:360px; --pane-w:400px; --edge-gap:16px;
   --light-close:#FF5F57; --light-minimise:#FEBC2E; --light-zoom:#28C840; --light-off:#8D8D8D;
   --logo-fill:conic-gradient(#5EF2C8,#8B7BFF,#FF7A6B,#5EF2C8);
 }

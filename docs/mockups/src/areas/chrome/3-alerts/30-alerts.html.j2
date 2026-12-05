@@ -2,9 +2,9 @@
 {% from "parts/health.html.j2" import toasts %}
 {% set screen_id = "alerts" %}
 {% set title = "Alerts" %}
-{% set caption = "An alert slides in at the bottom right when something happens, with the action under the text on the right. It leaves after its time or when closed, and stays on the Notifications page; the rail count goes up." %}
+{% set caption = "A result that needs no action slides in at the bottom right, with the action under the text on the right. It leaves after four seconds or when closed, stays in the Notifications pane, and raises the bell's count." %}
 {% set tickets = ["mg-216", "mg-217", "mg-242"] %}
-{% call window(health="several") %}
-<div class="window-body">{{ rail("All", data.rail_with_alerts(4, "problem")) }}<div class="content"></div></div>
-{{ toasts([("problem", "YouTube check stopped", "View")]) }}
+{% call window(health="healthy", alerts=(1, none)) %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
+{{ toasts([("healthy", "Slow-baked sourdough, start to finish saved", "Reveal")]) }}
 {% endcall %}

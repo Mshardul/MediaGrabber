@@ -9,20 +9,25 @@
 </span>
 {%- endmacro %}
 
-{% macro titlebar(active, progress=none) -%}
+{# A rail count never grows past 99. #}
+{% macro count_text(n) -%}{{ "99+" if n is number and n > 99 else n }}{%- endmacro %}
+
+{# `alerts` is (count, worst level) for the bell's badge; the bell is pressed while the Notifications pane is open. #}
+{% macro titlebar(active, progress=none, alerts=none, pane_open=false) -%}
 <div class="titlebar">
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="brand">{{ logo(progress) }}<span>MediaGrabber</span></span>
-  <nav class="nav">
-    {% for page in data.PAGES %}
-    <span{% if page == active %} class="on" aria-current="page"{% endif %}>{{ page }}</span>
-    {% endfor %}
-  </nav>
+  <div class="nav-cluster">
+    <nav class="nav">
+      {% for page in data.PAGES %}
+      <span{% if page == active %} class="on" aria-current="page"{% endif %}>{{ page }}</span>
+      {% endfor %}
+    </nav>
+    <span class="nav-sep" role="separator"></span>
+    <button type="button" class="bell{% if pane_open %} on{% endif %}" title="Notifications" aria-label="Notifications" aria-pressed="{{ 'true' if pane_open else 'false' }}">{{ icon("bell") }}{% if alerts %}<span class="badge{% if alerts[1] %} lv-{{ alerts[1] }}{% else %} quiet{% endif %}">{{ count_text(alerts[0]) }}</span>{% endif %}</button>
+  </div>
 </div>
 {%- endmacro %}
-
-{# A rail count never grows past 99. #}
-{% macro count_text(n) -%}{{ "99+" if n is number and n > 99 else n }}{%- endmacro %}
 
 {% macro rail(selected, rows) -%}
 <ul class="rail{% if rows|map(attribute=0)|select("in", data.RAIL_ICONS)|list %} has-icons{% endif %}">
@@ -36,9 +41,9 @@
 </ul>
 {%- endmacro %}
 
-{% macro window(active="Home", health="healthy", progress=none, busy=none, inactive=false) -%}
-<div class="window{% if inactive %} inactive{% endif %}">
-  {{ titlebar(active, progress) }}
+{% macro window(active="Home", health="healthy", progress=none, busy=none, inactive=false, alerts=none, pane_open=false, tall=false) -%}
+<div class="window{% if inactive %} inactive{% endif %}{% if tall %} tall{% endif %}">
+  {{ titlebar(active, progress, alerts, pane_open) }}
   {{ chips(health, busy) }}
 {{ caller() }}
 </div>

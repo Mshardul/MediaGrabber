@@ -1,0 +1,8 @@
+{% from "parts/preferences.html.j2" import prefs_window, diagnostics_pane %}
+{% set screen_id = "prefs-diagnostics-unchecked" %}
+{% set title = "Diagnostics, no check yet" %}
+{% set caption = "Before any check has run, Last check reads Not checked yet; every other row is live." %}
+{% set tickets = ["mg-057", "mg-317"] %}
+{% call prefs_window("Diagnostics", "Diagnostics", "Check that everything works, and copy the details for a report.", action="Run check") %}
+{{ diagnostics_pane(checked=false) }}
+{% endcall %}

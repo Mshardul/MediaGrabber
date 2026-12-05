@@ -2,13 +2,13 @@
 {% from "parts/health.html.j2" import toasts %}
 {% set screen_id = "alerts-many" %}
 {% set title = "Alerts, several at once" %}
-{% set caption = "Newest on top; at most three show. Older ones are already on the Notifications page." %}
+{% set caption = "Newest on top; at most three show. Older ones are already in the Notifications pane." %}
 {% set tickets = ["mg-217"] %}
-{% call window(health="several") %}
-<div class="window-body">{{ rail("All", data.rail_with_alerts(7, "blocked")) }}<div class="content"></div></div>
+{% call window(health="healthy", alerts=(5, none)) %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
 {{ toasts([
-  ("blocked", "Disk is full", "View"),
+  ("healthy", "Sourdough basics: 11 videos saved", "Reveal"),
   ("healthy", "The downloader is working again", none),
-  ("problem", "YouTube check stopped", "View"),
+  ("healthy", "Tape hiss explained saved", "Reveal"),
 ]) }}
 {% endcall %}

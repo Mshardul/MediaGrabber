@@ -1,12 +1,12 @@
 {% from "parts/window.html.j2" import window, rail %}
-{% from "parts/health.html.j2" import toasts %}
+{% from "parts/health.html.j2" import notifications_pane %}
 {% set screen_id = "alert-failed-fix" %}
 {% set title = "Alert, a fix failed" %}
-{% set caption = "A fix that fails from a chip's dialog says why in a few words; the issue stays listed, so View opens that dialog." %}
-{% set tickets = ["mg-216", "mg-243"] %}
-{% call window(health="stopped") %}
-<div class="window-body">{{ rail("All", data.rail_with_alerts(1, "problem")) }}<div class="content"></div></div>
-{{ toasts([
-  ("problem", "Couldn't restart the YouTube check.", "View"),
-]) }}
+{% set caption = "A fix that fails from a chip's dialog says why in a few words and opens the Notifications pane; the issue stays listed, so View opens that dialog." %}
+{% set tickets = ["mg-216", "mg-243", "mg-312"] %}
+{% call window(health="stopped", alerts=(2, "problem"), pane_open=true) %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div>{{ notifications_pane([
+  ("problem", "Couldn't restart the YouTube check.", "View", "Just now"),
+  ("healthy", "Slow-baked sourdough, start to finish saved", "Reveal", "12 min ago"),
+]) }}</div>
 {% endcall %}

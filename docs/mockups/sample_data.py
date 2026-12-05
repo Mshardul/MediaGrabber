@@ -263,7 +263,7 @@ EMPTY_VIEWS = {
     ),
     "Notifications": (
         "No notifications",
-        "Alerts you have seen are kept here until you clear them.",
+        "Alerts are kept here until you clear them or the app closes.",
         "",
     ),
     "Filtered": (
@@ -460,28 +460,49 @@ def table_rail(inactive):
     )
 
 
-def rail_with_alerts(count, level, inactive=2):
-    """Home rail with the Notifications count; `level` is the worst level among the alerts held."""
-    return tuple(
-        (name, (count, level))
-        if name == "Notifications"
-        else (name, inactive if name == "Inactive" else badge)
-        for name, badge in HOME_RAIL
-    )
-
-
-# Level, text, action, when: newest first, as the Notifications page lists them.
+# Level, text, action, when: newest first, as the Notifications pane lists them.
 NOTIFICATIONS = (
+    ("problem", "Couldn't save Tape hiss explained", "Restart", "Just now"),
     ("problem", "YouTube check stopped", "View", "2 min ago"),
     ("healthy", "The downloader is working again", None, "9 min ago"),
     ("healthy", "Slow-baked sourdough, start to finish saved", "Reveal", "12 min ago"),
+    ("problem", "Sourdough basics: 3 of 11 videos failed", "Restart", "20 min ago"),
+    ("healthy", "Restoring old hi-fi, 6 of 6 videos saved", "Reveal", "30 min ago"),
+    ("warning", "3 still running; the new limit applies as they finish", None, "40 min ago"),
+    ("healthy", "Report copied", None, "45 min ago"),
+    ("healthy", "Your browser's sign-in can be read.", None, "46 min ago"),
+    (
+        "warning",
+        "Couldn't read your browser's sign-in. Close the browser and try again.",
+        None,
+        "47 min ago",
+    ),
+    ("warning", "That proxy address isn't valid. The last good one is kept.", None, "48 min ago"),
+    (
+        "warning",
+        "Pick a browser to retry Tape hiss explained with your sign-in.",
+        None,
+        "49 min ago",
+    ),
+    (
+        "warning",
+        "macOS is blocking MediaGrabber's notifications.",
+        "Open System Settings",
+        "49 min ago",
+    ),
+    ("problem", "Couldn't restart the YouTube check.", "View", "50 min ago"),
     ("blocked", "Disk is full", "View", "1 hour ago"),
-    ("problem", "Browser needs permission", "View", "1 hour ago"),
-    ("healthy", "Restoring old hi-fi, 6 of 6 videos saved", "Reveal", "2 hours ago"),
+    ("problem", "Couldn't read your download list.", "Show copy", "1 hour ago"),
+    ("problem", "Couldn't read your download list.", "Show file", "2 hours ago"),
+    ("problem", "Couldn't save your download list.", "Try again", "2 hours ago"),
     ("blocked", "Vimeo is paused", "View", "Yesterday"),
-    ("healthy", "Tape hiss explained saved", "Reveal", "Yesterday"),
-    ("blocked", "You're offline", "View", "Yesterday"),
-    ("healthy", "The downloader is working again", None, "2 days ago"),
+    (
+        "healthy",
+        "Slow-baked sourdough, start to finish: "
+        "the complete eight-hour fermentation masterclass saved",
+        "Reveal",
+        "Yesterday",
+    ),
 )
 
 PAGES = ("Home", "Preferences", "Help", "About")
@@ -492,8 +513,6 @@ HOME_RAIL = (
     (None, 0),
     *((name, 0) for name in _FILTERS),
     ("Inactive", 2),
-    (None, 0),
-    ("Notifications", 0),
 )
 SIZES = (
     ("compact", "Compact 820"),
@@ -508,7 +527,6 @@ RAIL_ICONS = {
     "Downloading": "state-probing",
     "Done": "state-completed",
     "Inactive": "state-paused",
-    "Notifications": "bell",
     "Downloads": "folder",
     "Appearance": "picture",
     "Network": "connection",
@@ -529,8 +547,6 @@ FIRST_RAIL = (
     (None, 0),
     *((name, 0) for name in _FILTERS),
     ("Inactive", 0),
-    (None, 0),
-    ("Notifications", 0),
 )
 
 LEVELS = {"blocked": "Blocked", "problem": "Problem", "warning": "Warning", "healthy": "Healthy"}
@@ -605,8 +621,7 @@ _DAMAGED = _issue(
     "blocked",
     20,
     "This copy of MediaGrabber is damaged",
-    "The downloader and the YouTube check are missing, so downloads can't start. "
-    "Download MediaGrabber again to fix it.",
+    "The downloader and the YouTube check are missing. Downloads can't start.",
     "Download again",
 )
 _CHECK_STOPPED = _issue(
@@ -969,7 +984,7 @@ LICENSES = (
 # Label, value, verdict (ok, warn or bad); example values for the mockup.
 DIAGNOSTIC_ROWS = (
     ("Last check", "Passed, 2 minutes ago", "ok"),
-    ("Downloader", "2025.11.12, up to date", "ok"),
+    ("Downloader", "Working", "ok"),
     ("Media tools", "Working", "ok"),
     ("YouTube check", "Running", "ok"),
     ("Browser sign-in", "Safari, readable", "ok"),
@@ -980,7 +995,6 @@ DIAGNOSTIC_TECHNICAL = (
     ("Helper port", "127.0.0.1:8421"),
     ("Client order", "web, ios, tv"),
     ("Detected client", "web"),
-    ("Cookie source", "Safari"),
 )
 # The Privacy statement opened from About: promise, then sections of ("p", text) and ("ul", items)
 PRIVACY_PROMISE = (

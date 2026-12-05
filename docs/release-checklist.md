@@ -20,3 +20,5 @@ Run through this list before every release, in order.
 9. On the second real release: install the first release, then update in place to the second before announcing it to anyone.
 
 10. Bad-release recovery: delete the newest release so the previous one becomes latest by commit date; keep the explicit latest flag; re-run the feed check.
+
+11. Before a release: every Preferences pane and row in the built app matches the mockups at all three window widths, in both themes.

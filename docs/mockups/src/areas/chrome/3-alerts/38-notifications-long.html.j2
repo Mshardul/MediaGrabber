@@ -1,9 +1,9 @@
 {% from "parts/window.html.j2" import window, rail %}
-{% from "parts/health.html.j2" import notifications_page %}
+{% from "parts/health.html.j2" import notifications_pane %}
 {% set screen_id = "notifications-long" %}
-{% set title = "Notifications page, a long list" %}
-{% set caption = "The list scrolls inside the card; the header stays." %}
-{% set tickets = ["mg-217"] %}
-{% call window(health="several") %}
-<div class="window-body">{{ rail("Notifications", data.rail_with_alerts(10, "blocked")) }}{{ notifications_page(data.NOTIFICATIONS) }}</div>
+{% set title = "Notifications pane, every kind of alert" %}
+{% set caption = "Every kind in one list, newest first: a failed and a saved download, a playlist that failed and one that saved, a new Blocked and Problem issue, a cleared problem, a failed fix, both unreadable-list cases, a failed save, the limit notice, a copied report, a good and a failed browser sign-in test, a refused proxy address, and a long title. The window is drawn taller than usual so the whole list shows; in the app the list scrolls and the head stays." %}
+{% set tickets = ["mg-217", "mg-312"] %}
+{% call window(health="several", alerts=(18, "blocked"), pane_open=true, tall=true) %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div>{{ notifications_pane(data.NOTIFICATIONS) }}</div>
 {% endcall %}

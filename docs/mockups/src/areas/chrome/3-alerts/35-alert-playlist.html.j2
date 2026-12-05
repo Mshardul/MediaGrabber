@@ -2,10 +2,10 @@
 {% from "parts/health.html.j2" import toasts %}
 {% set screen_id = "alert-playlist" %}
 {% set title = "Alert, playlist saved" %}
-{% set caption = "One summary for the whole playlist, not one per video." %}
+{% set caption = "One summary for the whole playlist, not one per video. A summary with no failures only pops up." %}
 {% set tickets = ["mg-072", "mg-217"] %}
-{% call window(health="healthy") %}
-<div class="window-body">{{ rail("All", data.rail_with_alerts(1, none)) }}<div class="content"></div></div>
+{% call window(health="healthy", alerts=(1, none)) %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
 {{ toasts([
   ("healthy", "Sourdough basics: 11 videos saved", "Reveal"),
 ]) }}

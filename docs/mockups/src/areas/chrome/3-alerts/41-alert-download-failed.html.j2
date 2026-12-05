@@ -1,0 +1,13 @@
+{% from "parts/window.html.j2" import window, rail %}
+{% from "parts/health.html.j2" import notifications_pane %}
+{% set screen_id = "alert-download-failed" %}
+{% set title = "Alert, a download failed" %}
+{% set caption = "A failed download, or a playlist summary with failures, opens the Notifications pane and stays until closed; Restart tries again. The row keeps its own reason." %}
+{% set tickets = ["mg-310", "mg-312"] %}
+{% call window(health="healthy", alerts=(3, "problem"), pane_open=true) %}
+<div class="window-body">{{ rail("All", data.table_rail(3)) }}<div class="content"></div>{{ notifications_pane([
+  ("problem", "Sourdough basics: 3 of 11 videos failed", "Restart", "Just now"),
+  ("problem", "Couldn't save Tape hiss explained", "Restart", "2 min ago"),
+  ("healthy", "Slow-baked sourdough, start to finish saved", "Reveal", "12 min ago"),
+]) }}</div>
+{% endcall %}

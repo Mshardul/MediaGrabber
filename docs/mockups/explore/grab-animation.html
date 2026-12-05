@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Trial: what happens after Grab</title>
-<link rel="stylesheet" href="../tokens.css?v=171332d75c">
-<link rel="stylesheet" href="../screens.css?v=171332d75c">
-<script src="../screens.js?v=171332d75c"></script>
+<link rel="stylesheet" href="../tokens.css?v=e5309ccf14">
+<link rel="stylesheet" href="../screens.css?v=e5309ccf14">
+<script src="../screens.js?v=e5309ccf14"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
@@ -173,12 +173,16 @@
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
 </span><span>MediaGrabber</span></span>
-  <nav class="nav">
-    <span class="on" aria-current="page">Home</span>
-    <span>Preferences</span>
-    <span>Help</span>
-    <span>About</span>
-  </nav>
+  <div class="nav-cluster">
+    <nav class="nav">
+      <span class="on" aria-current="page">Home</span>
+      <span>Preferences</span>
+      <span>Help</span>
+      <span>About</span>
+    </nav>
+    <span class="nav-sep" role="separator"></span>
+    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
+  </div>
 </div>
   <div class="chips">
   <button type="button" class="chip lv-healthy">
@@ -198,8 +202,6 @@
   <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-probing"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-probing"/></svg></span><span class="rail-label">Downloading</span></li>
   <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-completed"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-completed"/></svg></span><span class="rail-label">Done</span></li>
   <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-paused"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-paused"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
-  <li class="rail-divider" role="separator"></li>
-  <li title="Notifications"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></span><span class="rail-label">Notifications</span></li>
 </ul>
   <div class="content">
 <div class="grab-view page-column">

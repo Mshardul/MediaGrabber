@@ -1,9 +1,10 @@
 {% from "parts/window.html.j2" import window, rail %}
 {% from "parts/orb.html.j2" import orb_state %}
+{% from "parts/health.html.j2" import pane_shell %}
 {% set screen_id = "notifications-empty" %}
-{% set title = "Notifications page, empty" %}
-{% set caption = "After Clear all, or before anything has happened; the rail row shows no count." %}
-{% set tickets = ["mg-217"] %}
-{% call window(health="healthy") %}
-<div class="window-body">{{ rail("Notifications", data.HOME_RAIL) }}<div class="content empty-view">{{ orb_state("resting", "Notifications") }}</div></div>
+{% set title = "Notifications pane, empty" %}
+{% set caption = "After Clear all, or before anything has happened. With nothing to clear, the pane shows no Clear all and the bell shows no count." %}
+{% set tickets = ["mg-217", "mg-312"] %}
+{% call window(health="healthy", alerts=none, pane_open=true) %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div>{% call pane_shell(none, false) %}{{ orb_state("resting", "Notifications") }}{% endcall %}</div>
 {% endcall %}

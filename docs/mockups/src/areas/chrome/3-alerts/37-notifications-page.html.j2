@@ -1,9 +1,9 @@
 {% from "parts/window.html.j2" import window, rail %}
-{% from "parts/health.html.j2" import notifications_page %}
+{% from "parts/health.html.j2" import notifications_pane %}
 {% set screen_id = "notifications" %}
-{% set title = "Notifications page" %}
-{% set caption = "Every alert kept, newest first, with when it happened and its action. Clear all empties it; the rail count follows the worst level held." %}
-{% set tickets = ["mg-217"] %}
-{% call window(health="several") %}
-<div class="window-body">{{ rail("Notifications", data.rail_with_alerts(4, "problem")) }}{{ notifications_page(data.NOTIFICATIONS[:4]) }}</div>
+{% set title = "Notifications pane" %}
+{% set caption = "The bell after the page links opens and closes it over the right side of the window, and shows how many alerts it holds. Every alert is kept, newest first, with when it happened and its action, until Clear all or the app closes." %}
+{% set tickets = ["mg-217", "mg-312"] %}
+{% call window(health="several", alerts=(4, "problem"), pane_open=true) %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div>{{ notifications_pane(data.NOTIFICATIONS[:4]) }}</div>
 {% endcall %}

@@ -53,21 +53,29 @@
 </div>
 {%- endmacro %}
 
-{# Alerts arriving: newest on top, bottom right; the rest wait on the Notifications page. #}
+{# Alerts arriving: newest on top, bottom right; the Notifications pane keeps them. #}
 {% macro toasts(items) -%}
 <div class="alerts"><div class="alert-list">
   {% for level, text, action in items %}{{ alert(level, text, action) }}{% endfor %}
 </div></div>
 {%- endmacro %}
 
-{# The Notifications page: every alert kept, newest first. #}
-{% macro notifications_page(rows) -%}
-<div class="content page-pane">
-  <header class="page-head"><div><h2>Notifications</h2><p>{{ rows | length }} kept, newest first</p></div><button type="button" class="btn btn-plain size-compact"><span class="btn-label">Clear all</span></button></header>
+{# The Notifications pane floats over the right side of the window; Clear all shows only with something to clear. #}
+{% macro pane_shell(subtitle, clearable=true) -%}
+<aside class="notif-pane" aria-label="Notifications">
+  <header class="pane-head"><div><h2>Notifications</h2>{% if subtitle %}<p>{{ subtitle }}</p>{% endif %}</div>{{ icon_button("close", "Close") }}</header>
+  {% if clearable %}<div class="pane-tools">{{ button("Clear all", "plain", "compact") }}</div>{% endif %}
+  {{ caller() }}
+</aside>
+{%- endmacro %}
+
+{# Every alert kept, newest first. #}
+{% macro notifications_pane(rows) -%}
+{% call pane_shell(rows | length ~ " kept") %}
   <ul class="log-list">
     {% for level, text, action, when in rows %}
     <li class="log-row">{{ mark(level) }}<div><b>{{ text }}</b><p>{{ when }}</p></div>{% if action %}{{ button(action, "standard", "compact") }}{% endif %}</li>
     {% endfor %}
   </ul>
-</div>
+{% endcall %}
 {%- endmacro %}

@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Preferences: Advanced</title>
-<link rel="stylesheet" href="../tokens.css?v=171332d75c">
-<link rel="stylesheet" href="../screens.css?v=171332d75c">
-<script src="../screens.js?v=171332d75c"></script>
+<link rel="stylesheet" href="../tokens.css?v=e5309ccf14">
+<link rel="stylesheet" href="../screens.css?v=e5309ccf14">
+<script src="../screens.js?v=e5309ccf14"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
@@ -164,19 +164,23 @@
 <main class="doc-main">
 <h1 class="doc-title">Preferences: Advanced</h1>
 <figure class="screen" id="prefs-advanced">
-  <figcaption><b>Advanced</b>Reset settings is the only destructive button and asks first.</figcaption>
+  <figcaption><b>Advanced</b>Reset settings and Uninstall are the destructive buttons, and each asks first.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-212">Planned · mg-212</span> </p>
 <div class="window">
   <div class="titlebar">
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
 </span><span>MediaGrabber</span></span>
-  <nav class="nav">
-    <span>Home</span>
-    <span class="on" aria-current="page">Preferences</span>
-    <span>Help</span>
-    <span>About</span>
-  </nav>
+  <div class="nav-cluster">
+    <nav class="nav">
+      <span>Home</span>
+      <span class="on" aria-current="page">Preferences</span>
+      <span>Help</span>
+      <span>About</span>
+    </nav>
+    <span class="nav-sep" role="separator"></span>
+    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
+  </div>
 </div>
   <div class="chips">
   <button type="button" class="chip lv-healthy">
@@ -196,7 +200,7 @@
 <li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li class="on" aria-current="true" title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
 <div class="content page-pane prefs-page">
   <header class="page-head">
-    <div><h2>Advanced</h2><p>Reset options. These don&#39;t touch your downloaded files.</p></div>
+    <div><h2>Advanced</h2><p>Reset options or remove MediaGrabber. Your downloaded files stay.</p></div>
   </header>
   <div class="prefs-rows"><section class="prefs-group">
 <h3>App data</h3>  <div class="prefs-card"><div class="prefs-row">
@@ -213,6 +217,12 @@
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span>
   <b class="prefs-label">Reset settings</b>
   <div class="prefs-control"><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Reset settings…</span></button></div>
+</div></div>
+</section><section class="prefs-group">
+<h3>Remove</h3><p class="prefs-note">Removes MediaGrabber and everything it saved. Your downloaded files stay where they are.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-trash"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-trash"/></svg></span>
+  <b class="prefs-label">Uninstall MediaGrabber</b>
+  <div class="prefs-control"><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Uninstall…</span></button></div>
 </div></div>
 </section>
 </div>

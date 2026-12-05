@@ -156,7 +156,7 @@ Within a theme every glyph comes from that one library — never mixed. Only the
 
 A logo design for both themes, in 2D and 3D forms, is still open; until it is decided, the following applies. The logo is **not** in this set — it is `MotifView`, a drawn SwiftUI shape: one conic-gradient orb (`#5EF2C8, #8B7BFF, #FF7A6B, #5EF2C8`), with the same colours under every theme and palette and a finish per theme. Aurora: a soft glassy highlight, shaded edge and soft outer glow in the logo's own colours, the same on the title bar and on rows. Tape Deck: a thick ink outline, hard shadow and flat highlight. 24px in the title bar (6s spin while a download runs, inside the progress ring of §4.1), 14px on actively-downloading rows (2s spin).
 
-The `warning` glyph is reused for the Preferences concurrency note (§4.6) — no new glyph is introduced for it.
+The `warning` glyph is reused for the "limit still settling" alert (§4.4) — no new glyph is introduced for it.
 
 ### 3.5 Buttons
 
@@ -174,7 +174,7 @@ The `warning` glyph is reused for the Preferences concurrency note (§4.6) — n
 
 Every page laid out as one centred column (the Grab view, About, Developer, Help and later pages of the same kind) uses the same width: 760pt at most with 30pt padding each side, so 700pt of content in the default window. It narrows with the window. Cards in dialogs and the playlist picker keep their own widths.
 
-Page sizes come from named role tokens in `tokens.css`, never from numbers in a page rule: `--page-gutter` (30pt, side padding of every page), `--page-pad-y` (22pt, top and bottom padding), `--column-w` (760pt including the gutters), `--page-content-w` (700pt, the content width), `--card-pad-x` (22pt, side padding of cards and dialog bands). The Notifications page uses the same column and padding. Preferences is left-aligned beside its rail on the same gutter, with rows no wider than `--page-content-w`. Tables run the full width of the content area. Every other size (icons, strokes, nudges, control widths, radii of glows) is a role token in the same file; the mockup checker fails on any literal length in `screens.css`.
+Page sizes come from named role tokens in `tokens.css`, never from numbers in a page rule: `--page-gutter` (30pt, side padding of every page), `--page-pad-y` (22pt, top and bottom padding), `--column-w` (760pt including the gutters), `--page-content-w` (700pt, the content width), `--card-pad-x` (22pt, side padding of cards and dialog bands). Preferences is left-aligned beside its rail on the same gutter, with rows no wider than `--page-content-w`. Tables run the full width of the content area. Every other size (icons, strokes, nudges, control widths, radii of glows) is a role token in the same file; the mockup checker fails on any literal length in `screens.css`.
 
 ### 3.7 Window sizes
 
@@ -207,19 +207,19 @@ Each theme answers the pointer, a press and the keyboard in its own character. D
 
 ### 4.1 App chrome
 
-- **Title bar** — the app extends into the macOS title bar and keeps the system's close, minimise and zoom buttons; the system title is hidden. It holds the wordmark (logo + name) on the left and, on the right, the nav (`Home · Preferences · Help · About`) as in-app page links; the active page gets a filled background (Aurora: `--panel-hi`, on the tinted bar; Tape Deck: `--panel`). Diagnostics is not a nav item — it is a Preferences pane (§4.6); Help (§4.12) and About (§4.8) are also top-level destinations. The health strip sits on the row below. The title bar is the only chrome that stays fixed regardless of page. Dragging and double-clicking its empty areas behave as in any macOS window, and it dims when the window is inactive.
+- **Title bar** — the app extends into the macOS title bar and keeps the system's close, minimise and zoom buttons; the system title is hidden. It holds the wordmark (logo + name) on the left and, on the right, the nav (`Home · Preferences · Help · About`) as in-app page links; the active page gets a filled background (Aurora: `--panel-hi`, on the tinted bar; Tape Deck: `--panel`). After the four links come a thin separator and the **Notifications** bell, an icon button that opens and closes the Notifications pane (§4.4); it takes the same filled background while the pane is open and carries the count badge of §4.4. Diagnostics is not a nav item — it is a Preferences pane (§4.6); Help (§4.12) and About (§4.8) are also top-level destinations. The health strip sits on the row below. The title bar is the only chrome that stays fixed regardless of page. Dragging and double-clicking its empty areas behave as in any macOS window, and it dims when the window is inactive.
 - **Logo** — while anything is downloading, a ring around it shows overall progress, drawn in the chosen theme and palette gradient and never in an issue colour (Aurora: `--accent` to `--accent-2`; Tape Deck: the palette's amber, `--ring-a`, to `--accent`, since its title bar is `--accent-2`). Only unfinished downloads count. Each gets an equal share of the ring; one whose progress is unknown counts as zero. No ring when nothing is downloading. One click goes Home; a triple-click opens the hidden orb view.
 - **Left rail** — one persistent rail, same visual shell, sits below the health strip on every page; its _content_ changes with the active page while the rail's position, width, and row styling stay identical everywhere:
-  - **Home** — **Grab** first, then a divider, then the status filters (§4.2.3: All · Downloading · Done · Inactive), then a second divider and **Notifications** (§4.4). Shown from first launch. **Grab** opens the Grab view (§4.2.1); each filter opens the table.
+  - **Home** — **Grab** first, then a divider, then the status filters (§4.2.3: All · Downloading · Done · Inactive). Shown from first launch. **Grab** opens the Grab view (§4.2.1); each filter opens the table.
   - **Preferences** — the pane rail (§4.6).
   - **Help** — a section rail (§4.12); each row opens its own page.
   - **About** — the tab rail (§4.8: The Product / The Person). Selecting a rail row updates the app's current page state directly (e.g. `.preferences(.diagnostics)`), so the rail's own selection and the page's content can never drift apart.
 - **Health strip** — below the brand row. One small utility-face chip per **issue category**. Every category chip is always visible, healthy or not, and its dot shows the most severe thing it holds.
   - **Issues dialog** — clicking a chip opens a centred dialog listing everything in that category, warnings included. Each entry says in plain words what is wrong and has its action buttons under that text, aligned right. Order: severity first, then newest first.
   - **Healthy** — a healthy chip's dialog says everything in that category is working. Cooldown and site wording is plain, true for any mix of paused and cooling sites, and free of technical terms.
-  - **Actions** live in the dialog (restart the YouTube check, retry a paused site, and so on). While an action runs, its button and the chip show a busy state and cannot be pressed again (static under `prefers-reduced-motion`). A failed action raises an alert with the reason and the issue stays listed.
+  - **Actions** live in the dialog (restart the YouTube check, retry a paused site, and so on). While an action runs, its button and the chip show a busy state and cannot be pressed again (static under `prefers-reduced-motion`). A failed action raises an alert with the reason, which opens the Notifications pane, and the issue stays listed.
 - **Drop** — the whole window accepts a dragged link on every page. The highlight shows while the link is over it; on the drop the border flashes once (static under `prefers-reduced-motion`) and the app opens Grab and checks the link.
-- **Problems** — there is no banner. A new **Blocked** or **Problem** issue raises one untimed alert (§4.4); when it clears, a new alert says so and the earlier one is not changed. Warnings raise no alert.
+- **Problems** — there is no banner. A new **Blocked** or **Problem** issue raises one untimed alert that opens the Notifications pane (§4.4); when it clears, a new timed alert says so and the earlier one is not changed. Warnings raise no alert.
 - **What counts as an issue** — all three: it affects the app or could affect several downloads; it lasts until something changes; the app can detect it. One failed download stays on its row; a one-off event is an alert; a decision is a dialog; advice (such as turning off a VPN) sits inside its issue.
 
 | Level | Meaning | Mark |
@@ -248,7 +248,7 @@ Each level differs in shape and colour. Its colours are their own tokens, apart 
 | Storage | Can't save to _Folder_ | The folder is missing or locked. Choose another folder. | Blocked | Choose folder |
 | Storage | _The download list_ couldn't be saved | MediaGrabber couldn't write to its own data, so recent changes may be lost if it quits. Try again. | Problem | Try again |
 
-The title is the alert text; the sentence is shown in the chip dialog. A damaged copy is one issue, however many parts are missing: Blocked when the downloader or main media tool is missing, otherwise Problem. Its sentence names what is missing and what that means, then says to download MediaGrabber again: "The downloader and the YouTube check are missing, so downloads can't start. Download MediaGrabber again to fix it."; only the YouTube check: "The YouTube check is missing, so YouTube downloads may fail. Download MediaGrabber again to fix it."; only the file checker: "The file checker is missing, so finished files can't be checked. Download MediaGrabber again to fix it." The subject of the last title is the list, the history or the column layout, as the code names it today. Its cause-specific wording is a separate ticket (mg-256).
+The title is the alert text; the sentence is shown in the chip dialog. A damaged copy is one issue, however many parts are missing: Blocked when the downloader or main media tool is missing, otherwise Problem. Its sentence is at most two short ones: what is missing and what that means. The dialog's Download again button is the action, so the sentence does not repeat it: "The downloader and the YouTube check are missing. Downloads can't start."; only the YouTube check: "The YouTube check is missing. YouTube downloads may fail."; only the file checker: "The file checker is missing. Finished files can't be checked." The subject of the last title is the list, the history or the column layout, as the code names it today. Its cause-specific wording is a separate ticket (mg-256).
 
 ### 4.2 Home
 
@@ -400,21 +400,24 @@ Opens from **Grab all N**, after the choices on Home are set, and **before** any
 
 ### 4.4 Alerts
 
-- **Bottom-right**, sliding in from the right and stacked, **newest on top** (see Arriving). 360pt wide: one line of text, with an optional action under it, right-aligned; every alert can be closed by hand.
-- **Notifications page** — an alert shows once, when it happens; afterwards every alert is kept on the **Notifications** page, a row in the left rail under the filters and below a divider. The page is a plain page pane, not a card: a page head (title, a "kept, newest first" count line and **Clear all** at the right), then full-width rows split by hairlines. Each row has the level mark, the text with when it happened under it, and the action button at the right on the same line; the list scrolls under the head. It shares the pane padding and head with Preferences (§3.6). Its rail row shows a count badge, in the worst level held (Blocked, then Problem) or neutral when none is a problem. Empty, it uses the oracle orb (§4.2.5) with **No notifications**.
-- **Arriving** — alerts slide in at the bottom right, newest on top, at most three at a time; older ones are already on the page. A new alert never opens the page or changes the view.
-- **Leaving** — a closed or expired alert leaves the screen but stays on the page until **Clear all** (the same as closing each one there).
-- **Issue alerts** carry **View**, which opens that chip's dialog, never the issue's own fix: an alert is not edited when the issue clears, so a fix button on it could be stale.
-- **Level mark** — each alert starts with the mark of §4.1: the issue's level, or the Healthy check for a cleared problem and a saved download.
-- **Timed** alerts leave the screen after about 4s. **Untimed** alerts stay on screen until closed by hand; both stay on the page.
-- Every alert sits 16pt from the window's right edge, whatever its length.
+An alert is a one-off event. It has two homes: a popup at the bottom right, and the floating **Notifications pane**.
+
+- **Popup** — bottom right, sliding in from the right and stacked, **newest on top**. 360pt wide: one line of text, with an optional action under it, right-aligned; every alert can be closed by hand. At most three show at once. Every alert sits 16pt from the window's right edge, whatever its length.
+- **Notifications pane** — a floating card over the right side of the window, 400pt wide, 16pt from the top, right and bottom edges; the page behind keeps its place. The title bar's **Notifications** bell opens and closes it (§4.1), and a close button inside hides it; it never changes the page. Its head has the title, a count line (`N kept`), **Clear all** and the close button; with nothing kept there is no count line and no Clear all. Rows are split by hairlines, newest first: the level mark, the text with when it happened under it, and the action button at the right on the same line. The list scrolls under the head. Empty, it uses the oracle orb (§4.2.5) with **No notifications**.
+- **No read state** — alerts are not marked read or unread. They are kept in memory until **Clear all** or until the app quits; a relaunch starts empty and nothing is saved.
+- **Bell badge** — a count of the alerts the pane holds, in the worst level among them (Blocked, then Problem) or neutral when none is a problem; none when empty. Counts cap at 99 and read `99+` from 100.
+- **Which alerts open the pane** — important ones, those that need attention: a new Blocked or Problem issue, a failed download, a playlist summary with failures, an unreadable download list, and a failed fix from a chip's dialog. The pane opens by itself with the new alert on top; the alert is not also shown as a popup.
+- **Which alerts only pop up** — a saved download, a playlist summary with no failures, a cleared problem, the "limit still settling" notice and the confirmation that a report was copied, the result of Test sign-in, a refused proxy address, the prompt to pick a browser for a sign-in retry and the notice that macOS blocks notifications. They are timed and join the pane's list and the bell's count without opening it. While the pane is open they go straight into its list instead of popping up.
+- **Leaving** — a closed or expired popup stays in the pane until **Clear all**.
+- **Issue alerts** carry **View**, which opens that chip's dialog, never the issue's own fix: an alert is not edited when the issue clears, so a fix button on it could be stale. A failed download's alert carries **Restart**.
+- **Level mark** — each alert starts with the mark of §4.1: the issue's level, a Problem mark for a failed download, a Warning mark for a notice, or the Healthy check for a cleared problem and a saved download.
+- **Timed** alerts leave the screen after about 4s. **Untimed** alerts stay on screen until closed by hand; both stay in the pane.
 - A playlist raises one summary alert and one summary notification, not one per video. VoiceOver announces each new alert once.
 - **Unreadable download list** — its alert is untimed, with **Show copy** or **Show file**. When no copy could be made, Storage also lists a Problem while changes go unsaved.
 - **Failed saves** — a Storage Problem with **Try again** and its alert; there is no separate dialog. The wording names the true cause and place: the list, history and column layout are kept in the app's data, not the download folder.
 - **Questions are not alerts** — anything that needs an answer stays a centred dialog (§4.9).
-- Fire for: **download successes** (`<title> saved` + `Reveal`, timed), **a failed fix from a chip's issues dialog** (the reason), and **a new Blocked or Problem issue, and again when it clears** (untimed; §4.1). Warnings raise none.
-- **Per-job download failures raise no alert.** They surface via row treatment + the Inactive rail badge.
-- While the app is **backgrounded**, a failure fires a **native macOS notification** (not an alert).
+- **Fire for:** a saved download (`<title> saved` + `Reveal`, timed), a failed download (`Couldn't save <title>` + `Restart`, untimed), a playlist summary, a failed fix from a chip's dialog (the reason), a new Blocked or Problem issue, and again when it clears (untimed on the way in, timed on the way out; §4.1). Warnings raise none. A row also keeps its own reason and the Inactive rail badge.
+- **Native notifications** — while the app is in the **background**, macOS notifies for each new Blocked or Problem issue, each saved download and each failed download; a playlist sends one summary. A click opens that chip's dialog or reveals the file. The **Notify in the background** switch in Preferences → Downloads turns them all off. When macOS has turned notifications off for the app, the first notification of a launch that cannot be sent raises a timed Warning alert, _"macOS is blocking MediaGrabber's notifications."_, with **Open System Settings**. A cleared problem and a failed fix do not notify natively. In the foreground the same events are in-app alerts only.
 
 ### 4.5 Onboarding
 
@@ -466,105 +469,108 @@ Wording is plain: no tool names, commands or terminal output.
 - The window keeps its size; the pane scrolls, and rows span the full pane width.
 - Diagnostics is a rail item here, not a top-level nav destination (§4.1) — it is a status/support tool a small share of users open, not a page most users need regularly.
 
-Rows per pane (control → backing field on `Preferences`, unless noted). The Helper column below is superseded by the row layout above (helpers become a group line) and a `toggle` is an On/Off segment; the wording is under review and these tables follow it once it settles:
+Rows per pane (control → backing field on `Preferences`, unless noted). A row has no helper text: the only explanations are the group lines the table names, and a `toggle` is an On/Off segment.
 
 **Downloads** — sub _"Defaults for new downloads. Change any of these per download on the Home screen."_
 
-| Label | Helper | Control | Backs |
+| Group | Label | Control | Backs |
 | --- | --- | --- | --- |
-| Downloads folder | — | folder button `~/Downloads`, no chevron → `NSOpenPanel` | `defaultDownloadFolder` |
-| Simultaneous downloads | Automatically reduced if a site rate-limits you. | stepper 1–6 | `maxConcurrentDownloads` |
-| Automatic retries | Most times to retry a failed download. Some failures aren’t retried. | stepper 1–5 | `maxAutoRetries` |
-| Media type | — | `SkinnedSegment` — Video / Audio | `defaultMediaType` |
-| Video quality | Highest available if the exact height isn't offered. | `SkinnedPicker` — 2160p / 1440p / 1080p / 720p / 480p / Best available | `defaultVideoHeight` (`Int.max` = Best) |
-| Audio language | Used when this video has that kind of track. | `SkinnedSegment` — YouTube default / Original | `defaultAudioLanguagePolicy` |
-| Audio format | — | `SkinnedSegment` — M4A / MP3 | `defaultAudioFormat` |
-| Filename format | — | `SkinnedPicker` — Title / Title – channel / Date – title / Custom… | `filenameTemplate` |
-| Clipboard detection | Offer to grab links you copy. | toggle | `detectClipboardLinks` |
-
-An **After downloading** group follows (planned): a double-click switch, off by default, and a video player and an audio player, each starting as the Mac's default app.
+| Downloading (line: _"Simultaneous downloads drop on their own if a site rate-limits you. Some failures aren't retried."_) | Downloads folder | folder button `~/Downloads`, no chevron → `NSOpenPanel` | `defaultDownloadFolder` |
+| Downloading | Simultaneous downloads | stepper 1–6 | `maxConcurrentDownloads` |
+| Downloading | Automatic retries | stepper 1–5 | `maxAutoRetries` |
+| Downloading | Clipboard detection | On/Off segment | `detectClipboardLinks` |
+| Format (line: _"Video falls back to the highest quality available if the exact height isn't offered."_) | Media type | `SkinnedSegment` — Video / Audio | `defaultMediaType` |
+| Format | Video quality | `SkinnedPicker` — 2160p / 1440p / 1080p / 720p / 480p / Best available | `defaultVideoHeight` (`Int.max` = Best) |
+| Format | Audio language | `SkinnedSegment` — YouTube default / Original | `defaultAudioLanguagePolicy` |
+| Format | Audio format | `SkinnedSegment` — M4A / MP3 | `defaultAudioFormat` |
+| Format | Filename format | `SkinnedPicker` — Title / Title – channel / Date – title / Custom… | `filenameTemplate` |
+| Notifications (line: _"Tell me when a download finishes or fails, or an issue needs attention, while MediaGrabber is in the background."_) | Notify in the background | On/Off segment, On by default | `notifyInBackground` |
+| After downloading | Open on double-click | On/Off segment, Off by default | not built yet |
+| After downloading | Video player | `SkinnedPicker`, starts as the Mac's default app | not built yet |
+| After downloading | Audio player | `SkinnedPicker`, starts as the Mac's default app | not built yet |
 
 **Filename format → Custom…** has buttons that insert title, channel and date, and shows an example filename. An invalid format shows an error and the last valid one is kept. A format is valid only if every field in it can be previewed accurately, it has the title or the video ID, it ends in `.%(ext)s`, and it has no leading `/` and no `..`. Subfolders are allowed. The example matches the name the file is saved with.
 
-The **concurrency note** renders in the "Simultaneous downloads" row's right column, under the stepper, when the new value is below the live running count: the warn glyph (§3.4) tinted `--warn` + a `--dim` line `"<count> still running — the new limit applies as they finish."` It clears when the running count drops to `≤` the new value, or on relaunch.
+When the new **Simultaneous downloads** value is below the live running count, a timed warning alert says `<count> still running; the new limit applies as they finish.` The row carries no note of its own (§4.4).
 
 **Appearance** — sub _"Pick a look. Theme sets the personality; palette sets the colours."_
 
-| Label | Helper | Control | Backs |
+| Group | Label | Control | Backs |
 | --- | --- | --- | --- |
-| Theme | Aurora is dark and luminous. Tape Deck is warm and light. | `SkinnedSegment` — Aurora / Tape Deck | `theme` |
-| Palette | — | 3 split-fill swatches sharing the column width (`--btn-h-compact` tall, no names; the name is the accessible label; selected has a 2pt `--accent` outline at 2pt offset) for the selected theme | `palette` |
+| none | Theme | `SkinnedSegment` — Aurora / Tape Deck | `theme` |
+| none | Palette | 3 split-fill swatches sharing the column width (`--btn-h-compact` tall, no names; the name is the accessible label; selected has a 2pt `--accent` outline at 2pt offset) for the selected theme | `palette` |
 
 Changing Theme resets `palette` to that theme's default. Both controls apply live.
 
 **Network** — sub _"Applied to new downloads."_
 
-| Label | Helper | Control | Backs |
+| Group | Label | Control | Backs |
 | --- | --- | --- | --- |
-| Proxy server | `http://host:port` — blank for none. | text field; an invalid address shows an inline error and the last valid one is kept | `proxyURL` |
-| Force IPv4 | Can help when connections stall. | toggle | `forceIPv4` |
-| Speed limit | Applies to each download separately. | on/off switch + typed number field (KB/s); the field is disabled (45% opacity) while the switch is Off | `speedLimitKBps` |
+| none | Proxy server | text field, blank for none; an invalid address marks the field with a `--danger` border, raises an alert saying why, and keeps the last valid one | `proxyURL` |
+| none | Force IPv4 | On/Off segment | `forceIPv4` |
+| none | Limit download speed | On/Off segment; applies to each download separately | `speedLimitKBps` (0 = off) |
+| none | Speed limit | typed number field with a read-only `KB/s` suffix; disabled (45% opacity) while the limit is Off | `speedLimitKBps` |
 
 **Sign-in & cookies** — sub _"Sign in to reach private or age-restricted videos on sites that need it."_ "A browser is chosen" below means **Browser** is not None.
 
-| Label | Helper | Control | Backs |
+| Group | Label | Control | Backs |
 | --- | --- | --- | --- |
-| Browser | Use your browser's sign-in for videos that need an account. | `SkinnedPicker` — None / Safari / Chrome / Brave / Microsoft Edge / Firefox | `cookiesFromBrowser` |
-| Use sign-in for | — | `SkinnedSegment` — All sites / Only these sites. Shown when a browser is chosen. | `signInScope` |
-| Firefox profile | — | `SkinnedPicker`, caption "Profile". Shown for Firefox with two or more profiles. With no profile, the row shows _"No Firefox profiles found."_ instead of the picker; with exactly one, there is no row. | `cookiesFromBrowser` |
-| _browser name_ | — | warn glyph (§3.4) + _"<browser> isn't installed, so there's no sign-in to use."_ Shown when Chrome, Brave or Microsoft Edge is chosen and not found. | — |
-| Full Disk Access | When denied: MediaGrabber needs Full Disk Access to read Safari's sign-in. | Shown for Safari when its data container exists. Granted: a button-sized box with a hairline border and no fill, the same semibold centred label, reading _"Granted"_. Denied: warn glyph + skinned button **Open System Settings**. | — |
-| Test sign-in | Checks that MediaGrabber can read your browser's sign-in. | skinned button **Test sign-in**, reading **Testing…** and disabled while it runs; the result line sits under it, `--accent` check on success, `--warn` triangle on failure. Shown when a browser is chosen. | — |
-| Cookie access for _browser name_ | — | skinned button **Learn more ↗**. Shown when a browser is chosen. | — |
+| none | Browser | `SkinnedPicker` — None / Safari / Chrome / Brave / Microsoft Edge / Firefox | `cookiesFromBrowser` |
+| none | Use sign-in for | `SkinnedSegment` — All sites / Only these sites. Shown when a browser is chosen. | `signInScope` |
+| none | Firefox profile | `SkinnedPicker`, caption "Profile". Shown for Firefox with two or more profiles. With exactly one or none, there is no row; no profile at all is a Problem on the Sign-in chip (§4.1). | `cookiesFromBrowser` |
+| Sites (line: _"Sign-in is used only for these sites."_) | each listed site | skinned button **Remove**. Shown with Only these sites. | `signInSites` |
+| _browser name_ access (line: the tip below) | Full Disk Access | Shown for Safari when its data container exists. Granted: a button-sized box with a hairline border and no fill, reading _"Granted"_. Denied: skinned button **Open System Settings**. | — |
+| _browser name_ access | Test sign-in | skinned button **Test sign-in**, reading **Testing…** and disabled while it runs; the result arrives as a timed alert, a Healthy check on success and a Warning mark on failure | — |
+| _browser name_ access | Cookie access for _browser name_ | skinned button **Learn more ↗** | — |
 
 With **Only these sites** selected, the listed sites appear under the segment, each with a skinned **Remove** button (`signInSites`). An empty list shows _"Cookies go nowhere until you add a site."_
 
-When a download is waiting for a sign-in retry, a warn glyph + _"Pick a browser to retry "<title>" with your sign-in."_ sits above the rows; "this download" stands in for a missing title.
+A chosen browser that is not installed is a Problem on the Sign-in chip (§4.1), not a row. When a download is waiting for a sign-in retry and no browser is chosen, a timed Warning alert says _"Pick a browser to retry "<title>" with your sign-in."_; "this download" stands in for a missing title.
 
-When a browser is chosen, a `--dim` tip sits under the rows: _"For the most reliable results, use a browser profile that's signed in to the site and keep it closed while downloading."_
+When a browser is chosen, a `--dim` group line carries this tip: _"For the most reliable results, use a browser profile that's signed in to the site and keep it closed while downloading."_
 
 **Updates** — sub _"Check for a newer version of MediaGrabber."_ The downloader and media tools ship inside the app at a pinned version and never update on their own, so only the app has an update.
 
-| Label | Control | Notes |
-| --- | --- | --- |
-| MediaGrabber | read-only version with a button beside it, inside one control | the button reads **Check** when current; with an update found the version reads `1.0.0 → 1.4` and the button reads **Update** (§4.9). Provisional: the user has not yet chosen between this and the other layouts drawn for this row |
-| Check for updates automatically | On/Off (`autoCheckAppUpdates`) | looks for a newer release once a day |
+| Group | Label | Control | Notes |
+| --- | --- | --- | --- |
+| Version | MediaGrabber | read-only version with a button beside it, inside one control | the button reads **Check** when current; with an update found the version reads `1.0.0 → 1.4` and the button reads **Update** (§4.9). |
+| Automatic updates | Check for updates automatically | On/Off (`autoCheckAppUpdates`) | looks for a newer release once a day |
 
-The downloader and media tool versions show in Diagnostics as plain facts. Nothing in the app offers to update them.
+The versions of the downloader and media tools are not shown in the app; the app's version fixes them, and nothing offers to update them.
 
 **Licenses** — sub _"What MediaGrabber is made of."_
 
-| Label | Helper | Control | Action |
+| Group | Label | Control | Opens |
 | --- | --- | --- | --- |
-| MediaGrabber | MIT-licensed; each tool keeps its own license | button "Read" | opens the app's own license, bundled |
-| yt-dlp | Unlicense | button "Read" | opens `yt-dlp.txt` |
-| FFmpeg | LGPL 2.1 or later | button "Read" | opens `ffmpeg.txt` |
-| LAME | LGPL 2.1 or later | button "Read" | opens `lame.txt` |
-| Node | MIT | button "Read" | opens `node.txt` |
-| YouTube check helper | GPL 3.0 only | button "Read" | opens `shield.txt` |
-| Sparkle | MIT | button "Read" | opens `sparkle.txt` |
+| none | MediaGrabber | button **Read MIT** | the app's own license, bundled |
+| none | yt-dlp | button **Read Unlicense** | `yt-dlp.txt` |
+| none | FFmpeg | button **Read LGPL 2.1** | `ffmpeg.txt` |
+| none | LAME | button **Read LGPL 2.1** | `lame.txt` |
+| none | Node | button **Read MIT** | `node.txt` |
+| none | YouTube check helper | button **Read GPL 3.0** | `shield.txt` |
+| none | Sparkle | button **Read MIT** | `sparkle.txt` |
 
-**Advanced** — sub _"Reset options. These don't touch your downloaded files."_
+**Advanced** — sub _"Reset options or remove MediaGrabber. Your downloaded files stay."_
 
-| Label | Helper | Control | Action |
+| Group | Label | Control | Action |
 | --- | --- | --- | --- |
-| App data | — | button "Show in Finder" | reveal `~/Library/Application Support/MediaGrabber` |
-| Reset columns | Table layout back to default. | button "Reset" | `columnConfig = .default` |
-| Reset settings | All preferences back to default. Downloads are untouched. | button "Reset…" (`--danger`), confirmation dialog | `Preferences.resetToDefaults()` |
+| App data | App data | button **Show in Finder** | reveal `~/Library/Application Support/MediaGrabber` |
+| Reset (line: _"These don't touch your downloaded files."_) | Reset columns | button **Reset columns** | `columnConfig = .default` |
+| Reset | Reset settings | button **Reset settings…** (`--danger`), confirmation dialog | `Preferences.resetToDefaults()` |
+| Remove (line: _"Removes MediaGrabber and everything it saved. Your downloaded files stay where they are."_) | Uninstall MediaGrabber | button **Uninstall…** (`--danger`), confirmation dialog (§4.9) | `AppModel.uninstall()` |
 
-New `Preferences` fields this section introduces: `detectClipboardLinks: Bool` (default true), `proxyURL: String?`, `forceIPv4: Bool` (default false), `speedLimitKBps: Int` (default 0, clamped 0…100000), `lastVideoHeight: Int?`, `lastMediaType: MediaType?`, `lastAudioFormat: AudioFormat?`.
+New `Preferences` fields this section introduces: `detectClipboardLinks: Bool` (default true), `proxyURL: String?`, `forceIPv4: Bool` (default false), `speedLimitKBps: Int` (default 0, clamped 0…100000), `lastVideoHeight: Int?`, `lastMediaType: MediaType?`, `lastAudioFormat: AudioFormat?`, `notifyInBackground: Bool` (default true).
 
 ### 4.7 Diagnostics
 
-- A Preferences pane (§4.6, System group), not a top-level page.
-- Holds the log rows: **Log files** with **Show in Finder** (`~/Library/Logs/MediaGrabber`), and the **Verbose logging** toggle (`verboseLogging`, helper "More detail for troubleshooting.").
-- Plain health rows are always shown. Technical rows (such as the helper's port and the connection order) sit under a closed **Technical details** section and are always included in the copied report.
-- A button opens the online report form.
-- **Copy report** confirms the copy, and a failed downloader update shows its reason. The last-run time reads in plain words.
-- Opens pre-populated from state the engine/session already have — the shield, cooldown, and network chips are live in `HealthController` regardless of this pane, so the report card shows their current values on open; the canary row and the version rescans read "not yet run this session" until **Run check** — laid out beside the pane's title, not below it — refreshes everything.
-- The **report card** — rows of `key : value`, values coloured by verdict (`--accent` ok, `--warn` attention, `--danger` bad): canary result + time, yt-dlp version + drift against the app's declared minimum, ffmpeg version, bot-check shield health + port, cookie source + readability, detected client, **player_client rotation order** (read-only), active cooldown, network + VPN status. A yt-dlp row behind the declared minimum shows an inline **↻ Update** button that re-runs the pinned reinstall — the same action as the Tools chip (§4.1) and the Updates pane (§4.6).
-- **Copy report** — puts a redacted plain-text block on the clipboard (redaction per spec §8.5).
-- **Share diagnostic bundle** — hands the `DiagnosticBundle` zip (app-log tail + the most-recent job's log + this report) to the system share sheet (`NSSharingServicePicker`) — Mail, AirDrop, Save to Files, and so on. This is the only place either action lives (not in Preferences → Updates or About). The two buttons carry equal visual weight — one produces clipboard text, the other hands off a file; neither is more primary than the other.
+- A Preferences pane (§4.6, System group), not a top-level page. **Run check** sits in the pane header, beside the title.
+- Four groups. **Health** shows plain rows, with a state mark where a value has a level: MediaGrabber (its version, no mark), Last check, Downloader, Media tools, YouTube check, Browser sign-in, Connection and Slowdowns. Only MediaGrabber shows a version; the downloader and media tools show a state, because their versions are fixed by the app's version and would mean nothing to most users.
+- **Technical details** is a closed section with the line _"Always included in the copied report."_ Its rows keep the exact terms: the helper port, the client order and the detected client. Each fact appears once, so the browser is named only in the Health row.
+- **Report** (line _"Copy the details, or send them."_) holds three rows, each a standard button repeating its row label: **Copy report**, **Share diagnostic bundle** and **Report a problem**, which opens the online report form. They carry equal visual weight.
+- **Logs** (line _"More detail for troubleshooting."_) holds **Log files** with **Show in Finder** (`~/Library/Logs/MediaGrabber`) and **Verbose logging** (`verboseLogging`) as On/Off.
+- Every row is filled from live state when the pane opens. Last check shows the result and time of the most recent check in plain words, such as "Passed, 2 minutes ago"; it is saved across launches, and the check onboarding runs counts. Before any check has run it reads "Not checked yet". **Run check** refreshes every row, and it stays the user's choice, because it reads a public test video over the network.
+- **Copy report** confirms the copy and puts a redacted plain-text block on the clipboard (redaction per spec §8.5).
+- **Share diagnostic bundle** hands the `DiagnosticBundle` zip (app-log tail, the most-recent job's log and this report) to the system share sheet (`NSSharingServicePicker`): Mail, AirDrop, Save to Files, and so on. These are the only places either action lives, not Preferences → Updates or About.
 
 ---
 
@@ -580,7 +586,7 @@ A top-level nav destination (§4.1), still named **About**. A two-tab page, **Th
 
 **Privacy statement** — **Privacy** opens the statement in a dialog (§4.9): a lock icon and the title _Privacy_, the one-line promise, then plain text under headings (what goes over the internet, your sign-in, your clipboard, what is saved on your Mac, sharing a report) in a scrolling body, and a **Close** button. It names no third-party tool or service, and states that a chosen browser's sign-in is passed to the site being downloaded from.
 
-There are no Included tools or Diagnostics rows. Versions and update actions live in Preferences → Updates (§4.6).
+There are no Included tools or Diagnostics rows. The app's version and its update are in Preferences → Updates; the downloader and media tool versions are plain facts in Diagnostics (§4.6).
 
 **The Person** (the Developer page) is the developer's showcase: a visitor should leave knowing that this person builds good things. It is one centred column, in this order, and fits the default window without scrolling:
 
@@ -754,7 +760,7 @@ Every palette defines the full set. Names are stable across palettes; only value
 
 Shared: `--ground` is a warm off-white a shade darker than `--surface` (`--panel-solid`). `--on-accent` = `--ink`. Elevation = hard shadow, no glow tokens used.
 
-`--warn` is a dark amber (`#915402` / `#885914` / `#7F5B1A`) chosen to hit WCAG AA for normal text on every surface of each palette — it is used as text and as the glyph tint (concurrency note §4.6, cooldown copy). `--go` is the filled button, and in Tape Deck it follows each palette's accent (Rust is lightened so `--on-accent` text reads at 4.5:1 or better); `--ring-a` keeps the old per-palette amber for the logo ring. Aurora `--warn` is unchanged.
+`--warn` is a dark amber (`#915402` / `#885914` / `#7F5B1A`) chosen to hit WCAG AA for normal text on every surface of each palette — it is used as text and as the glyph tint (cooldown copy). `--go` is the filled button, and in Tape Deck it follows each palette's accent (Rust is lightened so `--on-accent` text reads at 4.5:1 or better); `--ring-a` keeps the old per-palette amber for the logo ring. Aurora `--warn` is unchanged.
 
 **Tape Deck / Teal & Rust** _(default for this theme)_
 

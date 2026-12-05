@@ -1,8 +1,8 @@
 {% from "parts/preferences.html.j2" import prefs_window, advanced_pane %}
 {% set screen_id = "prefs-advanced" %}
 {% set title = "Advanced" %}
-{% set caption = "Reset settings is the only destructive button and asks first." %}
+{% set caption = "Reset settings and Uninstall are the destructive buttons, and each asks first." %}
 {% set tickets = ["mg-212"] %}
-{% call prefs_window("Advanced", "Advanced", "Reset options. These don't touch your downloaded files.") %}
+{% call prefs_window("Advanced", "Advanced", "Reset options or remove MediaGrabber. Your downloaded files stay.") %}
 {{ advanced_pane() }}
 {% endcall %}

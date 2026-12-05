@@ -1,9 +1,9 @@
 {% from "parts/window.html.j2" import window, rail %}
-{% from "parts/health.html.j2" import notifications_page %}
+{% from "parts/health.html.j2" import notifications_pane %}
 {% set screen_id = "rail-count-cap" %}
 {% set title = "Rail counts, capped" %}
-{% set caption = "A count in the rail never shows more than 99; from 100 it reads 99+. The badge keeps its level colour." %}
-{% set tickets = ["mg-302"] %}
-{% call window(health="several") %}
-<div class="window-body">{{ rail("Notifications", data.rail_with_alerts(128, "blocked", 105)) }}{{ notifications_page(data.NOTIFICATIONS) }}</div>
+{% set caption = "A count never shows more than 99, on the bell or in the rail; from 100 it reads 99+. The badge keeps its level colour." %}
+{% set tickets = ["mg-302", "mg-312"] %}
+{% call window(health="several", alerts=(128, "blocked"), pane_open=true) %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div>{{ notifications_pane(data.NOTIFICATIONS) }}</div>
 {% endcall %}

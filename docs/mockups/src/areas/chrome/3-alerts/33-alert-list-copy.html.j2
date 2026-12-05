@@ -1,12 +1,11 @@
 {% from "parts/window.html.j2" import window, rail %}
-{% from "parts/health.html.j2" import toasts %}
+{% from "parts/health.html.j2" import notifications_pane %}
 {% set screen_id = "alert-list-copy" %}
 {% set title = "Alert, unreadable list, copy kept" %}
-{% set caption = "Stays until closed. A copy was kept, and Show copy opens it." %}
-{% set tickets = ["mg-255"] %}
-{% call window(health="healthy") %}
-<div class="window-body">{{ rail("All", data.rail_with_alerts(1, "problem")) }}<div class="content"></div></div>
-{{ toasts([
-  ("problem", "Couldn't read your download list.", "Show copy"),
-]) }}
+{% set caption = "Opens the Notifications pane and stays until closed. A copy was kept, and Show copy opens it." %}
+{% set tickets = ["mg-255", "mg-312"] %}
+{% call window(health="healthy", alerts=(1, "problem"), pane_open=true) %}
+<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div>{{ notifications_pane([
+  ("problem", "Couldn't read your download list.", "Show copy", "Just now"),
+]) }}</div>
 {% endcall %}

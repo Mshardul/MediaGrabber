@@ -77,10 +77,13 @@
 {# ---- panes ---- #}
 
 {% macro downloads_pane(custom=none) -%}
-{% call group("Defaults") %}
+{% call group("Downloading", "Simultaneous downloads drop on their own if a site rate-limits you. Some failures aren't retried.") %}
 {% call row("Downloads folder", "folder") %}{{ picker("~/Downloads", "folder") }}{% endcall %}
 {% call row("Simultaneous downloads", "restart") %}{{ stepper(3, "Simultaneous downloads") }}{% endcall %}
 {% call row("Automatic retries", "restart") %}{{ stepper(2, "Automatic retries") }}{% endcall %}
+{% call row("Clipboard detection", "check") %}{{ onoff(true, "Clipboard detection") }}{% endcall %}
+{% endcall %}
+{% call group("Format", "Video falls back to the highest quality available if the exact height isn't offered.") %}
 {% call row("Media type", "video") %}{{ segment(("Video", "Audio"), "Video") }}{% endcall %}
 {% call row("Video quality", "video") %}{{ picker("1080p", "quality") }}{% endcall %}
 {% call row("Audio language", "audio") %}{{ segment(("YouTube default", "Original"), "Original") }}{% endcall %}
@@ -90,7 +93,9 @@
 {% call row("Insert a field", "log") %}<span class="insert-buttons">{{ button("Title", size="compact") }}{{ button("Channel", size="compact") }}{{ button("Date", size="compact") }}</span>{% endcall %}
 {% call row("Custom format", "log") %}{{ field("%(title)s" if custom == "valid" else "%(titel)s", suffix=".%(ext)s", invalid=custom != "valid") }}{% endcall %}
 {% endif %}
-{% call row("Clipboard detection", "check") %}{{ onoff(true, "Clipboard detection") }}{% endcall %}
+{% endcall %}
+{% call group("Notifications", "Tell me when a download finishes or fails, or an issue needs attention, while MediaGrabber is in the background.") %}
+{% call row("Notify in the background", "bell") %}{{ onoff(true, "Notify in the background") }}{% endcall %}
 {% endcall %}
 {% call group("After downloading") %}
 {% call row("Open on double-click", "folder") %}{{ onoff(false, "Open on double-click") }}{% endcall %}
@@ -166,12 +171,16 @@
 {% call row("Reset columns", "restart") %}{{ button("Reset columns") }}{% endcall %}
 {% call row("Reset settings", "restart") %}{{ button("Reset settings…", "danger") }}{% endcall %}
 {% endcall %}
+{% call group("Remove", "Removes MediaGrabber and everything it saved. Your downloaded files stay where they are.") %}
+{% call row("Uninstall MediaGrabber", "trash") %}{{ button("Uninstall…", "danger") }}{% endcall %}
+{% endcall %}
 {%- endmacro %}
 
-{% macro diagnostics_pane(technical=false) -%}
-{% call group("Health", "Check that everything works.") %}
+{% macro diagnostics_pane(technical=false, checked=true) -%}
+{% call group("Health") %}
+{% call row("MediaGrabber", "pulse") %}{{ fact(data.APP_VERSION) }}{% endcall %}
 {% for label, value, verdict in data.DIAGNOSTIC_ROWS %}
-{% call row(label, "pulse") %}{{ fact(value, verdict) }}{% endcall %}
+{% call row(label, "pulse") %}{% if not checked and label == "Last check" %}{{ fact("Not checked yet") }}{% else %}{{ fact(value, verdict) }}{% endif %}{% endcall %}
 {% endfor %}
 {% endcall %}
 <details class="diag-technical"{% if technical %} open{% endif %}><summary>Technical details</summary>

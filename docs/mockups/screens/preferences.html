@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Preferences: Downloads</title>
-<link rel="stylesheet" href="../tokens.css?v=171332d75c">
-<link rel="stylesheet" href="../screens.css?v=171332d75c">
-<script src="../screens.js?v=171332d75c"></script>
+<link rel="stylesheet" href="../tokens.css?v=e5309ccf14">
+<link rel="stylesheet" href="../screens.css?v=e5309ccf14">
+<script src="../screens.js?v=e5309ccf14"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
@@ -171,12 +171,16 @@
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
 </span><span>MediaGrabber</span></span>
-  <nav class="nav">
-    <span>Home</span>
-    <span class="on" aria-current="page">Preferences</span>
-    <span>Help</span>
-    <span>About</span>
-  </nav>
+  <div class="nav-cluster">
+    <nav class="nav">
+      <span>Home</span>
+      <span class="on" aria-current="page">Preferences</span>
+      <span>Help</span>
+      <span>About</span>
+    </nav>
+    <span class="nav-sep" role="separator"></span>
+    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
+  </div>
 </div>
   <div class="chips">
   <button type="button" class="chip lv-healthy">
@@ -199,7 +203,7 @@
     <div><h2>Downloads</h2><p>Defaults for new downloads. Change any of these per download on the Home screen.</p></div>
   </header>
   <div class="prefs-rows"><section class="prefs-group">
-<h3>Defaults</h3>  <div class="prefs-card"><div class="prefs-row">
+<h3>Downloading</h3><p class="prefs-note">Simultaneous downloads drop on their own if a site rate-limits you. Some failures aren&#39;t retried.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span>
   <b class="prefs-label">Downloads folder</b>
   <div class="prefs-control"><button type="button" class="picker" title="~/Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">~/Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
@@ -212,6 +216,14 @@
   <b class="prefs-label">Automatic retries</b>
   <div class="prefs-control"><span class="stepper" role="group" aria-label="Automatic retries"><button type="button" aria-label="Fewer">−</button><b>2</b><button type="button" aria-label="More">+</button></span></div>
 </div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span>
+  <b class="prefs-label">Clipboard detection</b>
+  <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Clipboard detection">
+  <span aria-checked="true">On</span><span aria-checked="false">Off</span>
+</div></div>
+</div></div>
+</section><section class="prefs-group">
+<h3>Format</h3><p class="prefs-note">Video falls back to the highest quality available if the exact height isn&#39;t offered.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span>
   <b class="prefs-label">Media type</b>
   <div class="prefs-control"><div class="segment" role="radiogroup">
@@ -240,10 +252,12 @@
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
   <b class="prefs-label">Filename format</b>
   <div class="prefs-control"><button type="button" class="picker" title="Title"><span class="btn-label">Title</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
-</div><div class="prefs-row">
-  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span>
-  <b class="prefs-label">Clipboard detection</b>
-  <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Clipboard detection">
+</div></div>
+</section><section class="prefs-group">
+<h3>Notifications</h3><p class="prefs-note">Tell me when a download finishes or fails, or an issue needs attention, while MediaGrabber is in the background.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></span>
+  <b class="prefs-label">Notify in the background</b>
+  <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Notify in the background">
   <span aria-checked="true">On</span><span aria-checked="false">Off</span>
 </div></div>
 </div></div>
@@ -278,12 +292,16 @@
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
 </span><span>MediaGrabber</span></span>
-  <nav class="nav">
-    <span>Home</span>
-    <span class="on" aria-current="page">Preferences</span>
-    <span>Help</span>
-    <span>About</span>
-  </nav>
+  <div class="nav-cluster">
+    <nav class="nav">
+      <span>Home</span>
+      <span class="on" aria-current="page">Preferences</span>
+      <span>Help</span>
+      <span>About</span>
+    </nav>
+    <span class="nav-sep" role="separator"></span>
+    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
+  </div>
 </div>
   <div class="chips">
   <button type="button" class="chip lv-healthy">
@@ -306,7 +324,7 @@
     <div><h2>Downloads</h2><p>Defaults for new downloads. Change any of these per download on the Home screen.</p></div>
   </header>
   <div class="prefs-rows"><section class="prefs-group">
-<h3>Defaults</h3>  <div class="prefs-card"><div class="prefs-row">
+<h3>Downloading</h3><p class="prefs-note">Simultaneous downloads drop on their own if a site rate-limits you. Some failures aren&#39;t retried.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span>
   <b class="prefs-label">Downloads folder</b>
   <div class="prefs-control"><button type="button" class="picker" title="~/Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">~/Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
@@ -319,6 +337,14 @@
   <b class="prefs-label">Automatic retries</b>
   <div class="prefs-control"><span class="stepper" role="group" aria-label="Automatic retries"><button type="button" aria-label="Fewer">−</button><b>2</b><button type="button" aria-label="More">+</button></span></div>
 </div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span>
+  <b class="prefs-label">Clipboard detection</b>
+  <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Clipboard detection">
+  <span aria-checked="true">On</span><span aria-checked="false">Off</span>
+</div></div>
+</div></div>
+</section><section class="prefs-group">
+<h3>Format</h3><p class="prefs-note">Video falls back to the highest quality available if the exact height isn&#39;t offered.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span>
   <b class="prefs-label">Media type</b>
   <div class="prefs-control"><div class="segment" role="radiogroup">
@@ -355,10 +381,12 @@
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
   <b class="prefs-label">Custom format</b>
   <div class="prefs-control"><div class="prefs-field"><span class="field-input">%(title)s</span><span class="field-suffix">.%(ext)s</span></div></div>
-</div><div class="prefs-row">
-  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span>
-  <b class="prefs-label">Clipboard detection</b>
-  <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Clipboard detection">
+</div></div>
+</section><section class="prefs-group">
+<h3>Notifications</h3><p class="prefs-note">Tell me when a download finishes or fails, or an issue needs attention, while MediaGrabber is in the background.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></span>
+  <b class="prefs-label">Notify in the background</b>
+  <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Notify in the background">
   <span aria-checked="true">On</span><span aria-checked="false">Off</span>
 </div></div>
 </div></div>
@@ -393,12 +421,16 @@
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
 </span><span>MediaGrabber</span></span>
-  <nav class="nav">
-    <span>Home</span>
-    <span class="on" aria-current="page">Preferences</span>
-    <span>Help</span>
-    <span>About</span>
-  </nav>
+  <div class="nav-cluster">
+    <nav class="nav">
+      <span>Home</span>
+      <span class="on" aria-current="page">Preferences</span>
+      <span>Help</span>
+      <span>About</span>
+    </nav>
+    <span class="nav-sep" role="separator"></span>
+    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
+  </div>
 </div>
   <div class="chips">
   <button type="button" class="chip lv-healthy">
@@ -421,7 +453,7 @@
     <div><h2>Downloads</h2><p>Defaults for new downloads. Change any of these per download on the Home screen.</p></div>
   </header>
   <div class="prefs-rows"><section class="prefs-group">
-<h3>Defaults</h3>  <div class="prefs-card"><div class="prefs-row">
+<h3>Downloading</h3><p class="prefs-note">Simultaneous downloads drop on their own if a site rate-limits you. Some failures aren&#39;t retried.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span>
   <b class="prefs-label">Downloads folder</b>
   <div class="prefs-control"><button type="button" class="picker" title="~/Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">~/Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-chevron-down"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-chevron-down"/></svg></button></div>
@@ -434,6 +466,14 @@
   <b class="prefs-label">Automatic retries</b>
   <div class="prefs-control"><span class="stepper" role="group" aria-label="Automatic retries"><button type="button" aria-label="Fewer">−</button><b>2</b><button type="button" aria-label="More">+</button></span></div>
 </div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span>
+  <b class="prefs-label">Clipboard detection</b>
+  <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Clipboard detection">
+  <span aria-checked="true">On</span><span aria-checked="false">Off</span>
+</div></div>
+</div></div>
+</section><section class="prefs-group">
+<h3>Format</h3><p class="prefs-note">Video falls back to the highest quality available if the exact height isn&#39;t offered.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span>
   <b class="prefs-label">Media type</b>
   <div class="prefs-control"><div class="segment" role="radiogroup">
@@ -470,10 +510,12 @@
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
   <b class="prefs-label">Custom format</b>
   <div class="prefs-control"><div class="prefs-field invalid"><span class="field-input">%(titel)s</span><span class="field-suffix">.%(ext)s</span></div></div>
-</div><div class="prefs-row">
-  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span>
-  <b class="prefs-label">Clipboard detection</b>
-  <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Clipboard detection">
+</div></div>
+</section><section class="prefs-group">
+<h3>Notifications</h3><p class="prefs-note">Tell me when a download finishes or fails, or an issue needs attention, while MediaGrabber is in the background.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></span>
+  <b class="prefs-label">Notify in the background</b>
+  <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Notify in the background">
   <span aria-checked="true">On</span><span aria-checked="false">Off</span>
 </div></div>
 </div></div>

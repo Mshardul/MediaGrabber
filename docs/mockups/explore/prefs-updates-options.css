@@ -6,4 +6,5 @@
 .prefs-tile.ok{color:var(--ok, var(--accent-ink))}
 .prefs-tile.warn{color:var(--warn)}
 .prefs-control .btn.btn-main{width:100%}
+.prefs-control .opt-split .btn.btn-main{width:auto}
 figure.screen .window + .window{margin-top:var(--sp-6)}
