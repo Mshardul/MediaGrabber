@@ -1,0 +1,21 @@
+/* Three ways to place actions on a Preferences pane, on the strict fixed-width rows; sizes come from the shared tokens. */
+:root{--opt-w:240px;--opt-bar-gap:var(--sp-3)}
+.v-a4{--w:var(--opt-w)}
+.v-a4 .r{grid-template-columns:var(--opt-tile) 1fr var(--w);column-gap:var(--sp-4)}
+.v-a4 .c{width:100%;display:flex;align-items:center;gap:var(--sp-3);min-width:0}
+.v-a4 .c .picker,.v-a4 .c .segment,.v-a4 .c .btn{width:100%}
+.v-a4 .c .segment span{flex:1;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-a4 .c .btn .btn-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v-a4 .ro{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--sp-2);width:100%;color:var(--dim)}
+.v-a4 .ro.ok{color:var(--text)}
+.v-a4 .ro.warn{color:var(--warn)}
+.v-a4 .ro svg.mark,.v-a4 .prefs-status svg.mark{width:var(--mark-size-inline);height:var(--mark-size-inline);flex:none}
+.v-a4 .r-err .prefs-status{grid-column:2 / 4}
+.v-a4 .act-bar{display:flex;justify-content:flex-end;gap:var(--opt-bar-gap);padding:var(--sp-3) var(--sp-4);border-top:var(--bw-small) solid var(--hair)}
+.v-a4 .act-bar .btn{width:var(--btn-w-compact)}
+.v-a4 .act-row .c .go{width:var(--sp-4);height:var(--sp-4);flex:none;transform:rotate(-90deg);color:var(--dim)}
+.v-a4 .act-row .ro{width:auto;margin-left:auto}
+.v-a4 .act-row b{color:var(--accent-ink)}
+.v-a4 .act-row.danger b{color:var(--danger-ink)}
+figure.screen .window + .window{margin-top:var(--sp-6)}
+.v-a4 .page-head + .prefs-rows{padding-top:0}

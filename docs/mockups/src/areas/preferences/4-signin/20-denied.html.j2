@@ -1,8 +1,8 @@
 {% from "parts/preferences.html.j2" import prefs_window, signin_pane %}
 {% set screen_id = "prefs-signin-denied" %}
 {% set title = "Sign-in, Safari needs access" %}
-{% set caption = "A warning and a button that opens System Settings." %}
+{% set caption = "The Full Disk Access row holds the button that opens System Settings; the test result arrives as an alert." %}
 {% set tickets = ["mg-212"] %}
-{% call prefs_window("Sign-in & cookies", "Sign-in & cookies", "Sign in to reach private or age-restricted videos on sites that need it.") %}
+{% call prefs_window("Sign-in & cookies", "Sign-in & cookies", "Sign in to reach private or age-restricted videos on sites that need it.", toast=("problem", "Can't read Safari's sign-in yet.", none)) %}
 {{ signin_pane(state="denied") }}
 {% endcall %}

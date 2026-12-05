@@ -1,0 +1,9 @@
+/* Options for a one-row version and update check on the Updates pane; sizes come from the shared tokens. */
+.opt-split{width:100%}
+.opt-split .field-input{display:flex;align-items:center;font:var(--fs-body) var(--font-mono);color:var(--dim)}
+.prefs-control .opt-split .btn{flex:none;width:auto;min-width:0;align-self:stretch;padding:0 var(--sp-4);border:0;border-left:var(--bw-small) solid var(--stroke);border-radius:0;box-shadow:none}
+.opt-ver{margin-left:var(--sp-2);font-weight:var(--w-body);color:var(--dim)}
+.prefs-tile.ok{color:var(--ok, var(--accent-ink))}
+.prefs-tile.warn{color:var(--warn)}
+.prefs-control .btn.btn-main{width:100%}
+figure.screen .window + .window{margin-top:var(--sp-6)}

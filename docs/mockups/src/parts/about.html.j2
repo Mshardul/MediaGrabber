@@ -1,6 +1,6 @@
 {# About and Developer: the tabbed shell and the two pages inside it. #}
 {% from "parts/window.html.j2" import window, rail %}
-{% from "parts/controls.html.j2" import button, text_link %}
+{% from "parts/controls.html.j2" import button, text_link, icon %}
 
 {% macro about_window(tab) -%}
 {# Held first: inside the window call, caller() would mean the window's own. #}
@@ -65,6 +65,23 @@
     {% for name, symbol in data.DEVELOPER_LINKS %}
     {{ button(name, lead=symbol) }}
     {% endfor %}
+  </div>
+</div>
+{%- endmacro %}
+
+{# The Privacy statement opened from About: a reading modal over the Product page. #}
+{% macro privacy_dialog() -%}
+<div class="scrim">
+  <div class="dialog" role="dialog" aria-modal="true" aria-label="Privacy">
+    <header class="dialog-head type-info">{{ icon("lock") }}<h3>Privacy</h3></header>
+    <div class="dialog-body reading">
+      <p class="reading-promise">{{ data.PRIVACY_PROMISE }}</p>
+      {% for heading, blocks in data.PRIVACY_SECTIONS %}
+      <h4>{{ heading }}</h4>
+      {% for kind, content in blocks %}{% if kind == "ul" %}<ul>{% for item in content %}<li>{{ item | safe }}</li>{% endfor %}</ul>{% else %}<p>{{ content }}</p>{% endif %}{% endfor %}
+      {% endfor %}
+    </div>
+    <footer class="dialog-buttons">{{ button("Close") }}</footer>
   </div>
 </div>
 {%- endmacro %}

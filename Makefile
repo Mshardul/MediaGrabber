@@ -4,7 +4,7 @@ CONFIG ?= Debug
 APP := $(abspath $(DERIVED)/Build/Products/$(CONFIG)/$(APP_NAME).app)
 
 .DEFAULT_GOAL := run
-.PHONY: fix check fix-all check-all generate build install reinstall remove-copies replace-installed drop-build-app run screenshots plugin-test scripts-test test venv tools e2e release release-patch release-minor release-major release-dry-run release-overwrite site-deploy help dead-code
+.PHONY: fix check fix-all check-all generate build install reinstall remove-copies replace-installed drop-build-app run screenshots plugin-test scripts-test test venv tools e2e release release-patch release-minor release-major release-dry-run release-overwrite site-deploy help dead-code mockups
 
 TOOLS_CMD := scripts/fetch-tools.sh
 SCRIPT_TEST_CMD = scripts/run-script-tests.sh $(SCRIPT_TEST_ARGS)
@@ -71,6 +71,10 @@ screenshots:
 
 PY ?= .venv/bin/python
 PLUGIN_TEST_CMD = $(PY) -I -B -m unittest discover -s Tests/PluginTests -p 'test_*.py'
+
+## Rebuild the mockups, serve them on localhost and open the front page [PORT=8790]
+mockups:
+	@scripts/make/mockups.sh
 
 ## Create or update Python virtual environment
 venv:

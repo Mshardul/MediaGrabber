@@ -1,7 +1,7 @@
 {# Preferences: the grouped rail, the pane header and the one row layout every pane uses. #}
 {% from "parts/window.html.j2" import window %}
 {% from "parts/controls.html.j2" import icon, button, picker, segment, text_link %}
-{% from "parts/health.html.j2" import mark %}
+{% from "parts/health.html.j2" import mark, toasts %}
 
 {% macro prefs_rail(selected) -%}
 <ul class="rail prefs-rail has-icons">
@@ -12,7 +12,7 @@
 </ul>
 {%- endmacro %}
 
-{% macro prefs_window(pane, title, sub, action=none) -%}
+{% macro prefs_window(pane, title, sub, action=none, toast=none) -%}
 {% set rows = caller() %}
 {% call window(active="Preferences") %}
 <div class="window-body">
@@ -25,44 +25,50 @@
   <div class="prefs-rows">{{ rows }}</div>
 </div>
 </div>
+{% if toast %}{{ toasts([toast]) }}{% endif %}
 {% endcall %}
 {%- endmacro %}
 
-{% macro row(label, helper=none) -%}
+{% macro group(title=none, note=none) -%}
+{% set rows = caller() %}
+<section class="prefs-group">
+  {% if title %}<h3>{{ title }}</h3>{% endif %}
+  {% if note %}<p class="prefs-note">{{ note }}</p>{% endif %}
+  <div class="prefs-card">{{ rows }}</div>
+</section>
+{%- endmacro %}
+
+{% macro row(label, glyph) -%}
 <div class="prefs-row">
-  <div class="prefs-label"><b>{{ label }}</b>{% if helper %}<span>{{ helper }}</span>{% endif %}</div>
+  <span class="prefs-tile">{{ icon(glyph) }}</span>
+  <b class="prefs-label">{{ label }}</b>
   <div class="prefs-control">{{ caller() }}</div>
 </div>
 {%- endmacro %}
 
-{% macro group(title) -%}
-<p class="prefs-group">{{ title }}</p>
-{%- endmacro %}
-
-{% macro toggle(on=false, label="") -%}
-<span class="toggle" role="switch" aria-checked="{{ 'true' if on else 'false' }}" aria-label="{{ label }}"><i></i></span>
+{% macro onoff(on, label="") -%}
+<div class="segment" role="switch" aria-checked="{{ 'true' if on else 'false' }}" aria-label="{{ label }}">
+  <span aria-checked="{{ 'true' if on else 'false' }}">On</span><span aria-checked="{{ 'false' if on else 'true' }}">Off</span>
+</div>
 {%- endmacro %}
 
 {% macro stepper(value, label) -%}
 <span class="stepper" role="group" aria-label="{{ label }}"><button type="button" aria-label="Fewer">−</button><b>{{ value }}</b><button type="button" aria-label="More">+</button></span>
 {%- endmacro %}
 
-{% macro field(value="", placeholder="", error=none) -%}
-<div class="prefs-field">
-  <span class="field-input{% if not value %} placeholder{% endif %}">{{ value or placeholder }}</span>
-  {% if error %}<p class="prefs-status warn">{{ mark("warning") }}<span>{{ error }}</span></p>{% endif %}
-</div>
+{% macro field(value="", placeholder="", suffix=none, invalid=false, disabled=false) -%}
+<div class="prefs-field{% if invalid %} invalid{% endif %}{% if disabled %} disabled{% endif %}"{% if disabled %} aria-disabled="true"{% endif %}><span class="field-input{% if not value %} placeholder{% endif %}">{{ value or placeholder }}</span>{% if suffix %}<span class="field-suffix">{{ suffix }}</span>{% endif %}</div>
 {%- endmacro %}
 
-{% macro status(level, text) -%}
-<p class="prefs-status {{ level }}">{{ mark("healthy" if level == "ok" else "warning") }}<span>{{ text }}</span></p>
+{% macro fact(text, level=none) -%}
+<span class="prefs-fact{% if level %} {{ level }}{% endif %}">{{ text }}{% if level %}{{ mark("healthy" if level == "ok" else "warning") }}{% endif %}</span>
 {%- endmacro %}
 
 {% macro swatches(theme, current) -%}
 {% for key, palettes in data.PALETTES %}{% if key == theme %}
 <div class="swatches">
   {% for palette, name in palettes %}
-  <span class="swatch-item"><span class="swatch sw-{{ palette }}{% if palette == current %} on{% endif %}"></span><span>{{ name }}</span></span>
+  <span class="swatch sw-{{ palette }}{% if palette == current %} on{% endif %}" role="img" aria-label="{{ name }}"></span>
   {% endfor %}
 </div>
 {% endif %}{% endfor %}
@@ -70,107 +76,116 @@
 
 {# ---- panes ---- #}
 
-{% macro downloads_pane(note=false, custom=none) -%}
-{% call row("Downloads folder") %}{{ picker("~/Downloads", "folder") }}{% endcall %}
-{% call row("Simultaneous downloads", "Automatically reduced if a site rate-limits you.") %}
-  {{ stepper(2 if note else 3, "Simultaneous downloads") }}
-  {% if note %}{{ status("warn", "3 still running — the new limit applies as they finish.") }}{% endif %}
-{% endcall %}
-{% call row("Automatic retries", "Most times to retry a failed download. Some failures aren't retried.") %}{{ stepper(2, "Automatic retries") }}{% endcall %}
-{% call row("Media type") %}{{ segment(("Video", "Audio"), "Video") }}{% endcall %}
-{% call row("Video quality", "Highest available if the exact height isn't offered.") %}{{ picker("1080p", "quality") }}{% endcall %}
-{% call row("Audio language", "Used when this video has that kind of track.") %}{{ segment(("YouTube default", "Original"), "Original") }}{% endcall %}
-{% call row("Audio format") %}{{ segment(("M4A", "MP3"), "M4A") }}{% endcall %}
-{% call row("Filename format") %}{{ picker("Custom…" if custom else "Title") }}{% endcall %}
+{% macro downloads_pane(custom=none) -%}
+{% call group("Defaults") %}
+{% call row("Downloads folder", "folder") %}{{ picker("~/Downloads", "folder") }}{% endcall %}
+{% call row("Simultaneous downloads", "restart") %}{{ stepper(3, "Simultaneous downloads") }}{% endcall %}
+{% call row("Automatic retries", "restart") %}{{ stepper(2, "Automatic retries") }}{% endcall %}
+{% call row("Media type", "video") %}{{ segment(("Video", "Audio"), "Video") }}{% endcall %}
+{% call row("Video quality", "video") %}{{ picker("1080p", "quality") }}{% endcall %}
+{% call row("Audio language", "audio") %}{{ segment(("YouTube default", "Original"), "Original") }}{% endcall %}
+{% call row("Audio format", "audio") %}{{ segment(("M4A", "MP3"), "M4A") }}{% endcall %}
+{% call row("Filename format", "log") %}{{ picker("Custom…" if custom else "Title") }}{% endcall %}
 {% if custom %}
-{% call row("Custom format", "Insert a field, or type your own.") %}
-  <div class="prefs-field">
-    <span class="insert-buttons">{{ button("Title", size="compact") }}{{ button("Channel", size="compact") }}{{ button("Date", size="compact") }}</span>
-    <span class="field-input">{{ "%(title)s" if custom == "valid" else "%(title)s/%(channel)" }}{{ ".%(ext)s" if custom == "valid" else "" }}</span>
-    {% if custom == "valid" %}<p class="prefs-example">Example: Sourdough, start to finish.mp4</p>
-    {% else %}<p class="prefs-status warn">{{ mark("warning") }}<span>The format must end in .%(ext)s. The last valid format is kept.</span></p>{% endif %}
-  </div>
-{% endcall %}
+{% call row("Insert a field", "log") %}<span class="insert-buttons">{{ button("Title", size="compact") }}{{ button("Channel", size="compact") }}{{ button("Date", size="compact") }}</span>{% endcall %}
+{% call row("Custom format", "log") %}{{ field("%(title)s" if custom == "valid" else "%(titel)s", suffix=".%(ext)s", invalid=custom != "valid") }}{% endcall %}
 {% endif %}
-{% call row("Clipboard detection", "Offer to grab links you copy.") %}{{ toggle(true, "Clipboard detection") }}{% endcall %}
-{{ group("After downloading") }}
-{% call row("Open on double-click", "Double-click a finished download to open it.") %}{{ toggle(false, "Open on double-click") }}{% endcall %}
-{% call row("Video player") %}{{ picker("Default app") }}{% endcall %}
-{% call row("Audio player") %}{{ picker("Default app") }}{% endcall %}
+{% call row("Clipboard detection", "check") %}{{ onoff(true, "Clipboard detection") }}{% endcall %}
+{% endcall %}
+{% call group("After downloading") %}
+{% call row("Open on double-click", "folder") %}{{ onoff(false, "Open on double-click") }}{% endcall %}
+{% call row("Video player", "video") %}{{ picker("Default app") }}{% endcall %}
+{% call row("Audio player", "audio") %}{{ picker("Default app") }}{% endcall %}
+{% endcall %}
 {%- endmacro %}
 
 {% macro appearance_pane(theme="aurora") -%}
-{% call row("Theme", "Aurora is dark and luminous. Tape Deck is warm and light.") %}{{ segment(("Aurora", "Tape Deck"), "Aurora" if theme == "aurora" else "Tape Deck") }}{% endcall %}
-{% call row("Palette") %}{{ swatches(theme, "mint" if theme == "aurora" else "teal") }}{% endcall %}
+{% call group() %}
+{% call row("Theme", "picture") %}{{ segment(("Aurora", "Tape Deck"), "Aurora" if theme == "aurora" else "Tape Deck") }}{% endcall %}
+{% call row("Palette", "picture") %}{{ swatches(theme, "mint" if theme == "aurora" else "teal") }}{% endcall %}
+{% endcall %}
 {%- endmacro %}
 
-{% macro network_pane(error=false) -%}
-{% call row("Proxy server", "http://host:port — blank for none.") %}
-  {{ field("proxy.local" if error else "", "No proxy", "Use an address like http://host:port. The last valid one is kept." if error else none) }}
-{% endcall %}
-{% call row("Force IPv4", "Can help when connections stall.") %}{{ toggle(false, "Force IPv4") }}{% endcall %}
-{% call row("Speed limit", "Applies to each download separately.") %}
-  <span class="prefs-inline">{{ toggle(true, "Speed limit") }}<span class="field-input prefs-number">2000</span><span class="prefs-unit">KB/s</span></span>
+{% macro network_pane(error=false, limited=true) -%}
+{% call group() %}
+{% call row("Proxy server", "connection") %}{{ field("proxy.local" if error else "", "No proxy", invalid=error) }}{% endcall %}
+{% call row("Force IPv4", "connection") %}{{ onoff(false, "Force IPv4") }}{% endcall %}
+{% call row("Limit download speed", "pulse") %}{{ onoff(limited, "Limit download speed") }}{% endcall %}
+{% call row("Speed limit", "pulse") %}{{ field("2000", suffix="KB/s", disabled=not limited) }}{% endcall %}
 {% endcall %}
 {%- endmacro %}
 
 {% macro signin_pane(state="none") -%}
-{% call row("Browser", "Use your browser's sign-in for videos that need an account.") %}{{ picker("None" if state == "none" else "Safari") }}{% endcall %}
+{% call group() %}
+{% call row("Browser", "signin") %}{{ picker("None" if state == "none" else "Safari") }}{% endcall %}
 {% if state != "none" %}
-{% call row("Use sign-in for") %}{{ segment(("All sites", "Only these sites"), "All sites" if state == "denied" else "Only these sites") }}{% endcall %}
+{% call row("Use sign-in for", "person") %}{{ segment(("All sites", "Only these sites"), "All sites" if state == "denied" else "Only these sites") }}{% endcall %}
+{% endif %}
+{% endcall %}
 {% if state == "sites" %}
-{% call row("Sites") %}
-  <ul class="prefs-sites"><li><span>vimeo.com</span>{{ button("Remove", size="compact") }}</li><li><span>example.org</span>{{ button("Remove", size="compact") }}</li></ul>
+{% call group("Sites", "Sign-in is used only for these sites.") %}
+{% call row("vimeo.com", "signin") %}{{ button("Remove") }}{% endcall %}
+{% call row("example.org", "signin") %}{{ button("Remove") }}{% endcall %}
 {% endcall %}
 {% endif %}
-{% call row("Full Disk Access", "When denied: MediaGrabber needs Full Disk Access to read Safari's sign-in.") %}
-  {% if state == "denied" %}{{ status("warn", "Full Disk Access is off.") }}{{ button("Open System Settings") }}{% else %}{{ status("ok", "Full Disk Access granted.") }}{% endif %}
+{% if state != "none" %}
+{% call group("Safari access", "For the most reliable results, use a browser profile that's signed in to the site and keep it closed while downloading.") %}
+{% if state == "denied" %}
+{% call row("Full Disk Access", "lock") %}{{ button("Open System Settings") }}{% endcall %}
+{% else %}
+{% call row("Full Disk Access", "lock") %}<span class="prefs-state">Granted</span>{% endcall %}
+{% endif %}
+{% call row("Test sign-in", "signin") %}{{ button("Test sign-in") }}{% endcall %}
+{% call row("Cookie access for Safari", "question") %}{{ button("Learn more ↗") }}{% endcall %}
 {% endcall %}
-{% call row("Test sign-in", "Checks that MediaGrabber can read your browser's sign-in.") %}
-  {{ button("Test sign-in") }}{{ status("ok" if state == "sites" else "warn", "Safari's sign-in can be read." if state == "sites" else "MediaGrabber can't read Safari's sign-in yet.") }}
-{% endcall %}
-{% call row("Cookie access for Safari") %}{{ button("Learn more ↗") }}{% endcall %}
-<p class="prefs-tip">For the most reliable results, use a browser profile that's signed in to the site and keep it closed while downloading.</p>
 {% endif %}
 {%- endmacro %}
 
-{% macro updates_pane(outdated=false) -%}
-{% call row("MediaGrabber") %}<span class="prefs-inline"><span>{{ data.APP_VERSION }}</span>{{ button("Check for updates") }}</span>{% endcall %}
-{% call row("Downloader") %}<span class="prefs-inline"><span>2025.11.12</span>{% if outdated %}{{ button("Update", "main") }}{% endif %}</span>{% endcall %}
-{% call row("Media tools") %}<span>7.1</span>{% endcall %}
-{% call row("Check for app updates automatically", "Looks for a newer release once a day.") %}{{ toggle(true, "Check for app updates automatically") }}{% endcall %}
-{% call row("Update the downloader automatically", "Planned. An outdated downloader always warns.") %}{{ toggle(false, "Update the downloader automatically") }}{% endcall %}
-{% call row("Notify when the downloader is outdated") %}{{ toggle(true, "Notify when the downloader is outdated") }}{% endcall %}
-{%- endmacro %}
-
-{% macro privacy_pane() -%}
-<ul class="prefs-summary">{% for line in data.PRIVACY_SUMMARY %}<li>{{ icon("check") }}<span>{{ line }}</span></li>{% endfor %}</ul>
-<div class="prefs-statement" tabindex="0">
-  <h3>Privacy statement</h3>
-  {% for heading, text in data.PRIVACY_STATEMENT %}<h4>{{ heading }}</h4><p>{{ text }}</p>{% endfor %}
-</div>
+{% macro updates_pane(found=false) -%}
+{% call group("Version") %}
+{% call row("MediaGrabber", "restart") %}
+<div class="prefs-field has-action"><span class="field-input">{{ data.APP_VERSION ~ " → " ~ data.UPDATE_VERSION if found else data.APP_VERSION }}</span>{{ button("Update" if found else "Check", "main" if found else "standard") }}</div>
+{% endcall %}
+{% endcall %}
+{% call group("Automatic updates") %}
+{% call row("Check for updates automatically", "restart") %}{{ onoff(true, "Check for updates automatically") }}{% endcall %}
+{% endcall %}
 {%- endmacro %}
 
 {% macro licenses_pane() -%}
-{% for name, helper in data.LICENSES %}{% call row(name, helper) %}{{ button("Read") }}{% endcall %}{% endfor %}
+{% call group() %}
+{% for name, license in data.LICENSES %}{% call row(name, "log") %}{{ button("Read " ~ license.split(";")[0] if ";" in license else "Read " ~ license) }}{% endcall %}{% endfor %}
+{% endcall %}
 {%- endmacro %}
 
 {% macro advanced_pane() -%}
-{% call row("App data") %}{{ button("Show in Finder") }}{% endcall %}
-{% call row("Reset columns", "Table layout back to default.") %}{{ button("Reset") }}{% endcall %}
-{% call row("Reset settings", "All preferences back to default. Downloads are untouched.") %}{{ button("Reset…", "danger") }}{% endcall %}
+{% call group("App data") %}
+{% call row("App data", "folder") %}{{ button("Show in Finder") }}{% endcall %}
+{% endcall %}
+{% call group("Reset", "These don't touch your downloaded files.") %}
+{% call row("Reset columns", "restart") %}{{ button("Reset columns") }}{% endcall %}
+{% call row("Reset settings", "restart") %}{{ button("Reset settings…", "danger") }}{% endcall %}
+{% endcall %}
 {%- endmacro %}
 
-{% macro diagnostics_pane(technical=false, outdated=false) -%}
-<div class="diag-card">
-  {% for label, value, verdict in data.DIAGNOSTIC_ROWS %}
-  <p class="diag-row {{ 'bad' if outdated and label == 'Downloader' else verdict }}"><span>{{ label }}</span><b>{{ "2025.06.01, out of date" if outdated and label == "Downloader" else value }}</b>{% if outdated and label == "Downloader" %}{{ button("Update", "main", "compact") }}{% endif %}</p>
-  {% endfor %}
-</div>
+{% macro diagnostics_pane(technical=false) -%}
+{% call group("Health", "Check that everything works.") %}
+{% for label, value, verdict in data.DIAGNOSTIC_ROWS %}
+{% call row(label, "pulse") %}{{ fact(value, verdict) }}{% endcall %}
+{% endfor %}
+{% endcall %}
 <details class="diag-technical"{% if technical %} open{% endif %}><summary>Technical details</summary>
-  {% for label, value in data.DIAGNOSTIC_TECHNICAL %}<p class="diag-row"><span>{{ label }}</span><b>{{ value }}</b></p>{% endfor %}
+{% call group(none, "Always included in the copied report.") %}
+{% for label, value in data.DIAGNOSTIC_TECHNICAL %}{% call row(label, "tools") %}{{ fact(value) }}{% endcall %}{% endfor %}
+{% endcall %}
 </details>
-<div class="diag-actions">{{ button("Copy report") }}{{ button("Share diagnostic bundle") }}{{ button("Report a problem") }}</div>
-{% call row("Log files") %}{{ button("Show in Finder") }}{% endcall %}
-{% call row("Verbose logging", "More detail for troubleshooting.") %}{{ toggle(false, "Verbose logging") }}{% endcall %}
+{% call group("Report", "Copy the details, or send them.") %}
+{% call row("Copy report", "log") %}{{ button("Copy report") }}{% endcall %}
+{% call row("Share diagnostic bundle", "log") %}{{ button("Share bundle") }}{% endcall %}
+{% call row("Report a problem", "question") %}{{ button("Report a problem") }}{% endcall %}
+{% endcall %}
+{% call group("Logs", "More detail for troubleshooting.") %}
+{% call row("Log files", "folder") %}{{ button("Show in Finder") }}{% endcall %}
+{% call row("Verbose logging", "pulse") %}{{ onoff(false, "Verbose logging") }}{% endcall %}
+{% endcall %}
 {%- endmacro %}

@@ -7,7 +7,6 @@ Sentences changed for plain language, plus the sign-in and probe sentences that 
 | Row / probe | YouTube bot-check, helper down | YouTube didn't accept this request because the YouTube check stopped working. | yes | yes | yes | Restart on the health chip |
 | Row / probe | YouTube bot-check, helper missing | YouTube didn't accept this request. The YouTube check isn't set up on this Mac. | yes | yes | yes | Set up on the health chip |
 | Probe | Downloader missing | The downloader isn't installed. Open setup. | yes | yes | yes | Open setup |
-| Toast | Downloader update failed | Couldn't update the downloader. | yes | yes | yes | Update on About |
 | Toast | YouTube check restart failed | Couldn't restart the YouTube check. | yes | yes | yes | The health chip stays |
 | Health chip | Helper running | YouTube check · on | yes | yes | yes | none |
 | Health chip | Helper down | YouTube check · offline | yes | yes | yes | Restart |

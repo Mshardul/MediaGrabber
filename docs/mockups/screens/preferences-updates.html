@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Preferences: Updates</title>
-<link rel="stylesheet" href="../tokens.css?v=9fa54faf20">
-<link rel="stylesheet" href="../screens.css?v=9fa54faf20">
-<script src="../screens.js?v=9fa54faf20"></script>
+<link rel="stylesheet" href="../tokens.css?v=171332d75c">
+<link rel="stylesheet" href="../screens.css?v=171332d75c">
+<script src="../screens.js?v=171332d75c"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
@@ -136,7 +136,6 @@
     <a href="../screens/preferences-network.html">Network</a>
     <a href="../screens/preferences-signin.html">Sign-in and cookies</a>
     <a href="../screens/preferences-updates.html" aria-current="page">Updates</a>
-    <a href="../screens/preferences-privacy.html">Privacy</a>
     <a href="../screens/preferences-licenses.html">Licenses</a>
     <a href="../screens/preferences-advanced.html">Advanced</a>
     <a href="../screens/preferences-diagnostics.html">Diagnostics</a>
@@ -165,8 +164,8 @@
 <main class="doc-main">
 <h1 class="doc-title">Preferences: Updates</h1>
 <figure class="screen" id="prefs-updates">
-  <figcaption><b>Updates, up to date</b>The one place for versions and update actions.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-262">Planned · mg-262</span> <span class="planned" data-ticket="mg-260">Planned · mg-260</span> </p>
+  <figcaption><b>Updates, up to date</b>The version sits in the control, read-only, with the check beside it; the downloader ships inside the app, so only the app has versions to update.</figcaption>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-262">Planned · mg-262</span> </p>
 <div class="window">
   <div class="titlebar">
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -194,30 +193,27 @@
   <li class="rail-caption">General</li>
 <li title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption">Network &amp; sign-in</li>
 <li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption">System</li>
-<li class="on" aria-current="true" title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Privacy"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lock"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lock"/></svg></span><span class="rail-label">Privacy</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
+<li class="on" aria-current="true" title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
 <div class="content page-pane prefs-page">
   <header class="page-head">
-    <div><h2>Updates</h2><p>Check for new versions of the app and the downloader.</p></div>
+    <div><h2>Updates</h2><p>Check for a newer version of MediaGrabber.</p></div>
   </header>
-  <div class="prefs-rows"><div class="prefs-row">
-  <div class="prefs-label"><b>MediaGrabber</b></div>
-  <div class="prefs-control"><span class="prefs-inline"><span>1.0.0</span><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Check for updates</span></button></span></div>
-</div><div class="prefs-row">
-  <div class="prefs-label"><b>Downloader</b></div>
-  <div class="prefs-control"><span class="prefs-inline"><span>2025.11.12</span></span></div>
-</div><div class="prefs-row">
-  <div class="prefs-label"><b>Media tools</b></div>
-  <div class="prefs-control"><span>7.1</span></div>
-</div><div class="prefs-row">
-  <div class="prefs-label"><b>Check for app updates automatically</b><span>Looks for a newer release once a day.</span></div>
-  <div class="prefs-control"><span class="toggle" role="switch" aria-checked="true" aria-label="Check for app updates automatically"><i></i></span></div>
-</div><div class="prefs-row">
-  <div class="prefs-label"><b>Update the downloader automatically</b><span>Planned. An outdated downloader always warns.</span></div>
-  <div class="prefs-control"><span class="toggle" role="switch" aria-checked="false" aria-label="Update the downloader automatically"><i></i></span></div>
-</div><div class="prefs-row">
-  <div class="prefs-label"><b>Notify when the downloader is outdated</b></div>
-  <div class="prefs-control"><span class="toggle" role="switch" aria-checked="true" aria-label="Notify when the downloader is outdated"><i></i></span></div>
+  <div class="prefs-rows"><section class="prefs-group">
+<h3>Version</h3>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span>
+  <b class="prefs-label">MediaGrabber</b>
+  <div class="prefs-control"><div class="prefs-field has-action"><span class="field-input">1.0.0</span><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Check</span></button></div>
 </div>
+</div></div>
+</section><section class="prefs-group">
+<h3>Automatic updates</h3>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span>
+  <b class="prefs-label">Check for updates automatically</b>
+  <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Check for updates automatically">
+  <span aria-checked="true">On</span><span aria-checked="false">Off</span>
+</div></div>
+</div></div>
+</section>
 </div>
 </div>
 </div>
@@ -225,8 +221,8 @@
 </div>
 </figure>
 <figure class="screen" id="prefs-updates-outdated">
-  <figcaption><b>Updates, downloader out of date</b>Update shows only when one is confirmed.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-262">Planned · mg-262</span> <span class="planned" data-ticket="mg-260">Planned · mg-260</span> </p>
+  <figcaption><b>Updates, a new version</b>The version side shows the change and the button becomes the update.</figcaption>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-262">Planned · mg-262</span> </p>
 <div class="window">
   <div class="titlebar">
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -254,30 +250,27 @@
   <li class="rail-caption">General</li>
 <li title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption">Network &amp; sign-in</li>
 <li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption">System</li>
-<li class="on" aria-current="true" title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Privacy"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lock"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lock"/></svg></span><span class="rail-label">Privacy</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
+<li class="on" aria-current="true" title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
 <div class="content page-pane prefs-page">
   <header class="page-head">
-    <div><h2>Updates</h2><p>Check for new versions of the app and the downloader.</p></div>
+    <div><h2>Updates</h2><p>Check for a newer version of MediaGrabber.</p></div>
   </header>
-  <div class="prefs-rows"><div class="prefs-row">
-  <div class="prefs-label"><b>MediaGrabber</b></div>
-  <div class="prefs-control"><span class="prefs-inline"><span>1.0.0</span><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Check for updates</span></button></span></div>
-</div><div class="prefs-row">
-  <div class="prefs-label"><b>Downloader</b></div>
-  <div class="prefs-control"><span class="prefs-inline"><span>2025.11.12</span><button type="button" class="btn btn-main size-standard"><span class="btn-label">Update</span></button></span></div>
-</div><div class="prefs-row">
-  <div class="prefs-label"><b>Media tools</b></div>
-  <div class="prefs-control"><span>7.1</span></div>
-</div><div class="prefs-row">
-  <div class="prefs-label"><b>Check for app updates automatically</b><span>Looks for a newer release once a day.</span></div>
-  <div class="prefs-control"><span class="toggle" role="switch" aria-checked="true" aria-label="Check for app updates automatically"><i></i></span></div>
-</div><div class="prefs-row">
-  <div class="prefs-label"><b>Update the downloader automatically</b><span>Planned. An outdated downloader always warns.</span></div>
-  <div class="prefs-control"><span class="toggle" role="switch" aria-checked="false" aria-label="Update the downloader automatically"><i></i></span></div>
-</div><div class="prefs-row">
-  <div class="prefs-label"><b>Notify when the downloader is outdated</b></div>
-  <div class="prefs-control"><span class="toggle" role="switch" aria-checked="true" aria-label="Notify when the downloader is outdated"><i></i></span></div>
+  <div class="prefs-rows"><section class="prefs-group">
+<h3>Version</h3>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span>
+  <b class="prefs-label">MediaGrabber</b>
+  <div class="prefs-control"><div class="prefs-field has-action"><span class="field-input">1.0.0 → 1.4</span><button type="button" class="btn btn-main size-standard"><span class="btn-label">Update</span></button></div>
 </div>
+</div></div>
+</section><section class="prefs-group">
+<h3>Automatic updates</h3>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span>
+  <b class="prefs-label">Check for updates automatically</b>
+  <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Check for updates automatically">
+  <span aria-checked="true">On</span><span aria-checked="false">Off</span>
+</div></div>
+</div></div>
+</section>
 </div>
 </div>
 </div>

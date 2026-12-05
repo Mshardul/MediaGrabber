@@ -1,0 +1,34 @@
+/* Fixed-width control trials for Preferences; the widths are local tokens, everything else is shared. */
+:root{--opt-w:240px;--opt-w-narrow:184px;--opt-w-action:144px;--opt-label-w:220px}
+.v-f{--w:var(--opt-w)}
+.f2{--w:var(--opt-w-narrow)}
+.v-f .r{grid-template-columns:var(--opt-tile) 1fr var(--w);column-gap:var(--sp-4)}
+.v-f .c{width:100%;display:flex;flex-direction:row;align-items:center;gap:var(--sp-3);min-width:0}
+.v-f .c > *{min-width:0}
+.v-f .c .picker,.v-f .c .segment,.v-f .c .btn,.v-f .c .stepper,.v-f .c .field-input,.v-f .c .num-row,.v-f .c .ro{width:100%}
+.v-f .c .segment{width:100%}
+.v-f .c .segment span{flex:1;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-f .c .btn .btn-label,.v-f .c .picker .btn-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v-f .c .stepper b{flex:1}
+.v-f .c .toggle{margin-left:auto}
+.v-f .c .num-row{display:flex;align-items:center;gap:var(--sp-3)}
+.v-f .c .num-row .toggle{margin-left:0}
+.v-f .c .num-row .field-input{flex:1;width:auto}
+.v-f .num-unit{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-2)}
+.v-f .num-unit b{font-weight:400;color:var(--text)}
+.v-f .num-unit em{font-style:normal;color:var(--dim);font-size:var(--fs-small)}
+.v-f .c .ro{text-align:right;color:var(--dim)}
+.v-f .r-err .prefs-status{grid-column:2 / 4}
+.v-f .chipst{display:inline-flex;align-items:center;gap:var(--sp-1);margin-left:var(--sp-3);padding:0 var(--sp-2);height:var(--btn-h-compact);border:var(--bw-small) solid var(--hair);border-radius:var(--r-pill);font:400 var(--fs-small) var(--font-body);color:var(--dim);vertical-align:middle}
+.v-f .chipst.warn,.v-f .stat.warn{color:var(--warn)}
+.v-f .chipst svg.mark,.v-f .stat svg.mark{width:var(--mark-size-inline);height:var(--mark-size-inline);flex:none}
+.f3 .r{grid-template-columns:var(--opt-tile) 1fr var(--opt-w) var(--opt-w-action)}
+.f3 .c{display:contents}
+.f3 .c > *:not(.act){grid-column:3}
+.f3 .act{grid-column:4;display:block;width:100%}
+.f3 .r-err .prefs-status{grid-column:2 / 5}
+.f3 .stat{display:inline-flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-small);color:var(--dim)}
+.f3 .stat.fill{width:100%}
+.f5 .r{grid-template-columns:var(--opt-tile) var(--opt-label-w) var(--w);justify-content:start}
+.f5 .card{max-width:calc(var(--opt-tile) + var(--opt-label-w) + var(--w) + var(--sp-4) * 4)}
+.f5 .r-err .prefs-status{grid-column:2 / 4}

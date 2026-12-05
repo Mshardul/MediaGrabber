@@ -1,8 +1,8 @@
 {% from "parts/preferences.html.j2" import prefs_window, updates_pane %}
 {% set screen_id = "prefs-updates" %}
 {% set title = "Updates, up to date" %}
-{% set caption = "The one place for versions and update actions." %}
-{% set tickets = ["mg-262", "mg-260"] %}
-{% call prefs_window("Updates", "Updates", "Check for new versions of the app and the downloader.") %}
+{% set caption = "The version sits in the control, read-only, with the check beside it; the downloader ships inside the app, so only the app has versions to update." %}
+{% set tickets = ["mg-262"] %}
+{% call prefs_window("Updates", "Updates", "Check for a newer version of MediaGrabber.") %}
 {{ updates_pane() }}
 {% endcall %}

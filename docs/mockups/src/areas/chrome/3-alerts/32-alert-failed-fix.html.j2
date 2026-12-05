@@ -7,6 +7,6 @@
 {% call window(health="stopped") %}
 <div class="window-body">{{ rail("All", data.rail_with_alerts(1, "problem")) }}<div class="content"></div></div>
 {{ toasts([
-  ("problem", "Couldn't update the downloader: offline.", "View"),
+  ("problem", "Couldn't restart the YouTube check.", "View"),
 ]) }}
 {% endcall %}

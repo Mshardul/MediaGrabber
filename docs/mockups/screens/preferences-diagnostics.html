@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Preferences: Diagnostics</title>
-<link rel="stylesheet" href="../tokens.css?v=9fa54faf20">
-<link rel="stylesheet" href="../screens.css?v=9fa54faf20">
-<script src="../screens.js?v=9fa54faf20"></script>
+<link rel="stylesheet" href="../tokens.css?v=171332d75c">
+<link rel="stylesheet" href="../screens.css?v=171332d75c">
+<script src="../screens.js?v=171332d75c"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
@@ -136,7 +136,6 @@
     <a href="../screens/preferences-network.html">Network</a>
     <a href="../screens/preferences-signin.html">Sign-in and cookies</a>
     <a href="../screens/preferences-updates.html">Updates</a>
-    <a href="../screens/preferences-privacy.html">Privacy</a>
     <a href="../screens/preferences-licenses.html">Licenses</a>
     <a href="../screens/preferences-advanced.html">Advanced</a>
     <a href="../screens/preferences-diagnostics.html" aria-current="page">Diagnostics</a>
@@ -165,7 +164,7 @@
 <main class="doc-main">
 <h1 class="doc-title">Preferences: Diagnostics</h1>
 <figure class="screen" id="prefs-diagnostics">
-  <figcaption><b>Diagnostics</b>Plain health rows; the technical ones sit under a closed section and are always in the copied report.</figcaption>
+  <figcaption><b>Diagnostics</b>Health facts are plain text on the right; the technical ones sit under a closed section and are always in the copied report.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-057">Planned · mg-057</span> <span class="planned" data-ticket="mg-268">Planned · mg-268</span> <span class="planned" data-ticket="mg-269">Planned · mg-269</span> </p>
 <div class="window">
   <div class="titlebar">
@@ -194,30 +193,88 @@
   <li class="rail-caption">General</li>
 <li title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption">Network &amp; sign-in</li>
 <li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption">System</li>
-<li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Privacy"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lock"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lock"/></svg></span><span class="rail-label">Privacy</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li class="on" aria-current="true" title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
+<li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li class="on" aria-current="true" title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
 <div class="content page-pane prefs-page">
   <header class="page-head">
     <div><h2>Diagnostics</h2><p>Check that everything works, and copy the details for a report.</p></div>
 <button type="button" class="btn btn-standard size-standard"><span class="btn-label">Run check</span></button>  </header>
-  <div class="prefs-rows"><div class="diag-card">
-  <p class="diag-row ok"><span>Last check</span><b>Passed, 2 minutes ago</b></p>
-  <p class="diag-row ok"><span>Downloader</span><b>2025.11.12, up to date</b></p>
-  <p class="diag-row ok"><span>Media tools</span><b>Working</b></p>
-  <p class="diag-row ok"><span>YouTube check</span><b>Running</b></p>
-  <p class="diag-row ok"><span>Browser sign-in</span><b>Safari, readable</b></p>
-  <p class="diag-row ok"><span>Connection</span><b>Online, no VPN</b></p>
-  <p class="diag-row ok"><span>Slowdowns</span><b>None</b></p>
-</div>
-<details class="diag-technical"><summary>Technical details</summary>
-<p class="diag-row"><span>Helper port</span><b>127.0.0.1:8421</b></p><p class="diag-row"><span>Client order</span><b>web, ios, tv</b></p><p class="diag-row"><span>Detected client</span><b>web</b></p><p class="diag-row"><span>Cookie source</span><b>Safari</b></p></details>
-<div class="diag-actions"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Copy report</span></button><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Share diagnostic bundle</span></button><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Report a problem</span></button></div>
-<div class="prefs-row">
-  <div class="prefs-label"><b>Log files</b></div>
+  <div class="prefs-rows"><section class="prefs-group">
+<h3>Health</h3><p class="prefs-note">Check that everything works.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Last check</b>
+  <div class="prefs-control"><span class="prefs-fact ok">Passed, 2 minutes ago<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Downloader</b>
+  <div class="prefs-control"><span class="prefs-fact ok">2025.11.12, up to date<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Media tools</b>
+  <div class="prefs-control"><span class="prefs-fact ok">Working<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">YouTube check</b>
+  <div class="prefs-control"><span class="prefs-fact ok">Running<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Browser sign-in</b>
+  <div class="prefs-control"><span class="prefs-fact ok">Safari, readable<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Connection</b>
+  <div class="prefs-control"><span class="prefs-fact ok">Online, no VPN<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Slowdowns</b>
+  <div class="prefs-control"><span class="prefs-fact ok">None<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div></div>
+</section><details class="diag-technical"><summary>Technical details</summary>
+<section class="prefs-group">
+<p class="prefs-note">Always included in the copied report.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span>
+  <b class="prefs-label">Helper port</b>
+  <div class="prefs-control"><span class="prefs-fact">127.0.0.1:8421</span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span>
+  <b class="prefs-label">Client order</b>
+  <div class="prefs-control"><span class="prefs-fact">web, ios, tv</span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span>
+  <b class="prefs-label">Detected client</b>
+  <div class="prefs-control"><span class="prefs-fact">web</span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span>
+  <b class="prefs-label">Cookie source</b>
+  <div class="prefs-control"><span class="prefs-fact">Safari</span></div>
+</div></div>
+</section></details>
+<section class="prefs-group">
+<h3>Report</h3><p class="prefs-note">Copy the details, or send them.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
+  <b class="prefs-label">Copy report</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Copy report</span></button></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
+  <b class="prefs-label">Share diagnostic bundle</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Share bundle</span></button></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+  <b class="prefs-label">Report a problem</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Report a problem</span></button></div>
+</div></div>
+</section><section class="prefs-group">
+<h3>Logs</h3><p class="prefs-note">More detail for troubleshooting.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span>
+  <b class="prefs-label">Log files</b>
   <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Show in Finder</span></button></div>
 </div><div class="prefs-row">
-  <div class="prefs-label"><b>Verbose logging</b><span>More detail for troubleshooting.</span></div>
-  <div class="prefs-control"><span class="toggle" role="switch" aria-checked="false" aria-label="Verbose logging"><i></i></span></div>
-</div>
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Verbose logging</b>
+  <div class="prefs-control"><div class="segment" role="switch" aria-checked="false" aria-label="Verbose logging">
+  <span aria-checked="false">On</span><span aria-checked="true">Off</span>
+</div></div>
+</div></div>
+</section>
 </div>
 </div>
 </div>
@@ -254,90 +311,88 @@
   <li class="rail-caption">General</li>
 <li title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption">Network &amp; sign-in</li>
 <li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption">System</li>
-<li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Privacy"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lock"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lock"/></svg></span><span class="rail-label">Privacy</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li class="on" aria-current="true" title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
+<li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li class="on" aria-current="true" title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
 <div class="content page-pane prefs-page">
   <header class="page-head">
     <div><h2>Diagnostics</h2><p>Check that everything works, and copy the details for a report.</p></div>
 <button type="button" class="btn btn-standard size-standard"><span class="btn-label">Run check</span></button>  </header>
-  <div class="prefs-rows"><div class="diag-card">
-  <p class="diag-row ok"><span>Last check</span><b>Passed, 2 minutes ago</b></p>
-  <p class="diag-row ok"><span>Downloader</span><b>2025.11.12, up to date</b></p>
-  <p class="diag-row ok"><span>Media tools</span><b>Working</b></p>
-  <p class="diag-row ok"><span>YouTube check</span><b>Running</b></p>
-  <p class="diag-row ok"><span>Browser sign-in</span><b>Safari, readable</b></p>
-  <p class="diag-row ok"><span>Connection</span><b>Online, no VPN</b></p>
-  <p class="diag-row ok"><span>Slowdowns</span><b>None</b></p>
-</div>
-<details class="diag-technical" open><summary>Technical details</summary>
-<p class="diag-row"><span>Helper port</span><b>127.0.0.1:8421</b></p><p class="diag-row"><span>Client order</span><b>web, ios, tv</b></p><p class="diag-row"><span>Detected client</span><b>web</b></p><p class="diag-row"><span>Cookie source</span><b>Safari</b></p></details>
-<div class="diag-actions"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Copy report</span></button><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Share diagnostic bundle</span></button><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Report a problem</span></button></div>
-<div class="prefs-row">
-  <div class="prefs-label"><b>Log files</b></div>
+  <div class="prefs-rows"><section class="prefs-group">
+<h3>Health</h3><p class="prefs-note">Check that everything works.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Last check</b>
+  <div class="prefs-control"><span class="prefs-fact ok">Passed, 2 minutes ago<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Downloader</b>
+  <div class="prefs-control"><span class="prefs-fact ok">2025.11.12, up to date<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Media tools</b>
+  <div class="prefs-control"><span class="prefs-fact ok">Working<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">YouTube check</b>
+  <div class="prefs-control"><span class="prefs-fact ok">Running<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Browser sign-in</b>
+  <div class="prefs-control"><span class="prefs-fact ok">Safari, readable<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Connection</b>
+  <div class="prefs-control"><span class="prefs-fact ok">Online, no VPN<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Slowdowns</b>
+  <div class="prefs-control"><span class="prefs-fact ok">None<svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg></span></div>
+</div></div>
+</section><details class="diag-technical" open><summary>Technical details</summary>
+<section class="prefs-group">
+<p class="prefs-note">Always included in the copied report.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span>
+  <b class="prefs-label">Helper port</b>
+  <div class="prefs-control"><span class="prefs-fact">127.0.0.1:8421</span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span>
+  <b class="prefs-label">Client order</b>
+  <div class="prefs-control"><span class="prefs-fact">web, ios, tv</span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span>
+  <b class="prefs-label">Detected client</b>
+  <div class="prefs-control"><span class="prefs-fact">web</span></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span>
+  <b class="prefs-label">Cookie source</b>
+  <div class="prefs-control"><span class="prefs-fact">Safari</span></div>
+</div></div>
+</section></details>
+<section class="prefs-group">
+<h3>Report</h3><p class="prefs-note">Copy the details, or send them.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
+  <b class="prefs-label">Copy report</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Copy report</span></button></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
+  <b class="prefs-label">Share diagnostic bundle</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Share bundle</span></button></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+  <b class="prefs-label">Report a problem</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Report a problem</span></button></div>
+</div></div>
+</section><section class="prefs-group">
+<h3>Logs</h3><p class="prefs-note">More detail for troubleshooting.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span>
+  <b class="prefs-label">Log files</b>
   <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Show in Finder</span></button></div>
 </div><div class="prefs-row">
-  <div class="prefs-label"><b>Verbose logging</b><span>More detail for troubleshooting.</span></div>
-  <div class="prefs-control"><span class="toggle" role="switch" aria-checked="false" aria-label="Verbose logging"><i></i></span></div>
-</div>
-</div>
-</div>
-</div>
-
-</div>
-</figure>
-<figure class="screen" id="prefs-diagnostics-outdated">
-  <figcaption><b>Diagnostics, downloader out of date</b>An inline Update runs the same action as the Tools chip.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-057">Planned · mg-057</span> <span class="planned" data-ticket="mg-268">Planned · mg-268</span> <span class="planned" data-ticket="mg-269">Planned · mg-269</span> </p>
-<div class="window">
-  <div class="titlebar">
-  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
-</span><span>MediaGrabber</span></span>
-  <nav class="nav">
-    <span>Home</span>
-    <span class="on" aria-current="page">Preferences</span>
-    <span>Help</span>
-    <span>About</span>
-  </nav>
-</div>
-  <div class="chips">
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg><span>Sign-in</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
-</div>
-<div class="window-body">
-<ul class="rail prefs-rail has-icons">
-  <li class="rail-caption">General</li>
-<li title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption">Network &amp; sign-in</li>
-<li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption">System</li>
-<li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Privacy"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lock"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lock"/></svg></span><span class="rail-label">Privacy</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li class="on" aria-current="true" title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
-<div class="content page-pane prefs-page">
-  <header class="page-head">
-    <div><h2>Diagnostics</h2><p>Check that everything works, and copy the details for a report.</p></div>
-<button type="button" class="btn btn-standard size-standard"><span class="btn-label">Run check</span></button>  </header>
-  <div class="prefs-rows"><div class="diag-card">
-  <p class="diag-row ok"><span>Last check</span><b>Passed, 2 minutes ago</b></p>
-  <p class="diag-row bad"><span>Downloader</span><b>2025.06.01, out of date</b><button type="button" class="btn btn-main size-compact"><span class="btn-label">Update</span></button></p>
-  <p class="diag-row ok"><span>Media tools</span><b>Working</b></p>
-  <p class="diag-row ok"><span>YouTube check</span><b>Running</b></p>
-  <p class="diag-row ok"><span>Browser sign-in</span><b>Safari, readable</b></p>
-  <p class="diag-row ok"><span>Connection</span><b>Online, no VPN</b></p>
-  <p class="diag-row ok"><span>Slowdowns</span><b>None</b></p>
-</div>
-<details class="diag-technical"><summary>Technical details</summary>
-<p class="diag-row"><span>Helper port</span><b>127.0.0.1:8421</b></p><p class="diag-row"><span>Client order</span><b>web, ios, tv</b></p><p class="diag-row"><span>Detected client</span><b>web</b></p><p class="diag-row"><span>Cookie source</span><b>Safari</b></p></details>
-<div class="diag-actions"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Copy report</span></button><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Share diagnostic bundle</span></button><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Report a problem</span></button></div>
-<div class="prefs-row">
-  <div class="prefs-label"><b>Log files</b></div>
-  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Show in Finder</span></button></div>
-</div><div class="prefs-row">
-  <div class="prefs-label"><b>Verbose logging</b><span>More detail for troubleshooting.</span></div>
-  <div class="prefs-control"><span class="toggle" role="switch" aria-checked="false" aria-label="Verbose logging"><i></i></span></div>
-</div>
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span>
+  <b class="prefs-label">Verbose logging</b>
+  <div class="prefs-control"><div class="segment" role="switch" aria-checked="false" aria-label="Verbose logging">
+  <span aria-checked="false">On</span><span aria-checked="true">Off</span>
+</div></div>
+</div></div>
+</section>
 </div>
 </div>
 </div>

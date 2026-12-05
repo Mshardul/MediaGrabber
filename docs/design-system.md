@@ -217,7 +217,7 @@ Each theme answers the pointer, a press and the keyboard in its own character. D
 - **Health strip** — below the brand row. One small utility-face chip per **issue category**. Every category chip is always visible, healthy or not, and its dot shows the most severe thing it holds.
   - **Issues dialog** — clicking a chip opens a centred dialog listing everything in that category, warnings included. Each entry says in plain words what is wrong and has its action buttons under that text, aligned right. Order: severity first, then newest first.
   - **Healthy** — a healthy chip's dialog says everything in that category is working. Cooldown and site wording is plain, true for any mix of paused and cooling sites, and free of technical terms.
-  - **Actions** live in the dialog (restart the YouTube check, update the downloader, retry a paused site, and so on). While an action runs, its button and the chip show a busy state and cannot be pressed again (static under `prefers-reduced-motion`). A failed action raises an alert with the reason and the issue stays listed.
+  - **Actions** live in the dialog (restart the YouTube check, retry a paused site, and so on). While an action runs, its button and the chip show a busy state and cannot be pressed again (static under `prefers-reduced-motion`). A failed action raises an alert with the reason and the issue stays listed.
 - **Drop** — the whole window accepts a dragged link on every page. The highlight shows while the link is over it; on the drop the border flashes once (static under `prefers-reduced-motion`) and the app opens Grab and checks the link.
 - **Problems** — there is no banner. A new **Blocked** or **Problem** issue raises one untimed alert (§4.4); when it clears, a new alert says so and the earlier one is not changed. Warnings raise no alert.
 - **What counts as an issue** — all three: it affects the app or could affect several downloads; it lasts until something changes; the app can detect it. One failed download stays on its row; a one-off event is an alert; a decision is a dialog; advice (such as turning off a VPN) sits inside its issue.
@@ -241,7 +241,6 @@ Each level differs in shape and colour. Its colours are their own tokens, apart 
 | Sign-in | No _Browser_ profile found | Choose another browser to use its sign-in. | Problem | Choose browser |
 | Tools | This copy of MediaGrabber is damaged | See below | Blocked or Problem | Download again |
 | Tools | YouTube check stopped | Some YouTube downloads may fail or be lower quality. | Problem | Restart |
-| Tools | Downloader is out of date | Some sites may stop working until it's updated. | Warning | Update |
 | Tools | MediaGrabber can't update itself here | Move it into Applications to keep it up to date. Your downloads stay where they are. | Warning | Move to Applications |
 | Tools | A new version is ready | MediaGrabber _1.4_ is ready to install. | Warning | View update |
 | Tools | YouTube check restarting | It stopped unexpectedly and is starting again. | Warning | none |
@@ -455,13 +454,19 @@ Wording is plain: no tool names, commands or terminal output.
 - **Left rail content** — group captions, each item highlighted when selected. There is no YouTube group.
   - **General:** Downloads · Appearance
   - **Network & sign-in:** Network · Sign-in & cookies
-  - **System:** Updates · Privacy · Licenses · Advanced · Diagnostics
-- **Right pane** — the selected pane. Two-column rows: `label` (13, `--text`, semibold) + optional `helper` (11.5, `--dim`) stacked on the left; control right-aligned; a `--hair` divider between rows. A row with no helper renders label-only. Pane title 20 / heavy in `--headline` with a rule under it, a one-line `--dim` sub above the rule.
-- **One row layout** on every pane: consistent labels, a fixed control column and shared control sizes, with width limited to about 760pt and long folder paths truncated.
-- The toggle's off state is readable in every palette. A stepper shows its value once. The Privacy pane is a formatted page with headings and lists.
+  - **System:** Updates · Licenses · Advanced · Diagnostics
+- **Right pane** — the selected pane: title 20 / heavy in `--headline` with a rule under it, a one-line `--dim` sub above the rule, then groups. The pane's title, sub and rule stay fixed; the groups scroll below them.
+- **Group** — title (13, semibold, `--text`), one `--dim` 12pt line, then one card (`--panel`, `--hair` border, `cardRadius`) of rows. The title is shown only when a pane has two or more groups; the line is optional. Groups follow the pane's topic, never the kind of control.
+- **Row** — one height (`--prefs-row-h`, 52pt) in the card: a 30pt icon tile, the label only (13, semibold, single line, no helper text), and one control column `--prefs-control-w` (240pt) on the right. Every control fills the column: picker, segment, stepper, text field, button and the swatches. Explanations live in the group line, never as a second line under the label or a line under the row.
+- **On/Off** — a setting that is on or off is a two-option segment `On | Off` filling the column. There is no switch control in Preferences.
+- **Facts** — read-only values (versions, health) are plain right-aligned text in the column, `--dim`, with a state mark at the end when the value has a level. A fact is not a control and is never boxed.
+- **Actions** — a button fills the column on its row. Its label names what it does, or the version it acts on (**Update to 2025.12.01**, **Read MIT**). A result or warning for the row is an alert, never a line under the row. A destructive action uses the destructive button. A page-level action (**Run check**) sits in the pane header.
+- **Typed values** — a field fills the column. Text that is always the same (`KB/s`, `.%(ext)s`) sits after the input as a read-only part inside the same box, set apart by a divider and a tinted background. A bad value marks the field with a `--danger` border and an alert says why; the last valid value is kept. A row never carries a result or warning line, and the result of a button (Test sign-in) arrives as an alert.
+- **Icons** — placeholders from the shared sprite until the icon set lands (mg-010).
+- The window keeps its size; the pane scrolls, and rows span the full pane width.
 - Diagnostics is a rail item here, not a top-level nav destination (§4.1) — it is a status/support tool a small share of users open, not a page most users need regularly.
 
-Rows per pane (control → backing field on `Preferences`, unless noted):
+Rows per pane (control → backing field on `Preferences`, unless noted). The Helper column below is superseded by the row layout above (helpers become a group line) and a `toggle` is an On/Off segment; the wording is under review and these tables follow it once it settles:
 
 **Downloads** — sub _"Defaults for new downloads. Change any of these per download on the Home screen."_
 
@@ -488,7 +493,7 @@ The **concurrency note** renders in the "Simultaneous downloads" row's right col
 | Label | Helper | Control | Backs |
 | --- | --- | --- | --- |
 | Theme | Aurora is dark and luminous. Tape Deck is warm and light. | `SkinnedSegment` — Aurora / Tape Deck | `theme` |
-| Palette | — | 3 split-fill swatches (56×38pt, name below; selected has a 2pt `--accent` outline at 2pt offset) for the selected theme | `palette` |
+| Palette | — | 3 split-fill swatches sharing the column width (`--btn-h-compact` tall, no names; the name is the accessible label; selected has a 2pt `--accent` outline at 2pt offset) for the selected theme | `palette` |
 
 Changing Theme resets `palette` to that theme's default. Both controls apply live.
 
@@ -498,7 +503,7 @@ Changing Theme resets `palette` to that theme's default. Both controls apply liv
 | --- | --- | --- | --- |
 | Proxy server | `http://host:port` — blank for none. | text field; an invalid address shows an inline error and the last valid one is kept | `proxyURL` |
 | Force IPv4 | Can help when connections stall. | toggle | `forceIPv4` |
-| Speed limit | Applies to each download separately. | on/off switch + typed number field (KB/s) | `speedLimitKBps` |
+| Speed limit | Applies to each download separately. | on/off switch + typed number field (KB/s); the field is disabled (45% opacity) while the switch is Off | `speedLimitKBps` |
 
 **Sign-in & cookies** — sub _"Sign in to reach private or age-restricted videos on sites that need it."_ "A browser is chosen" below means **Browser** is not None.
 
@@ -508,7 +513,7 @@ Changing Theme resets `palette` to that theme's default. Both controls apply liv
 | Use sign-in for | — | `SkinnedSegment` — All sites / Only these sites. Shown when a browser is chosen. | `signInScope` |
 | Firefox profile | — | `SkinnedPicker`, caption "Profile". Shown for Firefox with two or more profiles. With no profile, the row shows _"No Firefox profiles found."_ instead of the picker; with exactly one, there is no row. | `cookiesFromBrowser` |
 | _browser name_ | — | warn glyph (§3.4) + _"<browser> isn't installed, so there's no sign-in to use."_ Shown when Chrome, Brave or Microsoft Edge is chosen and not found. | — |
-| Full Disk Access | When denied: MediaGrabber needs Full Disk Access to read Safari's sign-in. | Shown for Safari when its data container exists. Granted: `--accent` dot + _"Full Disk Access granted."_, no helper. Denied: warn glyph + skinned button **Open System Settings**. | — |
+| Full Disk Access | When denied: MediaGrabber needs Full Disk Access to read Safari's sign-in. | Shown for Safari when its data container exists. Granted: a button-sized box with a hairline border and no fill, the same semibold centred label, reading _"Granted"_. Denied: warn glyph + skinned button **Open System Settings**. | — |
 | Test sign-in | Checks that MediaGrabber can read your browser's sign-in. | skinned button **Test sign-in**, reading **Testing…** and disabled while it runs; the result line sits under it, `--accent` check on success, `--warn` triangle on failure. Shown when a browser is chosen. | — |
 | Cookie access for _browser name_ | — | skinned button **Learn more ↗**. Shown when a browser is chosen. | — |
 
@@ -518,29 +523,14 @@ When a download is waiting for a sign-in retry, a warn glyph + _"Pick a browser 
 
 When a browser is chosen, a `--dim` tip sits under the rows: _"For the most reliable results, use a browser profile that's signed in to the site and keep it closed while downloading."_
 
-**Updates** — sub _"Check for new versions of the app and the downloader."_ The one place for versions and update actions.
+**Updates** — sub _"Check for a newer version of MediaGrabber."_ The downloader and media tools ship inside the app at a pinned version and never update on their own, so only the app has an update.
 
 | Label | Control | Notes |
 | --- | --- | --- |
-| MediaGrabber | version text; nothing, **Check for updates** or **Update** | button-verb rule below |
-| Downloader | version text; **Update** when one is available | never **Check for updates** |
-| Media tools | version text | read-only |
-| Check for app updates automatically | toggle (`autoCheckAppUpdates`) | helper: looks for a newer release once a day |
-| Update the downloader automatically | toggle | planned; needs signed update checking first. An outdated downloader always warns |
-| Notify when the downloader is outdated | toggle (`autoCheckYtDlpUpdates`) | only until automatic updates ship, then the switch above replaces it |
+| MediaGrabber | read-only version with a button beside it, inside one control | the button reads **Check** when current; with an update found the version reads `1.0.0 → 1.4` and the button reads **Update** (§4.9). Provisional: the user has not yet chosen between this and the other layouts drawn for this row |
+| Check for updates automatically | On/Off (`autoCheckAppUpdates`) | looks for a newer release once a day |
 
-**Button-verb rule** — each version row's action tracks how certain the app is that an update exists:
-
-- **Nothing shown** — current.
-- **Check for updates** — MediaGrabber only, before its release check has resolved this session.
-- **Update** — an update is confirmed. For the app it starts the app update (§4.9); for the downloader it updates in place, shows a busy state, then the new version or the reason it failed. The Tools chip (§4.1) and Diagnostics (§4.7) offer the same action.
-
-**Privacy** — sub _"What MediaGrabber collects and why."_
-
-| Label | Helper | Control | Action |
-| --- | --- | --- | --- |
-| Summary | — | a few plain lines above the statement | — |
-| Privacy statement | — | scrollable, selectable text | shows `Resources/Privacy.txt` |
+The downloader and media tool versions show in Diagnostics as plain facts. Nothing in the app offers to update them.
 
 **Licenses** — sub _"What MediaGrabber is made of."_
 
@@ -586,7 +576,9 @@ A top-level nav destination (§4.1), still named **About**. A two-tab page, **Th
 
 1. **Identity** — the orb, the app's name, a one-line promise and the version, with a **Check for updates** text link beside it that turns into a short status while it works. The check opens the app update window, which shows the result.
 2. **About MediaGrabber** — a heading and two short paragraphs, the same text in both themes: what the app is, with scenes of why to keep things and the licence; then the privacy paragraph (data stays on the Mac; no account, analytics or telemetry; logs stay unless shared; list and history in the app's own folders). A right-aligned line, **Developed with care by Shardul Lingwal**, follows; the name opens The Person. The tools it is built on are credited under Licenses, not here.
-3. **Links** — one row with no heading of four standard-height (34pt) buttons, the same tinted buttons and icons as the Developer links (§3.5): **What's new** (the online release notes), **Licenses**, **Project page** and **Report a problem**, which opens Diagnostics with its button to the online report form (§4.7).
+3. **Links** — one row with no heading of five standard-height (34pt) buttons, the same tinted buttons and icons as the Developer links (§3.5): **What's new** (the online release notes), **Licenses**, **Privacy**, **Project page** and **Report a problem**, which opens Diagnostics with its button to the online report form (§4.7).
+
+**Privacy statement** — **Privacy** opens the statement in a dialog (§4.9): a lock icon and the title _Privacy_, the one-line promise, then plain text under headings (what goes over the internet, your sign-in, your clipboard, what is saved on your Mac, sharing a report) in a scrolling body, and a **Close** button. It names no third-party tool or service, and states that a chosen browser's sign-in is passed to the site being downloaded from.
 
 There are no Included tools or Diagnostics rows. Versions and update actions live in Preferences → Updates (§4.6).
 
@@ -646,7 +638,7 @@ In a question, the title asks and the message gives only the consequence. A mess
 | Cancel selected | error | Cancel selected downloads? | Unfinished downloads stop. Saved files stay. | Keep downloading · Cancel downloads |
 | Reset settings | error | Reset settings? | Preferences reset. Downloads and columns stay. | Cancel · Reset |
 | Quit | error | Quit MediaGrabber? | Unfinished downloads stay in your list for next time. | Cancel · Quit anyway |
-| Uninstall | error | Remove MediaGrabber? | App data is deleted; downloads stay. _N_ unfinished stop. | Cancel · Remove |
+| Uninstall | error | Uninstall MediaGrabber? | App data is deleted; downloads stay. _N_ unfinished stop. | Cancel · Uninstall |
 | File moved | warning | File moved | The file is no longer at that location. | OK |
 | Log unavailable | warning | Log unavailable | This download's log is no longer available. | OK |
 | Bad incoming link | warning | Couldn't open that link | The link was missing or not a web address. | OK |

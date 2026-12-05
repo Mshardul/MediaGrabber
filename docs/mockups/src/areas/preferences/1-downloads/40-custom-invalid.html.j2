@@ -1,8 +1,8 @@
 {% from "parts/preferences.html.j2" import prefs_window, downloads_pane %}
 {% set screen_id = "prefs-downloads-invalid" %}
 {% set title = "Custom filename, not valid" %}
-{% set caption = "An invalid format shows why and the last valid one is kept." %}
+{% set caption = "The field is marked and an alert says why; the last valid format is kept." %}
 {% set tickets = ["mg-212", "mg-224", "mg-270"] %}
-{% call prefs_window("Downloads", "Downloads", "Defaults for new downloads. Change any of these per download on the Home screen.") %}
+{% call prefs_window("Downloads", "Downloads", "Defaults for new downloads. Change any of these per download on the Home screen.", toast=("problem", "The custom format has an unknown field.", none)) %}
 {{ downloads_pane(custom="invalid") }}
 {% endcall %}

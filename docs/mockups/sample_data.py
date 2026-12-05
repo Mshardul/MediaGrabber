@@ -38,7 +38,6 @@ SUBPAGES = {
         ("3-network", "Network"),
         ("4-signin", "Sign-in and cookies"),
         ("5-updates", "Updates"),
-        ("6-privacy", "Privacy"),
         ("7-licenses", "Licenses"),
         ("8-advanced", "Advanced"),
         ("9-diagnostics", "Diagnostics"),
@@ -515,7 +514,6 @@ RAIL_ICONS = {
     "Network": "connection",
     "Sign-in & cookies": "signin",
     "Updates": "restart",
-    "Privacy": "lock",
     "Licenses": "log",
     "Advanced": "tools",
     "Diagnostics": "pulse",
@@ -619,14 +617,6 @@ _CHECK_STOPPED = _issue(
     "Some YouTube downloads may fail or be lower quality.",
     "Restart",
 )
-_OUTDATED = _issue(
-    "tools",
-    "warning",
-    40,
-    "Downloader is out of date",
-    "Some sites may stop working until it's updated.",
-    "Update",
-)
 _CANT_UPDATE = _issue(
     "tools",
     "warning",
@@ -685,14 +675,13 @@ HEALTH_SAMPLES = {
         _ONE_AT_A_TIME,
         _PERMISSION,
         _CHECK_STOPPED,
-        _OUTDATED,
         _DISK_FULL,
     ),
     "offline": (_OFFLINE,),
     "permission": (_PERMISSION,),
     "no-profile": (_NO_PROFILE,),
     "damaged": (_DAMAGED, _CANT_UPDATE),
-    "stopped": (_CHECK_STOPPED, _OUTDATED, _APP_UPDATE),
+    "stopped": (_CHECK_STOPPED, _APP_UPDATE),
     "restarting": (_RESTARTING, _APP_UPDATE),
     "storage": (_DISK_FULL, _FOLDER, _NOT_SAVED),
 }
@@ -817,11 +806,13 @@ DIALOGS = {
         ),
         DialogSpec(
             "error",
-            "Remove MediaGrabber?",
+            "Uninstall MediaGrabber?",
             _UNINSTALL + " 3 unfinished stop.",
-            (_CANCEL, ("Remove", "danger")),
+            (_CANCEL, ("Uninstall", "danger")),
         ),
-        DialogSpec("error", "Remove MediaGrabber?", _UNINSTALL, (_CANCEL, ("Remove", "danger"))),
+        DialogSpec(
+            "error", "Uninstall MediaGrabber?", _UNINSTALL, (_CANCEL, ("Uninstall", "danger"))
+        ),
     ),
     "notices": (
         DialogSpec(
@@ -957,7 +948,7 @@ HELP_QUESTIONS = (
 PREFS_RAIL = (
     ("General", ("Downloads", "Appearance")),
     ("Network & sign-in", ("Network", "Sign-in & cookies")),
-    ("System", ("Updates", "Privacy", "Licenses", "Advanced", "Diagnostics")),
+    ("System", ("Updates", "Licenses", "Advanced", "Diagnostics")),
 )
 PALETTES = (
     (
@@ -991,24 +982,98 @@ DIAGNOSTIC_TECHNICAL = (
     ("Detected client", "web"),
     ("Cookie source", "Safari"),
 )
-PRIVACY_SUMMARY = (
-    "Everything stays on your Mac.",
-    "No account, no analytics, no telemetry.",
-    "The app only connects to the sites you download from, and to GitHub for updates.",
+# The Privacy statement opened from About: promise, then sections of ("p", text) and ("ul", items)
+PRIVACY_PROMISE = (
+    "Your data stays on your Mac. MediaGrabber has no account, no analytics and no telemetry."
 )
-PRIVACY_STATEMENT = (
+PRIVACY_SECTIONS = (
     (
-        "What the app connects to",
-        "The app only talks to the network for the things listed here. "
-        "Sites you download from: the downloader fetches the video or audio you asked for, "
-        "directly from the site. "
-        "Link lookups: when you paste a link, or the app picks one up from your clipboard, "
-        "the downloader asks that site for the title and available formats.",
+        "What goes over the internet",
+        (
+            (
+                "ul",
+                (
+                    "<b>The sites you download from.</b> The app fetches the video or sound you "
+                    "asked for, "
+                    "straight from the site.",
+                    "<b>Link lookups.</b> When you paste a link, or the app picks one up from "
+                    "your clipboard, "
+                    "it asks that site for the title and the available formats.",
+                    "<b>A setup check.</b> The first-run check, and Run check in Diagnostics, "
+                    "play a short "
+                    "public sample video to confirm downloading works.",
+                    "<b>Update checks.</b> If automatic updates are on, the app looks for a newer "
+                    "version of "
+                    "itself about once a day. A new version downloads only after you accept it. "
+                    "Turn this off in Preferences → Updates.",
+                    "<b>Two small daily refreshes.</b> One is a list that lets the app keep "
+                    "working when a "
+                    "site changes, and it cannot be turned off. The other checks for an updated "
+                    "version of "
+                    "the small helper that runs on your Mac.",
+                ),
+            ),
+            (
+                "p",
+                "Each service involved can see your network address, as with any web request. "
+                "Nothing else is sent anywhere.",
+            ),
+        ),
     ),
     (
-        "What is stored on your Mac",
-        "Your preferences. The download list and history: links, titles and folders. "
-        "Logs in your Library folder, which you can open from Diagnostics.",
+        "Your sign-in",
+        (
+            (
+                "p",
+                "Using a browser's sign-in is optional, and the app never asks for it up front. "
+                "If you choose a browser, the app reads its sign-in on your Mac and passes it to "
+                "the site "
+                "you are downloading from, the way your browser would. It stores only which "
+                "browser you "
+                "chose, never sends sign-in details anywhere else, and never writes them to its "
+                "logs.",
+            ),
+        ),
+    ),
+    (
+        "Your clipboard",
+        (
+            (
+                "p",
+                "With clipboard detection on, the app looks at text you copy for a web link. "
+                "It does not keep that text.",
+            ),
+        ),
+    ),
+    (
+        "What is saved on your Mac",
+        (
+            (
+                "ul",
+                (
+                    "Your preferences.",
+                    "Your download list and history: links, titles and folders.",
+                    "Logs. They hold video links and titles, the warnings and errors a download "
+                    "produced, "
+                    "and the destination folder. Sign-in contents and proxy passwords are never "
+                    "written, "
+                    "and your home folder is shortened to a tilde.",
+                ),
+            ),
+        ),
+    ),
+    (
+        "Sharing a report",
+        (
+            (
+                "p",
+                "A diagnostic bundle is made only when you press Share bundle. It holds the end "
+                "of the log, "
+                "the log of your latest download and the Diagnostics report, and goes only where "
+                "you send it. "
+                "It includes links and titles, so share it only with people you trust.",
+            ),
+        ),
     ),
 )
 
@@ -1118,6 +1183,7 @@ APP_ABOUT = (
 PRODUCT_LINKS = (
     ("What’s new", "info"),
     ("Licenses", "log"),
+    ("Privacy", "lock"),
     ("Project page", "github"),
     ("Report a problem", "mail"),
 )

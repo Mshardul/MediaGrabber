@@ -1,7 +1,7 @@
 {% from "parts/preferences.html.j2" import prefs_window, network_pane %}
 {% set screen_id = "prefs-network" %}
 {% set title = "Network" %}
-{% set caption = "Proxy, IPv4 and a speed limit with a switch and a typed number." %}
+{% set caption = "Proxy, IPv4 and a speed limit: On/Off segments and typed fields fill the same column." %}
 {% set tickets = ["mg-265", "mg-266"] %}
 {% call prefs_window("Network", "Network", "Applied to new downloads.") %}
 {{ network_pane() }}

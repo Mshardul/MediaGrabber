@@ -1,0 +1,10 @@
+{% from "parts/about.html.j2" import about_window, product_page, privacy_dialog %}
+{% from "parts/window.html.j2" import window %}
+{% set screen_id = "about-privacy" %}
+{% set title = "Privacy statement" %}
+{% set caption = "The Privacy link on The Product opens the statement as a modal. It is plain text under headings, scrolls inside the card and closes with Close." %}
+{% set tickets = [] %}
+{% call about_window("The Product") %}
+{{ product_page() }}
+{{ privacy_dialog() }}
+{% endcall %}

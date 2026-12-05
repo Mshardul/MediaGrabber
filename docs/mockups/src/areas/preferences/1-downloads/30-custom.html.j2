@@ -1,7 +1,7 @@
 {% from "parts/preferences.html.j2" import prefs_window, downloads_pane %}
 {% set screen_id = "prefs-downloads-custom" %}
 {% set title = "Custom filename" %}
-{% set caption = "Buttons insert a field and an example shows the name the file will have." %}
+{% set caption = "Insert buttons fill the control column and an example shows the name the file will have." %}
 {% set tickets = ["mg-212", "mg-224", "mg-270"] %}
 {% call prefs_window("Downloads", "Downloads", "Defaults for new downloads. Change any of these per download on the Home screen.") %}
 {{ downloads_pane(custom="valid") }}

@@ -221,7 +221,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Quit: one true line, no per-state sentences (mg-250).
 - Cancel dialogs: `Keep downloading` / `Cancel downloads` (mg-250).
 - Return presses the filled button, destructive included; Esc cancels. Replaces first focus on Cancel.
-- Uninstall: count of unfinished downloads, no title list (mg-112).
+- Uninstall: count of unfinished downloads, no title list (mg-112). Title `Uninstall MediaGrabber?`, button `Uninstall`, so it is not confused with removing a download (276).
 - Remove: shows the count; says saved files stay (mg-251).
 - Don't ask again: checkbox; single-row remove and cancel dialogs only; bulk remove always asks; Reset settings restores (mg-015, mg-252).
 - Unreadable list: untimed alert; Storage problem if no copy was made (mg-255).
@@ -239,20 +239,24 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Toggle off state readable in Aurora (mg-218).
 - Privacy is a formatted page (mg-219).
 - Steppers show the value once (mg-224).
-- Downloader updates automatically, with a switch, after signed checking (mg-260, mg-157); privacy text corrected meanwhile (mg-261).
-- Versions and update buttons move to the Updates pane; About shows only the app version (mg-262, mg-127).
+- Superseded 5 Dec 2026 (see Preferences review): Downloader updates automatically, with a switch, after signed checking (mg-260, mg-157); privacy text corrected meanwhile (mg-261). The downloader no longer updates; mg-260 and mg-157 are dropped and mg-305 removes the updater.
+- The Updates pane shows the app's version with its check and update; About shows only the app version (mg-262). The downloader and tool versions show in Diagnostics.
 - YouTube sidebar group removed; `Network & sign-in` group holds Network and Sign-in; General keeps Downloads and Appearance (mg-263).
-- Automatic-update switch replaces the outdated-warning switch once it ships; outdated always warns. Warning switch stays until then (mg-260, mg-061).
+- Superseded 5 Dec 2026: Automatic-update switch replaces the outdated-warning switch once it ships; outdated always warns. Warning switch stays until then (mg-260, mg-061).
 - Logs merged into Diagnostics (mg-264).
 - Speed limit: switch and typed number (mg-265).
 - Proxy: format check, inline error, keep last valid (mg-266).
 - Custom filename: insert buttons, example, reject invalid (mg-267).
 - Diagnostics: technical rows under closed `Technical details`, included in copied report (mg-057).
 - Player settings: Downloads, `After downloading` group (mg-090).
-- Diagnostics bugs: stray lines and last-run time (mg-268), silent Update and Copy report (mg-269); retries helper untrue (mg-270).
+- Diagnostics bugs: stray lines and last-run time (mg-268), silent Copy report (mg-269); retries helper untrue (mg-270).
 - Retries helper: `Most times to retry a failed download. Some failures aren't retried.` (mg-270, 133).
 - Valid custom filename: only accurately previewable fields, title or ID, ends `.%(ext)s`, no leading `/` or `..`; subfolders allowed (mg-267, question 131).
 - `Saves as` preview bug (site as channel, today as upload date, wrong year possible) filed as mg-288; mg-086 and mg-267 depend on it (132).
+- Layout LOCKED (4 Dec 2026, 279-285): value rows, strictly fixed width. Group = title, one-line note, card of rows; titles only on panes with two or more groups (proposed with 280, not stated by the user). Row = icon tile, label only, one 240pt control column that every control fills. On/Off is an `On | Off` segment (no switch). Facts are plain text, never boxed. An action is a button on its row; its result is a status line under the row; a button that acts on a version names it. Page action (Run check) in the pane header. Drawn in the real Preferences pages; the pane scrolls inside a fixed window and its rows span the pane width. Wording is still to be reviewed. Options pages in `docs/mockups/explore/prefs-*-options.html` are comparisons only.
+- Preferences review (5 Dec 2026, 286-289): the downloader is bundled at a pinned version and never updates on its own, so the Updates pane has only the app's version, a check and one automatic-check On/Off; the downloader and media tool versions appear in Diagnostics as facts. A field can end in a read-only suffix inside the same box (`KB/s`, `.%(ext)s`). A row never carries a result or warning line: a bad value marks its field and an alert says why, and the result of a button (Test sign-in) arrives as an alert. Dropped as unimportant: the "3 still running" note, the custom format example and the "Full Disk Access is off" line. Group titles have a gap above their box; a group's note comes before its box. The Updates row layout is provisional: options are in `explore/prefs-updates-options.html`.
+- Privacy moved out of Preferences (5 Dec 2026, 294-295): a `Privacy` button joins the About links and opens the statement as a plain-text dialog, written as a list of everything the app does by topic (option A). It names no third-party tool or service and says that a chosen browser's sign-in is passed to the site being downloaded from. The wording follows PRIVACY.md and is to be checked against it line by line before it ships.
+- Calls inside the locked layout, not stated by the user: Speed limit is two rows (`Limit download speed` On/Off, `Speed limit` field with the unit inside); the custom filename has an `Insert a field` row of three buttons above the `Custom format` field; Updates has a separate `Check for updates` row; a licence button names its licence; Advanced and Diagnostics are grouped by topic.
 
 ## About and Developer
 
@@ -343,6 +347,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - mg-029 points: 2 today, suggested 5.
 - Priority and points on rows filed 2026-11-28 are suggestions (includes mg-250 to mg-259).
 - `Try this one again?` message `It's in your list but didn't finish.` is a draft.
+- Preferences group titles appear only on panes with two or more groups (proposed with 280, not stated by the user).
 
 ## Still open
 

@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Preferences: Licenses</title>
-<link rel="stylesheet" href="../tokens.css?v=9fa54faf20">
-<link rel="stylesheet" href="../screens.css?v=9fa54faf20">
-<script src="../screens.js?v=9fa54faf20"></script>
+<link rel="stylesheet" href="../tokens.css?v=171332d75c">
+<link rel="stylesheet" href="../screens.css?v=171332d75c">
+<script src="../screens.js?v=171332d75c"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
@@ -136,7 +136,6 @@
     <a href="../screens/preferences-network.html">Network</a>
     <a href="../screens/preferences-signin.html">Sign-in and cookies</a>
     <a href="../screens/preferences-updates.html">Updates</a>
-    <a href="../screens/preferences-privacy.html">Privacy</a>
     <a href="../screens/preferences-licenses.html" aria-current="page">Licenses</a>
     <a href="../screens/preferences-advanced.html">Advanced</a>
     <a href="../screens/preferences-diagnostics.html">Diagnostics</a>
@@ -165,7 +164,7 @@
 <main class="doc-main">
 <h1 class="doc-title">Preferences: Licenses</h1>
 <figure class="screen" id="prefs-licenses">
-  <figcaption><b>Licenses</b>Each part with its license and a button to read it.</figcaption>
+  <figcaption><b>Licenses</b>Each part is a row; its button names the license it opens.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-290">Planned · mg-290</span> </p>
 <div class="window">
   <div class="titlebar">
@@ -194,33 +193,42 @@
   <li class="rail-caption">General</li>
 <li title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption">Network &amp; sign-in</li>
 <li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption">System</li>
-<li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Privacy"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lock"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lock"/></svg></span><span class="rail-label">Privacy</span></li><li class="on" aria-current="true" title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
+<li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li class="on" aria-current="true" title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
 <div class="content page-pane prefs-page">
   <header class="page-head">
     <div><h2>Licenses</h2><p>What MediaGrabber is made of.</p></div>
   </header>
-  <div class="prefs-rows"><div class="prefs-row">
-  <div class="prefs-label"><b>MediaGrabber</b><span>MIT-licensed; each tool keeps its own license</span></div>
-  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read</span></button></div>
+  <div class="prefs-rows"><section class="prefs-group">
+  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
+  <b class="prefs-label">MediaGrabber</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read MIT-licensed</span></button></div>
 </div><div class="prefs-row">
-  <div class="prefs-label"><b>yt-dlp</b><span>Unlicense</span></div>
-  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read</span></button></div>
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
+  <b class="prefs-label">yt-dlp</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read Unlicense</span></button></div>
 </div><div class="prefs-row">
-  <div class="prefs-label"><b>FFmpeg</b><span>LGPL 2.1 or later</span></div>
-  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read</span></button></div>
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
+  <b class="prefs-label">FFmpeg</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read LGPL 2.1 or later</span></button></div>
 </div><div class="prefs-row">
-  <div class="prefs-label"><b>LAME</b><span>LGPL 2.1 or later</span></div>
-  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read</span></button></div>
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
+  <b class="prefs-label">LAME</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read LGPL 2.1 or later</span></button></div>
 </div><div class="prefs-row">
-  <div class="prefs-label"><b>Node</b><span>MIT</span></div>
-  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read</span></button></div>
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
+  <b class="prefs-label">Node</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read MIT</span></button></div>
 </div><div class="prefs-row">
-  <div class="prefs-label"><b>YouTube check helper</b><span>GPL 3.0 only</span></div>
-  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read</span></button></div>
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
+  <b class="prefs-label">YouTube check helper</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read GPL 3.0 only</span></button></div>
 </div><div class="prefs-row">
-  <div class="prefs-label"><b>Sparkle</b><span>MIT</span></div>
-  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read</span></button></div>
-</div>
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
+  <b class="prefs-label">Sparkle</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Read MIT</span></button></div>
+</div></div>
+</section>
 </div>
 </div>
 </div>

@@ -1,8 +1,0 @@
-{% from "parts/preferences.html.j2" import prefs_window, downloads_pane %}
-{% set screen_id = "prefs-downloads-note" %}
-{% set title = "Downloads, lowering the limit" %}
-{% set caption = "The note shows under the stepper while more downloads are running than the new limit allows." %}
-{% set tickets = ["mg-212", "mg-224", "mg-270"] %}
-{% call prefs_window("Downloads", "Downloads", "Defaults for new downloads. Change any of these per download on the Home screen.") %}
-{{ downloads_pane(note=true) }}
-{% endcall %}

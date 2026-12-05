@@ -5,9 +5,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Preferences: Advanced</title>
-<link rel="stylesheet" href="../tokens.css?v=9fa54faf20">
-<link rel="stylesheet" href="../screens.css?v=9fa54faf20">
-<script src="../screens.js?v=9fa54faf20"></script>
+<link rel="stylesheet" href="../tokens.css?v=171332d75c">
+<link rel="stylesheet" href="../screens.css?v=171332d75c">
+<script src="../screens.js?v=171332d75c"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
@@ -136,7 +136,6 @@
     <a href="../screens/preferences-network.html">Network</a>
     <a href="../screens/preferences-signin.html">Sign-in and cookies</a>
     <a href="../screens/preferences-updates.html">Updates</a>
-    <a href="../screens/preferences-privacy.html">Privacy</a>
     <a href="../screens/preferences-licenses.html">Licenses</a>
     <a href="../screens/preferences-advanced.html" aria-current="page">Advanced</a>
     <a href="../screens/preferences-diagnostics.html">Diagnostics</a>
@@ -194,21 +193,28 @@
   <li class="rail-caption">General</li>
 <li title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption">Network &amp; sign-in</li>
 <li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption">System</li>
-<li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Privacy"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lock"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lock"/></svg></span><span class="rail-label">Privacy</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li class="on" aria-current="true" title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
+<li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li class="on" aria-current="true" title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
 <div class="content page-pane prefs-page">
   <header class="page-head">
     <div><h2>Advanced</h2><p>Reset options. These don&#39;t touch your downloaded files.</p></div>
   </header>
-  <div class="prefs-rows"><div class="prefs-row">
-  <div class="prefs-label"><b>App data</b></div>
+  <div class="prefs-rows"><section class="prefs-group">
+<h3>App data</h3>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span>
+  <b class="prefs-label">App data</b>
   <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Show in Finder</span></button></div>
+</div></div>
+</section><section class="prefs-group">
+<h3>Reset</h3><p class="prefs-note">These don&#39;t touch your downloaded files.</p>  <div class="prefs-card"><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span>
+  <b class="prefs-label">Reset columns</b>
+  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Reset columns</span></button></div>
 </div><div class="prefs-row">
-  <div class="prefs-label"><b>Reset columns</b><span>Table layout back to default.</span></div>
-  <div class="prefs-control"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Reset</span></button></div>
-</div><div class="prefs-row">
-  <div class="prefs-label"><b>Reset settings</b><span>All preferences back to default. Downloads are untouched.</span></div>
-  <div class="prefs-control"><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Reset…</span></button></div>
-</div>
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span>
+  <b class="prefs-label">Reset settings</b>
+  <div class="prefs-control"><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Reset settings…</span></button></div>
+</div></div>
+</section>
 </div>
 </div>
 </div>

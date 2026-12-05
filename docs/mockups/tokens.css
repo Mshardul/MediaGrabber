@@ -42,7 +42,7 @@
   --bar-h:6px; --rollup-bar-w:120px; --child-tick-w:14px;
   --popover-max-w:340px; --popover-max-h:360px; --filter-pop-min-w:200px; --columns-pop-w:260px;
   --help-sample-max-w:260px; --prose-max-w:54ch;
-  --number-field-w:96px; --stepper-value-min-w:32px; --swatch-w:56px; --swatch-h:38px;
+  --number-field-w:96px; --stepper-value-min-w:32px;
   --toggle-w:40px; --toggle-h:22px; --toggle-thumb:16px; --toggle-on-x:20px;
   --orb-size-onboarding-narrow:300px;
 }
@@ -170,7 +170,7 @@
 :root{--orb-size-grab:300px; --orb-size-grab-narrow:220px; --orb-size-grab-wide:360px; --thumb-w:64px; --thumb-h:36px; --type-w:64px}
 
 /* About and Developer */
-:root{--orb-size-about:180px; --prefs-control-w:260px; --portrait-size:128px; --portrait-ring-size:260px}
+:root{--orb-size-about:180px; --prefs-control-w:240px; --prefs-row-h:52px; --prefs-tile:30px; --portrait-size:128px; --portrait-ring-size:260px}
 
 /* Palette swatches: each palette's accent pair, drawn whichever palette is active */
 :root{

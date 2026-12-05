@@ -1,0 +1,8 @@
+{% from "parts/preferences.html.j2" import prefs_window, network_pane %}
+{% set screen_id = "prefs-network-limit-off" %}
+{% set title = "Network, no speed limit" %}
+{% set caption = "With Limit download speed off, the Speed limit field is disabled and keeps its last value." %}
+{% set tickets = ["mg-265", "mg-266"] %}
+{% call prefs_window("Network", "Network", "Applied to new downloads.") %}
+{{ network_pane(limited=false) }}
+{% endcall %}

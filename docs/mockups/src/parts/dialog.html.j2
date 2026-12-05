@@ -6,7 +6,7 @@
   <header class="dialog-head type-{{ spec.kind }}">{{ icon(spec.kind) }}<h3>{{ spec.title }}</h3></header>
   <div class="dialog-body">
     <p class="dialog-message">{{ spec.message }}</p>
-    {% if spec.dont_ask %}<label class="dialog-ask">{{ check("false", "Don't ask again") }}<span>Don’t ask again</span></label>{% endif %}
+    {% if spec.dont_ask %}<label class="dialog-ask">{{ check("false", "Don't ask again") }}<span>Don't ask again</span></label>{% endif %}
   </div>
   <footer class="dialog-buttons">{% for label, style in spec.buttons %}{{ button(label, style) }}{% endfor %}</footer>
 </div>

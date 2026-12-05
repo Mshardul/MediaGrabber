@@ -1,0 +1,32 @@
+/* Five trials for the right side of a Preferences row; colours and sizes come from the shared tokens. */
+:root{--opt-radio:14px;--opt-slot:34px}
+.v-r .r{grid-template-columns:var(--opt-tile) 1fr auto}
+.v-r .c .btn{width:var(--btn-w-compact)}
+.v-r .c .btn-icon{width:var(--opt-slot)}
+.v-r .r.wide .c .btn{width:var(--btn-w-wide)}
+.v-r .c .picker{width:var(--btn-w-wide)}
+.v-r .r.wide .c .picker{width:auto;max-width:var(--opt-field-w)}
+.v-r .stat{display:inline-flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-small);color:var(--dim)}
+.v-r .stat.warn{color:var(--warn)}
+.v-r .stat svg.mark{width:var(--mark-size-inline);height:var(--mark-size-inline);flex:none}
+.v-r .lnk{border:0;background:none;padding:0;font:600 var(--fs-body) var(--font-body);color:var(--accent-ink);cursor:pointer}
+.v-r .lnk.danger{color:var(--danger-ink)}
+.v-r .chipst{display:inline-flex;align-items:center;gap:var(--sp-1);margin-left:var(--sp-3);padding:0 var(--sp-2);height:var(--btn-h-compact);border:var(--bw-small) solid var(--hair);border-radius:var(--r-pill);font:400 var(--fs-small) var(--font-body);color:var(--dim)}
+.v-r .chipst.warn{color:var(--warn)}
+.v-r .chipst svg.mark{width:var(--mark-size-inline);height:var(--mark-size-inline)}
+.r2 .r.is-hover .val{padding:0 var(--sp-3);height:var(--btn-h-standard);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-control);background:var(--panel);color:var(--text)}
+.r2 .val{padding:0 var(--sp-3);height:var(--btn-h-standard);border:var(--bw-small) solid transparent}
+.v-r .slot{display:inline-flex;justify-content:center;width:var(--opt-slot);flex:none}
+.r4 .btn-icon.go{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.r4 .btn-icon.bad{color:var(--danger-ink)}
+.r4 .btn-icon .icon{width:var(--sp-4);height:var(--sp-4)}
+.v-r .val .icon.up,.v-r .val .chev.up{transform:rotate(180deg)}
+.r5 .r.open{border-bottom:0}
+.r5 .more{display:flex;flex-direction:column;gap:var(--sp-2);padding:0 var(--sp-4) var(--sp-3) calc(var(--opt-tile) + var(--sp-4) * 2);border-bottom:var(--bw-small) solid var(--hair)}
+.r5 .radios{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2)}
+.r5 .radios li{display:flex;align-items:center;gap:var(--sp-2);height:var(--btn-h-standard);padding:0 var(--sp-3);border:var(--bw-small) solid var(--hair);border-radius:var(--r-control);color:var(--dim)}
+.r5 .radios li.on{border-color:var(--accent);color:var(--text)}
+.r5 .rd{width:var(--opt-radio);height:var(--opt-radio);border:var(--bw-small) solid var(--stroke);border-radius:50%}
+.r5 .on .rd{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 40%,transparent 45%)}
+.r5 .fld-wide{display:block;padding:0 var(--sp-3);line-height:calc(var(--btn-h-standard) - var(--line-w));background:var(--panel);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-control)}
+.r5 .more .foot{padding:0}

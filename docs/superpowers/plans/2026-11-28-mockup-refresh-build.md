@@ -29,9 +29,9 @@
 - [x] 5. Playlist picker and group. Log: Playlist. DS §4.2.4, §4.3.
 - [x] 6. Table and its empty states. Log: Table. DS §4.2.3, §4.2.5.
 - [x] 7. Chrome states: topic pages Window, Issue dialogs, Alerts, Buttons and popups, App update; every alert kind; drop highlight; native notification and update window as stubs. The setup panel is removed and the passcode panel is on Home. Hover, pressed and focus states wait for their rules.
-- [ ] 8. Dialogs (built; waiting for your acceptance; log: Dialogs).
+- [x] 8. Dialogs. Log: Dialogs. DS §4.9.
 - [ ] 9. Onboarding (built; waiting for your acceptance; log: Onboarding).
-- [ ] 10. Preferences (built; waiting for your acceptance; log: Preferences).
+- [x] 10. Preferences. Log: Preferences.
 - [x] 11. About and Developer. Log: About and Developer. DS §4.8.
 - [ ] 11b. Help: built into the main mockups on the shared parts; waiting for your acceptance.
 - [ ] 12. Column interactions (built; waiting for your acceptance; log: Column interactions).
