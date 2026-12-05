@@ -22,14 +22,6 @@ struct UpdatesPane: View {
                         appModel.setAutomaticUpdateChecks(enabled)
                     }
             }
-
-            PrefRow(
-                "Notify when the downloader is outdated",
-                helper: "Warn if the downloader falls behind the version this app expects."
-            ) {
-                SkinnedToggle(isOn: $prefs.autoCheckYtDlpUpdates)
-                    .labelsHidden()
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

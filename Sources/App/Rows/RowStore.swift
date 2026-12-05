@@ -299,7 +299,7 @@ final class RowStore {
         return true
     }
 
-    private func filterValue(_ row: RowModel, column: ColumnID) -> String {
+    func filterValue(_ row: RowModel, column: ColumnID) -> String {
         switch column {
         case .title: row.snapshot.title ?? "—"
         case .type: row.typeLabel

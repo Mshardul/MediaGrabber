@@ -11,7 +11,7 @@ struct DownloadsGridSyncState {
     var visibleChildOrder: [UUID]
     var scrollToRowID: UUID?
     var theme: Theme
-    var filterValueProvider: ((ColumnID) -> [String])?
+    var filterValueProvider: ((ColumnID) -> [FilterChoice])?
 }
 
 @MainActor
@@ -30,7 +30,7 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
     var applyingColumnOrder = false
     var theme = Theme(themeKind: .aurora, paletteKind: .auroraMintIris)
     var tokens = DownloadsGridTokens.aurora
-    var filterValueProvider: ((ColumnID) -> [String])?
+    var filterValueProvider: ((ColumnID) -> [FilterChoice])?
 
     var onAction: ((UUID, RowAction) -> Void)?
     var onPlaylistGroupAction: ((UUID, PlaylistGroupAction) -> Void)?
@@ -226,8 +226,7 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
         guard let id = childJobID(at: row) else { return }
 
         if isSelectionColumn(column) || flags.contains(.command) {
-            let next = RowSelection.toggle(id, in: selectedJobIDs)
-            onSetSelectedJobIDs?(next, anchorAfterToggle(id, in: next))
+            toggleSelection(of: id)
             return
         }
 
@@ -255,6 +254,11 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
         guard column >= 0, column < tableView.tableColumns.count else { return false }
         return tableView.tableColumns[column].identifier
             == DownloadsGridColumns.selectionIdentifier
+    }
+
+    func toggleSelection(of id: UUID) {
+        let next = RowSelection.toggle(id, in: selectedJobIDs)
+        onSetSelectedJobIDs?(next, anchorAfterToggle(id, in: next))
     }
 
     func anchorAfterToggle(_ id: UUID, in next: Set<UUID>) -> UUID? {

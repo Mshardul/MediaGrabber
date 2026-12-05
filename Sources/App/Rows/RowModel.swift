@@ -80,6 +80,9 @@ final class RowModel: Identifiable {
     private(set) var queueBadge: String?
     private(set) var rateDisplay: HostRateDisplayState?
 
+    // Queue position for stable sort tiebreaking; nil when not queued.
+    private(set) var queuePosition: Int?
+
     // Test hook: how many times display strings were recomputed.
     private(set) var recomputeCount = 0
 
@@ -109,6 +112,7 @@ final class RowModel: Identifiable {
         self.vpnActive = vpnActive
         self.shieldStatus = shieldStatus
         rateDisplay = rate
+        self.queuePosition = queuePosition
         recomputeAll(queuePosition: queuePosition)
     }
 
@@ -132,6 +136,7 @@ final class RowModel: Identifiable {
         self.shieldStatus = shieldStatus
         let rateChanged = rateDisplay != rate
         rateDisplay = rate
+        self.queuePosition = queuePosition
         let extras = RowPatchExtras(
             badgeChanged: queueBadge != Self.badge(for: next, position: queuePosition),
             retriesChanged: retriesChanged,

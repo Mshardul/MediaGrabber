@@ -64,8 +64,7 @@ extension DownloadsGridController {
 
     func toggleKeyboardSelection() {
         guard let id = childJobID(at: keyboardFocusRow) else { return }
-        let next = RowSelection.toggle(id, in: selectedJobIDs)
-        onSetSelectedJobIDs?(next, anchorAfterToggle(id, in: next))
+        toggleSelection(of: id)
     }
 
     func extendSelection(to row: Int) {

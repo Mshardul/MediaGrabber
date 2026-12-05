@@ -11,12 +11,6 @@
         }
     }
 
-    struct DummyYtDlpUpdater: YtDlpUpdating {
-        func updateToLatest() async -> YtDlpUpdateResult {
-            .success(newVersion: "2026.11.20")
-        }
-    }
-
     // Serves both checks: only the sign-in test sends a browser's cookies.
     struct DummyMetadataProbe: MetadataProbing {
         let world: DummyWorld

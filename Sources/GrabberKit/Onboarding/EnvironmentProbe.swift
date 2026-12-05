@@ -25,14 +25,6 @@ public struct EnvironmentReport: Sendable, Equatable {
     public var isReadyForDownloads: Bool {
         ytDlp != nil && ffmpeg != nil
     }
-
-    public var ytDlpDriftVerdict: YtDlpDriftVerdict? {
-        guard let ytDlp else { return nil }
-        return DottedVersion.driftVerdict(
-            installedRaw: ytDlp.version,
-            minimumRaw: EngineTuning.default.minimumYtDlpVersion
-        )
-    }
 }
 
 public protocol EnvironmentProbing: Sendable {
@@ -57,29 +49,10 @@ public struct EnvironmentProbe: EnvironmentProbing {
     }
 
     public func probe() async -> EnvironmentReport {
-        async let bundled = inspect(tools.bundledYtDlp, arguments: ["--version"], parse: Self.parseYtDlp)
-        async let updated = inspect(tools.updatedYtDlp, arguments: ["--version"], parse: Self.parseYtDlp)
+        async let ytDlp = inspect(tools.bundledYtDlp, arguments: ["--version"], parse: Self.parseYtDlp)
         async let ffmpeg = inspect(tools.ffmpegURL, arguments: ["-version"], parse: Self.parseFfmpeg)
         async let ffprobe = inspect(tools.ffprobeURL, arguments: ["-version"], parse: Self.parseFfmpeg)
-        let ytDlp = await Self.preferNewer(bundled, updated)
         return await EnvironmentReport(ytDlp: ytDlp, ffmpeg: ffmpeg, ffprobe: ffprobe)
-    }
-
-    static func preferNewer(_ bundled: ToolInfo?, _ updated: ToolInfo?) -> ToolInfo? {
-        switch (bundled, updated) {
-        case let (included?, replacement?):
-            guard let includedVersion = DottedVersion(parsing: included.version),
-                  let replacementVersion = DottedVersion(parsing: replacement.version),
-                  replacementVersion > includedVersion
-            else { return included }
-            return replacement
-        case let (included?, nil):
-            return included
-        case let (nil, replacement?):
-            return replacement
-        default:
-            return nil
-        }
     }
 
     private func inspect(

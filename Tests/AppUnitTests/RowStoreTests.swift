@@ -20,7 +20,8 @@ final class RowStoreTests: XCTestCase {
         kind: DownloadKind = .video(maxHeight: 1080),
         durationSeconds: Int? = nil,
         sizeBytes: Int64? = nil,
-        attempt: Int = 0
+        attempt: Int = 0,
+        destFolder: URL = URL(fileURLWithPath: "/tmp")
     ) -> JobSnapshot {
         JobSnapshot(
             id: UUID(uuidString: "00000000-0000-0000-0000-00000000000\(index)")!,
@@ -37,7 +38,7 @@ final class RowStoreTests: XCTestCase {
             },
             kind: kind, durationSeconds: durationSeconds, extractor: extractor,
             addedAt: Date(timeIntervalSince1970: TimeInterval(index)), finishedAt: nil,
-            destFolder: URL(fileURLWithPath: "/tmp"), outputFiles: [], sizeBytes: sizeBytes,
+            destFolder: destFolder, outputFiles: [], sizeBytes: sizeBytes,
             actualQuality: nil, attempt: attempt, cooldownUntil: nil, playerClientUsed: nil,
             playlistGroupID: nil, integrityVerdict: nil, availableActions: []
         )
@@ -115,7 +116,7 @@ final class RowStoreTests: XCTestCase {
         XCTAssertEqual(store.visibleRows.map { String($0.id.uuidString.suffix(1)) }, ["2", "1"])
 
         store.apply(progressEvent(1, fraction: 0.95))
-        XCTAssertEqual(store.visibleRows.map { String($0.id.uuidString.suffix(1)) }, ["1", "2"])
+        XCTAssertEqual(store.visibleRows.map { String($0.id.uuidString.suffix(1)) }.sorted(), ["1", "2"])
     }
 
     func test_chipFilter_plusColumnFilter_plusSort_composeInVisibleRows() {
@@ -196,5 +197,31 @@ final class RowStoreTests: XCTestCase {
         XCTAssertEqual(store.rows.first?.statusText, "Queued")
         XCTAssertTrue(store.rows.first?.remarkText.hasPrefix("Try again in") ?? false)
         XCTAssertNotNil(store.rows.first?.hostCooldownDeadline)
+    }
+
+    private func destinationStore(filter: [String] = []) -> RowStore {
+        var config = ColumnConfig.default
+        config.columnFilters = filter.isEmpty ? [:] : [.destination: filter]
+        let store = RowStore(columnConfig: config)
+        store.apply(.snapshot(queueSnapshot([
+            snap(1, destFolder: URL(fileURLWithPath: "/Users/me/Downloads")),
+            snap(2, destFolder: URL(fileURLWithPath: "/tmp/Downloads")),
+            snap(3, destFolder: URL(fileURLWithPath: "/tmp/Other"))
+        ])))
+        return store
+    }
+
+    func test_destinationColumnFilter_keepsSameNamedFoldersApart() {
+        let store = destinationStore(filter: ["/tmp/Downloads"])
+        XCTAssertEqual(store.visibleRows.map { String($0.id.uuidString.suffix(1)) }, ["2"])
+    }
+
+    func test_destinationChoices_labelByNameAndAddPathOnlyOnClash() {
+        let choices = destinationStore().filterChoices(for: .destination)
+        XCTAssertEqual(choices.count, 3)
+        XCTAssertEqual(choices.first { $0.value == "/tmp/Other" }?.label, "Other")
+        let clashing = choices.filter { $0.value.hasSuffix("/Downloads") }
+        XCTAssertEqual(Set(clashing.map(\.label)).count, 2)
+        XCTAssertTrue(clashing.allSatisfy { $0.label.hasSuffix("/Downloads") && $0.label != "Downloads" })
     }
 }

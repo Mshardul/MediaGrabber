@@ -73,6 +73,26 @@ make_appcast 0.2.0 "$good_signature" "$work/newer.xml"
 check "a newest item with another version fails" \
     bash -c "! bash '$script' --appcast '$work/newer.xml' --app '$app' --dmg '$dmg' --version 0.1.0"
 
+cat >"$work/unsigned.xml" <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <item>
+      <sparkle:version>0.1.0</sparkle:version>
+      <enclosure url="https://example.com/MediaGrabber-0.1.0.dmg" length="$length" type="application/octet-stream"/>
+    </item>
+  </channel>
+</rss>
+XML
+if bash "$script" --appcast "$work/unsigned.xml" --app "$app" --dmg "$dmg" --version 0.1.0 >"$work/unsigned.out" 2>&1; then
+    printf 'FAIL - an item with no signature must fail\n'
+    fails=$((fails + 1))
+else
+    printf 'ok   - an item with no signature fails\n'
+fi
+check "the failure names the missing signature" \
+    grep -qx 'newest appcast item has no signature' "$work/unsigned.out"
+
 if [ "$fails" -ne 0 ]; then
     printf '\n%d test(s) failed\n' "$fails"
     exit 1

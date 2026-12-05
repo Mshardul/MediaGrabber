@@ -5,7 +5,7 @@ import SwiftUI
 struct ColumnFilterPopover: View {
     @Environment(\.theme) private var theme
     let column: ColumnID
-    let values: [String]
+    let choices: [FilterChoice]
     let selectedValues: Set<String>
     let onToggle: (String) -> Void
 
@@ -22,21 +22,21 @@ struct ColumnFilterPopover: View {
             Divider().overlay(theme.palette.hair)
                 .padding(.horizontal, Spacing.s3)
 
-            if values.isEmpty {
+            if choices.isEmpty {
                 Text("(none)")
                     .font(theme.bodyFont(12, .regular))
                     .foregroundStyle(theme.palette.faint)
                     .padding(.horizontal, Spacing.s3)
                     .padding(.vertical, Spacing.s2)
             } else {
-                ForEach(values, id: \.self) { value in
-                    let isSelected = selectedValues.contains(value)
+                ForEach(choices, id: \.value) { choice in
+                    let isSelected = selectedValues.contains(choice.value)
 
                     Button {
-                        onToggle(value)
+                        onToggle(choice.value)
                     } label: {
                         HStack {
-                            Text(value)
+                            Text(choice.label)
                                 .font(theme.bodyFont(12, .regular))
                                 .foregroundStyle(theme.palette.text)
                                 .lineLimit(1)
@@ -54,7 +54,7 @@ struct ColumnFilterPopover: View {
                     }
                     .buttonStyle(.plain)
 
-                    if value != values.last {
+                    if choice != choices.last {
                         Divider().overlay(theme.palette.hair)
                             .padding(.leading, Spacing.s3)
                     }
@@ -73,8 +73,8 @@ struct ColumnFilterPopover: View {
     }
 
     private var popoverWidth: CGFloat {
-        let longest = values
-            .map(\.count)
+        let longest = choices
+            .map(\.label.count)
             .max() ?? 0
         let estimated = CGFloat(longest) * 7 + 72
         return min(300, max(160, estimated))

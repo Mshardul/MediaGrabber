@@ -13,7 +13,6 @@ final class ManagedToolsTests: XCTestCase {
         XCTAssertTrue(tools.ffmpegURL.path.hasSuffix("/Resources/Tools/ffmpeg"))
         XCTAssertTrue(tools.ffprobeURL.path.hasSuffix("/Resources/Tools/ffprobe"))
         XCTAssertTrue(tools.nodeURL.path.hasSuffix("/Resources/Tools/node"))
-        XCTAssertTrue(tools.updatedYtDlp.path.hasSuffix("/MediaGrabber/bin/yt-dlp"))
         XCTAssertTrue(tools.shieldServer.path.hasSuffix("/Resources/Shield/server/build/main.js"))
         XCTAssertTrue(tools.shieldPlugin.path.hasSuffix("/Resources/Shield/plugin.zip"))
     }

@@ -44,6 +44,30 @@ final class RowStoreGroupTests: XCTestCase {
         XCTAssertEqual(store.groups.map(\.title), ["First Group", "Second Group"])
     }
 
+    func test_groupSortIsStableAcrossRefreshedSnapshots() {
+        let secondGroupID = UUID(uuidString: "10000000-0000-0000-0000-000000000002")!
+        let store = RowStore()
+        store.applyGroups([
+            group(title: "Second Group", id: secondGroupID),
+            group(title: "First Group", id: groupID)
+        ])
+        store.setColumnConfig(ColumnConfig(sortColumn: .progress, sortDirection: .ascending))
+
+        store.apply(.snapshot(queueSnapshot([
+            snap(1, title: "First clip", playlistGroupID: groupID, playlistIndex: 1, addedAt: 10),
+            snap(2, title: "Second clip", playlistGroupID: secondGroupID, playlistIndex: 1, addedAt: 20)
+        ])))
+        XCTAssertEqual(store.groups.map(\.title), ["First Group", "Second Group"])
+
+        // Re-apply with an ungrouped job at the front; queue positions are unchanged so group order must not swap.
+        store.apply(.snapshot(queueSnapshot([
+            snap(0, title: "Ungrouped", addedAt: 5),
+            snap(1, title: "First clip", playlistGroupID: groupID, playlistIndex: 1, addedAt: 10),
+            snap(2, title: "Second clip", playlistGroupID: secondGroupID, playlistIndex: 1, addedAt: 20)
+        ])))
+        XCTAssertEqual(store.groups.map(\.title), ["First Group", "Second Group"])
+    }
+
     func test_doneChipShowsMatchingChildAndGroupRollupIncludesAllMembers() {
         let store = RowStore()
         store.applyGroups([group(id: groupID)])

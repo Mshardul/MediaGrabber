@@ -70,7 +70,7 @@ struct ToastHost: View {
             RoundedRectangle(cornerRadius: theme.cardRadius)
                 .stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth)
         )
-        .frame(maxWidth: 320, alignment: .leading)
+        .frame(maxWidth: 320, alignment: .trailing)
         .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
         .accessibilityElement(children: .contain)
     }

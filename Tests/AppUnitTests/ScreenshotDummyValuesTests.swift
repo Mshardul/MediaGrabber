@@ -141,7 +141,7 @@ final class ScreenshotDummyValuesTests: XCTestCase {
 
         ScreenshotSettingsSeed.apply(to: seeded)
 
-        XCTAssertEqual(Preferences.ownedKeys.count, 25)
+        XCTAssertEqual(Preferences.ownedKeys.count, 24)
         for key in Preferences.ownedKeys where key != "mg.theme" && key != "mg.palette" {
             let changed = value(of: key, in: seeded)
             XCTAssertNotNil(changed, "no reading for \(key)")
@@ -193,8 +193,7 @@ final class ScreenshotDummyValuesTests: XCTestCase {
             "mg.signInSites": { prefs.signInSites },
             "mg.defaultAudioLanguagePolicy": { prefs.defaultAudioLanguagePolicy },
             "mg.lastAudioLanguage": { String(describing: prefs.lastAudioLanguage) },
-            "mg.autoCheckAppUpdates": { prefs.autoCheckAppUpdates },
-            "mg.autoCheckYtDlpUpdates": { prefs.autoCheckYtDlpUpdates }
+            "mg.autoCheckAppUpdates": { prefs.autoCheckAppUpdates }
         ]
         return readings[key].map { String(describing: $0()) }
     }

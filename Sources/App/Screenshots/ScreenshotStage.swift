@@ -6,6 +6,7 @@
     @MainActor
     struct ScreenshotStage {
         static let shareTipKey = "mg.shareExtensionTipDismissed"
+        static let dragHintKey = DragLinkHint.dismissedKey
 
         let model: AppModel
         let installer: OnboardingInstaller
@@ -81,6 +82,7 @@
             model.hasGrabbedOnce = false
             model.youtubeCheckNudgeDismissed = false
             model.defaults.set(true, forKey: Self.shareTipKey)
+            model.defaults.set(false, forKey: Self.dragHintKey)
         }
 
         private func resetTable() {

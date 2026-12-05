@@ -162,6 +162,16 @@ final class RequestBuilderTests: XCTestCase {
         )
         XCTAssertEqual(
             RequestBuilder.audioLanguage(from: AudioTrack(
+                id: "und|orig",
+                languageCode: nil,
+                label: "Original",
+                isOriginal: true,
+                isDefault: false
+            )),
+            .original
+        )
+        XCTAssertEqual(
+            RequestBuilder.audioLanguage(from: AudioTrack(
                 id: "en|dub",
                 languageCode: "en",
                 label: "English",

@@ -55,6 +55,7 @@ struct HomeView: View {
                 YouTubeCheckNudgeBanner()
                 hero
                 pasteBlock()
+                DragLinkHintView()
                 stepStrip
             }
             .padding(Spacing.s6)
@@ -148,9 +149,10 @@ struct HomeView: View {
                     ShieldPromptButton(prompt: prompt)
                 }
                 if let prompt = appModel.passcodeNeeded, case .link = prompt.target {
-                    Button("Enter passcode") {
+                    SkinnedTextButton("Enter passcode") {
                         appModel.isPasscodeSheetShown = true
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }

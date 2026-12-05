@@ -21,7 +21,6 @@
             prefs.verboseLogging = true
             prefs.detectClipboardLinks = false
             prefs.autoCheckAppUpdates = false
-            prefs.autoCheckYtDlpUpdates = false
             prefs.proxyURL = "http://proxy.example.com:8080"
             prefs.forceIPv4 = true
             prefs.speedLimitKBps = 2500

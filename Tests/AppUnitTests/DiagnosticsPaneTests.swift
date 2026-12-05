@@ -34,7 +34,6 @@ final class DiagnosticsPaneTests: XCTestCase {
         let model = DiagnosticsPaneModel(
             metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
             environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            ytDlpUpdater: FakeYtDlpUpdater(),
             sharePresenter: SpySharePresenter(),
             logReader: AppLogReader(locations: TestLocations.make())
         )
@@ -50,7 +49,6 @@ final class DiagnosticsPaneTests: XCTestCase {
                 ytDlp: ToolInfo(path: URL(fileURLWithPath: "/opt/homebrew/bin/yt-dlp"), version: "2000.01.01"),
                 ffmpeg: ToolInfo(path: URL(fileURLWithPath: "/opt/homebrew/bin/ffmpeg"), version: "8.0")
             )),
-            ytDlpUpdater: FakeYtDlpUpdater(),
             sharePresenter: SpySharePresenter(),
             logReader: AppLogReader(locations: TestLocations.make())
         )
@@ -77,7 +75,6 @@ final class DiagnosticsPaneTests: XCTestCase {
         let model = DiagnosticsPaneModel(
             metadataProbe: fakeMetadataProbe,
             environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            ytDlpUpdater: FakeYtDlpUpdater(),
             sharePresenter: SpySharePresenter(),
             logReader: AppLogReader(locations: TestLocations.make())
         )
@@ -89,7 +86,6 @@ final class DiagnosticsPaneTests: XCTestCase {
         let model = DiagnosticsPaneModel(
             metadataProbe: FakeMetadataProbe(default: .failure(.network)),
             environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            ytDlpUpdater: FakeYtDlpUpdater(),
             sharePresenter: SpySharePresenter(),
             logReader: AppLogReader(locations: TestLocations.make())
         )
@@ -101,7 +97,6 @@ final class DiagnosticsPaneTests: XCTestCase {
         let model = DiagnosticsPaneModel(
             metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
             environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            ytDlpUpdater: FakeYtDlpUpdater(),
             sharePresenter: SpySharePresenter(),
             logReader: AppLogReader(locations: TestLocations.make())
         )
@@ -115,7 +110,6 @@ final class DiagnosticsPaneTests: XCTestCase {
         let model = DiagnosticsPaneModel(
             metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
             environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            ytDlpUpdater: FakeYtDlpUpdater(),
             sharePresenter: spy,
             logReader: AppLogReader(locations: TestLocations.make())
         )
@@ -130,7 +124,6 @@ final class DiagnosticsPaneTests: XCTestCase {
         let model = DiagnosticsPaneModel(
             metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
             environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            ytDlpUpdater: FakeYtDlpUpdater(),
             sharePresenter: SpySharePresenter(),
             logReader: AppLogReader(locations: TestLocations.make()),
             pasteboardMarker: { markedStrings.append($0) }
@@ -148,7 +141,6 @@ final class DiagnosticsPaneTests: XCTestCase {
         let model = DiagnosticsPaneModel(
             metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
             environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            ytDlpUpdater: FakeYtDlpUpdater(),
             sharePresenter: SpySharePresenter(),
             logReader: AppLogReader(locations: TestLocations.make()),
             pasteboardMarker: controller.markAppPasteboardWrite
@@ -158,18 +150,5 @@ final class DiagnosticsPaneTests: XCTestCase {
         pasteboard.writeString(model.reportText)
         await controller.pollPasteboard()
         XCTAssertTrue(home.appliedURLs.isEmpty)
-    }
-
-    func test_updateYtDlp_rerunsCheckAfterUpdate() async {
-        let updater = FakeYtDlpUpdater()
-        let model = DiagnosticsPaneModel(
-            metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
-            environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            ytDlpUpdater: updater,
-            sharePresenter: SpySharePresenter(),
-            logReader: AppLogReader(locations: TestLocations.make())
-        )
-        await model.updateYtDlp()
-        XCTAssertEqual(model.canaryResult, .passed)
     }
 }

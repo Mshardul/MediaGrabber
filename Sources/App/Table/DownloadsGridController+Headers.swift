@@ -177,7 +177,7 @@ extension DownloadsGridController {
     }
 
     func presentFilterMenu(for column: ColumnID, event _: NSEvent?) {
-        let values = filterValueProvider?(column) ?? []
+        let choices = filterValueProvider?(column) ?? []
         let selectedValues = Set(columnConfig.columnFilters[column] ?? [])
 
         guard let headerView = tableView.headerView,
@@ -191,7 +191,7 @@ extension DownloadsGridController {
         filterPopoverController.present(
             ColumnFilterPopoverController.Choices(
                 column: column,
-                values: values,
+                choices: choices,
                 selectedValues: selectedValues,
                 theme: theme
             ),

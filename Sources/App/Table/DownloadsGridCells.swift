@@ -3,11 +3,7 @@ import GrabberKit
 
 @MainActor
 extension DownloadsGridController {
-    func tableView(
-        _ tableView: NSTableView,
-        viewFor tableColumn: NSTableColumn?,
-        row: Int
-    ) -> NSView? {
+    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
         guard let tableColumn, row >= 0, row < items.count else { return nil }
         let item = items[row]
         let identifier = tableColumn.identifier
@@ -55,6 +51,11 @@ extension DownloadsGridController {
             field.alignment = .center
             field.setAccessibilityLabel(selected ? "Selected" : "Not selected")
             field.setAccessibilityRole(.checkBox)
+            let toggleAction = NSAccessibilityCustomAction(name: selected ? "Deselect" : "Select") { [weak self] in
+                self?.toggleSelection(of: row.id)
+                return true
+            }
+            field.setAccessibilityCustomActions([toggleAction])
             return field
         }
     }
@@ -377,24 +378,5 @@ final class GridRowView: NSTableRowView {
         path.line(to: NSPoint(x: bounds.maxX, y: lineY))
         path.lineWidth = tokens.hairlineWidth
         path.stroke()
-    }
-}
-
-final class VerticallyCenteredTextFieldCell: NSTextFieldCell {
-    override func drawingRect(forBounds rect: NSRect) -> NSRect {
-        var drawing = super.drawingRect(forBounds: rect)
-        let textHeight = cellSize(forBounds: rect).height
-        if textHeight < drawing.height {
-            drawing.origin.y += (drawing.height - textHeight) / 2
-            drawing.size.height = textHeight
-        }
-        return drawing
-    }
-}
-
-final class GridLabelField: NSTextField {
-    override static var cellClass: AnyClass? {
-        get { VerticallyCenteredTextFieldCell.self }
-        set {}
     }
 }

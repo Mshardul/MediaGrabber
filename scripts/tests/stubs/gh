@@ -8,9 +8,6 @@ state="${MG_GH_STATE:?MG_GH_STATE is required}"
 case "$1" in
 release)
     case "$2" in
-    list)
-        cat "$state/drafts" 2>/dev/null || true
-        ;;
     view)
         if [ "${4:-}" = "--json" ]; then
             case "${5:-}" in
@@ -26,6 +23,12 @@ release)
         exit 0
         ;;
     *) exit 0 ;;
+    esac
+    ;;
+api)
+    case "$*" in
+    *"-X "*) exit 0 ;;
+    *) cat "$state/drafts" 2>/dev/null || true ;;
     esac
     ;;
 *) exit 0 ;;

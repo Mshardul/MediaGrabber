@@ -49,7 +49,7 @@ struct DownloadsPane: View {
 
             PrefRow(
                 "Automatic retries",
-                helper: "Attempts before the app asks you what to do."
+                helper: "How many times to retry a failed download. Some failures aren't retried."
             ) {
                 SkinnedStepper(value: $prefs.maxAutoRetries, in: 1 ... 5)
                     .labelsHidden()

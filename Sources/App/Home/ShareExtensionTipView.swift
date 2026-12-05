@@ -12,10 +12,10 @@ struct ShareExtensionTipView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(theme.palette.faint)
                     .accessibilityHidden(true)
-                Text("Grab links straight from Safari: turn on MediaGrabber in System Settings → Extensions.")
+                Text("Grab links from the Share menu of any app: turn on MediaGrabber in System Settings → Extensions.")
                     .font(theme.bodyFont(12, .regular))
                     .foregroundStyle(theme.palette.dim)
-                    .lineLimit(1)
+                    .lineLimit(2)
                     .truncationMode(.tail)
                 Spacer(minLength: Spacing.s3)
                 Button("Open Settings") { openSettingsPane() }

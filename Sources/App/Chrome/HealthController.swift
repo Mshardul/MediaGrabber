@@ -9,14 +9,11 @@ final class HealthController {
     // Nil until the first queue snapshot. A missing helper is a real status, not the startup value.
     private(set) var shieldStatus: ShieldStatus?
 
-    func update(snapshot: QueueSnapshot, now _: Date, environmentReport: EnvironmentReport?) {
+    func update(snapshot: QueueSnapshot, now _: Date) {
         shieldStatus = snapshot.shieldStatus
         var next: [HealthChip] = [
             shieldChip(snapshot.shieldStatus)
         ]
-        if let engineChip = engineChip(environmentReport?.ytDlpDriftVerdict) {
-            next.append(engineChip)
-        }
         next.append(onlineChip(snapshot.isOnline))
         if let cooldown = hostRateChip(snapshot.hostRateSummary) {
             next.append(cooldown)
@@ -59,21 +56,6 @@ final class HealthController {
         }
     }
 
-    private func engineChip(_ verdict: YtDlpDriftVerdict?) -> HealthChip? {
-        guard let verdict else { return nil }
-        switch verdict {
-        case .current, .unknown:
-            return HealthChip(id: "engine", label: "Downloader · current", dot: .ok, interaction: .none)
-        case .drift:
-            return HealthChip(
-                id: "engine",
-                label: "Downloader · update available",
-                dot: .attention,
-                interaction: .refresh(isBusy: false)
-            )
-        }
-    }
-
     private func onlineChip(_ online: Bool) -> HealthChip {
         HealthChip(
             id: "online",
@@ -88,9 +70,20 @@ final class HealthController {
         if summary.count == 1, let (host, display) = summary.first {
             return oneHostChip(host, display)
         }
+        var cooling = 0
+        var paused = 0
+        for display in summary.values {
+            if case .cooldown = display.state {
+                cooling += 1
+            }
+            if isCircuitOpen(display.state) {
+                paused += 1
+            }
+        }
+        guard let label = Self.hostRateLabel(cooling: cooling, paused: paused) else { return nil }
         return HealthChip(
             id: "host-rate",
-            label: "\(summary.count) sites cooling down",
+            label: label,
             dot: .attention,
             interaction: .popover(.hostRate)
         )
@@ -121,5 +114,16 @@ final class HealthController {
             return true
         }
         return false
+    }
+
+    private static func hostRateLabel(cooling: Int, paused: Int) -> String? {
+        let coolingText = "\(cooling) \(cooling == 1 ? "site" : "sites") cooling down"
+        let pausedText = "\(paused) \(paused == 1 ? "site" : "sites") paused"
+        return switch (cooling > 0, paused > 0) {
+        case (true, false): coolingText
+        case (false, true): pausedText
+        case (true, true): "\(cooling) cooling down, \(paused) paused"
+        case (false, false): nil
+        }
     }
 }

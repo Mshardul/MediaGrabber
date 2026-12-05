@@ -54,7 +54,6 @@
                 defaults: settings,
                 suppression: UserDefaultsSuppressionStore(defaults: settings),
                 envProbe: DummyEnvironmentProbe(world: world),
-                ytDlpUpdater: DummyYtDlpUpdater(),
                 ytDlpLocator: .fixed(URL(fileURLWithPath: "/Users/example/MediaGrabber/Tools/yt-dlp")),
                 debugFlags: DebugFlags(),
                 notificationRouter: DummyNotificationRouter(),

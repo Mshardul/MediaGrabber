@@ -25,6 +25,9 @@ sha_of() {
 has() {
     [ -n "$(field "$1")" ]
 }
+stamp_of() {
+    "$root/scripts/tool-stamp.sh" "$@"
+}
 
 fetch() {
     local name="$1" dest="$2"
@@ -69,8 +72,8 @@ fi
 
 if has ffmpeg && has lame; then
     stamp="$tools/.ffmpeg-source"
-    ffmpeg_sha="$(sha_of ffmpeg)"
-    if [ ! -x "$tools/ffmpeg" ] || [ ! -x "$tools/ffprobe" ] || [ "$(cat "$stamp" 2>/dev/null || true)" != "$ffmpeg_sha" ]; then
+    want="$(stamp_of "$(sha_of ffmpeg)" "$(sha_of lame)")"
+    if [ ! -x "$tools/ffmpeg" ] || [ ! -x "$tools/ffprobe" ] || [ "$(cat "$stamp" 2>/dev/null || true)" != "$want" ]; then
         fetch lame "$lame_archive"
         fetch ffmpeg "$ffmpeg_archive"
         rm -rf "$cache/lame-src" "$cache/ffmpeg-src" "$cache/lame-prefix"
@@ -101,13 +104,15 @@ if has ffmpeg && has lame; then
         cp "$cache/ffmpeg-src/ffmpeg" "$tools/ffmpeg"
         cp "$cache/ffmpeg-src/ffprobe" "$tools/ffprobe"
         chmod 755 "$tools/ffmpeg" "$tools/ffprobe"
-        printf '%s\n' "$ffmpeg_sha" >"$stamp"
+        printf '%s\n' "$want" >"$stamp"
     fi
 fi
 
 if has shield-source; then
     fetch shield-source "$shield_archive"
-    if [ ! -f "$shield/server/build/main.js" ] || [ ! -d "$shield/server/node_modules/express" ]; then
+    stamp="$shield/.server-source"
+    want="$(stamp_of "$(sha_of shield-source)" "$(sha_of node)")"
+    if [ ! -f "$shield/server/build/main.js" ] || [ ! -d "$shield/server/node_modules/express" ] || [ "$(cat "$stamp" 2>/dev/null || true)" != "$want" ]; then
         rm -rf "$cache/shield-src"
         mkdir -p "$cache/shield-src"
         tar -xzf "$shield_archive" -C "$cache/shield-src" --strip-components=1
@@ -125,6 +130,7 @@ if has shield-source; then
         cp -R "$cache/shield-src/server/build" "$shield/server/build"
         cp -R "$cache/shield-src/server/node_modules" "$shield/server/node_modules"
         cp "$cache/shield-src/server/package.json" "$shield/server/package.json"
+        printf '%s\n' "$want" >"$stamp"
     fi
 fi
 

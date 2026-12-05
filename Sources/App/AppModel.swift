@@ -82,7 +82,6 @@ final class AppModel {
     let engine: DownloadEngineProtocol
     let vpnDetector: any VPNDetecting
     let envProbe: EnvironmentProbing
-    let ytDlpUpdater: YtDlpUpdating
     let ytDlpLocator: YtDlpLocator
     let log: LogWriter
     let persistence: (any QueuePersisting)?
@@ -106,7 +105,6 @@ final class AppModel {
         defaults: UserDefaults,
         suppression: SuppressionStore,
         envProbe: EnvironmentProbing? = nil,
-        ytDlpUpdater: YtDlpUpdating? = nil,
         ytDlpLocator: YtDlpLocator? = nil,
         debugFlags: DebugFlags = DebugFlags(),
         notificationRouter: any NotificationRouting = NotificationRouter(),
@@ -132,10 +130,7 @@ final class AppModel {
         self.prefs = prefs
         self.log = log
         self.envProbe = envProbe ?? EnvironmentProbe(tools: .live(locations: locations))
-        let tools = ManagedTools.live(locations: locations)
-        let locator = ytDlpLocator ?? YtDlpLocator(tools: tools, runner: ProcessRunner())
-        self.ytDlpLocator = locator
-        self.ytDlpUpdater = ytDlpUpdater ?? YtDlpUpdater(tools: tools, locator: locator)
+        self.ytDlpLocator = ytDlpLocator ?? YtDlpLocator(tools: .live(locations: locations), runner: ProcessRunner())
         self.debugFlags = debugFlags
         self.defaults = defaults
         self.notificationRouter = notificationRouter
@@ -166,6 +161,7 @@ final class AppModel {
     private var didRunLaunchSetup = false
 
     func performLaunchSetup() async {
+        TempFileCleanup.removeLeftovers()
         guard !debugFlags.resetState, let persistence else { return }
         let active = persistence.loadQueue()
         let history = persistence.loadHistory()
@@ -198,7 +194,7 @@ final class AppModel {
         await refreshOnboardingState()
     }
 
-    // Setter lives beside the private(set) property; AppModelDiagnostics.swift calls it to refresh after a restart.
+    // Tests set the report directly instead of running a probe.
     func setLatestEnvironmentReport(_ report: EnvironmentReport) {
         latestEnvironmentReport = report
     }
@@ -260,7 +256,7 @@ final class AppModel {
                     handleJobTransitions(snapshot, previousStates: previousStates)
                     syncPlaylistGroups(from: snapshot)
                     hostRateSummary = snapshot.hostRateSummary
-                    healthController.update(snapshot: snapshot, now: .now, environmentReport: latestEnvironmentReport)
+                    healthController.update(snapshot: snapshot, now: .now)
                     recomputeBanner(snapshot)
                     applySnapshot(snapshot)
                 }
@@ -296,7 +292,6 @@ extension AppModel {
         let locator = ytDlpLocator
         let log = log
         Task {
-            await locator.refresh()
             let version = await locator.installedVersion() ?? "unknown"
             await log.log(.toolsResolved(ytDlpVersion: version, ytDlpPath: locator.url.path))
         }

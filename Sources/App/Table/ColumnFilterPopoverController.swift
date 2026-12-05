@@ -11,7 +11,7 @@ final class ColumnFilterPopoverController {
 
     struct Choices {
         let column: ColumnID
-        let values: [String]
+        let choices: [FilterChoice]
         let selectedValues: Set<String>
         let theme: Theme
     }
@@ -31,7 +31,7 @@ final class ColumnFilterPopoverController {
         let hostingView = NSHostingView(
             rootView: ColumnFilterPopover(
                 column: choices.column,
-                values: choices.values,
+                choices: choices.choices,
                 selectedValues: choices.selectedValues,
                 onToggle: { value in
                     onToggle(value)

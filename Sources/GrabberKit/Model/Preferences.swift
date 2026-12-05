@@ -116,15 +116,6 @@ public final class Preferences: @unchecked Sendable {
         set { store(newValue, forKey: "mg.autoCheckAppUpdates") }
     }
 
-    public var autoCheckYtDlpUpdates: Bool {
-        get {
-            saved.object(forKey: "mg.autoCheckYtDlpUpdates") == nil
-                ? true
-                : saved.bool(forKey: "mg.autoCheckYtDlpUpdates")
-        }
-        set { store(newValue, forKey: "mg.autoCheckYtDlpUpdates") }
-    }
-
     // MARK: - Network
 
     public var proxyURL: String? {
@@ -297,7 +288,7 @@ public final class Preferences: @unchecked Sendable {
         "mg.lastMediaType", "mg.lastAudioFormat", "mg.cookiesFromBrowser",
         "mg.signInScope", "mg.signInSites",
         "mg.defaultAudioLanguagePolicy", "mg.lastAudioLanguage",
-        "mg.autoCheckAppUpdates", "mg.autoCheckYtDlpUpdates"
+        "mg.autoCheckAppUpdates"
     ]
 }
 

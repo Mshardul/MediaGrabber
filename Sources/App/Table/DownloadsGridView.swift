@@ -38,10 +38,7 @@ struct DownloadsGridView: NSViewRepresentable {
             visibleChildOrder: store.visibleChildOrder(),
             scrollToRowID: scrollToRowID,
             theme: theme,
-            filterValueProvider: { column in
-                let values = store.rows.map { TablePresentation.cellText(for: $0, column: column) }
-                return Array(Set(values)).sorted()
-            }
+            filterValueProvider: { store.filterChoices(for: $0) }
         )
         if liveDisplayTick != context.coordinator.paintedTick, controller.canRefreshLiveCells(for: state) {
             context.coordinator.paintedTick = liveDisplayTick

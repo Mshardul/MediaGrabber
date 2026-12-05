@@ -51,8 +51,7 @@ final class UserFacingJargonTests: XCTestCase {
                 isOnline: true,
                 shieldStatus: status
             ),
-            now: .now,
-            environmentReport: nil
+            now: .now
         )
         return controller.chips[0].label
     }

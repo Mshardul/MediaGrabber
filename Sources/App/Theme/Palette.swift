@@ -6,6 +6,8 @@ struct PaletteTokens {
     let panelSolid: Color
     let panel: Color
     let panelHi: Color
+    let toggleOffTrack: Color
+    let toggleOffKnob: Color
     let stroke: Color
     let hair: Color
 
@@ -48,6 +50,8 @@ extension PaletteTokens {
         panelSolid: Color(hex: "#0E1117"),
         panel: Color(white: 1, opacity: 0.05),
         panelHi: Color(white: 1, opacity: 0.08),
+        toggleOffTrack: Color(white: 1, opacity: 0.08),
+        toggleOffKnob: Color(hex: "#9AA3B2"),
         stroke: Color(white: 1, opacity: 0.12),
         hair: Color(white: 1, opacity: 0.06),
         text: Color(hex: "#EDF0F5"),
@@ -168,6 +172,8 @@ extension PaletteTokens {
             panelSolid: Color(hex: panelSolid),
             panel: Color(white: 1, opacity: 0.05),
             panelHi: Color(white: 1, opacity: 0.08),
+            toggleOffTrack: Color(white: 1, opacity: 0.08),
+            toggleOffKnob: Color(hex: dim),
             stroke: stroke,
             hair: Color(white: 1, opacity: 0.06),
             text: Color(hex: text),
@@ -211,6 +217,8 @@ extension PaletteTokens {
             panelSolid: Color(hex: surface),
             panel: Color(hex: ground),
             panelHi: Color.black.opacity(0.04),
+            toggleOffTrack: Color(hex: ground),
+            toggleOffKnob: Color(hex: faint),
             stroke: inkColor,
             hair: inkColor.opacity(0.18),
             text: inkColor,

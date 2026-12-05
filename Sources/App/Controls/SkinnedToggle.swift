@@ -22,7 +22,7 @@ struct SkinnedToggle: View {
             }
             ZStack(alignment: isOn ? .trailing : .leading) {
                 Capsule()
-                    .fill(isOn ? theme.palette.accent : theme.palette.panel)
+                    .fill(isOn ? theme.palette.accent : theme.palette.toggleOffTrack)
                     .overlay(
                         Capsule().stroke(
                             focused ? theme.palette.accent :
@@ -32,7 +32,7 @@ struct SkinnedToggle: View {
                         )
                     )
                 Circle()
-                    .fill(theme.palette.panelSolid)
+                    .fill(isOn ? theme.palette.panelSolid : theme.palette.toggleOffKnob)
                     .padding(2)
                     .scaleEffect(pressing ? 0.9 : 1)
                     .animation(.easeOut(duration: 0.1), value: pressing)

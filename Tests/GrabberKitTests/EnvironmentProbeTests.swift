@@ -28,67 +28,10 @@ final class EnvironmentProbeTests: XCTestCase {
         XCTAssertTrue(report.isReadyForDownloads)
     }
 
-    func test_updatedCopyWinsWhenNewer() async {
-        let runner = FakeProcessRunner()
-        runner.script(.stdout("2025.01.01\n"), forExactPath: resources.appendingPathComponent("Tools/yt-dlp").path)
-        runner.script(.stdout("2026.02.02\n"), forExactPath: support.appendingPathComponent("bin/yt-dlp").path)
-        let tools = ManagedTools(resourceRoot: resources, supportRoot: support, isExecutable: { _ in true })
-        let report = await probe(
-            runner: runner,
-            present: [tools.bundledYtDlp.path, tools.updatedYtDlp.path]
-        ).probe()
-        XCTAssertEqual(report.ytDlp?.path, tools.updatedYtDlp)
-        XCTAssertEqual(report.ytDlp?.version, "2026.02.02")
-    }
-
-    func test_olderUpdate_keepsTheBundledCopy() async {
-        let runner = FakeProcessRunner()
-        runner.script(.stdout("2026.02.02\n"), forExactPath: resources.appendingPathComponent("Tools/yt-dlp").path)
-        runner.script(.stdout("2025.01.01\n"), forExactPath: support.appendingPathComponent("bin/yt-dlp").path)
-        let tools = ManagedTools(resourceRoot: resources, supportRoot: support, isExecutable: { _ in true })
-        let report = await probe(
-            runner: runner,
-            present: [tools.bundledYtDlp.path, tools.updatedYtDlp.path]
-        ).probe()
-        XCTAssertEqual(report.ytDlp?.path, tools.bundledYtDlp)
-    }
-
-    func test_corruptUpdate_keepsTheBundledCopy() async {
-        let runner = FakeProcessRunner()
-        runner.script(.stdout("2025.09.26\n"), forExactPath: resources.appendingPathComponent("Tools/yt-dlp").path)
-        runner.script(.stderr("bad", exitCode: 1), forExactPath: support.appendingPathComponent("bin/yt-dlp").path)
-        let tools = ManagedTools(resourceRoot: resources, supportRoot: support, isExecutable: { _ in true })
-        let report = await probe(
-            runner: runner,
-            present: [tools.bundledYtDlp.path, tools.updatedYtDlp.path]
-        ).probe()
-        XCTAssertEqual(report.ytDlp?.path, tools.bundledYtDlp)
-    }
-
     func test_missingDownloader_isNotReady() async {
         let report = await probe(runner: FakeProcessRunner(), present: []).probe()
         XCTAssertNil(report.ytDlp)
         XCTAssertNil(report.ffmpeg)
         XCTAssertFalse(report.isReadyForDownloads)
-    }
-
-    func test_environmentReport_driftVerdict_nilWhenYtDlpMissing() {
-        let report = EnvironmentReport(ytDlp: nil, ffmpeg: nil)
-        XCTAssertNil(report.ytDlpDriftVerdict)
-    }
-
-    func test_environmentReport_driftVerdict_currentWhenAtOrAboveMinimum() {
-        let ytDlp = ToolInfo(path: URL(fileURLWithPath: "/bundle/Tools/yt-dlp"), version: "2099.01.01")
-        let report = EnvironmentReport(ytDlp: ytDlp, ffmpeg: nil)
-        XCTAssertEqual(report.ytDlpDriftVerdict, .current)
-    }
-
-    func test_environmentReport_driftVerdict_driftWhenBelowMinimum() {
-        let ytDlp = ToolInfo(path: URL(fileURLWithPath: "/bundle/Tools/yt-dlp"), version: "2000.01.01")
-        let report = EnvironmentReport(ytDlp: ytDlp, ffmpeg: nil)
-        guard case .drift = report.ytDlpDriftVerdict else {
-            XCTFail("expected drift verdict, got \(String(describing: report.ytDlpDriftVerdict))")
-            return
-        }
     }
 }

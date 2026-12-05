@@ -137,18 +137,11 @@ final class PreferencesTests: XCTestCase {
         XCTAssertFalse(reloaded.autoCheckAppUpdates)
     }
 
-    func test_autoCheckYtDlpUpdates_defaultsTrue() {
-        let prefs = Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads)
-        XCTAssertTrue(prefs.autoCheckYtDlpUpdates)
-    }
-
-    func test_resetToDefaults_resetsBothUpdateToggles() {
+    func test_resetToDefaults_resetsTheUpdateToggle() {
         let prefs = Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads)
         prefs.autoCheckAppUpdates = false
-        prefs.autoCheckYtDlpUpdates = false
         prefs.resetToDefaults()
         XCTAssertTrue(prefs.autoCheckAppUpdates)
-        XCTAssertTrue(prefs.autoCheckYtDlpUpdates)
     }
 
     func test_resetToDefaults_clearsCookiesFromBrowser() {

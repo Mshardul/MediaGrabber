@@ -17,7 +17,6 @@ final class DiagnosticsPaneModel {
     private(set) var reportText: String = ""
     private(set) var lastRunAt: Date?
     private(set) var isRunningCheck = false
-    private(set) var isUpdatingYtDlp = false
     private(set) var latestReport: EnvironmentReport?
 
     static let emptyPlaceholder = "Not checked yet."
@@ -62,20 +61,11 @@ final class DiagnosticsPaneModel {
     }
 
     private var downloaderValue: String {
-        guard let version = latestReport?.ytDlp?.version else { return "not found" }
-        return switch latestReport?.ytDlpDriftVerdict {
-        case .current, nil: "\(version) · current"
-        case .drift: "\(version) · update available"
-        case .unknown: version
-        }
+        latestReport?.ytDlp?.version ?? "not found"
     }
 
     private var downloaderTone: RowTone {
-        switch latestReport?.ytDlpDriftVerdict {
-        case .current, nil: latestReport?.ytDlp == nil ? .bad : .ok
-        case .drift: .warn
-        case .unknown: .neutral
-        }
+        latestReport?.ytDlp == nil ? .bad : .ok
     }
 
     private var mediaToolsValue: String {
@@ -88,7 +78,6 @@ final class DiagnosticsPaneModel {
 
     private let metadataProbe: MetadataProbing
     private let environmentProbe: EnvironmentProbing
-    private let ytDlpUpdater: YtDlpUpdating
     private let sharePresenter: SharePresenting
     private let logReader: LogReading
     private let pasteboardMarker: (String) -> Void
@@ -96,14 +85,12 @@ final class DiagnosticsPaneModel {
     init(
         metadataProbe: MetadataProbing,
         environmentProbe: EnvironmentProbing,
-        ytDlpUpdater: YtDlpUpdating,
         sharePresenter: SharePresenting,
         logReader: LogReading,
         pasteboardMarker: @escaping (String) -> Void = { _ in }
     ) {
         self.metadataProbe = metadataProbe
         self.environmentProbe = environmentProbe
-        self.ytDlpUpdater = ytDlpUpdater
         self.sharePresenter = sharePresenter
         self.logReader = logReader
         self.pasteboardMarker = pasteboardMarker
@@ -120,13 +107,6 @@ final class DiagnosticsPaneModel {
         lastRunAt = Date()
     }
 
-    func updateYtDlp() async {
-        isUpdatingYtDlp = true
-        defer { isUpdatingYtDlp = false }
-        _ = await ytDlpUpdater.updateToLatest()
-        await runCheck()
-    }
-
     func copyReport() {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(reportText, forType: .string)
@@ -134,7 +114,7 @@ final class DiagnosticsPaneModel {
     }
 
     func shareDiagnosticBundle() {
-        let filename = "MediaGrabber-Diagnostics.zip"
+        let filename = TempFileCleanup.diagnosticsFilename
         guard let data = try? DiagnosticBundle.build(
             appLogTail: logReader.appLogTail(),
             jobLog: logReader.mostRecentJobLog(),
@@ -150,7 +130,7 @@ final class DiagnosticsPaneModel {
         var lines: [String] = []
         lines.append("Test run: \(canary == .passed ? "passed" : "failed")")
         if let ytDlp = report.ytDlp {
-            lines.append("Downloader: \(ytDlp.version)\(driftSuffix(report))")
+            lines.append("Downloader: \(ytDlp.version)")
         } else {
             lines.append("Downloader: not found")
         }
@@ -160,14 +140,6 @@ final class DiagnosticsPaneModel {
             lines.append("Media tools: not found")
         }
         return lines.joined(separator: "\n")
-    }
-
-    private static func driftSuffix(_ report: EnvironmentReport) -> String {
-        switch report.ytDlpDriftVerdict {
-        case .current, nil: " · current"
-        case .drift: " · update available"
-        case .unknown: ""
-        }
     }
 }
 
@@ -245,41 +217,22 @@ struct DiagnosticsPane: View {
 
     private func lastRunText(_ date: Date?) -> String {
         guard let date else { return "not yet run this session" }
+        let now = Date()
+        if now.timeIntervalSince(date) < 60 {
+            return "just now"
+        }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated
-        return formatter.localizedString(for: date, relativeTo: Date())
+        return formatter.localizedString(for: date, relativeTo: now)
     }
 
     private func reportRows(_ model: DiagnosticsPaneModel) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(model.presentedRows.enumerated()), id: \.offset) { _, row in
-                HStack(spacing: Spacing.s2) {
-                    reportRow(row.label, value: row.value, tone: row.tone)
-                    if row.label == "Downloader", case .drift = model.latestReport?.ytDlpDriftVerdict {
-                        updateButton(model)
-                    }
-                }
+                reportRow(row.label, value: row.value, tone: row.tone)
             }
         }
         .padding(.vertical, Spacing.s2)
-    }
-
-    private func updateButton(_ model: DiagnosticsPaneModel) -> some View {
-        Button {
-            Task { await model.updateYtDlp() }
-        } label: {
-            Label("Update", systemImage: "arrow.clockwise")
-                .font(theme.bodyFont(11, .semibold))
-                .foregroundStyle(theme.palette.warn)
-                .padding(.horizontal, Spacing.s2)
-                .padding(.vertical, 3)
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.pillRadius)
-                        .stroke(theme.palette.warn, lineWidth: theme.hairlineWidth)
-                )
-        }
-        .buttonStyle(.plain)
-        .disabled(model.isUpdatingYtDlp)
     }
 
     private func reportRow(_ key: String, value: String, tone: DiagnosticsPaneModel.RowTone) -> some View {
@@ -294,7 +247,7 @@ struct DiagnosticsPane: View {
         }
         .padding(.vertical, Spacing.s2)
         .overlay(alignment: .bottom) {
-            Divider().overlay(theme.palette.hair)
+            Rectangle().fill(theme.palette.hair).frame(height: theme.hairlineWidth)
         }
     }
 
@@ -332,7 +285,6 @@ struct DiagnosticsPane: View {
         return DiagnosticsPaneModel(
             metadataProbe: probe,
             environmentProbe: appModel.envProbe,
-            ytDlpUpdater: appModel.ytDlpUpdater,
             sharePresenter: appModel.sharePresenter,
             logReader: AppLogReader(locations: appModel.locations),
             pasteboardMarker: { [weak appModel] text in appModel?.incomingLinkController?.markAppPasteboardWrite(text) }

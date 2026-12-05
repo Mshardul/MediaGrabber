@@ -63,8 +63,10 @@ struct MediaGrabberApp: App {
             preferences: prefs
         )
 
-        let columnConfig = debugFlags.resetState ? ColumnConfig
-            .default : (persistence.loadColumns() ?? .default)
+        let columnConfig = Self.launchColumnConfig(
+            resetState: debugFlags.resetState,
+            loaded: persistence.loadColumns()
+        )
         let model = AppModel(
             engine: engine,
             prefs: prefs,
@@ -81,6 +83,12 @@ struct MediaGrabberApp: App {
         showSaveFailures(of: persistence, in: model)
         showLoadFailures(of: persistence, in: model)
         return (installer, model)
+    }
+
+    static func launchColumnConfig(resetState: Bool, loaded: ColumnConfig?) -> ColumnConfig {
+        var config = resetState ? ColumnConfig.default : (loaded ?? .default)
+        config.clearColumnFilters()
+        return config
     }
 
     #if DEBUG
@@ -174,11 +182,20 @@ struct MediaGrabberApp: App {
         .defaultSize(width: 980, height: 720)
         .windowResizability(.contentMinSize)
         .commands {
-            CommandGroup(after: .appInfo) {
+            CommandGroup(replacing: .appInfo) {
+                Button("About MediaGrabber") {
+                    appModel.page = .about(.about)
+                }
                 Button("Check for Updates…") {
                     appModel.checkForUpdates()
                 }
                 .disabled(!appModel.canReplaceItself)
+            }
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") {
+                    appModel.page = .preferences()
+                }
+                .keyboardShortcut(",", modifiers: .command)
             }
             DebugMenuCommands(appModel: appModel, relauncher: AppRelauncher())
         }

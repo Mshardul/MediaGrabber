@@ -34,7 +34,7 @@ Updates use Sparkle 2, embedded in the app. The user never downloads or drags an
 - **Release notes.** Each appcast item links to its GitHub Release page.
 - **Delta updates.** Full-DMG updates are the baseline. Sparkle's binary deltas can be switched on in appcast generation later by keeping prior archives available to the generator; no app change is needed.
 - **Schedule and control.** Preferences → Updates holds the existing `autoCheckAppUpdates` toggle, which drives Sparkle's automatic check. The About page and the app menu carry **Check for Updates…**, which shows Sparkle's standard prompt. A background check never interrupts a running download; installation waits for the user to accept, and the app's existing quit confirmation covers active downloads.
-- **yt-dlp** updates through its own path (`autoCheckYtDlpUpdates`, section 5) and is unrelated to app releases.
+- **yt-dlp** ships inside the app at the version in `scripts/tools.lock`, so a new yt-dlp is a new app release.
 - **Delta updates** matter once the tools are bundled (section 5): most releases change only the app, so deltas keep updates small.
 
 ### CI steps added to the release workflow
@@ -90,8 +90,7 @@ The app ships every tool it runs. A user installs nothing else: no Homebrew, no 
 | sign-in helper server and plugin | the bgutil release already pinned by the app, built in CI (`npm ci`, `tsc`, production dependencies) | `scripts/tools.lock` |
 
 - **Location.** `Contents/Resources/Tools/` holds the executables and `Contents/Resources/Shield/` holds the built server and the plugin archive. CI signs each executable ad-hoc, then the app, inside-out, before the existing verify step.
-- **Resolution.** One type, `ManagedTools`, answers "where is this tool". `ffmpeg`, `ffprobe` and `node` always resolve to the bundled copy. `yt-dlp` resolves to the higher version of the bundled copy and the updated copy at `~/Library/Application Support/MediaGrabber/bin/yt-dlp`. No `PATH` search and no Homebrew paths exist anywhere in the app.
-- **yt-dlp updates.** When `autoCheckYtDlpUpdates` is on, and from Preferences → Updates on request, the app fetches the latest yt-dlp release's `yt-dlp_macos` and `SHA2-256SUMS`, verifies the checksum, installs the file atomically into the `bin` directory and marks it executable. The canary check then runs against it; if the canary fails, the updated copy is deleted and the bundled copy is used. The engine's minimum-version floor still applies.
+- **Resolution.** One type, `ManagedTools`, answers "where is this tool". `ffmpeg`, `ffprobe` and `node` always resolve to the bundled copy. `yt-dlp` resolves to the bundled copy too. No `PATH` search and no Homebrew paths exist anywhere in the app.
 - **First run.** There is nothing to install. First run performs the canary check and nothing else. The sign-in helper is available from the first launch; its plugin is copied into place on first use.
 - **Notices.** About carries third-party notices for every bundled tool, including the ffmpeg license text and a link to the exact source tarball used.
 - **Size.** The app is roughly 200 MB. Section 2's delta updates keep routine updates small.

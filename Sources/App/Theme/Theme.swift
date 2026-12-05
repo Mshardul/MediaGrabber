@@ -118,7 +118,7 @@ struct Theme {
     static let spinEase = Animation.linear(duration: 2.0)
 }
 
-// Elevation for raised surfaces; Aurora glows, Tape Deck uses a hard offset shadow.
+// Elevation for raised surfaces; in Tape Deck the clip keeps the shadow on the card, not the text.
 struct CardElevation: ViewModifier {
     let theme: Theme
 
@@ -129,6 +129,7 @@ struct CardElevation: ViewModifier {
                 .shadow(color: theme.palette.glowB, radius: 32, x: 0, y: 0)
         } else {
             content
+                .clipShape(cardShape)
                 .shadow(
                     color: theme.cardShadowColor,
                     radius: theme.cardShadowRadius,
@@ -136,6 +137,10 @@ struct CardElevation: ViewModifier {
                     y: theme.cardShadowOffset
                 )
         }
+    }
+
+    private var cardShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: theme.cardRadius)
     }
 }
 

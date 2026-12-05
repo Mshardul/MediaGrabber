@@ -7,24 +7,13 @@ import SwiftUI
 final class AboutViewModel {
     let currentAppVersion: String
     private(set) var environmentReport: EnvironmentReport
-    private(set) var isUpdatingYtDlp = false
-
-    private let ytDlpUpdater: YtDlpUpdating
 
     init(
         currentAppVersion: String,
-        environmentReport: EnvironmentReport,
-        ytDlpUpdater: YtDlpUpdating
+        environmentReport: EnvironmentReport
     ) {
         self.currentAppVersion = currentAppVersion
         self.environmentReport = environmentReport
-        self.ytDlpUpdater = ytDlpUpdater
-    }
-
-    func updateYtDlp() async {
-        isUpdatingYtDlp = true
-        defer { isUpdatingYtDlp = false }
-        _ = await ytDlpUpdater.updateToLatest()
     }
 }
 
@@ -77,8 +66,7 @@ struct AboutView: View {
     private func makeModel() -> AboutViewModel {
         AboutViewModel(
             currentAppVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0",
-            environmentReport: appModel.latestEnvironmentReport ?? .init(ytDlp: nil, ffmpeg: nil),
-            ytDlpUpdater: appModel.ytDlpUpdater
+            environmentReport: appModel.latestEnvironmentReport ?? .init(ytDlp: nil, ffmpeg: nil)
         )
     }
 }
@@ -143,38 +131,11 @@ private struct AboutTabView: View {
         )
     }
 
-    @ViewBuilder
     private var ytDlpTrailing: some View {
-        switch model.environmentReport.ytDlpDriftVerdict {
-        case .current, nil:
-            statusText(installedYtDlpText, verdict: .ok)
-        case .unknown:
-            statusText(installedYtDlpText, verdict: .neutral)
-        case let .drift(installed, _):
-            HStack(spacing: Spacing.s2) {
-                statusText("\(installed) · update available", verdict: .warn)
-                Button {
-                    Task { await model.updateYtDlp() }
-                } label: {
-                    Label("Update", systemImage: "arrow.clockwise")
-                        .font(theme.bodyFont(11, .semibold))
-                        .foregroundStyle(theme.palette.warn)
-                        .padding(.horizontal, Spacing.s2)
-                        .padding(.vertical, 3)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: theme.pillRadius)
-                                .stroke(theme.palette.warn, lineWidth: theme.hairlineWidth)
-                        )
-                }
-                .buttonStyle(.plain)
-                .disabled(model.isUpdatingYtDlp)
-            }
-        }
-    }
-
-    private var installedYtDlpText: String {
-        guard let version = model.environmentReport.ytDlp?.version else { return "not found" }
-        return version
+        statusText(
+            model.environmentReport.ytDlp?.version ?? "not found",
+            verdict: model.environmentReport.ytDlp == nil ? .bad : .ok
+        )
     }
 
     private var ffmpegRow: some View {

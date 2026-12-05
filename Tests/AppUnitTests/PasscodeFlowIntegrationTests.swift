@@ -80,7 +80,6 @@ final class PasscodeFlowIntegrationTests: XCTestCase {
             defaults: defaults,
             suppression: UserDefaultsSuppressionStore(defaults: defaults),
             envProbe: FakeEnvironmentProbe(ready: true),
-            ytDlpUpdater: FakeYtDlpUpdater(),
             debugFlags: DebugFlags(),
             notificationRouter: FakeNotificationRouter(),
             revealSink: FakeRevealSink(),

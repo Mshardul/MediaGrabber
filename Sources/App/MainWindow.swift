@@ -25,8 +25,6 @@ struct MainWindow: View {
                             await appModel.restartShield()
                             appModel.healthController.clearBusy(chipID: "shield")
                         }
-                    } else if chip.id == "engine" {
-                        Task { await appModel.restartYtDlp() }
                     }
                 }
                 Divider().overlay(theme.palette.hair)

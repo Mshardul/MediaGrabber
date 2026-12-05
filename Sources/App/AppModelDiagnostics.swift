@@ -18,23 +18,6 @@ extension AppModel {
         }
     }
 
-    func restartYtDlp() async {
-        healthController.markBusy(chipID: "engine")
-        let result = await ytDlpUpdater.updateToLatest()
-        let report = await envProbe.probe()
-        setLatestEnvironmentReport(report)
-        let snapshot = await engine.currentSnapshot()
-        healthController.update(snapshot: snapshot, now: .now, environmentReport: report)
-        healthController.clearBusy(chipID: "engine")
-        if case .failure = result {
-            toastCenter.enqueue(ToastItem(
-                text: "Couldn't update the downloader.",
-                actionTitle: nil,
-                action: nil
-            ))
-        }
-    }
-
     func cancelJob() async {
         guard let id = lastSubmittedJobID else { return }
         await engine.cancel(id)

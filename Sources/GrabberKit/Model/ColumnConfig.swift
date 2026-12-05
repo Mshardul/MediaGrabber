@@ -155,8 +155,17 @@ public struct ColumnConfig: Codable, Sendable, Equatable {
             }
         } else if column != .title {
             visibleColumns.removeAll { $0 == column }
+            columnFilters.removeValue(forKey: column)
+            if sortColumn == column {
+                sortColumn = .addedAt
+                sortDirection = .descending
+            }
         }
         enforceInvariants()
+    }
+
+    public mutating func clearColumnFilters() {
+        columnFilters = [:]
     }
 
     // Destination `.actions` means "place just before Actions" (Actions stays pinned last).

@@ -94,7 +94,7 @@ ok "audio extraction"
 # --- Shield helper ---
 port="$(/usr/bin/python3 -c 'import socket; s=socket.socket(); s.bind(("",0)); print(s.getsockname()[1]); s.close()')"
 
-env_i "$tools/node" "$shield/server/build/main.js" --port "$port" >"$home/shield.log" 2>&1 &
+env -i HOME="$home" PATH=/usr/bin:/bin "$tools/node" "$shield/server/build/main.js" --port "$port" >"$home/shield.log" 2>&1 &
 server_pid=$!
 
 for _ in $(seq 1 100); do

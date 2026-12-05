@@ -49,7 +49,6 @@ final class PreferencesObservationTests: XCTestCase {
             Setting("verboseLogging", \.verboseLogging, true),
             Setting("detectClipboardLinks", \.detectClipboardLinks, false),
             Setting("autoCheckAppUpdates", \.autoCheckAppUpdates, false),
-            Setting("autoCheckYtDlpUpdates", \.autoCheckYtDlpUpdates, false),
             Setting("proxyURL", \.proxyURL, "http://h:1"),
             Setting("forceIPv4", \.forceIPv4, true),
             Setting("speedLimitKBps", \.speedLimitKBps, 500),

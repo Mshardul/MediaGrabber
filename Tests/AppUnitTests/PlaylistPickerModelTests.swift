@@ -73,7 +73,7 @@ final class PlaylistPickerModelTests: XCTestCase {
         XCTAssertEqual(model.footerLine, "2 of 3 selected · ≈ 1:01:01")
     }
 
-    func test_footerLine_countsCheckedWarnings() {
+    func test_footerLine_countsOnlyQueuedNotAlreadySaved() {
         var model = PlaylistPickerModel(
             dump: dump(),
             existing: [
@@ -84,8 +84,8 @@ final class PlaylistPickerModelTests: XCTestCase {
         )
         model.checked = [1, 2, 3]
 
-        XCTAssertEqual(model.overlapCount, 2)
-        XCTAssertEqual(model.footerLine, "3 of 3 selected · 2 already in queue · ≈ 1:01:01")
+        XCTAssertEqual(model.overlapCount, 1)
+        XCTAssertEqual(model.footerLine, "3 of 3 selected · 1 already in queue · ≈ 1:01:01")
     }
 
     private func dump() -> PlaylistDump {

@@ -37,7 +37,7 @@ done
 tag="v$version"
 feed_check="${MG_CHECK_FEED:-$root/scripts/release/check-feed.sh}"
 
-drafts="$(gh release list --limit 200 --json databaseId,tagName,isDraft --jq '.[] | select(.isDraft) | "\(.databaseId) \(.tagName)"' || true)"
+drafts="$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[] | select(.draft) | "\(.id) \(.tag_name)"')"
 while read -r id draft_tag; do
     [ -n "${id:-}" ] || continue
     if [ "$draft_tag" = "$tag" ]; then

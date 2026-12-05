@@ -12,7 +12,15 @@ mirror_rows() {
 asset_name() {
     local name="$1" version="$2" url="$3" base ext
     base="${url##*/}"
-    ext="${base#*.}"
+    if [[ "$base" == "$name-$version."* ]]; then
+        # URL basename carries name and version; cut at the real extension.
+        ext="${base#"$name-$version."}"
+    elif [[ "$base" == "$version."* ]]; then
+        # URL basename carries only the version; cut at the real extension.
+        ext="${base#"$version."}"
+    else
+        ext="${base#*.}"
+    fi
     printf '%s-%s.%s\n' "$name" "$version" "$ext"
 }
 

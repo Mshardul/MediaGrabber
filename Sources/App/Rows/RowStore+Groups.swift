@@ -189,7 +189,7 @@ extension RowStore {
         switch (left, right) {
         case let (leftValue?, rightValue?):
             if leftValue == rightValue {
-                return originalIndex(lhs) < originalIndex(rhs)
+                return queuePositionTiebreak(lhs, rhs)
             }
             return activeSortAscending ? leftValue < rightValue : leftValue > rightValue
         case (nil, _?):
@@ -197,7 +197,22 @@ extension RowStore {
         case (_?, nil):
             return true
         case (nil, nil):
-            return originalIndex(lhs) < originalIndex(rhs)
+            return queuePositionTiebreak(lhs, rhs)
+        }
+    }
+
+    private func queuePositionTiebreak(_ lhs: VisibleBlock, _ rhs: VisibleBlock) -> Bool {
+        let left = queuePosition(for: lhs) ?? Int.max
+        let right = queuePosition(for: rhs) ?? Int.max
+        return left == right ? originalIndex(lhs) < originalIndex(rhs) : left < right
+    }
+
+    private func queuePosition(for block: VisibleBlock) -> Int? {
+        switch block {
+        case let .single(row, _):
+            row.queuePosition
+        case let .group(block):
+            block.visibleChildren.compactMap(\.queuePosition).min()
         }
     }
 

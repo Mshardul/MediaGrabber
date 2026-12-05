@@ -16,7 +16,7 @@ fail() {
 # A copy of the scripts keeps the default build folder, and the disk image tool, inside the sandbox.
 root="$work/root"
 mkdir -p "$root/scripts/release" "$work/bin" "$work/src" "$work/App.app"
-cp "$repo/scripts/fetch-tools.sh" "$repo/scripts/release-assets.sh" "$repo/scripts/tool-cache.sh" "$root/scripts/"
+cp "$repo/scripts/fetch-tools.sh" "$repo/scripts/release-assets.sh" "$repo/scripts/tool-cache.sh" "$repo/scripts/tool-stamp.sh" "$root/scripts/"
 cp "$repo/scripts/release/package-dmg.sh" "$root/scripts/release/"
 cat >"$root/scripts/create-dmg" <<'FAKE'
 #!/usr/bin/env bash
@@ -69,6 +69,10 @@ fetch_then_package() {
     # A server that is already built keeps the fetch step from running npm.
     mkdir -p "$out/Resources/Shield/server/build" "$out/Resources/Shield/server/node_modules/express"
     : >"$out/Resources/Shield/server/build/main.js"
+    shield_sha="$(awk '$1 == "shield-source" { print $4 }' "$lock")"
+    node_sha="$(awk '$1 == "node" { print $4 }' "$lock")"
+    printf '%s\n' "$(bash "$root/scripts/tool-stamp.sh" "$shield_sha" "$node_sha")" \
+        >"$out/Resources/Shield/.server-source"
 
     : >"$MG_CURL_LOG"
     PATH="$work/bin:$PATH" MG_TOOLS_LOCK="$lock" bash "$root/scripts/fetch-tools.sh" >"$work/output" 2>&1 ||

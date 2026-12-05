@@ -11,7 +11,7 @@ The app only talks to the network for the things listed here.
 - **Setup check.** The first-run check and Diagnostics → Run check read a public test video on archive.org to confirm downloading works.
 - **App update check.** If "Check for app updates automatically" is on, the app reads the latest release from GitHub about once a day. MediaGrabber → Check for Updates… does the same when you choose it. A new version is downloaded from GitHub only after you accept it. GitHub sees your network address like any web request. Turn the automatic check off in Preferences → Updates.
 - **Player-client list.** Once a day the app fetches `player-clients.json` from GitHub. A blocked YouTube player client can be reordered without a new release; the built-in list is the fallback. This fetch cannot be turned off.
-- **Downloader updates.** `yt-dlp` ships inside the app. When its automatic update is on, or when you press Update in Preferences → Updates, the app downloads the newest `yt-dlp` from GitHub and checks it before using it.
+- **Downloader.** `yt-dlp` ships inside the app. The app does not update it automatically and provides no Update button for it in Preferences.
 - **Bot-check helper.** It runs on your Mac and answers only on `127.0.0.1`. It contacts YouTube while preparing its token, and it checks for an updated helper build from GitHub about once a day.
 
 Nothing else is sent anywhere.

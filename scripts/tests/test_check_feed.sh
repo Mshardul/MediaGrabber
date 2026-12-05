@@ -48,14 +48,13 @@ check() {
 start_server() {
     local log="$work/server.log"
     : >"$log"
-    python3 "$root/e2e/fixture-server.py" --root "$@" >"$log" 2>&1 &
+    "$(cd "$root/.." && pwd)/.venv/bin/python" "$root/e2e/fixture-server.py" --root "$@" >"$log" 2>&1 &
     local pid=$!
     echo "$pid" >>"$server_pids"
     for _ in $(seq 1 100); do
         grep -q '^listening ' "$log" && break
         sleep 0.05
     done
-    sed -n 's/^listening //p' "$log"
 }
 
 write_feed() {
@@ -76,7 +75,8 @@ XML
 
 printf 'disk image\n' >"$site/clip.dmg"
 length="$(wc -c <"$site/clip.dmg" | tr -d " ")"
-base="$(start_server "$site")"
+start_server "$site"
+base="$(sed -n 's/^listening //p' "$work/server.log")"
 feed_url="$base/feed.xml"
 write_feed 0.1.0 "$base/clip.dmg" "$length" "$site/feed.xml"
 
@@ -103,7 +103,8 @@ write_feed 0.1.0 "$base/clip.dmg" "$((length + 1))" "$site/feed.xml"
 check "a size mismatch fails" bash -c "! MG_FEED_URL='$feed_url' MG_FEED_RETRY_SECONDS=2 '$script' --version 0.1.0"
 
 write_feed 0.1.0 "$base/clip.dmg" "$length" "$site/feed.xml"
-redirect_base="$(start_server "$site" --redirect "/redirect.xml=$feed_url")"
+start_server "$site" --redirect "/redirect.xml=$feed_url"
+redirect_base="$(sed -n 's/^listening //p' "$work/server.log")"
 feed_url="$redirect_base/redirect.xml"
 check "a redirected feed is followed" run_check 5
 

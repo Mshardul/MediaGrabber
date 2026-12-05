@@ -54,11 +54,11 @@ enum RequestBuilder {
     }
 
     static func audioLanguage(from track: AudioTrack) -> AudioLanguage {
-        guard let code = track.languageCode else {
-            return .unspecified
-        }
         if track.isOriginal {
             return .original
+        }
+        guard let code = track.languageCode else {
+            return .unspecified
         }
         return .code(code)
     }

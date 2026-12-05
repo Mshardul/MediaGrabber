@@ -40,7 +40,7 @@ got_version="$(printf '%s' "$item" | grep -o '<sparkle:version>[^<]*' | head -1 
     exit 1
 }
 
-signature="$(printf '%s' "$item" | grep -o 'sparkle:edSignature="[^"]*' | head -1 | sed 's/.*"//')"
+signature="$(printf '%s' "$item" | grep -o 'sparkle:edSignature="[^"]*' | head -1 | sed 's/.*"//' || true)"
 [ -n "$signature" ] || {
     echo "newest appcast item has no signature" >&2
     exit 1

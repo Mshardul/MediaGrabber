@@ -96,6 +96,19 @@ fi
 check "FFmpeg build keeps --disable-gpl" grep -q -- '--disable-gpl' "$SCRIPT"
 check "FFmpeg build keeps --disable-nonfree" grep -q -- '--disable-nonfree' "$SCRIPT"
 
+stamp="$(dirname "$SCRIPT")/tool-stamp.sh"
+stamp_ab="$(bash "$stamp" a b)"
+stamp_again="$(bash "$stamp" a b)"
+stamp_c="$(bash "$stamp" a c)"
+stamp_z="$(bash "$stamp" z b)"
+check "the stamp is the same for the same inputs" test "$stamp_ab" = "$stamp_again"
+check_fails "changing the first input changes the stamp" test "$stamp_ab" = "$stamp_z"
+check_fails "changing the second input changes the stamp" test "$stamp_ab" = "$stamp_c"
+check "the ffmpeg stamp covers ffmpeg and lame" \
+    grep -qF "stamp_of \"\$(sha_of ffmpeg)\" \"\$(sha_of lame)\"" "$SCRIPT"
+check "the shield stamp covers its source and node" \
+    grep -qF "stamp_of \"\$(sha_of shield-source)\" \"\$(sha_of node)\"" "$SCRIPT"
+
 if [ "$fails" -ne 0 ]; then
     printf '\n%d test(s) failed\n' "$fails"
     exit 1

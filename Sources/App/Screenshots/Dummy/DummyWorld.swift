@@ -57,13 +57,6 @@
             ffprobe: tool("ffprobe", version: "8.0.1")
         )
 
-        // Older than the version the app expects, so it offers an update.
-        static let outdatedEnvironment = EnvironmentReport(
-            ytDlp: tool("yt-dlp", version: "2024.01.01"),
-            ffmpeg: tool("ffmpeg", version: "8.0.1"),
-            ffprobe: tool("ffprobe", version: "8.0.1")
-        )
-
         static let degradedEnvironment = EnvironmentReport(
             ytDlp: tool("yt-dlp", version: "2024.01.01"),
             ffmpeg: nil

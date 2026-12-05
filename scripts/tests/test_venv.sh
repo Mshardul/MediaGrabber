@@ -40,10 +40,11 @@ new_root() {
     ROOT="$case_dir/root"
     BIN="$case_dir/bin"
     : >"$WORK/calls"
-    mkdir -p "$ROOT/scripts/make" "$BIN"
+    mkdir -p "$ROOT/scripts/make" "$ROOT/Tests/PluginTests" "$BIN"
     cp "$SCRIPT" "$ROOT/scripts/make/venv.sh"
+    cp "$PWD/scripts/tools.lock" "$ROOT/scripts/tools.lock"
     echo 3.14 >"$ROOT/.python-version"
-    for tool in bash cat cp dirname mkdir; do
+    for tool in bash awk cat cp dirname mkdir; do
         ln -s "$(command -v "$tool")" "$BIN/$tool"
     done
     cat >"$WORK/made-pip" <<FAKE
@@ -83,7 +84,7 @@ new_root
 fake_python "$BIN/python3.14" 3.14
 run_script
 [ "$status" = 0 ] || fail "a new venv should be made"
-expect_calls $'create with 3.14\npip install -r requirements.txt -r Tests/PluginTests/requirements.txt' "new venv"
+expect_calls $'create with 3.14\npip install -r requirements.txt -r Tests/PluginTests/requirements.locked.txt' "new venv"
 
 new_root
 run_script
@@ -110,7 +111,7 @@ new_root
 existing_venv 3.14
 run_script
 [ "$status" = 0 ] || fail "a matching venv should be reused"
-expect_calls "pip install -r requirements.txt -r Tests/PluginTests/requirements.txt" "matching venv"
+expect_calls "pip install -r requirements.txt -r Tests/PluginTests/requirements.locked.txt" "matching venv"
 
 new_root
 fake_python "$BIN/python3.14" 3.14

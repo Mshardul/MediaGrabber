@@ -25,7 +25,9 @@ struct PlaylistPickerModel: Equatable {
     }
 
     var overlapCount: Int {
-        checked.intersection(warnings.keys).count
+        checked.reduce(0) { count, index in
+            warnings[index] == .inQueue ? count + 1 : count
+        }
     }
 
     var durationSum: Int {

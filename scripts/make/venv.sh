@@ -33,4 +33,8 @@ else
     "python$wanted" -m venv .venv
 fi
 
-.venv/bin/pip install -r requirements.txt -r Tests/PluginTests/requirements.txt
+# The plugin tests must use the yt-dlp version the app bundles, so read it from the lock.
+yt_dlp_version="$(awk '$1 == "yt-dlp" { print $2 }' scripts/tools.lock)"
+printf 'yt-dlp==%s\n' "$yt_dlp_version" >Tests/PluginTests/requirements.locked.txt
+
+.venv/bin/pip install -r requirements.txt -r Tests/PluginTests/requirements.locked.txt

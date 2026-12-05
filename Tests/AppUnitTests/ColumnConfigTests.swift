@@ -91,6 +91,50 @@ final class ColumnConfigTests: XCTestCase {
         XCTAssertFalse(config.visibleColumns.contains(.thumbnail))
     }
 
+    func test_hidingColumnClearsItsFilter() {
+        var config = ColumnConfig.default
+        config.columnFilters = [.type: ["Video"], .site: ["archive.org"]]
+        config.setColumnVisible(.type, visible: false)
+        XCTAssertNil(config.columnFilters[.type])
+        XCTAssertEqual(config.columnFilters[.site], ["archive.org"])
+    }
+
+    func test_hidingSortColumnResetsToDefaultAddedAtOrder() {
+        var config = ColumnConfig.default
+        config.sortColumn = .size
+        config.sortDirection = .ascending
+        config.setColumnVisible(.size, visible: false)
+        XCTAssertEqual(config.sortColumn, .addedAt)
+        XCTAssertEqual(config.sortDirection, .descending)
+    }
+
+    func test_hidingNonSortColumnKeepsChosenSort() {
+        var config = ColumnConfig.default
+        config.sortColumn = .size
+        config.sortDirection = .ascending
+        config.setColumnVisible(.type, visible: false)
+        XCTAssertEqual(config.sortColumn, .size)
+        XCTAssertEqual(config.sortDirection, .ascending)
+    }
+
+    func test_clearColumnFiltersKeepsOrderWidthsVisibilityAndSort() {
+        var config = ColumnConfig.default
+        config.columnFilters = [.type: ["Video"]]
+        config.sortColumn = .size
+        config.sortDirection = .ascending
+        config.setColumnWidth(.title, 320)
+        config.setColumnVisible(.status, visible: true)
+        let order = config.columnOrder
+        let visible = config.visibleColumns
+        config.clearColumnFilters()
+        XCTAssertTrue(config.columnFilters.isEmpty)
+        XCTAssertEqual(config.columnOrder, order)
+        XCTAssertEqual(config.visibleColumns, visible)
+        XCTAssertEqual(config.sortColumn, .size)
+        XCTAssertEqual(config.sortDirection, .ascending)
+        XCTAssertEqual(config.columnWidths[.title], 320)
+    }
+
     func test_roundTripCodable() throws {
         var original = ColumnConfig.default
         original.sortColumn = .addedAt

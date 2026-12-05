@@ -26,14 +26,6 @@ public struct ManagedTools: Sendable {
         resourceRoot.appendingPathComponent("Tools/yt-dlp")
     }
 
-    public var updatedYtDlp: URL {
-        supportRoot.appendingPathComponent("bin/yt-dlp")
-    }
-
-    public var updatedYtDlpChecksum: URL {
-        supportRoot.appendingPathComponent("bin/yt-dlp.sha256")
-    }
-
     public var ffmpegURL: URL {
         resourceRoot.appendingPathComponent("Tools/ffmpeg")
     }
