@@ -3,7 +3,7 @@
 {% set screen_id = "alert-playlist" %}
 {% set title = "Alert, playlist saved" %}
 {% set caption = "One summary for the whole playlist, not one per video. A summary with no failures only pops up." %}
-{% set tickets = ["mg-072", "mg-217"] %}
+{% set tickets = ["mg-217"] %}
 {% call window(health="healthy", alerts=(1, none)) %}
 <div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
 {{ toasts([

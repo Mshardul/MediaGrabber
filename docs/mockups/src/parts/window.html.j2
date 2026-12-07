@@ -20,7 +20,7 @@
   <div class="nav-cluster">
     <nav class="nav">
       {% for page in data.PAGES %}
-      <span{% if page == active %} class="on" aria-current="page"{% endif %}>{{ page }}</span>
+      <span{% if page == active %} class="on" aria-current="page"{% endif %} role="link" title="{{ page }}" aria-label="{{ page }}">{{ icon(data.PAGE_ICONS[page]) }}</span>
       {% endfor %}
     </nav>
     <span class="nav-sep" role="separator"></span>

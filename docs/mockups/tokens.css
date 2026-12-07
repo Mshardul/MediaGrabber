@@ -41,10 +41,11 @@
   --thumb-row-w:36px; --thumb-row-h:22px; --picker-data-min-w:40px; --picker-size-min-w:64px;
   --bar-h:6px; --rollup-bar-w:120px; --child-tick-w:14px;
   --popover-max-w:340px; --popover-max-h:360px; --filter-pop-min-w:200px; --columns-pop-w:260px;
-  --help-sample-max-w:260px; --prose-max-w:54ch;
+  --prose-max-w:54ch;
   --number-field-w:96px; --stepper-value-min-w:32px;
   --toggle-w:40px; --toggle-h:22px; --toggle-thumb:16px; --toggle-on-x:20px;
   --orb-size-onboarding-narrow:300px;
+  --onboarding-status-h:2lh;
 }
 
 /* Theme axes */
@@ -168,6 +169,9 @@
 
 /* Home */
 :root{--orb-size-grab:300px; --orb-size-grab-narrow:220px; --orb-size-grab-wide:360px; --thumb-w:64px; --thumb-h:36px; --type-w:64px}
+
+/* Help: answer bubbles and the orb beside them */
+:root{--orb-size-help:250px; --help-bubble-w:420px; --help-slide:400ms}
 
 /* About and Developer */
 :root{--orb-size-about:180px; --prefs-control-w:240px; --prefs-row-h:52px; --prefs-tile:30px; --portrait-size:128px; --portrait-ring-size:260px}

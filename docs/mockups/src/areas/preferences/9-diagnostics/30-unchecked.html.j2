@@ -2,7 +2,7 @@
 {% set screen_id = "prefs-diagnostics-unchecked" %}
 {% set title = "Diagnostics, no check yet" %}
 {% set caption = "Before any check has run, Last check reads Not checked yet; every other row is live." %}
-{% set tickets = ["mg-057", "mg-317"] %}
+{% set tickets = ["mg-322", "mg-323"] %}
 {% call prefs_window("Diagnostics", "Diagnostics", "Check that everything works, and copy the details for a report.", action="Run check") %}
 {{ diagnostics_pane(checked=false) }}
 {% endcall %}

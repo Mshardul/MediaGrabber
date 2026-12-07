@@ -86,7 +86,7 @@ def load_areas(env):
 def asset_version():
     """A short hash of the shared files, so a browser fetches them again whenever they change."""
     digest = hashlib.sha256()
-    for name in ("tokens.css", "screens.css", "screens.js"):
+    for name in ("tokens.css", "screens.css", "screens.js", "help.js"):
         digest.update((ROOT / name).read_bytes())
     return digest.hexdigest()[:10]
 

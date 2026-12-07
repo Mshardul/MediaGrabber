@@ -42,12 +42,6 @@ SUBPAGES = {
         ("8-advanced", "Advanced"),
         ("9-diagnostics", "Diagnostics"),
     ),
-    "help": (
-        ("1-how", "How it works"),
-        ("2-can", "What it can do"),
-        ("3-questions", "Common questions"),
-        ("4-trouble", "Troubleshooting"),
-    ),
     "dialog": (
         ("1-questions", "Questions"),
         ("2-removals", "Removals and stops"),
@@ -506,6 +500,7 @@ NOTIFICATIONS = (
 )
 
 PAGES = ("Home", "Preferences", "Help", "About")
+PAGE_ICONS = {"Home": "home", "Preferences": "gear", "Help": "question", "About": "info"}
 # A row without a name is the divider between adding links and filtering downloads.
 _FILTERS = ("All", "Downloading", "Done")
 HOME_RAIL = (
@@ -535,10 +530,9 @@ RAIL_ICONS = {
     "Licenses": "log",
     "Advanced": "tools",
     "Diagnostics": "pulse",
-    "How it works": "info",
-    "What it can do": "check",
-    "Common questions": "question",
-    "Troubleshooting": "tools",
+    "Ask": "question",
+    "Add links": "share",
+    "Fix a problem": "tools",
     "The Product": "info",
     "The Person": "person",
 }
@@ -880,18 +874,29 @@ class OnboardingState:
     status: str
     buttons: tuple
     earlier: bool = False
+    busy: bool = False
 
 
 # Wording follows the onboarding tables in the design system; the first button is the main one.
 ONBOARDING = {
     "testing": OnboardingState(
-        "searching", "Welcome to MediaGrabber", "Checking that the app works…", ("Continue",)
+        "searching",
+        "Welcome to MediaGrabber",
+        "Checking that the app works…",
+        ("Continue",),
+        busy=True,
     ),
     "passed": OnboardingState("waiting", "You're all set", "MediaGrabber is ready.", ("Continue",)),
     "failed": OnboardingState(
         "clouded",
         "The check didn't pass",
-        "MediaGrabber couldn't reach the test video. Check your connection and try again.",
+        "You're offline.\nConnect to the internet and try again.",
+        ("Try again", "Continue anyway"),
+    ),
+    "failed-other": OnboardingState(
+        "clouded",
+        "The check didn't pass",
+        "MediaGrabber couldn't finish the check.\nTry again, or continue anyway.",
         ("Try again", "Continue anyway"),
     ),
     "damaged": OnboardingState(
@@ -907,6 +912,14 @@ ONBOARDING = {
         "Download a fresh copy. Your list is safe.",
         ("Download again", "Check again", "Open Home"),
         earlier=True,
+    ),
+    "repair-checking": OnboardingState(
+        "searching",
+        "MediaGrabber needs repair",
+        "Checking…",
+        ("Download again", "Check again", "Open Home"),
+        earlier=True,
+        busy=True,
     ),
 }
 EARLIER_VERSION = "0.9.2"
@@ -932,32 +945,183 @@ COLUMN_MENU = (
 )
 
 HELP_RAIL = (
-    ("How it works", 0),
-    ("What it can do", 0),
-    ("Common questions", 0),
-    ("Troubleshooting", 0),
+    ("Ask", 0),
+    ("Add links", 0),
+    ("Fix a problem", 0),
 )
-HELP_STEPS = (
-    ("paste", "Add a link"),
-    ("choose", "Choose what you want"),
-    ("grab", "Grab it"),
-)
-HELP_WAYS = (
-    ("Paste it", "Into the box on Home."),
-    ("Drag it in", "Drop a link anywhere on the window."),
-    ("Just copy it", "With clipboard detection on, the app picks it up."),
-    ("Share it", "Use the Share or Services menu in other apps."),
-)
-HELP_QUESTIONS = (
-    ("Which sites work?", "YouTube and many other video sites. A few sites won’t work."),
-    (
-        "Why would a video need a sign-in?",
-        "Private and age-restricted videos can need your account. "
-        "MediaGrabber uses your browser’s sign-in only if you choose a browser.",
+# Help page: subtitle, resting orb mood, question keys.
+HELP_PAGES = {
+    "Ask": (
+        "Pick a question and the orb answers.",
+        "waiting",
+        ("sites", "file", "quality", "audio", "playlist", "allowed"),
     ),
-    ("Where do my files go?", "To your Downloads folder, unless you choose another one."),
-    ("Is it okay to download anything?", "Only download what you have the right to."),
-)
+    "Add links": (
+        "Four ways to give MediaGrabber a link.",
+        "drag",
+        ("paste", "drag", "copy", "share"),
+    ),
+    "Fix a problem": (
+        "Choose what you’re seeing.",
+        "clouded",
+        ("start", "stopped", "slow", "signin", "private", "else"),
+    ),
+}
+# Every answer: question, headline, three steps, note, button.
+HELP_ANSWERS = {
+    "sites": (
+        "Which sites work?",
+        "YouTube, and many more",
+        (
+            "Single videos and whole playlists",
+            "Zoom recordings, with their passcode",
+            "If one won’t work, the check says why",
+        ),
+        "The quickest test is to paste the link.",
+        "Go to Grab",
+    ),
+    "file": (
+        "Where’s my file?",
+        "In the folder you saved to",
+        ("Open Done in Home’s sidebar", "Open the ⋯ menu on its row", "Choose Reveal in Finder"),
+        "That’s Downloads, unless you picked another.",
+        "Show finished",
+    ),
+    "quality": (
+        "Which quality?",
+        "Higher is sharper and bigger",
+        (
+            "1080p suits most screens",
+            "The size shows before you Grab",
+            "Your last choice is filled in next time",
+        ),
+        "Preferences can fix one quality for every link.",
+        "Open Preferences",
+    ),
+    "audio": (
+        "Only the sound?",
+        "Pick Audio before you Grab",
+        ("Paste the link", "Change Video to Audio", "Choose M4A or MP3, then Grab"),
+        "Always want audio? Set it in Preferences.",
+        "Go to Grab",
+    ),
+    "playlist": (
+        "A whole playlist?",
+        "Take all of it, or pick",
+        ("Paste the playlist’s link", "Press Grab all", "Untick what you don’t want, then Add"),
+        "Videos you already have start unticked.",
+        "Go to Grab",
+    ),
+    "allowed": (
+        "Is this allowed?",
+        "Only what you have the right to",
+        (
+            "Your own uploads are fine",
+            "So is what the owner lets you take",
+            "A site’s own rules may forbid it",
+        ),
+        "When in doubt, ask the owner.",
+        "Go to Grab",
+    ),
+    "paste": (
+        "Paste",
+        "Paste it into the box",
+        ("Copy the link in your browser", "Open Grab on Home", "Press ⌘V in the box"),
+        "The box empties once you press Grab.",
+        "Go to Grab",
+    ),
+    "drag": (
+        "Drag",
+        "Drag it onto the window",
+        (
+            "Drag the link from your browser",
+            "Drop it anywhere on MediaGrabber",
+            "Grab opens with it filled in",
+        ),
+        "This works from any page of the app.",
+        "Go to Grab",
+    ),
+    "copy": (
+        "Copy",
+        "Just copy it",
+        ("Copy a link anywhere", "Come back to MediaGrabber", "It’s waiting for you on Grab"),
+        "Clipboard detection starts switched on.",
+        "Open Preferences",
+    ),
+    "share": (
+        "Share",
+        "Send it from another app",
+        (
+            "Select the link there",
+            "Open the Share or Services menu",
+            "Choose the MediaGrabber entry",
+        ),
+        "Share needs turning on once in System Settings.",
+        "Go to Grab",
+    ),
+    "start": (
+        "It won’t start",
+        "Look at the top of the window",
+        (
+            "A check there will be outlined",
+            "Click it to see what’s wrong",
+            "Press the button it offers",
+        ),
+        "Nothing outlined? Run a health check.",
+        "Open Diagnostics",
+    ),
+    "stopped": (
+        "It stopped halfway",
+        "Its row tells you why",
+        (
+            "Waiting for network: it carries on",
+            "Cooling down: it tries again",
+            "Failed: read why, then Restart",
+        ),
+        "Cancelled downloads can be restarted too.",
+        "Show downloads",
+    ),
+    "slow": (
+        "It’s very slow",
+        "Something is holding it back",
+        (
+            "Check Limit download speed is Off",
+            "Try with your VPN switched off",
+            "Give a busy site some time",
+        ),
+        "Fewer run at once if a site pushes back.",
+        "Open Network",
+    ),
+    "signin": (
+        "It wants a sign-in",
+        "Lend it your browser’s sign-in",
+        (
+            "Choose your signed-in browser",
+            "Safari also needs Full Disk Access",
+            "Choose Restart with sign-in on it",
+        ),
+        "Your sign-in goes only to that site.",
+        "Choose a browser",
+    ),
+    "private": (
+        "Private or unavailable",
+        "Some videos are closed off",
+        (
+            "Check it plays in your browser",
+            "Private: choose that browser here",
+            "Removed or blocked: it can’t be saved",
+        ),
+        "Retrying won’t bring back a removed video.",
+        "Choose a browser",
+    ),
+    "else": (
+        "Something else",
+        "Send us the details",
+        ("Press Run check in Diagnostics", "Press Copy report", "Press Report a problem and paste"),
+        "The report never includes your sign-in.",
+        "Open Diagnostics",
+    ),
+}
 
 # Rail groups for Preferences: caption, then the panes under it.
 PREFS_RAIL = (

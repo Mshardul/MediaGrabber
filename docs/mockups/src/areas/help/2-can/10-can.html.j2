@@ -1,8 +1,0 @@
-{% from "parts/help.html.j2" import help_window, abilities %}
-{% set screen_id = "help-can" %}
-{% set title = "What it can do" %}
-{% set caption = "Quality, audio, language, playlists, and pausing." %}
-{% set tickets = ["mg-275"] %}
-{% call help_window("What it can do") %}
-{{ abilities() }}
-{% endcall %}

@@ -1,8 +1,0 @@
-{% from "parts/help.html.j2" import help_window, steps %}
-{% set screen_id = "help-choose" %}
-{% set title = "Step 2: choose" %}
-{% set caption = "Video or audio, the quality and where it goes." %}
-{% set tickets = ["mg-275"] %}
-{% call help_window("How it works") %}
-{{ steps("choose") }}
-{% endcall %}

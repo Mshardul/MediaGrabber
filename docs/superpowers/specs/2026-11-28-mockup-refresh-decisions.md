@@ -142,6 +142,9 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Checkbox, Title and actions fixed while scrolling sideways (mg-285).
 - Columns menu: current order, reorder by drag or keyboard, `Reset columns`; Preferences reset stays (mg-286).
 - Quality sorts by resolution (mg-287).
+- Title is always first and cannot be moved, as Actions is always last (mg-285, 283).
+- Resizing a column shows no width readout (284).
+- Column interactions accepted 7 Dec 2026.
 - Only the sorted column shows an arrow and a brighter name; other sortable names show a faint arrow on hover (mg-280, question 123).
 
 ## Empty states and the oracle orb
@@ -285,12 +288,12 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - About has only blocks 1 (banner), 8 (open source, Licenses) and 10 (project page, report) (mg-220). Mockup: `docs/mockups/explore/about.html`.
 - Usage information moves out of About to a separate page, and to other places where it matters (mg-275).
 - Help: fourth top-bar item, also opened by the Mac Help menu; named `Help` (mg-275).
-- Help content: how it works, what it can do, ways to add links, common questions, troubleshooting to Diagnostics and `Report a problem`; no status reference (mg-275).
 - Also: privacy summary above the full statement (mg-219); first-launch hint on adding links (mg-276).
-- Help: one page per sidebar item, not one scrolling page (mg-275).
-- Help: ways to add a link merged into step 1 of How it works; four sidebar items (mg-275).
-- Help: troubleshooting restyled as three numbered cards with standard buttons (mg-275).
-- Help is locked: layout, wording, top-bar order Home, Preferences, Help, About. It is built in the main mockups (`docs/mockups/screens/help.html`) on the shared window, rail and cards, with the current chip names.
+- Help, later on 8 Dec 2026: the orb never moves or resizes; the answer comes out of it, in equal-width pieces (290). Every answer has the same five parts: headline, three steps, note, button (291). Answers are fixed text and never react to the app's state; a new need gets a new question (292). The two sign-in questions merge into Fix a problem, and Ask gains which quality (293). Fix a problem gains private or unavailable (296).
+- Help layout, 8 Dec 2026: the answer lands beside the orb as separate equal-width bubbles, questions underneath (294, 295). With nothing picked the orb sits in the middle; picking a question moves it left, choosing the same one again returns it (296). This replaces "the orb never moves"; its size still never changes. Four questions sit two by two (297). Help uses the app's own buttons, type and tokens (298).
+- Help is built into the main mockups (`docs/mockups/screens/help.html`), 8 Dec 2026 (299). Sidebar: Ask, Add links, Fix a problem; top-bar order Home, Preferences, Help, About. The wording is approved page by page: Ask, Add links and Fix a problem on 8 Dec 2026 (303 to 305). Help is accepted and mg-275 joins 0.1.0.
+- Icons, 8 Dec 2026 (308): nothing is locked. The libraries, every glyph and the table in design-system §3.4 are all open.
+- Media type, Video quality and Audio format in Preferences each start on `Last used`; choosing a fixed value there always wins (8 Dec 2026, 301, mg-327). Audio language follows the same rule; the Downloads folder always starts every new link, with the last-used folder still offered in `Save to` (302, mg-327).
 - No other apps for now; list filed for later, hidden while empty (mg-273).
 
 ## Onboarding
@@ -308,6 +311,11 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Test run shows no progress today (mg-259).
 - Orb approved in both themes with rings and lights; mood order: drag, Searching, Clouded, Waiting or Resting.
 - App tour after fresh install or update: low priority, not designed yet (mg-235).
+- Onboarding never mentions the test video; the privacy page covers it (7 Dec 2026).
+- A failed check has two lines: offline (asked of the network monitor, not guessed from the failure) and everything else (mg-258, 281).
+- The status area is two lines in every state, so buttons never move (mg-258).
+- Failure messages put each sentence on its own line. Onboarding accepted 7 Dec 2026.
+- A returning user's `Check again` stays on the repair screen: `Checking…`, buttons disabled, Home opens when the copy is fine (mg-129, 280).
 
 ## Orb with downloads
 

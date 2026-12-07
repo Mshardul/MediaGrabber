@@ -30,11 +30,11 @@
 - [x] 6. Table and its empty states. Log: Table. DS §4.2.3, §4.2.5.
 - [x] 7. Chrome states: topic pages Window, Issue dialogs, Alerts, Buttons and popups, App update; every alert kind; drop highlight; native notification and update window as stubs. The setup panel is removed and the passcode panel is on Home. Hover, pressed and focus states wait for their rules.
 - [x] 8. Dialogs. Log: Dialogs. DS §4.9.
-- [ ] 9. Onboarding (built; waiting for your acceptance; log: Onboarding).
+- [x] 9. Onboarding. Log: Onboarding. DS §4.5.
 - [x] 10. Preferences. Log: Preferences.
 - [x] 11. About and Developer. Log: About and Developer. DS §4.8.
-- [ ] 11b. Help: built into the main mockups on the shared parts; waiting for your acceptance.
-- [ ] 12. Column interactions (built; waiting for your acceptance; log: Column interactions).
+- [x] 11b. Help. Log: Help entries of 8 Dec 2026. DS §4.12.
+- [x] 12. Column interactions. Log: Column interactions. DS §4.2.3.
 - [ ] 13. Check every page in both themes and six palettes for overflow and clipping; run the checker; user review.
 - [ ] 14. After acceptance, update documents that point at the mockups, each with the user's approval.
 

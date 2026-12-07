@@ -84,10 +84,10 @@
 {% call row("Clipboard detection", "check") %}{{ onoff(true, "Clipboard detection") }}{% endcall %}
 {% endcall %}
 {% call group("Format", "Video falls back to the highest quality available if the exact height isn't offered.") %}
-{% call row("Media type", "video") %}{{ segment(("Video", "Audio"), "Video") }}{% endcall %}
-{% call row("Video quality", "video") %}{{ picker("1080p", "quality") }}{% endcall %}
-{% call row("Audio language", "audio") %}{{ segment(("YouTube default", "Original"), "Original") }}{% endcall %}
-{% call row("Audio format", "audio") %}{{ segment(("M4A", "MP3"), "M4A") }}{% endcall %}
+{% call row("Media type", "video") %}{{ segment(("Last used", "Video", "Audio"), "Last used") }}{% endcall %}
+{% call row("Video quality", "video") %}{{ picker("Last used", "quality") }}{% endcall %}
+{% call row("Audio language", "audio") %}{{ picker("Last used") }}{% endcall %}
+{% call row("Audio format", "audio") %}{{ segment(("Last used", "M4A", "MP3"), "Last used") }}{% endcall %}
 {% call row("Filename format", "log") %}{{ picker("Custom…" if custom else "Title") }}{% endcall %}
 {% if custom %}
 {% call row("Insert a field", "log") %}<span class="insert-buttons">{{ button("Title", size="compact") }}{{ button("Channel", size="compact") }}{{ button("Date", size="compact") }}</span>{% endcall %}

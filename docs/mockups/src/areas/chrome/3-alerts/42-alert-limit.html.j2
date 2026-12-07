@@ -3,7 +3,7 @@
 {% set screen_id = "alert-limit" %}
 {% set title = "Alert, download limit still settling" %}
 {% set caption = "Lowering Simultaneous downloads below the number running says so here, not under the stepper. It only pops up and clears itself." %}
-{% set tickets = ["mg-309", "mg-217"] %}
+{% set tickets = ["mg-319", "mg-217"] %}
 {% call window(health="healthy", alerts=(1, "warning")) %}
 <div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
 {{ toasts([

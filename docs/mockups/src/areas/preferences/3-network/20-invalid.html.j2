@@ -2,7 +2,7 @@
 {% set screen_id = "prefs-network-invalid" %}
 {% set title = "Network, bad proxy address" %}
 {% set caption = "The field is marked and an alert says why; the last valid address is kept." %}
-{% set tickets = ["mg-265", "mg-266"] %}
+{% set tickets = ["mg-320"] %}
 {% call prefs_window("Network", "Network", "Applied to new downloads.", toast=("problem", "That proxy address isn't valid.", none)) %}
 {{ network_pane(error=true) }}
 {% endcall %}

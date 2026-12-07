@@ -9,10 +9,9 @@
   <div class="onboarding-view">
     <div class="orb" data-mood="{{ state.mood }}" aria-hidden="true"></div>
     <h2 class="onboarding-title">{{ state.headline }}</h2>
-    <p class="onboarding-status">{{ state.status }}</p>
-    {% if state.earlier %}<p class="onboarding-status">You had version {{ data.EARLIER_VERSION }} before this one.</p>{% endif %}
+    <p class="onboarding-status">{{ state.status }}{% if state.earlier %}{{ "\n" }}You had version {{ data.EARLIER_VERSION }} before this one.{% endif %}</p>
     <div class="onboarding-buttons">
-      {% for label in state.buttons %}{{ button(label, "main" if loop.first else "standard", disabled=key == "testing") }}{% endfor %}
+      {% for label in state.buttons %}{{ button(label, "main" if loop.first else "standard", disabled=state.busy) }}{% endfor %}
     </div>
   </div>
 </div>

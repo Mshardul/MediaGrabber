@@ -5,13 +5,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Column interactions</title>
-<link rel="stylesheet" href="../tokens.css?v=e5309ccf14">
-<link rel="stylesheet" href="../screens.css?v=e5309ccf14">
-<script src="../screens.js?v=e5309ccf14"></script>
+<link rel="stylesheet" href="../tokens.css?v=e070969580">
+<link rel="stylesheet" href="../screens.css?v=e070969580">
+<script src="../screens.js?v=e070969580"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
+<script src="../help.js?v=e070969580" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -59,6 +60,8 @@
 <symbol id="aurora-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
 <symbol id="aurora-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
 <symbol id="aurora-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
+<symbol id="aurora-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21H3zM9.5 21v-6h5v6"/></symbol>
+<symbol id="aurora-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
 <symbol id="aurora-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></symbol>
 <symbol id="aurora-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2"/></symbol>
 <symbol id="aurora-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
@@ -108,6 +111,8 @@
 <symbol id="tapedeck-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
 <symbol id="tapedeck-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
 <symbol id="tapedeck-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
+<symbol id="tapedeck-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21H3zM9.5 21v-6h5v6"/></symbol>
+<symbol id="tapedeck-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
 <symbol id="tapedeck-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></symbol>
 <symbol id="tapedeck-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2"/></symbol>
 <symbol id="tapedeck-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
@@ -154,7 +159,7 @@
 <main class="doc-main">
 <h1 class="doc-title">Column interactions</h1>
 <figure class="screen" id="columns-menu">
-  <figcaption><b>Columns menu</b>Every column in its current order, each with a checkbox; Title cannot be hidden. Reset columns sits at the bottom, and a long list scrolls.</figcaption>
+  <figcaption><b>Columns menu</b>Every column in its current order, each with a checkbox; Title cannot be hidden or moved. Reset columns sits at the bottom, and a long list scrolls.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-286">Planned · mg-286</span> </p>
 <div class="window">
   <div class="titlebar">
@@ -163,10 +168,10 @@
 </span><span>MediaGrabber</span></span>
   <div class="nav-cluster">
     <nav class="nav">
-      <span class="on" aria-current="page">Home</span>
-      <span>Preferences</span>
-      <span>Help</span>
-      <span>About</span>
+      <span class="on" aria-current="page" role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
+      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
+      <span role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
     </nav>
     <span class="nav-sep" role="separator"></span>
     <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
@@ -219,7 +224,7 @@
     <div class="table" role="table">
       <div class="tr thead" role="row">
   <span class="td td-check"><span class="check" role="checkbox" aria-checked="false" aria-label="Select all shown downloads"></span></span>
-  <span class="td td-title" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Title</span><span class="th-filter" title="Filter Title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-filter"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-filter"/></svg></span></span>
+  <span class="td td-title" role="columnheader"><span class="th-name">Title</span><span class="th-filter" title="Filter Title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-filter"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-filter"/></svg></span></span>
   <span class="td td-progress" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Progress</span></span>
   <span class="td td-speed" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Speed</span></span>
   <span class="td td-eta" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">ETA</span></span>
@@ -363,10 +368,10 @@
 </span><span>MediaGrabber</span></span>
   <div class="nav-cluster">
     <nav class="nav">
-      <span class="on" aria-current="page">Home</span>
-      <span>Preferences</span>
-      <span>Help</span>
-      <span>About</span>
+      <span class="on" aria-current="page" role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
+      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
+      <span role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
     </nav>
     <span class="nav-sep" role="separator"></span>
     <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
@@ -419,7 +424,7 @@
     <div class="table" role="table">
       <div class="tr thead" role="row">
   <span class="td td-check"><span class="check" role="checkbox" aria-checked="false" aria-label="Select all shown downloads"></span></span>
-  <span class="td td-title" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Title</span><span class="th-filter" title="Filter Title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-filter"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-filter"/></svg></span></span>
+  <span class="td td-title" role="columnheader"><span class="th-name">Title</span><span class="th-filter" title="Filter Title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-filter"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-filter"/></svg></span></span>
   <span class="td td-progress" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Progress</span></span>
   <span class="td td-speed" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Speed</span></span>
   <span class="td td-eta" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">ETA</span></span>
@@ -554,7 +559,7 @@
 </div>
 </figure>
 <figure class="screen" id="columns-resize">
-  <figcaption><b>Resizing a column</b>The divider turns to the accent colour and a readout shows the width while it is dragged. Title keeps its minimum width.</figcaption>
+  <figcaption><b>Resizing a column</b>The divider turns to the accent colour while it is dragged. Title keeps its minimum width.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-017">Planned · mg-017</span> </p>
 <div class="window">
   <div class="titlebar">
@@ -563,10 +568,10 @@
 </span><span>MediaGrabber</span></span>
   <div class="nav-cluster">
     <nav class="nav">
-      <span class="on" aria-current="page">Home</span>
-      <span>Preferences</span>
-      <span>Help</span>
-      <span>About</span>
+      <span class="on" aria-current="page" role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
+      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
+      <span role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
     </nav>
     <span class="nav-sep" role="separator"></span>
     <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
@@ -598,8 +603,8 @@
     <div class="table" role="table">
       <div class="tr thead" role="row">
   <span class="td td-check"><span class="check" role="checkbox" aria-checked="false" aria-label="Select all shown downloads"></span></span>
-  <span class="td td-title" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Title</span><span class="th-filter" title="Filter Title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-filter"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-filter"/></svg></span></span>
-  <span class="td td-progress" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Progress</span><i class="resize-line"></i><span class="width-readout">Progress · 312 pt</span></span>
+  <span class="td td-title" role="columnheader"><span class="th-name">Title</span><span class="th-filter" title="Filter Title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-filter"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-filter"/></svg></span></span>
+  <span class="td td-progress" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Progress</span><i class="resize-line"></i></span>
   <span class="td td-speed" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Speed</span></span>
   <span class="td td-eta" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">ETA</span></span>
   <span class="td td-quality" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Quality</span><span class="th-filter" title="Filter Quality"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-filter"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-filter"/></svg></span></span>
@@ -733,7 +738,7 @@
 </div>
 </figure>
 <figure class="screen" id="columns-header-reorder">
-  <figcaption><b>Moving a column</b>A heading is lifted by its grip and the accent line shows where it will land. Actions stays last.</figcaption>
+  <figcaption><b>Moving a column</b>A heading is lifted by its grip and the accent line shows where it will land. Title stays first and Actions last.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-017">Planned · mg-017</span> </p>
 <div class="window">
   <div class="titlebar">
@@ -742,10 +747,10 @@
 </span><span>MediaGrabber</span></span>
   <div class="nav-cluster">
     <nav class="nav">
-      <span class="on" aria-current="page">Home</span>
-      <span>Preferences</span>
-      <span>Help</span>
-      <span>About</span>
+      <span class="on" aria-current="page" role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
+      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
+      <span role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
     </nav>
     <span class="nav-sep" role="separator"></span>
     <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
@@ -777,7 +782,7 @@
     <div class="table" role="table">
       <div class="tr thead" role="row">
   <span class="td td-check"><span class="check" role="checkbox" aria-checked="false" aria-label="Select all shown downloads"></span></span>
-  <span class="td td-title" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Title</span><span class="th-filter" title="Filter Title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-filter"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-filter"/></svg></span></span>
+  <span class="td td-title" role="columnheader"><span class="th-name">Title</span><span class="th-filter" title="Filter Title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-filter"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-filter"/></svg></span></span>
   <span class="td td-progress" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Progress</span><i class="drop-marker"></i></span>
   <span class="td td-speed" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Speed</span></span>
   <span class="td td-eta" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">ETA</span></span>
@@ -921,10 +926,10 @@
 </span><span>MediaGrabber</span></span>
   <div class="nav-cluster">
     <nav class="nav">
-      <span class="on" aria-current="page">Home</span>
-      <span>Preferences</span>
-      <span>Help</span>
-      <span>About</span>
+      <span class="on" aria-current="page" role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
+      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
+      <span role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
     </nav>
     <span class="nav-sep" role="separator"></span>
     <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
@@ -956,7 +961,7 @@
     <div class="table" role="table">
       <div class="tr thead" role="row">
   <span class="td td-check"><span class="check" role="checkbox" aria-checked="false" aria-label="Select all shown downloads"></span></span>
-  <span class="td td-title" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Title</span><span class="th-filter" title="Filter Title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-filter"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-filter"/></svg></span></span>
+  <span class="td td-title" role="columnheader"><span class="th-name">Title</span><span class="th-filter" title="Filter Title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-filter"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-filter"/></svg></span></span>
   <span class="td td-progress" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Progress</span></span>
   <span class="td td-speed" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">Speed</span></span>
   <span class="td td-eta" role="columnheader"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grip"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grip"/></svg><span class="th-name">ETA</span></span>

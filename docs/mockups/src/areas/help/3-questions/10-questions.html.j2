@@ -1,8 +1,0 @@
-{% from "parts/help.html.j2" import help_window, questions %}
-{% set screen_id = "help-questions" %}
-{% set title = "Common questions" %}
-{% set caption = "Each answer opens under its question." %}
-{% set tickets = ["mg-275"] %}
-{% call help_window("Common questions") %}
-{{ questions() }}
-{% endcall %}

@@ -4,14 +4,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MediaGrabber mockups: Help: How it works</title>
-<link rel="stylesheet" href="../tokens.css?v=e5309ccf14">
-<link rel="stylesheet" href="../screens.css?v=e5309ccf14">
-<script src="../screens.js?v=e5309ccf14"></script>
+<title>MediaGrabber mockups: Help</title>
+<link rel="stylesheet" href="../tokens.css?v=e070969580">
+<link rel="stylesheet" href="../screens.css?v=e070969580">
+<script src="../screens.js?v=e070969580"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
+<script src="../help.js?v=e070969580" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -59,6 +60,8 @@
 <symbol id="aurora-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
 <symbol id="aurora-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
 <symbol id="aurora-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
+<symbol id="aurora-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21H3zM9.5 21v-6h5v6"/></symbol>
+<symbol id="aurora-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
 <symbol id="aurora-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></symbol>
 <symbol id="aurora-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2"/></symbol>
 <symbol id="aurora-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
@@ -108,6 +111,8 @@
 <symbol id="tapedeck-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
 <symbol id="tapedeck-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
 <symbol id="tapedeck-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
+<symbol id="tapedeck-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21H3zM9.5 21v-6h5v6"/></symbol>
+<symbol id="tapedeck-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
 <symbol id="tapedeck-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></symbol>
 <symbol id="tapedeck-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2"/></symbol>
 <symbol id="tapedeck-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
@@ -129,12 +134,6 @@
     <a href="../screens/help.html" aria-current="page">Help</a>
     <a href="../screens/about.html">About</a>
     <a href="../screens/column-interactions.html">Column interactions</a>
-  </nav>
-  <nav class="doc-submenu" aria-label="Topics">
-    <a href="../screens/help.html" aria-current="page">How it works</a>
-    <a href="../screens/help-can.html">What it can do</a>
-    <a href="../screens/help-questions.html">Common questions</a>
-    <a href="../screens/help-trouble.html">Troubleshooting</a>
   </nav>
   <div class="doc-switch" role="group" aria-label="Theme and palette">
     <div class="doc-group">
@@ -158,9 +157,179 @@
   </div>
 </header>
 <main class="doc-main">
-<h1 class="doc-title">Help: How it works</h1>
+<h1 class="doc-title">Help</h1>
+<figure class="screen" id="help-ask">
+  <figcaption><b>Ask, nothing picked</b>The orb waits in the middle.</figcaption>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-275">Planned · mg-275</span> </p>
+<div class="window">
+  <div class="titlebar">
+  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
+</span><span>MediaGrabber</span></span>
+  <div class="nav-cluster">
+    <nav class="nav">
+      <span role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
+      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
+      <span class="on" aria-current="page" role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
+    </nav>
+    <span class="nav-sep" role="separator"></span>
+    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
+  </div>
+</div>
+  <div class="chips">
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg><span>Sign-in</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+</div>
+<div class="window-body">
+<ul class="rail has-icons">
+  <li class="on" aria-current="true" title="Ask"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span><span class="rail-label">Ask</span></li>
+  <li title="Add links"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-share"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-share"/></svg></span><span class="rail-label">Add links</span></li>
+  <li title="Fix a problem"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Fix a problem</span></li>
+</ul>
+<div class="content page-pane help-page">
+  <header class="page-head"><div><h2>Ask</h2><p>Pick a question and the orb answers.</p></div></header>
+  <div class="help-scene" data-help data-mood="waiting" data-open="">
+    <div class="help-stage">
+      <div class="orb" data-mood="waiting" aria-hidden="true"></div>
+<article class="help-answer" data-answer="sites">
+  <h3 class="piece">YouTube, and many more</h3>
+  <ol><li class="piece"><b>1</b><span>Single videos and whole playlists</span></li><li class="piece"><b>2</b><span>Zoom recordings, with their passcode</span></li><li class="piece"><b>3</b><span>If one won’t work, the check says why</span></li></ol>
+  <p class="piece">The quickest test is to paste the link.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article><article class="help-answer" data-answer="file">
+  <h3 class="piece">In the folder you saved to</h3>
+  <ol><li class="piece"><b>1</b><span>Open Done in Home’s sidebar</span></li><li class="piece"><b>2</b><span>Open the ⋯ menu on its row</span></li><li class="piece"><b>3</b><span>Choose Reveal in Finder</span></li></ol>
+  <p class="piece">That’s Downloads, unless you picked another.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Show finished</span></button></footer>
+</article><article class="help-answer" data-answer="quality">
+  <h3 class="piece">Higher is sharper and bigger</h3>
+  <ol><li class="piece"><b>1</b><span>1080p suits most screens</span></li><li class="piece"><b>2</b><span>The size shows before you Grab</span></li><li class="piece"><b>3</b><span>Your last choice is filled in next time</span></li></ol>
+  <p class="piece">Preferences can fix one quality for every link.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Open Preferences</span></button></footer>
+</article><article class="help-answer" data-answer="audio">
+  <h3 class="piece">Pick Audio before you Grab</h3>
+  <ol><li class="piece"><b>1</b><span>Paste the link</span></li><li class="piece"><b>2</b><span>Change Video to Audio</span></li><li class="piece"><b>3</b><span>Choose M4A or MP3, then Grab</span></li></ol>
+  <p class="piece">Always want audio? Set it in Preferences.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article><article class="help-answer" data-answer="playlist">
+  <h3 class="piece">Take all of it, or pick</h3>
+  <ol><li class="piece"><b>1</b><span>Paste the playlist’s link</span></li><li class="piece"><b>2</b><span>Press Grab all</span></li><li class="piece"><b>3</b><span>Untick what you don’t want, then Add</span></li></ol>
+  <p class="piece">Videos you already have start unticked.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article><article class="help-answer" data-answer="allowed">
+  <h3 class="piece">Only what you have the right to</h3>
+  <ol><li class="piece"><b>1</b><span>Your own uploads are fine</span></li><li class="piece"><b>2</b><span>So is what the owner lets you take</span></li><li class="piece"><b>3</b><span>A site’s own rules may forbid it</span></li></ol>
+  <p class="piece">When in doubt, ask the owner.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article>    </div>
+    <div class="help-asks">
+      <button type="button" class="btn btn-standard" data-ask="sites" aria-pressed="false"><span class="btn-label">Which sites work?</span></button>
+      <button type="button" class="btn btn-standard" data-ask="file" aria-pressed="false"><span class="btn-label">Where’s my file?</span></button>
+      <button type="button" class="btn btn-standard" data-ask="quality" aria-pressed="false"><span class="btn-label">Which quality?</span></button>
+      <button type="button" class="btn btn-standard" data-ask="audio" aria-pressed="false"><span class="btn-label">Only the sound?</span></button>
+      <button type="button" class="btn btn-standard" data-ask="playlist" aria-pressed="false"><span class="btn-label">A whole playlist?</span></button>
+      <button type="button" class="btn btn-standard" data-ask="allowed" aria-pressed="false"><span class="btn-label">Is this allowed?</span></button>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+</figure>
+<figure class="screen" id="help-ask-answered">
+  <figcaption><b>Ask, answered</b>The orb moves aside and the answer comes out of it.</figcaption>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-275">Planned · mg-275</span> </p>
+<div class="window">
+  <div class="titlebar">
+  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
+</span><span>MediaGrabber</span></span>
+  <div class="nav-cluster">
+    <nav class="nav">
+      <span role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
+      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
+      <span class="on" aria-current="page" role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
+    </nav>
+    <span class="nav-sep" role="separator"></span>
+    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
+  </div>
+</div>
+  <div class="chips">
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg><span>Sign-in</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+</div>
+<div class="window-body">
+<ul class="rail has-icons">
+  <li class="on" aria-current="true" title="Ask"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span><span class="rail-label">Ask</span></li>
+  <li title="Add links"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-share"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-share"/></svg></span><span class="rail-label">Add links</span></li>
+  <li title="Fix a problem"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Fix a problem</span></li>
+</ul>
+<div class="content page-pane help-page">
+  <header class="page-head"><div><h2>Ask</h2><p>Pick a question and the orb answers.</p></div></header>
+  <div class="help-scene out" data-help data-mood="waiting" data-open="quality">
+    <div class="help-stage">
+      <div class="orb" data-mood="waiting" aria-hidden="true"></div>
+<article class="help-answer" data-answer="sites">
+  <h3 class="piece">YouTube, and many more</h3>
+  <ol><li class="piece"><b>1</b><span>Single videos and whole playlists</span></li><li class="piece"><b>2</b><span>Zoom recordings, with their passcode</span></li><li class="piece"><b>3</b><span>If one won’t work, the check says why</span></li></ol>
+  <p class="piece">The quickest test is to paste the link.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article><article class="help-answer" data-answer="file">
+  <h3 class="piece">In the folder you saved to</h3>
+  <ol><li class="piece"><b>1</b><span>Open Done in Home’s sidebar</span></li><li class="piece"><b>2</b><span>Open the ⋯ menu on its row</span></li><li class="piece"><b>3</b><span>Choose Reveal in Finder</span></li></ol>
+  <p class="piece">That’s Downloads, unless you picked another.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Show finished</span></button></footer>
+</article><article class="help-answer is-open" data-answer="quality">
+  <h3 class="piece">Higher is sharper and bigger</h3>
+  <ol><li class="piece"><b>1</b><span>1080p suits most screens</span></li><li class="piece"><b>2</b><span>The size shows before you Grab</span></li><li class="piece"><b>3</b><span>Your last choice is filled in next time</span></li></ol>
+  <p class="piece">Preferences can fix one quality for every link.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Open Preferences</span></button></footer>
+</article><article class="help-answer" data-answer="audio">
+  <h3 class="piece">Pick Audio before you Grab</h3>
+  <ol><li class="piece"><b>1</b><span>Paste the link</span></li><li class="piece"><b>2</b><span>Change Video to Audio</span></li><li class="piece"><b>3</b><span>Choose M4A or MP3, then Grab</span></li></ol>
+  <p class="piece">Always want audio? Set it in Preferences.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article><article class="help-answer" data-answer="playlist">
+  <h3 class="piece">Take all of it, or pick</h3>
+  <ol><li class="piece"><b>1</b><span>Paste the playlist’s link</span></li><li class="piece"><b>2</b><span>Press Grab all</span></li><li class="piece"><b>3</b><span>Untick what you don’t want, then Add</span></li></ol>
+  <p class="piece">Videos you already have start unticked.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article><article class="help-answer" data-answer="allowed">
+  <h3 class="piece">Only what you have the right to</h3>
+  <ol><li class="piece"><b>1</b><span>Your own uploads are fine</span></li><li class="piece"><b>2</b><span>So is what the owner lets you take</span></li><li class="piece"><b>3</b><span>A site’s own rules may forbid it</span></li></ol>
+  <p class="piece">When in doubt, ask the owner.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article>    </div>
+    <div class="help-asks">
+      <button type="button" class="btn btn-standard" data-ask="sites" aria-pressed="false"><span class="btn-label">Which sites work?</span></button>
+      <button type="button" class="btn btn-standard" data-ask="file" aria-pressed="false"><span class="btn-label">Where’s my file?</span></button>
+      <button type="button" class="btn btn-main" data-ask="quality" aria-pressed="true"><span class="btn-label">Which quality?</span></button>
+      <button type="button" class="btn btn-standard" data-ask="audio" aria-pressed="false"><span class="btn-label">Only the sound?</span></button>
+      <button type="button" class="btn btn-standard" data-ask="playlist" aria-pressed="false"><span class="btn-label">A whole playlist?</span></button>
+      <button type="button" class="btn btn-standard" data-ask="allowed" aria-pressed="false"><span class="btn-label">Is this allowed?</span></button>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+</figure>
 <figure class="screen" id="help-add">
-  <figcaption><b>Step 1: add a link</b>The first step holds every way to add a link.</figcaption>
+  <figcaption><b>Add links, nothing picked</b>Four questions, two by two.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-275">Planned · mg-275</span> </p>
 <div class="window">
   <div class="titlebar">
@@ -169,10 +338,10 @@
 </span><span>MediaGrabber</span></span>
   <div class="nav-cluster">
     <nav class="nav">
-      <span>Home</span>
-      <span>Preferences</span>
-      <span class="on" aria-current="page">Help</span>
-      <span>About</span>
+      <span role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
+      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
+      <span class="on" aria-current="page" role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
     </nav>
     <span class="nav-sep" role="separator"></span>
     <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
@@ -190,34 +359,50 @@
 </div>
 <div class="window-body">
 <ul class="rail has-icons">
-  <li class="on" aria-current="true" title="How it works"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span><span class="rail-label">How it works</span></li>
-  <li title="What it can do"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span><span class="rail-label">What it can do</span></li>
-  <li title="Common questions"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span><span class="rail-label">Common questions</span></li>
-  <li title="Troubleshooting"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Troubleshooting</span></li>
+  <li title="Ask"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span><span class="rail-label">Ask</span></li>
+  <li class="on" aria-current="true" title="Add links"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-share"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-share"/></svg></span><span class="rail-label">Add links</span></li>
+  <li title="Fix a problem"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Fix a problem</span></li>
 </ul>
-<div class="content help-page">
-<div class="help-view page-column">
-<h2>How it works</h2>
-<div class="help-steps" role="tablist">
-  <span role="tab" aria-selected="true"><b>1.</b> Add a link</span>
-  <span role="tab" aria-selected="false"><b>2.</b> Choose what you want</span>
-  <span role="tab" aria-selected="false"><b>3.</b> Grab it</span>
-</div>
-<div class="help-stage">
-  <div class="help-mock"><span class="field-input">https://example.com/watch?v=sourdough</span></div>
-  <p>Add a link in any of these ways. MediaGrabber checks it and shows its title.</p>
-  <ul class="help-ways">
-<li><b>Paste it</b><span>Into the box on Home.</span></li><li><b>Drag it in</b><span>Drop a link anywhere on the window.</span></li><li><b>Just copy it</b><span>With clipboard detection on, the app picks it up.</span></li><li><b>Share it</b><span>Use the Share or Services menu in other apps.</span></li>  </ul>
-</div>
-
-</div>
+<div class="content page-pane help-page">
+  <header class="page-head"><div><h2>Add links</h2><p>Four ways to give MediaGrabber a link.</p></div></header>
+  <div class="help-scene" data-help data-mood="drag" data-open="">
+    <div class="help-stage">
+      <div class="orb" data-mood="drag" aria-hidden="true"></div>
+<article class="help-answer" data-answer="paste">
+  <h3 class="piece">Paste it into the box</h3>
+  <ol><li class="piece"><b>1</b><span>Copy the link in your browser</span></li><li class="piece"><b>2</b><span>Open Grab on Home</span></li><li class="piece"><b>3</b><span>Press ⌘V in the box</span></li></ol>
+  <p class="piece">The box empties once you press Grab.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article><article class="help-answer" data-answer="drag">
+  <h3 class="piece">Drag it onto the window</h3>
+  <ol><li class="piece"><b>1</b><span>Drag the link from your browser</span></li><li class="piece"><b>2</b><span>Drop it anywhere on MediaGrabber</span></li><li class="piece"><b>3</b><span>Grab opens with it filled in</span></li></ol>
+  <p class="piece">This works from any page of the app.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article><article class="help-answer" data-answer="copy">
+  <h3 class="piece">Just copy it</h3>
+  <ol><li class="piece"><b>1</b><span>Copy a link anywhere</span></li><li class="piece"><b>2</b><span>Come back to MediaGrabber</span></li><li class="piece"><b>3</b><span>It’s waiting for you on Grab</span></li></ol>
+  <p class="piece">Clipboard detection starts switched on.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Open Preferences</span></button></footer>
+</article><article class="help-answer" data-answer="share">
+  <h3 class="piece">Send it from another app</h3>
+  <ol><li class="piece"><b>1</b><span>Select the link there</span></li><li class="piece"><b>2</b><span>Open the Share or Services menu</span></li><li class="piece"><b>3</b><span>Choose the MediaGrabber entry</span></li></ol>
+  <p class="piece">Share needs turning on once in System Settings.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article>    </div>
+    <div class="help-asks pairs">
+      <button type="button" class="btn btn-standard" data-ask="paste" aria-pressed="false"><span class="btn-label">Paste</span></button>
+      <button type="button" class="btn btn-standard" data-ask="drag" aria-pressed="false"><span class="btn-label">Drag</span></button>
+      <button type="button" class="btn btn-standard" data-ask="copy" aria-pressed="false"><span class="btn-label">Copy</span></button>
+      <button type="button" class="btn btn-standard" data-ask="share" aria-pressed="false"><span class="btn-label">Share</span></button>
+    </div>
+  </div>
 </div>
 </div>
 
 </div>
 </figure>
-<figure class="screen" id="help-choose">
-  <figcaption><b>Step 2: choose</b>Video or audio, the quality and where it goes.</figcaption>
+<figure class="screen" id="help-add-answered">
+  <figcaption><b>Add links, answered</b>Choosing the same question again returns the orb.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-275">Planned · mg-275</span> </p>
 <div class="window">
   <div class="titlebar">
@@ -226,10 +411,10 @@
 </span><span>MediaGrabber</span></span>
   <div class="nav-cluster">
     <nav class="nav">
-      <span>Home</span>
-      <span>Preferences</span>
-      <span class="on" aria-current="page">Help</span>
-      <span>About</span>
+      <span role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
+      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
+      <span class="on" aria-current="page" role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
     </nav>
     <span class="nav-sep" role="separator"></span>
     <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
@@ -247,32 +432,50 @@
 </div>
 <div class="window-body">
 <ul class="rail has-icons">
-  <li class="on" aria-current="true" title="How it works"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span><span class="rail-label">How it works</span></li>
-  <li title="What it can do"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span><span class="rail-label">What it can do</span></li>
-  <li title="Common questions"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span><span class="rail-label">Common questions</span></li>
-  <li title="Troubleshooting"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Troubleshooting</span></li>
+  <li title="Ask"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span><span class="rail-label">Ask</span></li>
+  <li class="on" aria-current="true" title="Add links"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-share"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-share"/></svg></span><span class="rail-label">Add links</span></li>
+  <li title="Fix a problem"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Fix a problem</span></li>
 </ul>
-<div class="content help-page">
-<div class="help-view page-column">
-<h2>How it works</h2>
-<div class="help-steps" role="tablist">
-  <span role="tab" aria-selected="false"><b>1.</b> Add a link</span>
-  <span role="tab" aria-selected="true"><b>2.</b> Choose what you want</span>
-  <span role="tab" aria-selected="false"><b>3.</b> Grab it</span>
-</div>
-<div class="help-stage">
-  <div class="help-mock"><span>Video, 1080p, saved to Downloads</span><button type="button" class="btn btn-main size-compact"><span class="btn-label">Grab</span></button></div>
-  <p>Pick video or audio, the quality and where it goes. Your last choices are already filled in.</p>
-</div>
-
-</div>
+<div class="content page-pane help-page">
+  <header class="page-head"><div><h2>Add links</h2><p>Four ways to give MediaGrabber a link.</p></div></header>
+  <div class="help-scene out" data-help data-mood="drag" data-open="drag">
+    <div class="help-stage">
+      <div class="orb" data-mood="waiting" aria-hidden="true"></div>
+<article class="help-answer" data-answer="paste">
+  <h3 class="piece">Paste it into the box</h3>
+  <ol><li class="piece"><b>1</b><span>Copy the link in your browser</span></li><li class="piece"><b>2</b><span>Open Grab on Home</span></li><li class="piece"><b>3</b><span>Press ⌘V in the box</span></li></ol>
+  <p class="piece">The box empties once you press Grab.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article><article class="help-answer is-open" data-answer="drag">
+  <h3 class="piece">Drag it onto the window</h3>
+  <ol><li class="piece"><b>1</b><span>Drag the link from your browser</span></li><li class="piece"><b>2</b><span>Drop it anywhere on MediaGrabber</span></li><li class="piece"><b>3</b><span>Grab opens with it filled in</span></li></ol>
+  <p class="piece">This works from any page of the app.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article><article class="help-answer" data-answer="copy">
+  <h3 class="piece">Just copy it</h3>
+  <ol><li class="piece"><b>1</b><span>Copy a link anywhere</span></li><li class="piece"><b>2</b><span>Come back to MediaGrabber</span></li><li class="piece"><b>3</b><span>It’s waiting for you on Grab</span></li></ol>
+  <p class="piece">Clipboard detection starts switched on.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Open Preferences</span></button></footer>
+</article><article class="help-answer" data-answer="share">
+  <h3 class="piece">Send it from another app</h3>
+  <ol><li class="piece"><b>1</b><span>Select the link there</span></li><li class="piece"><b>2</b><span>Open the Share or Services menu</span></li><li class="piece"><b>3</b><span>Choose the MediaGrabber entry</span></li></ol>
+  <p class="piece">Share needs turning on once in System Settings.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Go to Grab</span></button></footer>
+</article>    </div>
+    <div class="help-asks pairs">
+      <button type="button" class="btn btn-standard" data-ask="paste" aria-pressed="false"><span class="btn-label">Paste</span></button>
+      <button type="button" class="btn btn-main" data-ask="drag" aria-pressed="true"><span class="btn-label">Drag</span></button>
+      <button type="button" class="btn btn-standard" data-ask="copy" aria-pressed="false"><span class="btn-label">Copy</span></button>
+      <button type="button" class="btn btn-standard" data-ask="share" aria-pressed="false"><span class="btn-label">Share</span></button>
+    </div>
+  </div>
 </div>
 </div>
 
 </div>
 </figure>
-<figure class="screen" id="help-grab">
-  <figcaption><b>Step 3: grab it</b>Progress, then the file in Finder.</figcaption>
+<figure class="screen" id="help-fix">
+  <figcaption><b>Fix a problem, nothing picked</b>The orb is clouded.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-275">Planned · mg-275</span> </p>
 <div class="window">
   <div class="titlebar">
@@ -281,10 +484,10 @@
 </span><span>MediaGrabber</span></span>
   <div class="nav-cluster">
     <nav class="nav">
-      <span>Home</span>
-      <span>Preferences</span>
-      <span class="on" aria-current="page">Help</span>
-      <span>About</span>
+      <span role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
+      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
+      <span class="on" aria-current="page" role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
     </nav>
     <span class="nav-sep" role="separator"></span>
     <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
@@ -302,25 +505,140 @@
 </div>
 <div class="window-body">
 <ul class="rail has-icons">
-  <li class="on" aria-current="true" title="How it works"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span><span class="rail-label">How it works</span></li>
-  <li title="What it can do"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span><span class="rail-label">What it can do</span></li>
-  <li title="Common questions"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span><span class="rail-label">Common questions</span></li>
-  <li title="Troubleshooting"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Troubleshooting</span></li>
+  <li title="Ask"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span><span class="rail-label">Ask</span></li>
+  <li title="Add links"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-share"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-share"/></svg></span><span class="rail-label">Add links</span></li>
+  <li class="on" aria-current="true" title="Fix a problem"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Fix a problem</span></li>
 </ul>
-<div class="content help-page">
-<div class="help-view page-column">
-<h2>How it works</h2>
-<div class="help-steps" role="tablist">
-  <span role="tab" aria-selected="false"><b>1.</b> Add a link</span>
-  <span role="tab" aria-selected="false"><b>2.</b> Choose what you want</span>
-  <span role="tab" aria-selected="true"><b>3.</b> Grab it</span>
+<div class="content page-pane help-page">
+  <header class="page-head"><div><h2>Fix a problem</h2><p>Choose what you’re seeing.</p></div></header>
+  <div class="help-scene" data-help data-mood="clouded" data-open="">
+    <div class="help-stage">
+      <div class="orb" data-mood="clouded" aria-hidden="true"></div>
+<article class="help-answer" data-answer="start">
+  <h3 class="piece">Look at the top of the window</h3>
+  <ol><li class="piece"><b>1</b><span>A check there will be outlined</span></li><li class="piece"><b>2</b><span>Click it to see what’s wrong</span></li><li class="piece"><b>3</b><span>Press the button it offers</span></li></ol>
+  <p class="piece">Nothing outlined? Run a health check.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Open Diagnostics</span></button></footer>
+</article><article class="help-answer" data-answer="stopped">
+  <h3 class="piece">Its row tells you why</h3>
+  <ol><li class="piece"><b>1</b><span>Waiting for network: it carries on</span></li><li class="piece"><b>2</b><span>Cooling down: it tries again</span></li><li class="piece"><b>3</b><span>Failed: read why, then Restart</span></li></ol>
+  <p class="piece">Cancelled downloads can be restarted too.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Show downloads</span></button></footer>
+</article><article class="help-answer" data-answer="slow">
+  <h3 class="piece">Something is holding it back</h3>
+  <ol><li class="piece"><b>1</b><span>Check Limit download speed is Off</span></li><li class="piece"><b>2</b><span>Try with your VPN switched off</span></li><li class="piece"><b>3</b><span>Give a busy site some time</span></li></ol>
+  <p class="piece">Fewer run at once if a site pushes back.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Open Network</span></button></footer>
+</article><article class="help-answer" data-answer="signin">
+  <h3 class="piece">Lend it your browser’s sign-in</h3>
+  <ol><li class="piece"><b>1</b><span>Choose your signed-in browser</span></li><li class="piece"><b>2</b><span>Safari also needs Full Disk Access</span></li><li class="piece"><b>3</b><span>Choose Restart with sign-in on it</span></li></ol>
+  <p class="piece">Your sign-in goes only to that site.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Choose a browser</span></button></footer>
+</article><article class="help-answer" data-answer="private">
+  <h3 class="piece">Some videos are closed off</h3>
+  <ol><li class="piece"><b>1</b><span>Check it plays in your browser</span></li><li class="piece"><b>2</b><span>Private: choose that browser here</span></li><li class="piece"><b>3</b><span>Removed or blocked: it can’t be saved</span></li></ol>
+  <p class="piece">Retrying won’t bring back a removed video.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Choose a browser</span></button></footer>
+</article><article class="help-answer" data-answer="else">
+  <h3 class="piece">Send us the details</h3>
+  <ol><li class="piece"><b>1</b><span>Press Run check in Diagnostics</span></li><li class="piece"><b>2</b><span>Press Copy report</span></li><li class="piece"><b>3</b><span>Press Report a problem and paste</span></li></ol>
+  <p class="piece">The report never includes your sign-in.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Open Diagnostics</span></button></footer>
+</article>    </div>
+    <div class="help-asks">
+      <button type="button" class="btn btn-standard" data-ask="start" aria-pressed="false"><span class="btn-label">It won’t start</span></button>
+      <button type="button" class="btn btn-standard" data-ask="stopped" aria-pressed="false"><span class="btn-label">It stopped halfway</span></button>
+      <button type="button" class="btn btn-standard" data-ask="slow" aria-pressed="false"><span class="btn-label">It’s very slow</span></button>
+      <button type="button" class="btn btn-standard" data-ask="signin" aria-pressed="false"><span class="btn-label">It wants a sign-in</span></button>
+      <button type="button" class="btn btn-standard" data-ask="private" aria-pressed="false"><span class="btn-label">Private or unavailable</span></button>
+      <button type="button" class="btn btn-standard" data-ask="else" aria-pressed="false"><span class="btn-label">Something else</span></button>
+    </div>
+  </div>
 </div>
-<div class="help-stage">
-  <div class="help-mock"><span>Sourdough, start to finish</span><span class="bar progress-100"><i></i></span><span>Saved</span></div>
-  <p>Watch the progress, then show the file in Finder.</p>
 </div>
 
 </div>
+</figure>
+<figure class="screen" id="help-fix-answered">
+  <figcaption><b>Fix a problem, answered</b>Every answer has the same five parts.</figcaption>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-275">Planned · mg-275</span> </p>
+<div class="window">
+  <div class="titlebar">
+  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
+</span><span>MediaGrabber</span></span>
+  <div class="nav-cluster">
+    <nav class="nav">
+      <span role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
+      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
+      <span class="on" aria-current="page" role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
+    </nav>
+    <span class="nav-sep" role="separator"></span>
+    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
+  </div>
+</div>
+  <div class="chips">
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg><span>Sign-in</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+</div>
+<div class="window-body">
+<ul class="rail has-icons">
+  <li title="Ask"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span><span class="rail-label">Ask</span></li>
+  <li title="Add links"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-share"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-share"/></svg></span><span class="rail-label">Add links</span></li>
+  <li class="on" aria-current="true" title="Fix a problem"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Fix a problem</span></li>
+</ul>
+<div class="content page-pane help-page">
+  <header class="page-head"><div><h2>Fix a problem</h2><p>Choose what you’re seeing.</p></div></header>
+  <div class="help-scene out" data-help data-mood="clouded" data-open="stopped">
+    <div class="help-stage">
+      <div class="orb" data-mood="waiting" aria-hidden="true"></div>
+<article class="help-answer" data-answer="start">
+  <h3 class="piece">Look at the top of the window</h3>
+  <ol><li class="piece"><b>1</b><span>A check there will be outlined</span></li><li class="piece"><b>2</b><span>Click it to see what’s wrong</span></li><li class="piece"><b>3</b><span>Press the button it offers</span></li></ol>
+  <p class="piece">Nothing outlined? Run a health check.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Open Diagnostics</span></button></footer>
+</article><article class="help-answer is-open" data-answer="stopped">
+  <h3 class="piece">Its row tells you why</h3>
+  <ol><li class="piece"><b>1</b><span>Waiting for network: it carries on</span></li><li class="piece"><b>2</b><span>Cooling down: it tries again</span></li><li class="piece"><b>3</b><span>Failed: read why, then Restart</span></li></ol>
+  <p class="piece">Cancelled downloads can be restarted too.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Show downloads</span></button></footer>
+</article><article class="help-answer" data-answer="slow">
+  <h3 class="piece">Something is holding it back</h3>
+  <ol><li class="piece"><b>1</b><span>Check Limit download speed is Off</span></li><li class="piece"><b>2</b><span>Try with your VPN switched off</span></li><li class="piece"><b>3</b><span>Give a busy site some time</span></li></ol>
+  <p class="piece">Fewer run at once if a site pushes back.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Open Network</span></button></footer>
+</article><article class="help-answer" data-answer="signin">
+  <h3 class="piece">Lend it your browser’s sign-in</h3>
+  <ol><li class="piece"><b>1</b><span>Choose your signed-in browser</span></li><li class="piece"><b>2</b><span>Safari also needs Full Disk Access</span></li><li class="piece"><b>3</b><span>Choose Restart with sign-in on it</span></li></ol>
+  <p class="piece">Your sign-in goes only to that site.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Choose a browser</span></button></footer>
+</article><article class="help-answer" data-answer="private">
+  <h3 class="piece">Some videos are closed off</h3>
+  <ol><li class="piece"><b>1</b><span>Check it plays in your browser</span></li><li class="piece"><b>2</b><span>Private: choose that browser here</span></li><li class="piece"><b>3</b><span>Removed or blocked: it can’t be saved</span></li></ol>
+  <p class="piece">Retrying won’t bring back a removed video.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Choose a browser</span></button></footer>
+</article><article class="help-answer" data-answer="else">
+  <h3 class="piece">Send us the details</h3>
+  <ol><li class="piece"><b>1</b><span>Press Run check in Diagnostics</span></li><li class="piece"><b>2</b><span>Press Copy report</span></li><li class="piece"><b>3</b><span>Press Report a problem and paste</span></li></ol>
+  <p class="piece">The report never includes your sign-in.</p>
+  <footer class="piece"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Open Diagnostics</span></button></footer>
+</article>    </div>
+    <div class="help-asks">
+      <button type="button" class="btn btn-standard" data-ask="start" aria-pressed="false"><span class="btn-label">It won’t start</span></button>
+      <button type="button" class="btn btn-main" data-ask="stopped" aria-pressed="true"><span class="btn-label">It stopped halfway</span></button>
+      <button type="button" class="btn btn-standard" data-ask="slow" aria-pressed="false"><span class="btn-label">It’s very slow</span></button>
+      <button type="button" class="btn btn-standard" data-ask="signin" aria-pressed="false"><span class="btn-label">It wants a sign-in</span></button>
+      <button type="button" class="btn btn-standard" data-ask="private" aria-pressed="false"><span class="btn-label">Private or unavailable</span></button>
+      <button type="button" class="btn btn-standard" data-ask="else" aria-pressed="false"><span class="btn-label">Something else</span></button>
+    </div>
+  </div>
 </div>
 </div>
 

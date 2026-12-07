@@ -2,7 +2,7 @@
 {% set screen_id = "prefs-signin-sites" %}
 {% set title = "Sign-in, only these sites" %}
 {% set caption = "The listed sites form their own group, each with its Remove button; Test sign-in answers with an alert." %}
-{% set tickets = ["mg-212"] %}
+{% set tickets = ["mg-321"] %}
 {% call prefs_window("Sign-in & cookies", "Sign-in & cookies", "Sign in to reach private or age-restricted videos on sites that need it.", toast=("healthy", "Safari's sign-in can be read.", none)) %}
 {{ signin_pane(state="sites") }}
 {% endcall %}

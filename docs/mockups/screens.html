@@ -5,13 +5,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: All screens</title>
-<link rel="stylesheet" href="tokens.css?v=e5309ccf14">
-<link rel="stylesheet" href="screens.css?v=e5309ccf14">
-<script src="screens.js?v=e5309ccf14"></script>
+<link rel="stylesheet" href="tokens.css?v=e070969580">
+<link rel="stylesheet" href="screens.css?v=e070969580">
+<script src="screens.js?v=e070969580"></script>
 <script src="orb-shaders.js"></script>
 <script src="orb-symbols.js"></script>
 <script src="orb.js"></script>
 <script src="portrait.js"></script>
+<script src="help.js?v=e070969580" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -59,6 +60,8 @@
 <symbol id="aurora-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
 <symbol id="aurora-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
 <symbol id="aurora-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
+<symbol id="aurora-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21H3zM9.5 21v-6h5v6"/></symbol>
+<symbol id="aurora-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
 <symbol id="aurora-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></symbol>
 <symbol id="aurora-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2"/></symbol>
 <symbol id="aurora-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
@@ -108,6 +111,8 @@
 <symbol id="tapedeck-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 7l9 7 9-7"/></symbol>
 <symbol id="tapedeck-error" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9 9l6 6M15 9l-6 6"/></symbol>
 <symbol id="tapedeck-warning" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18h.01"/></symbol>
+<symbol id="tapedeck-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21H3zM9.5 21v-6h5v6"/></symbol>
+<symbol id="tapedeck-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
 <symbol id="tapedeck-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></symbol>
 <symbol id="tapedeck-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2"/></symbol>
 <symbol id="tapedeck-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
@@ -320,9 +325,11 @@
     <ul>
       <li><a href="screens/onboarding.html#onboarding-testing">Testing</a></li>
       <li><a href="screens/onboarding.html#onboarding-passed">Passed</a></li>
-      <li><a href="screens/onboarding.html#onboarding-failed">Test failed</a></li>
+      <li><a href="screens/onboarding.html#onboarding-failed">Test failed, offline</a></li>
+      <li><a href="screens/onboarding.html#onboarding-failed-other">Test failed, any other reason</a></li>
       <li><a href="screens/onboarding.html#onboarding-damaged">Damaged copy, first time</a></li>
       <li><a href="screens/onboarding.html#onboarding-repair">Damaged copy, returning</a></li>
+      <li><a href="screens/onboarding.html#onboarding-repair-checking">Damaged copy, checking again</a></li>
     </ul>
   </section>
   <section>
@@ -364,19 +371,13 @@
   </section>
   <section>
     <h2>Help</h2>
-<h3>How it works</h3>    <ul>
-      <li><a href="screens/help.html#help-add">Step 1: add a link</a></li>
-      <li><a href="screens/help.html#help-choose">Step 2: choose</a></li>
-      <li><a href="screens/help.html#help-grab">Step 3: grab it</a></li>
-    </ul>
-<h3>What it can do</h3>    <ul>
-      <li><a href="screens/help-can.html#help-can">What it can do</a></li>
-    </ul>
-<h3>Common questions</h3>    <ul>
-      <li><a href="screens/help-questions.html#help-questions">Common questions</a></li>
-    </ul>
-<h3>Troubleshooting</h3>    <ul>
-      <li><a href="screens/help-trouble.html#help-trouble">Something not working?</a></li>
+    <ul>
+      <li><a href="screens/help.html#help-ask">Ask, nothing picked</a></li>
+      <li><a href="screens/help.html#help-ask-answered">Ask, answered</a></li>
+      <li><a href="screens/help.html#help-add">Add links, nothing picked</a></li>
+      <li><a href="screens/help.html#help-add-answered">Add links, answered</a></li>
+      <li><a href="screens/help.html#help-fix">Fix a problem, nothing picked</a></li>
+      <li><a href="screens/help.html#help-fix-answered">Fix a problem, answered</a></li>
     </ul>
   </section>
   <section>

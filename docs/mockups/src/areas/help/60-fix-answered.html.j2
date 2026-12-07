@@ -1,0 +1,6 @@
+{% from "parts/help.html.j2" import help_window %}
+{% set screen_id = "help-fix-answered" %}
+{% set title = "Fix a problem, answered" %}
+{% set caption = "Every answer has the same five parts." %}
+{% set tickets = ["mg-275"] %}
+{{ help_window("Fix a problem", open="stopped") }}

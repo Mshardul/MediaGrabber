@@ -114,45 +114,83 @@ Layout, spacing, iconography, copy voice, and component anatomy do **not** chang
 
 Icons replace text wherever the meaning stays clear: playful in Tape Deck, restrained in Aurora. An icon-only control keeps a spoken label and a hover label.
 
+_Open: no icon is decided. The libraries and every glyph below are proposals to be reviewed on the Icons mockup page._
+
 Icons are **bundled SVGs, one library per theme** — the only axis where the two themes draw from different sources:
 
 - **Tape Deck → Phosphor Bold** (`@phosphor-icons/core`, MIT). Heavy filled-outline weight; matches the 2px borders.
 - **Aurora → Lucide** (`lucide`, ISC). Clean 2px stroke; matches the hairline borders.
 
-Within a theme every glyph comes from that one library — never mixed. Only the ~26 glyphs actually used are bundled (≈ 48 SVGs total across both themes), as an asset catalog. A `NOTICE` file credits both libraries.
+Within a theme every glyph comes from that one library — never mixed. Only the glyphs listed below are bundled, as an asset catalog. A `NOTICE` file credits both libraries.
 
 **Rendering.** Each glyph is a template image tinted with the current context colour (`--text`, `--dim`, `--accent`, `--danger`, …). An `Icon` SwiftUI view takes a semantic case (`Icon(.pause)`), reads the active theme from `ThemeEnvironment`, and resolves the right asset. Nominal size 16px in dense spots (row actions, table headers, chips), 15px in nav, up to 20–22px in onboarding.
 
 **Glyph set** (semantic name → Phosphor Bold / Lucide):
 
-| Semantic             | Phosphor Bold        | Lucide             |
-| -------------------- | -------------------- | ------------------ |
-| pause                | `pause`              | `pause`            |
-| resume               | `play`               | `play`             |
-| cancel               | `x`                  | `x`                |
-| force-start          | `arrow-line-up`      | `arrow-up-to-line` |
-| retry                | `arrow-clockwise`    | `rotate-cw`        |
-| retry-with-cookies   | `key`                | `key-round`        |
-| reveal-in-Finder     | `folder-open`        | `folder-open`      |
-| open-in-browser      | `globe`              | `globe`            |
-| remove               | `trash`              | `trash-2`          |
-| show-log             | `file-text`          | `file-text`        |
-| sort-neutral         | `caret-up-down`      | `chevrons-up-down` |
-| sort-asc             | `caret-up`           | `chevron-up`       |
-| sort-desc            | `caret-down`         | `chevron-down`     |
-| filter               | `funnel`             | `funnel`           |
-| chip-refresh         | `arrows-clockwise`   | `refresh-cw`       |
-| columns-menu         | `columns-plus-right` | `columns-3`        |
-| disclosure-collapsed | `caret-right`        | `chevron-right`    |
-| disclosure-expanded  | `caret-down`         | `chevron-down`     |
-| copy                 | `copy`               | `copy`             |
-| open-terminal        | `terminal-window`    | `square-terminal`  |
-| step-done            | `check`              | `check`            |
-| shield               | `shield-check`       | `shield-check`     |
-| warning              | `warning`            | `triangle-alert`   |
-| nav-home             | `house`              | `house`            |
-| nav-preferences      | `gear`               | `settings`         |
-| nav-diagnostics      | `stethoscope`        | `stethoscope`      |
+| Where | Semantic | Phosphor Bold | Lucide |
+| --- | --- | --- | --- |
+| Rows and playlist actions | more | `dots-three` | `ellipsis` |
+| Rows and playlist actions | pause | `pause` | `pause` |
+| Rows and playlist actions | resume | `play` | `play` |
+| Rows and playlist actions | cancel (also close) | `x` | `x` |
+| Rows and playlist actions | force-start | `arrow-line-up` | `arrow-up-to-line` |
+| Rows and playlist actions | retry (also Updates) | `arrow-clockwise` | `rotate-cw` |
+| Rows and playlist actions | retry-with-cookies | `key` | `key-round` |
+| Rows and playlist actions | enter-passcode (also privacy, Full Disk Access) | `lock` | `lock` |
+| Rows and playlist actions | reveal-in-Finder | `folder-open` | `folder-open` |
+| Rows and playlist actions | open-in-browser | `globe` | `globe` |
+| Rows and playlist actions | remove | `trash` | `trash-2` |
+| Rows and playlist actions | show-log (also licences) | `file-text` | `file-text` |
+| Row status | state-queued | `clock` | `clock` |
+| Row status | state-probing | `circle-dashed` | `loader-circle` |
+| Row status | state-paused | `pause-circle` | `circle-pause` |
+| Row status | state-waiting-for-network | `wifi-slash` | `wifi-off` |
+| Row status | state-cooldown | `hourglass` | `hourglass` |
+| Row status | state-completed | `check-circle` | `circle-check` |
+| Row status | state-cancelled | `prohibit` | `ban` |
+| Row status | state-failed | `x-circle` | `circle-x` |
+| Levels and dialogs | level-blocked | `warning-octagon` | `octagon-alert` |
+| Levels and dialogs | warning (Problem level, warning dialog) | `warning` | `triangle-alert` |
+| Levels and dialogs | info (Warning level, info dialog) | `info` | `info` |
+| Levels and dialogs | level-healthy | `check-circle` | `circle-check` |
+| Levels and dialogs | dialog-error | `x-circle` | `circle-x` |
+| Table | sort-asc | `caret-up` | `chevron-up` |
+| Table | sort-desc | `caret-down` | `chevron-down` |
+| Table | filter | `funnel` | `funnel` |
+| Table | grip | `dots-six-vertical` | `grip-vertical` |
+| Table | columns-menu | `columns-plus-right` | `columns-3` |
+| Table | disclosure-collapsed | `caret-right` | `chevron-right` |
+| Table | disclosure-expanded (also picker chevron) | `caret-down` | `chevron-down` |
+| Title bar and health | nav-home | `house` | `house` |
+| Title bar and health | nav-preferences | `gear` | `settings` |
+| Title bar and health | nav-help | `question` | `circle-help` |
+| Title bar and health | nav-about | `info` | `info` |
+| Title bar and health | bell | `bell` | `bell` |
+| Title bar and health | chip-connection | `wifi-high` | `wifi` |
+| Title bar and health | chip-sign-in | `key` | `key-round` |
+| Title bar and health | chip-tools (also Advanced) | `wrench` | `wrench` |
+| Title bar and health | chip-storage | `hard-drive` | `hard-drive` |
+| Choices and fields | video | `video-camera` | `video` |
+| Choices and fields | audio | `music-note` | `music` |
+| Choices and fields | quality | `monitor` | `monitor` |
+| Choices and fields | language | `translate` | `languages` |
+| Choices and fields | folder | `folder` | `folder` |
+| Choices and fields | picture | `image` | `image` |
+| Choices and fields | share | `export` | `share` |
+| Choices and fields | search | `magnifying-glass` | `search` |
+| Choices and fields | check (also selected, done) | `check` | `check` |
+| Choices and fields | copy | `copy` | `copy` |
+| Rails and pages | nav-diagnostics | `stethoscope` | `stethoscope` |
+| Rails and pages | person | `user` | `user` |
+| Rails and pages | speed | `gauge` | `gauge` |
+| Links | whats-new | `sparkle` | `sparkles` |
+| Links | github (also Project page) | `github-logo` | open |
+| Links | linkedin | `linkedin-logo` | open |
+| Links | portfolio | `globe` | `globe` |
+| Links | mail | `envelope-simple` | `mail` |
+| Links | report-problem | `bug` | `bug` |
+
+Lucide has no brand logos, so the Aurora GitHub and LinkedIn glyphs are still to be chosen. The running row has no status glyph: it shows the motif spinner. Icons for individual Preferences rows are not chosen yet.
 
 A logo design for both themes, in 2D and 3D forms, is still open; until it is decided, the following applies. The logo is **not** in this set — it is `MotifView`, a drawn SwiftUI shape: one conic-gradient orb (`#5EF2C8, #8B7BFF, #FF7A6B, #5EF2C8`), with the same colours under every theme and palette and a finish per theme. Aurora: a soft glassy highlight, shaded edge and soft outer glow in the logo's own colours, the same on the title bar and on rows. Tape Deck: a thick ink outline, hard shadow and flat highlight. 24px in the title bar (6s spin while a download runs, inside the progress ring of §4.1), 14px on actively-downloading rows (2s spin).
 
@@ -207,7 +245,7 @@ Each theme answers the pointer, a press and the keyboard in its own character. D
 
 ### 4.1 App chrome
 
-- **Title bar** — the app extends into the macOS title bar and keeps the system's close, minimise and zoom buttons; the system title is hidden. It holds the wordmark (logo + name) on the left and, on the right, the nav (`Home · Preferences · Help · About`) as in-app page links; the active page gets a filled background (Aurora: `--panel-hi`, on the tinted bar; Tape Deck: `--panel`). After the four links come a thin separator and the **Notifications** bell, an icon button that opens and closes the Notifications pane (§4.4); it takes the same filled background while the pane is open and carries the count badge of §4.4. Diagnostics is not a nav item — it is a Preferences pane (§4.6); Help (§4.12) and About (§4.8) are also top-level destinations. The health strip sits on the row below. The title bar is the only chrome that stays fixed regardless of page. Dragging and double-clicking its empty areas behave as in any macOS window, and it dims when the window is inactive.
+- **Title bar** — the app extends into the macOS title bar and keeps the system's close, minimise and zoom buttons; the system title is hidden. It holds the wordmark (logo + name) on the left and, on the right, the nav (`Home · Preferences · Help · About`) as in-app page links, each an icon button (§3.4) that shows its name on hover and speaks it to VoiceOver; the active page gets a filled background (Aurora: `--panel-hi`, on the tinted bar; Tape Deck: `--panel`). After the four links come a thin separator and the **Notifications** bell, an icon button that opens and closes the Notifications pane (§4.4); it takes the same filled background while the pane is open and carries the count badge of §4.4. Diagnostics is not a nav item — it is a Preferences pane (§4.6); Help (§4.12) and About (§4.8) are also top-level destinations. The health strip sits on the row below. The title bar is the only chrome that stays fixed regardless of page. Dragging and double-clicking its empty areas behave as in any macOS window, and it dims when the window is inactive.
 - **Logo** — while anything is downloading, a ring around it shows overall progress, drawn in the chosen theme and palette gradient and never in an issue colour (Aurora: `--accent` to `--accent-2`; Tape Deck: the palette's amber, `--ring-a`, to `--accent`, since its title bar is `--accent-2`). Only unfinished downloads count. Each gets an equal share of the ring; one whose progress is unknown counts as zero. No ring when nothing is downloading. One click goes Home; a triple-click opens the hidden orb view.
 - **Left rail** — one persistent rail, same visual shell, sits below the health strip on every page; its _content_ changes with the active page while the rail's position, width, and row styling stay identical everywhere:
   - **Home** — **Grab** first, then a divider, then the status filters (§4.2.3: All · Downloading · Done · Inactive). Shown from first launch. **Grab** opens the Grab view (§4.2.1); each filter opens the table.
@@ -309,7 +347,7 @@ The "resolve link & arm Grab" pattern.
   - `Type` — `SkinnedPicker` (§4.11) — Video / Audio; seeded from last-used or Preferences
   - `Format` — contextual: `SkinnedPicker` (§4.11) quality rungs this probe actually offers (video), or `SkinnedPicker` `M4A` / `MP3` (audio); seeded from last-used or Preferences
   - `Language` — `SkinnedPicker` of this probe's audio tracks; always filled (last pick if offered, else Preferences YouTube-default / Original policy, else YouTube's default track). Shown for Video and Audio.
-  - `Save to` — `SkinnedPicker`: default folder, last-used (if distinct), "Choose…" for a new folder. Always seeded — never renders unfilled.
+  - `Save to` — `SkinnedPicker`: default folder, last-used (if distinct), "Choose…" for a new folder. Every new link starts on the default folder — never renders unfilled.
   - _(playlist only)_ no extra slot — item selection happens in the picker modal (§4.3)
   - The slots use `SkinnedSegment` / `SkinnedPicker`, not the native `Menu`.
 - **Grab button** — at the end of the runway, past a divider. Type, Format, Language, and Save-to are always pre-filled; the user may change any of them before Grab. Label: `Grab` (single item) / `Grab all N` / `Add N` (after picker). Theme fill: Tape Deck `--go` solid; Aurora `--go-fill` gradient.
@@ -328,7 +366,7 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 
 | Column | Default | Hideable | Reorderable | Sort | Filter |
 | --- | --- | --- | --- | --- | --- |
-| Title | ✓ visible | no | yes | yes | yes (text) |
+| Title | ✓ visible | no | **no (pinned first)** | yes | yes (text) |
 | Status | hidden | yes | yes | yes | yes (checklist) |
 | Progress | ✓ visible | yes | yes | yes | — |
 | Speed | ✓ visible | yes | yes | yes | — |
@@ -346,7 +384,7 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 | Client used | hidden | yes | yes | yes | yes (checklist) |
 | **Actions** | ✓ visible | **no** | **no (pinned last)** | — | — |
 
-- **Column headers are draggable** to reorder (except Actions, pinned last).
+- **Column headers are draggable** to reorder, except Title (pinned first, after the checkbox) and Actions (pinned last). Neither shows a grip.
 - **Fixed while scrolling sideways:** the checkbox and Title at the left and Actions at the right; the other columns scroll between them. In a narrow window Title keeps a minimum width (260pt), so the table scrolls sideways instead of squeezing it.
 - **Hiding a column** clears its filter and any sort chosen on it. The default Added at order is not cleared.
 - **Dragging rows** changes only the view, until the app closes; it does not change download order. It asks to clear sorting only when a sort has been chosen.
@@ -361,7 +399,7 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 - **Selection actions** use the Columns-button row, so table rows never move: `N selected`, every video-level action as an icon (enabled when any selected row offers it, per `job-status-and-actions.md` §8), and Clear. Shown only while rows are selected. Not a floating footer.
 - **Grid substrate:** AppKit draws headers and body cells with shared palette / type / spacing tokens (`DownloadsGridTokens`). SwiftUI owns shell outside the grid (rail, batch bar, Columns menu). Do not default to `NSHostingView` per cell.
 
-**Headers and filters:** header cells show a drag grip, a filter button and resize dividers. A column with an active filter has the same bright name as a sorted one and its filter button filled with `--accent`; the two states differ only in which icon is on (sort arrow, filled filter button), and a column can show both. A filter popover opens against its own header, uses the theme, updates its checkmarks while open and has a clear action for that column, labelled **Clear filter**. The Title filter is a search box. The Destination filter matches the folder name it lists. Esc clears the selection. **Restart** is offered on every failed row.
+**Headers and filters:** header cells show a drag grip (not on Title), a filter button and resize dividers; resizing shows no width readout. A column with an active filter has the same bright name as a sorted one and its filter button filled with `--accent`; the two states differ only in which icon is on (sort arrow, filled filter button), and a column can show both. A filter popover opens against its own header, uses the theme, updates its checkmarks while open and has a clear action for that column, labelled **Clear filter**. The Title filter is a search box. The Destination filter matches the folder name it lists. Esc clears the selection. **Restart** is offered on every failed row.
 
 **Status and progress:** status labels and progress bars use the state colours; failure text is a plain sentence with a next step, shown on hover and keyboard focus, with the downloader's raw text only in the row's Log action; countdowns tick.
 
@@ -431,7 +469,7 @@ A full-window takeover with no navigation, health chips or rail. The downloader,
 | --- | --- | --- |
 | Testing | Searching | Status says the app is being checked. **Continue** is disabled. |
 | Passed | Waiting | Status says everything works. **Continue**. |
-| Test failed | Clouded | Plain reason. **Try again** and **Continue anyway**. A retry returns to Testing. |
+| Test failed | Clouded | One of two reasons, below. **Try again** and **Continue anyway**. A retry returns to Testing. |
 | Damaged copy | Clouded | Says this copy of the app is damaged and points to the download page. Shows the version installed before the current one, if there was one. **Download again** and **Check again**. First-time users have no way into Home. |
 
 **Returning users** (a required tool went missing after onboarding was finished) see repair wording, with no first-run label. With a damaged copy they can also open Home, where their list and history stay available, downloading is blocked and the Tools chip (§4.1) shows why.
@@ -440,13 +478,18 @@ A full-window takeover with no navigation, health chips or rail. The downloader,
 | --- | --- | --- |
 | Testing | Welcome to MediaGrabber | Checking that the app works… |
 | Passed | You're all set | MediaGrabber is ready. |
-| Test failed | The check didn't pass | _the plain reason_ |
+| Test failed, Mac offline | The check didn't pass | You're offline. Connect to the internet and try again. |
+| Test failed, any other reason | The check didn't pass | MediaGrabber couldn't finish the check. Try again, or continue anyway. |
 | Damaged copy, first time | This copy is damaged | Download a fresh copy from the download page. |
 | Damaged copy, returning | MediaGrabber needs repair | Download a fresh copy. Your list is safe. |
 
+The status area is always two lines tall, with one line spacing, so the headline and buttons stay in place from state to state. In both failure messages each sentence is on its own line; the earlier-version line is the second line of the same text.
+
 When an earlier version is known, a second line reads “You had version _X_ before this one.” The returning user's button into Home reads **Open Home**.
 
-Wording is plain: no tool names, commands or terminal output.
+When a returning user presses **Check again**, the repair screen stays: the orb searches, the status line reads “Checking…” and the buttons are disabled. If the copy is fine, Home opens; if not, the repair wording returns.
+
+Wording is plain: no tool names, commands or terminal output. The screen never mentions the test video; the privacy page covers it.
 
 ---
 
@@ -479,15 +522,17 @@ Rows per pane (control → backing field on `Preferences`, unless noted). A row 
 | Downloading | Simultaneous downloads | stepper 1–6 | `maxConcurrentDownloads` |
 | Downloading | Automatic retries | stepper 1–5 | `maxAutoRetries` |
 | Downloading | Clipboard detection | On/Off segment | `detectClipboardLinks` |
-| Format (line: _"Video falls back to the highest quality available if the exact height isn't offered."_) | Media type | `SkinnedSegment` — Video / Audio | `defaultMediaType` |
-| Format | Video quality | `SkinnedPicker` — 2160p / 1440p / 1080p / 720p / 480p / Best available | `defaultVideoHeight` (`Int.max` = Best) |
-| Format | Audio language | `SkinnedSegment` — YouTube default / Original | `defaultAudioLanguagePolicy` |
-| Format | Audio format | `SkinnedSegment` — M4A / MP3 | `defaultAudioFormat` |
+| Format (line: _"Video falls back to the highest quality available if the exact height isn't offered."_) | Media type | `SkinnedSegment` — Last used / Video / Audio | `defaultMediaType` |
+| Format | Video quality | `SkinnedPicker` — Last used / 2160p / 1440p / 1080p / 720p / 480p / Best available | `defaultVideoHeight` (`Int.max` = Best) |
+| Format | Audio language | `SkinnedPicker` — Last used / YouTube default / Original | `defaultAudioLanguagePolicy` |
+| Format | Audio format | `SkinnedSegment` — Last used / M4A / MP3 | `defaultAudioFormat` |
 | Format | Filename format | `SkinnedPicker` — Title / Title – channel / Date – title / Custom… | `filenameTemplate` |
 | Notifications (line: _"Tell me when a download finishes or fails, or an issue needs attention, while MediaGrabber is in the background."_) | Notify in the background | On/Off segment, On by default | `notifyInBackground` |
 | After downloading | Open on double-click | On/Off segment, Off by default | not built yet |
 | After downloading | Video player | `SkinnedPicker`, starts as the Mac's default app | not built yet |
 | After downloading | Audio player | `SkinnedPicker`, starts as the Mac's default app | not built yet |
+
+**Last used** is the starting value of Media type, Video quality, Audio language and Audio format: a new link starts from your previous Grab. Choosing a fixed value makes every new link start from it. With nothing grabbed yet, Last used means Video, Best available, YouTube default and M4A. The Downloads folder has no Last used: every new link starts from it.
 
 **Filename format → Custom…** has buttons that insert title, channel and date, and shows an example filename. An invalid format shows an error and the last valid one is kept. A format is valid only if every field in it can be previewed accurately, it has the title or the video ID, it ends in `.%(ext)s`, and it has no leading `/` and no `..`. Subfolders are allowed. The example matches the name the file is saved with.
 
@@ -711,14 +756,20 @@ struct SkinnedPicker<Option: Hashable>: View {
 
 ### 4.12 Help
 
-A top-level destination (§4.1) that explains using the app in plain words. The Mac's **Help** menu opens it. Each section is its own page, chosen from the left rail, with the same shell as Preferences (§4.6). Pages, in order:
+A top-level destination (§4.1) where the oracle orb answers questions about using the app. The Mac's **Help** menu opens it. The top-bar order is Home, Preferences, Help, About. It has the same shell and page title as Preferences (§4.6), with three pages in the left rail:
 
-1. **How it works** — add a link, choose, grab. The first step holds every way to add a link: paste, drag, copy (with clipboard detection), Share and Services.
-2. **What it can do** — video or audio, quality, audio language, playlists, pause and resume.
-3. **Common questions** — which sites work, sign-in, where files go, what you may download.
-4. **Something not working?** — three numbered steps to try in order, each its own card: the health checks (with a sample showing one that needs attention), **Open Diagnostics**, and **Report a problem**. The actions are standard buttons (§3.5), not text links.
+| Page | Questions |
+| --- | --- |
+| **Ask** | Which sites work, where the file is, which quality, only the sound, a whole playlist, whether it is allowed |
+| **Add links** | Paste, Drag, Copy, Share |
+| **Fix a problem** | Won't start, stopped halfway, very slow, wants a sign-in, private or unavailable, something else |
 
-Download statuses are not explained here. The top-bar order is Home, Preferences, Help, About. Layout and wording are locked and drawn in `docs/mockups/screens/help.html`.
+- **Nothing picked:** the orb sits in the middle, with the questions underneath. The questions are standard buttons (§3.5) in three columns, or two when a page has four.
+- **Picked:** the orb moves to the left without changing size, and the answer comes out of it on the right. The chosen question takes the filled button style. Choosing it again returns the orb to the middle.
+- **Answer:** always five parts: headline, three numbered steps, a note and one filled button. The headline and steps are separate bubbles of one width; they leave the orb one after another. With Reduce Motion on, nothing travels.
+- **Words:** fixed text that never reacts to the app's state. A new need gets a new question. Download statuses have no page of their own.
+
+Layout and wording are approved and drawn in `docs/mockups/screens/help.html`.
 
 ---
 
