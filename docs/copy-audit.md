@@ -11,6 +11,7 @@ Sentences changed for plain language, plus the sign-in and probe sentences that 
 | Alert | Download failed | Couldn't save <title> | yes | yes | yes | Restart |
 | Alert | Playlist saved | <playlist>: N videos saved | yes | yes | yes | Reveal |
 | Alert | Playlist with failures | <playlist>: N of M videos failed | yes | yes | yes | Restart |
+| Alert | Link detected | Link detected: <link> | yes | yes | yes | Grab |
 | Alert | Lowered download limit still settling | N still running; the new limit applies as they finish | yes | yes | yes | none |
 | Alert | Test sign-in works | Your browser's sign-in can be read. | yes | yes | yes | none |
 | Alert | Test sign-in fails | Couldn't read your browser's sign-in. Close the browser and try again. | yes | yes | yes | Close the browser |

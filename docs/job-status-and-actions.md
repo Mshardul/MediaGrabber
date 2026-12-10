@@ -131,17 +131,17 @@ stateDiagram-v2
 
 Each video row's three-dot menu lists every video-level action; those not offered in the current state are disabled. A playlist header's menu does the same for the group-level actions. In the table below, ✓ means enabled.
 
-| State | Pause | Resume | Cancel | Force start | Restart | Restart with sign-in | Reveal | Remove | Open | Log |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `queued` | — | — | ✓ | when blocked | — | — | — | ✓ | ✓ | — |
-| `probing` | — | — | ✓ | — | — | — | — | ✓ | ✓ | — |
-| `running` | ✓ | — | ✓ | — | — | — | — | ✓ | ✓ | ✓ |
-| `paused` | — | ✓ | ✓ | — | — | — | — | ✓ | ✓ | ✓ |
-| `waitingForNetwork` | — | — | ✓ | — | — | — | — | ✓ | ✓ | ✓ |
-| `cooldown` | — | — | ✓ | ✓ | — | — | — | ✓ | ✓ | ✓ |
-| `completed` | — | — | — | — | — | — | ✓ | ✓ | ✓ | ✓ |
-| `cancelled` | — | — | — | — | ✓ | — | — | ✓ | ✓ | ✓ |
-| `failed` | — | — | — | — | ✓ | when offered | — | ✓ | ✓ | ✓ |
+| State | Pause | Resume | Cancel | Force start | Restart | Restart with sign-in | Enter passcode | Reveal | Remove | Open | Log |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `queued` | — | — | ✓ | when blocked | — | — | — | — | ✓ | ✓ | — |
+| `probing` | — | — | ✓ | — | — | — | — | — | ✓ | ✓ | — |
+| `running` | ✓ | — | ✓ | — | — | — | — | — | ✓ | ✓ | ✓ |
+| `paused` | — | ✓ | ✓ | — | — | — | — | — | ✓ | ✓ | ✓ |
+| `waitingForNetwork` | — | — | ✓ | — | — | — | — | — | ✓ | ✓ | ✓ |
+| `cooldown` | — | — | ✓ | ✓ | — | — | — | — | ✓ | ✓ | ✓ |
+| `completed` | — | — | — | — | — | — | — | ✓ | ✓ | ✓ | ✓ |
+| `cancelled` | — | — | — | — | ✓ | — | — | — | ✓ | ✓ | ✓ |
+| `failed` | — | — | — | — | ✓ | when offered | when needed | — | ✓ | ✓ | ✓ |
 
 ### Locked semantics
 
@@ -152,7 +152,7 @@ Each video row's three-dot menu lists every video-level action; those not offere
 | **Restart** | Always fresh (`attempt = 0`). From `failed` and `cancelled` only. **No Restart on Saved.** |
 | **Log** | Offered on `cooldown` and `waitingForNetwork`. Logging must be proper for user inspection and later debugging. |
 | **Force start on `queued`** | Only when not immediately schedulable (deferred / host-blocked). Always on `cooldown`. |
-| **UI strings** | **Force start**; **Restart**; **Restart with sign-in** (cookie / browser-sign-in path). |
+| **UI strings** | **Force start**; **Restart**; **Restart with sign-in** (cookie / browser-sign-in path); **Enter passcode** (a recording that needs one). |
 
 ### Deliberate changes vs today
 
@@ -212,16 +212,17 @@ Used for quit prompt and in-flight motif — **not** the same set as the Downloa
 
 Batch actions use the **same** verbs and eligibility as single-row / playlist group. Apply only to selected rows that offer that action.
 
-**Chrome (locked 2026-09-22):** when ≥1 row is selected, the Columns-button row above the Downloads table shows `N selected` plus every video-level action, enabled when any selected row offers it; these hide when selection is empty. Table rows do not move. Not a floating footer. Per-row Actions stay visible; selection actions are additive — a row action still targets only that row. Header select-all covers **currently visible rows only** (after rail + column filters); collapsed-away playlist children are not selected (locked 2026-09-22). On rail or column-filter change: **keep selected IDs that remain visible, drop the rest** — batch never applies to off-screen selection (locked 2026-09-22). Input: checkboxes + ⌘-click toggle + Shift-click range over visible-row order (locked 2026-09-22).
+**Chrome (locked 2026-09-22):** when ≥1 row is selected, the Columns-button row above the Downloads table shows `N selected` plus Pause, Resume, Cancel, Force start, Restart, Restart with sign-in and Remove, each enabled when any selected row offers it. Reveal, Open, Log and Enter passcode act on one video, so a selection does not show them; these hide when selection is empty. Table rows do not move. Not a floating footer. Per-row Actions stay visible; selection actions are additive — a row action still targets only that row. Header select-all covers **currently visible rows only** (after rail + column filters); collapsed-away playlist children are not selected (locked 2026-09-22). On rail or column-filter change: **keep selected IDs that remain visible, drop the rest** — batch never applies to off-screen selection (locked 2026-09-22). Input: checkboxes + ⌘-click toggle + Shift-click range over visible-row order (locked 2026-09-22).
 
-| Batch       | Eligibility                                            |
-| ----------- | ------------------------------------------------------ |
-| Pause       | `running`                                              |
-| Resume      | `paused`                                               |
-| Cancel      | cancellable states (incl. cooldown, waitingForNetwork) |
-| Restart     | `failed` + `cancelled`                                 |
-| Remove      | selected (same Remove confirm policy)                  |
-| Force start | **only when exactly one selected row is eligible**     |
+| Batch | Eligibility |
+| --- | --- |
+| Pause | `running` |
+| Resume | `paused` |
+| Cancel | cancellable states (incl. cooldown, waitingForNetwork) |
+| Restart | `failed` + `cancelled` |
+| Restart with sign-in | selected failed rows that offer it |
+| Remove | selected (same Remove confirm policy) |
+| Force start | **only when exactly one selected row is eligible** |
 
 ## 9. Rail × state (quick check)
 

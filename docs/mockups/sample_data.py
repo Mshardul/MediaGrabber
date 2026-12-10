@@ -82,24 +82,32 @@ STATE_LABELS = {
 }
 
 FAILURE_SENTENCES = {
-    "rateLimited": "The site is limiting how fast we can download right now.",
+    "rateLimited": "This site is limiting downloads right now. Wait a few minutes, then restart.",
     "botCheck": "YouTube didn't accept this request. Try again later, or turn off your VPN.",
-    "sabrGated": "YouTube isn't offering a downloadable video for this link.",
-    "formatsMissing": "The quality you picked isn't available for this video.",
-    "cookieReadFailed": "Couldn't read your browser's sign-in.",
-    "geoBlocked": "This video isn't available in your region.",
-    "private": "This video is private.",
-    "unavailable": "This video is no longer available.",
-    "ageRestricted": "This video is age-restricted and needs you to be signed in.",
-    "networkDown": "No internet connection.",
-    "diskFull": "The disk is full.",
-    "permissionDenied": "The download folder isn't writable.",
-    "incomplete": "The download kept ending early.",
-    "depMissing": "The downloader needs reinstalling.",
-    "potProviderDown": "The YouTube check is offline.",
-    "passcodeRequired": "This recording needs a passcode.",
-    "passcodeRejected": "That passcode didn't work.",
-    "unknown": "This download failed.",
+    "sabrGated": "YouTube isn't offering a downloadable video for this link. Try another link.",
+    "formatsMissing": (
+        "The quality you picked isn't available for this video. Grab it again and pick another."
+    ),
+    "cookieReadFailed": (
+        "Couldn't read your browser's sign-in. Allow access in System Settings, then restart."
+    ),
+    "geoBlocked": "This video isn't available in your region. Try from another network location.",
+    "private": "This video is private. If you have access, restart with sign-in.",
+    "unavailable": "This video is no longer available. You can remove it from the list.",
+    "ageRestricted": "This video is age-restricted. Restart with sign-in.",
+    "networkDown": "No internet connection. Reconnect, then restart.",
+    "diskFull": "The disk is full. Free some space, then restart.",
+    "permissionDenied": (
+        "The download folder isn't writable. Choose another folder in Preferences, then restart."
+    ),
+    "incomplete": "The download kept stopping early. Check your connection, then restart.",
+    "depMissing": "This copy of MediaGrabber is damaged. Download a fresh copy.",
+    "potProviderDown": (
+        "The YouTube check is offline. Restart it from the Tools chip, then restart this download."
+    ),
+    "passcodeRequired": "This recording needs a passcode. Enter it to continue.",
+    "passcodeRejected": "That passcode didn't work. Enter it again.",
+    "unknown": "This download failed. Restart it, or open Log for details.",
 }
 
 FIRST_RUN_STEPS = (
@@ -432,6 +440,7 @@ VIDEO_ACTIONS = (
     ("force-start", "Force start", ("cooldown",)),
     ("restart", "Restart", ("failed", "cancelled")),
     ("sign-in", "Restart with sign-in", ()),
+    ("lock", "Enter passcode", ()),
     ("folder", "Reveal", ("completed",)),
     ("trash", "Remove", tuple(STATE_LABELS)),
     ("open", "Open", tuple(STATE_LABELS)),
@@ -439,12 +448,17 @@ VIDEO_ACTIONS = (
 )
 
 SIGN_IN_FAILURES = ("ageRestricted", "private", "botCheck")
+PASSCODE_FAILURES = ("passcodeRequired", "passcodeRejected")
+# Actions on one video only, so a selection's toolbar leaves them out.
+ROW_ONLY_ACTIONS = ("Enter passcode", "Reveal", "Open", "Log")
 
 
 def offers(download, label, states):
-    """Whether a row's state offers an action; the sign-in restart also depends on the failure."""
+    """Whether a row offers an action; sign-in restart and passcode depend on the failure."""
     if label == "Restart with sign-in":
         return download.failure in SIGN_IN_FAILURES
+    if label == "Enter passcode":
+        return download.failure in PASSCODE_FAILURES
     return download.state in states
 
 
@@ -745,12 +759,6 @@ DIALOGS = {
     "incoming": (
         DialogSpec(
             "info",
-            "Grab this link?",
-            "youtube.com/watch?v=…9Wq4",
-            (("Not now", "standard"), ("Grab", "main")),
-        ),
-        DialogSpec(
-            "info",
             "Use sign-in for this site?",
             "MediaGrabber will use your browser sign-in for Vimeo.",
             (("Not now", "standard"), ("Use sign-in", "main")),
@@ -927,6 +935,7 @@ EARLIER_VERSION = "0.9.2"
 # Name, shown, fixed. The current order; Actions is pinned last and left out.
 COLUMN_MENU = (
     ("Title", True, True),
+    ("Thumbnail", True, False),
     ("Progress", True, False),
     ("Speed", True, False),
     ("ETA", True, False),

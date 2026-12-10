@@ -6,19 +6,19 @@ MediaGrabber keeps your data on your Mac. There is **no telemetry, no account, a
 
 The app only talks to the network for the things listed here.
 
-- **Sites you download from.** `yt-dlp` fetches the video or audio you asked for, directly from the site.
-- **Link lookups.** When you paste a link, or the app picks one up from your clipboard, `yt-dlp` asks that site for the title and available formats.
+- **Sites you download from.** The downloader fetches the video or audio you asked for, directly from the site.
+- **Link lookups.** When a link arrives, by pasting it, dropping it on the window or the Dock icon, the Services or Share menu, the `mediagrabber://` link scheme, or the clipboard, the downloader asks that site for the title and available formats.
 - **Setup check.** The first-run check and Diagnostics → Run check read a public test video on archive.org to confirm downloading works.
 - **App update check.** If "Check for app updates automatically" is on, the app reads the latest release from GitHub about once a day. MediaGrabber → Check for Updates… does the same when you choose it. A new version is downloaded from GitHub only after you accept it. GitHub sees your network address like any web request. Turn the automatic check off in Preferences → Updates.
 - **Player-client list.** Once a day the app fetches `player-clients.json` from GitHub. A blocked YouTube player client can be reordered without a new release; the built-in list is the fallback. This fetch cannot be turned off.
-- **Downloader.** `yt-dlp` ships inside the app. The app does not update it automatically and provides no Update button for it in Preferences.
-- **Bot-check helper.** It runs on your Mac and answers only on `127.0.0.1`. It contacts YouTube while preparing its token, and it checks for an updated helper build from GitHub about once a day.
+- **Downloader.** It ships inside the app. The app does not update it automatically and provides no Update button for it in Preferences.
+- **YouTube check.** Its helper runs on your Mac and answers only on `127.0.0.1`. It contacts YouTube while preparing its token.
 
 Nothing else is sent anywhere.
 
 ## Browser sign-in
 
-Downloads work without any sign-in, and MediaGrabber never asks for one up front. Using a browser's sign-in is opt-in (Preferences → Sign-in & cookies): you choose one browser, and MediaGrabber reads cookies only from that browser. When you pick a browser, `yt-dlp` reads its cookies on your Mac and sends them to the site you are downloading from, the same way the browser would. MediaGrabber stores only which browser you chose, never sends cookies anywhere else, and never writes cookie contents to the logs or the diagnostic report.
+Downloads work without any sign-in, and MediaGrabber never asks for one up front. Using a browser's sign-in is opt-in (Preferences → Sign-in & cookies): you choose one browser, and MediaGrabber reads cookies only from that browser. When you pick a browser, the downloader reads its cookies on your Mac and sends them to the site you are downloading from, the same way the browser would. MediaGrabber stores only which browser you chose, never sends cookies anywhere else, and never writes cookie contents to the logs or the diagnostic report.
 
 ## Clipboard detection
 
@@ -30,7 +30,7 @@ When "Clipboard detection" is on (the default), the app reads text you copy whil
 - The download list and history (`queue.json`, `history.json`) in `~/Library/Application Support/MediaGrabber/`: links, titles and folders.
 - Logs in `~/Library/Logs/MediaGrabber/`:
   - `app.log` — structured JSON Lines, one event per line (app launch and the downloader version in use, each link check with the YouTube client tried, its exit code, duration and warning and error lines, each download start and exit, why an attempt failed, job state changes, duplicate-submit prompts, quit). Rotated at 5 files × 5 MB.
-  - `jobs/<job-id>.log` — the raw `yt-dlp` output for one download. One file per job; deleted when the job row is removed.
+  - `jobs/<job-id>.log` — the downloader's raw output for one download. One file per job; deleted when the job row is removed.
   - Also mirrored to the macOS unified log (`log show --predicate 'subsystem == "app.mediagrabber.mac"'`).
 
 ### Logged in the clear

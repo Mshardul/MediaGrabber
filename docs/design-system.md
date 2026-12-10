@@ -202,8 +202,9 @@ The `warning` glyph is reused for the "limit still settling" alert (§4.4) — n
 - **Styles** — main (`--go-fill`), standard (`--panel` with a `--stroke` border), destructive (`--danger-fill`, label `--on-danger`) and text-only. In an issue dialog the fix for a Blocked or Problem issue uses main; Warning fixes, **View** and **Reveal** use standard.
 - **Width** — a button's width comes from where it sits, never from its label. There are two fixed widths, the tokens `--btn-w-wide` (184pt) and `--btn-w-compact` (144pt), and no other. Use them like this:
   - **Wide** — pages, forms and Preferences rows, link cards, picker footers and empty views. Dropdown pickers use it too.
-  - **Compact** — dialogs, popups, alerts, issue lists, toolbars, the Developer links and Grab.
+  - **Compact** — dialogs, popups, alerts, issue lists, toolbars and Grab.
   - **Text-only buttons** hug their label, because they have no visible box to equalise. The label takes the accent colour (Tape Deck: the link colour) so it reads as clickable at rest, and is underlined on hover; a link is underlined at rest.
+  - **Link buttons** on About and The Person (§4.8) fit their label, like text-only buttons, and are tinted.
   - **Pickers that share a row with other controls** fill their share of it, like fields (the Home choices row, §4.2.2).
   - **Icon-only buttons** are square at the same heights.
   - A new button takes the width of its context. A new width, `auto` or a one-off value is a change to this section first. Labels are written to fit 144pt, with the longest today at 141pt including padding.
@@ -222,9 +223,9 @@ The window opens at 960pt wide and is never narrower than 820pt. Three layouts f
 | --- | --- | --- |
 | Compact | 820–959pt | Every rail (Home, Preferences, Help, About) shows icons only, with labels on hover and for VoiceOver, and badges stay; Preferences' group captions become dividers. The orb is smaller. |
 | Regular | 960–1439pt | The layout drawn throughout this document. The default window. |
-| Wide | 1440pt and up | Page columns keep the §3.6 width, centred. Extra table width goes to Title. The orb is larger. |
+| Wide | 1440pt and up | Page columns widen to 960pt, centred. Extra table width goes to Title. The orb is larger. |
 
-Orb sizes, and how the Preferences, Help and About rails collapse in Compact, are set when those layouts are drawn.
+Orb sizes (Compact / Regular / Wide): Grab view 340 / 380 / 480pt, empty views 380 / 420 / 520pt, onboarding 380 / 420 / 520pt, Help 230 / 250 / 340pt, About 190 / 200 / 280pt. Each is the largest size that fits its screen with the page's other content. Help's scene widens to 1100pt at Wide. How the Preferences, Help and About rails collapse in Compact is set when those layouts are drawn.
 
 ### 3.8 Interaction states
 
@@ -300,7 +301,7 @@ Behavioural contract in spec §5.3. Home has two views, chosen on the rail: the 
 - **After the first Grab:** the strip is gone permanently.
 - **Table views** — the Downloads table with its toolbar, using the full height. There is no paste field or runway.
 - **Adding from a table view** — ⌘V outside a text field, or dragging a link onto the window, opens the Grab view and checks the link. There is no separate add button.
-- **Other incoming links** — a link sent on purpose (Share, the Services menu or an app link) opens the Grab view and checks it, from any page. A detected copied link never changes the view: away from the Grab view it raises an alert with a button that opens it.
+- **Other incoming links** — a link sent on purpose (Share, the Services menu or an app link) opens the Grab view and checks it, from any page. A detected copied link never changes the view: away from the Grab view it raises an alert with a button that opens it. While Home is busy checking or grabbing a link, a link sent on purpose raises the same kind of alert and leaves the current link alone. The alert’s **Grab** button opens the Grab view and starts checking that link.
 - **Table emptied later** (user removed every row): the empty-table state of §4.2.5. The strip does **not** return; it is first-run-only.
 
 #### 4.2.5 The oracle orb: empty and welcome states
@@ -396,7 +397,7 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 - No per-row expansion. No detail view. The Actions column remains the primary per-row interaction model and stays visible while a multi-select is active.
 - **Default columns fit** the default window without sideways scrolling, with full headings and values.
 - **Selection column** (leading, fixed width, not a `ColumnID`) + ⌘-click / Shift-click over visible child order; header checkbox selects all currently visible children.
-- **Selection actions** use the Columns-button row, so table rows never move: `N selected`, every video-level action as an icon (enabled when any selected row offers it, per `job-status-and-actions.md` §8), and Clear. Shown only while rows are selected. Not a floating footer.
+- **Selection actions** use the Columns-button row, so table rows never move: `N selected`, Pause, Resume, Cancel, Force start, Restart, Restart with sign-in and Remove as icons (enabled when any selected row offers it, per `job-status-and-actions.md` §8), and Clear. Shown only while rows are selected. Not a floating footer.
 - **Grid substrate:** AppKit draws headers and body cells with shared palette / type / spacing tokens (`DownloadsGridTokens`). SwiftUI owns shell outside the grid (rail, batch bar, Columns menu). Do not default to `NSHostingView` per cell.
 
 **Headers and filters:** header cells show a drag grip (not on Title), a filter button and resize dividers; resizing shows no width readout. A column with an active filter has the same bright name as a sorted one and its filter button filled with `--accent`; the two states differ only in which icon is on (sort arrow, filled filter button), and a column can show both. A filter popover opens against its own header, uses the theme, updates its checkmarks while open and has a clear action for that column, labelled **Clear filter**. The Title filter is a search box. The Destination filter matches the folder name it lists. Esc clears the selection. **Restart** is offered on every failed row.
@@ -405,7 +406,7 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 
 **Cell treatments:**
 
-- _Title_ — in order: status icon, page picture (on by default, hideable from Columns), title, and a Video or Audio icon. The status icon differs in shape and colour per status, names it on hover and to VoiceOver, and is the motif spinner on an actively-downloading row; a row with no title yet shows its link; playlist children indented with the spine connector (§4.2.4); full title as hover tooltip when truncated.
+- _Title_ — in order: status icon, page picture (on by default, hideable from the Columns menu, where its row sits under Title and cannot be reordered), title, and a Video or Audio icon. The status icon differs in shape and colour per status, names it on hover and to VoiceOver, and is the motif spinner on an actively-downloading row; a row with no title yet shows its link; playlist children indented with the spine connector (§4.2.4); full title as hover tooltip when truncated.
 - _Remark_ (optional column / hover+focus) — queue `#N`, backoff / host rate, failure reason sentence — never invents a second status vocabulary.
 - _Status_ (optional column) — plain 1:1 label only; never free text.
 - _Progress_ — thin bar on every unfinished row that has made progress and can continue: `--bar-fill` while downloading, grey when not moving (paused, waiting for network, cooling down, queued again). Blank otherwise, failed and cancelled rows included.
@@ -445,7 +446,7 @@ An alert is a one-off event. It has two homes: a popup at the bottom right, and 
 - **No read state** — alerts are not marked read or unread. They are kept in memory until **Clear all** or until the app quits; a relaunch starts empty and nothing is saved.
 - **Bell badge** — a count of the alerts the pane holds, in the worst level among them (Blocked, then Problem) or neutral when none is a problem; none when empty. Counts cap at 99 and read `99+` from 100.
 - **Which alerts open the pane** — important ones, those that need attention: a new Blocked or Problem issue, a failed download, a playlist summary with failures, an unreadable download list, and a failed fix from a chip's dialog. The pane opens by itself with the new alert on top; the alert is not also shown as a popup.
-- **Which alerts only pop up** — a saved download, a playlist summary with no failures, a cleared problem, the "limit still settling" notice and the confirmation that a report was copied, the result of Test sign-in, a refused proxy address, the prompt to pick a browser for a sign-in retry and the notice that macOS blocks notifications. They are timed and join the pane's list and the bell's count without opening it. While the pane is open they go straight into its list instead of popping up.
+- **Which alerts only pop up** — a saved download, a playlist summary with no failures, a cleared problem, the "limit still settling" notice and the confirmation that a report was copied, the result of Test sign-in, a refused proxy address, a detected link (`Link detected: <link>` + **Grab**, from a copied link away from the Grab view or a link sent on purpose while Home is busy), the prompt to pick a browser for a sign-in retry and the notice that macOS blocks notifications. They are timed and join the pane's list and the bell's count without opening it. While the pane is open they go straight into its list instead of popping up.
 - **Leaving** — a closed or expired popup stays in the pane until **Clear all**.
 - **Issue alerts** carry **View**, which opens that chip's dialog, never the issue's own fix: an alert is not edited when the issue clears, so a fix button on it could be stale. A failed download's alert carries **Restart**.
 - **Level mark** — each alert starts with the mark of §4.1: the issue's level, a Problem mark for a failed download, a Warning mark for a notice, or the Healthy check for a cleared problem and a saved download.
@@ -587,12 +588,12 @@ The versions of the downloader and media tools are not shown in the app; the app
 
 | Group | Label | Control | Opens |
 | --- | --- | --- | --- |
-| none | MediaGrabber | button **Read MIT** | the app's own license, bundled |
+| none | MediaGrabber | button **Read MIT-licensed** | the app's own license, bundled |
 | none | yt-dlp | button **Read Unlicense** | `yt-dlp.txt` |
-| none | FFmpeg | button **Read LGPL 2.1** | `ffmpeg.txt` |
-| none | LAME | button **Read LGPL 2.1** | `lame.txt` |
+| none | FFmpeg | button **Read LGPL 2.1 or later** | `ffmpeg.txt` |
+| none | LAME | button **Read LGPL 2.1 or later** | `lame.txt` |
 | none | Node | button **Read MIT** | `node.txt` |
-| none | YouTube check helper | button **Read GPL 3.0** | `shield.txt` |
+| none | YouTube check helper | button **Read GPL 3.0 only** | `shield.txt` |
 | none | Sparkle | button **Read MIT** | `sparkle.txt` |
 
 **Advanced** — sub _"Reset options or remove MediaGrabber. Your downloaded files stay."_
@@ -631,7 +632,7 @@ A top-level nav destination (§4.1), still named **About**. A two-tab page, **Th
 
 **Privacy statement** — **Privacy** opens the statement in a dialog (§4.9): a lock icon and the title _Privacy_, the one-line promise, then plain text under headings (what goes over the internet, your sign-in, your clipboard, what is saved on your Mac, sharing a report) in a scrolling body, and a **Close** button. It names no third-party tool or service, and states that a chosen browser's sign-in is passed to the site being downloaded from.
 
-There are no Included tools or Diagnostics rows. The app's version and its update are in Preferences → Updates; the downloader and media tool versions are plain facts in Diagnostics (§4.6).
+There are no Included tools or Diagnostics rows. The app's version and its update are in Preferences → Updates; Diagnostics (§4.7) shows the downloader and media tools as a state, not a version.
 
 **The Person** (the Developer page) is the developer's showcase: a visitor should leave knowing that this person builds good things. It is one centred column, in this order, and fits the default window without scrolling:
 
@@ -679,7 +680,6 @@ In a question, the title asks and the message gives only the consequence. A mess
 | Download again | info | Download again? | You've already downloaded this. | Cancel · Download again |
 | Already listed | info | Already in your list | This link hasn't finished downloading. | Download again · **Cancel** |
 | Try again | info | Try this one again? | It's in your list but didn't finish. | Cancel · Restart |
-| Incoming link | info | Grab this link? | _the link_ | Not now · Grab |
 | Force start | info | Start this now? | The oldest active download goes back to the queue. | Cancel · Start now |
 | Sign-in site | info | Use sign-in for this site? | MediaGrabber will use your browser sign-in for _site_. | Not now · Use sign-in |
 | Clear sorting | info | Clear sorting? | Moving rows turns off sorting. | Cancel · Move rows |
@@ -721,10 +721,10 @@ struct SkinnedSegment<Option: Hashable>: View {
 ```
 
 - 2–3 options, all rendered as segments in a `--panel` track with a `--stroke` border; the selected segment gets a `--panel-solid` fill. Radius is the theme's `chipRadius`.
-- **Equal-width segments** within one control (each sized to the widest label). The control as a whole **hugs its content** and sits flush to the row's right edge. Different controls in one pane may have different total widths; all are right-aligned.
+- **Equal-width segments** within one control, which fills its Preferences row's control column (§4.6).
 - One tap selects. No popover. Left / Right arrow moves selection when focused; VoiceOver exposes it as a segmented control with the option labels, the selected segment carrying `.isSelected`.
 
-**Used by:** Theme (Appearance), Media type (Downloads + runway), Audio format (Downloads + runway).
+**Used by:** Theme (Appearance), Media type, Audio format and the other On/Off and Last used choices (Downloads), Use sign-in for (Sign-in & cookies).
 
 ### 4.11 SkinnedPicker
 
@@ -752,7 +752,7 @@ struct SkinnedPicker<Option: Hashable>: View {
   - **Rows** — label; optional second-line **subtitle** in `--dim` (`nil` → single-line row); a checkmark (`--accent`) on the selected row; hover / arrow-key highlight uses a translucent accent wash. **No row icons.**
 - Keyboard: Return / Space opens; Up / Down move the highlight; Return selects; Esc closes without changing. VoiceOver: a pop-up button; the selected row is announced.
 
-**Used by:** Video quality (Downloads + runway), Filename format (Downloads), Save to (runway).
+**Used by:** the Home choices row (Type, Format, Language, Save to) and Preferences (Video quality, Filename format, Browser, Firefox profile, Video player, Audio player).
 
 ### 4.12 Help
 

@@ -212,12 +212,16 @@ svg.mark{width:var(--icon-size);height:var(--icon-size);stroke:var(--mark-ink);s
 
 /* Centred pages share one column width */
 .page-column{width:100%;max-width:var(--column-w);margin:0 auto;padding:var(--page-pad-y) var(--page-gutter)}
+.window.wide .page-column{max-width:var(--column-w-wide)}
 
 /* Grab view: one centred column */
 .grab-view{height:100%;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);min-height:0}
 .grab-view .orb{--orb-size:var(--orb-size-grab)}
 .window.narrow .grab-view .orb{--orb-size:var(--orb-size-grab-narrow)}
 .window.wide .grab-view .orb{--orb-size:var(--orb-size-grab-wide)}
+.empty-view .orb{--orb-size:var(--orb-size-empty)}
+.window.narrow .empty-view .orb{--orb-size:var(--orb-size-empty-narrow)}
+.window.wide .empty-view .orb{--orb-size:var(--orb-size-empty-wide)}
 .hero-title{font:var(--w-display) var(--fs-hero)/1.04 var(--font-display);letter-spacing:var(--tracking-tight);color:var(--headline);text-align:center}
 .link-hint{font-size:var(--fs-small);color:var(--dim)}
 .grab-cards{display:flex;flex-direction:column;gap:var(--sp-3);align-self:stretch}
@@ -407,6 +411,8 @@ svg.mark{width:var(--icon-size);height:var(--icon-size);stroke:var(--mark-ink);s
 .about-view{display:flex;flex-direction:column;align-items:center;gap:var(--sp-5)}
 .about-identity{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);text-align:center}
 .about-identity .orb{--orb-size:var(--orb-size-about)}
+.window.narrow .about-identity .orb{--orb-size:var(--orb-size-about-narrow)}
+.window.wide .about-identity .orb{--orb-size:var(--orb-size-about-wide)}
 .about-identity p{color:var(--dim)}
 .about-identity .about-version{font:var(--fs-data) var(--font-mono);color:var(--faint)}
 .about-body{align-self:stretch}
@@ -484,7 +490,9 @@ svg.mark{width:var(--icon-size);height:var(--icon-size);stroke:var(--mark-ink);s
 .onboarding-title{font:var(--w-display) var(--fs-onboarding)/1.05 var(--font-display);color:var(--headline)}
 .onboarding-status{max-width:var(--prose-max-w);color:var(--dim);white-space:pre-line;min-height:var(--onboarding-status-h)}
 .onboarding-buttons{display:flex;gap:var(--sp-3);margin-top:var(--sp-4)}
+.onboarding-view .orb{--orb-size:var(--orb-size-onboarding)}
 .window.narrow .onboarding-view .orb{--orb-size:var(--orb-size-onboarding-narrow)}
+.window.wide .onboarding-view .orb{--orb-size:var(--orb-size-onboarding-wide)}
 
 /* Column interactions: the Columns menu, a header being resized or moved, a row being moved */
 .table-columns{position:relative}
@@ -492,7 +500,7 @@ svg.mark{width:var(--icon-size);height:var(--icon-size);stroke:var(--mark-ink);s
 .popover-list li.col-row{justify-content:flex-start;gap:var(--sp-2)}
 .col-row > svg.icon{width:var(--icon-size-xs);height:var(--icon-size-xs);color:var(--faint)}
 .col-row[aria-disabled="true"]{opacity:.6}
-.col-row[aria-disabled="true"] > svg.icon{visibility:hidden}
+.col-row[aria-disabled="true"] > svg.icon,.col-row.pinned > svg.icon{visibility:hidden}
 .col-row.lifted{background:var(--panel-hi);box-shadow:var(--popup-shadow)}
 .popover-list li.drop-line{height:var(--line-w);min-height:0;padding:0;background:var(--accent-ink);border-radius:var(--line-w)}
 .popover-foot{flex:none;padding:var(--sp-2);border-top:var(--bw-small) solid var(--hair)}
@@ -506,8 +514,11 @@ svg.mark{width:var(--icon-size);height:var(--icon-size);stroke:var(--mark-ink);s
 /* Help: the orb waits in the middle and moves aside to answer; it never changes size */
 .help-page{overflow:hidden}
 .help-scene{display:flex;flex:1;flex-direction:column;gap:var(--sp-4);width:100%;max-width:var(--page-content-w);min-height:0;margin:0 auto;padding-bottom:var(--page-pad-y)}
+.window.wide .help-scene{max-width:var(--help-scene-w-wide)}
 .help-stage{position:relative;flex:1}
 .help-stage .orb{--orb-size:var(--orb-size-help);position:absolute;z-index:2;top:calc(50% - var(--orb-size) / 2);left:calc(50% - var(--orb-size) / 2);transition:left var(--help-slide) var(--ease)}
+.window.narrow .help-stage .orb{--orb-size:var(--orb-size-help-narrow)}
+.window.wide .help-stage .orb{--orb-size:var(--orb-size-help-wide)}
 .help-scene.out .orb{left:0}
 .help-asks{display:grid;grid-template-columns:repeat(3,var(--btn-w-wide));justify-content:center;gap:var(--sp-3)}
 .help-asks.pairs{grid-template-columns:repeat(2,var(--btn-w-wide))}

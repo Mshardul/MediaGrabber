@@ -3,7 +3,7 @@
 {% set screen_id = "alert-list-no-copy" %}
 {% set title = "Alert, unreadable list, no copy" %}
 {% set caption = "Opens the Notifications pane and stays until closed; Storage also lists a Problem while changes go unsaved." %}
-{% set tickets = ["mg-255", "mg-244", "mg-312"] %}
+{% set tickets = ["mg-244", "mg-255", "mg-312"] %}
 {% call window(health="storage", alerts=(1, "problem"), pane_open=true) %}
 <div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div>{{ notifications_pane([
   ("problem", "Couldn't read your download list.", "Show file", "Just now"),

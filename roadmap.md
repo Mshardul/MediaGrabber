@@ -6,7 +6,7 @@ An overview written from `tickets.md`. It never holds a decision the table does 
 
 - **0.1.0** — the first release. Its rows are the ones with Release `0.1.0` in `tickets.md`. It is ready when every one of them is `completed` or `dropped`, and `docs/release-checklist.md` passes.
 
-0.1.0 also holds every row for a design the mockups settle. Rows for designs not yet drawn or approved, such as the app tour, the hidden orb view, other apps, support links, the logo redesign, the README and the product page, have no release.
+0.1.0 also holds every row for a design the mockups settle. Designs not yet drawn, such as the app tour, the hidden orb view, other apps, support links and the logo redesign, are in `future-ideas.md` until they are drawn and approved. The README and product page rows have no release.
 
 Rows with an empty Release are not tied to a version yet.
 
@@ -19,6 +19,7 @@ Rows with an empty Release are not tied to a version yet.
 - **test-suite** — what the unit, plugin and shell tests protect for the app as a whole. Spec: `docs/superpowers/specs/2026-11-17-media-grabber-phase-25-test-suite-review-design.md`.
 - **grab-details** — what a grab will save, and opening the saved file.
 - **profile** — who makes the app, and the other work shown there.
+- **agent-guardrails** — shared rules, checks and short output for AI agents writing code. Spec: `docs/superpowers/specs/2026-11-26-ai-guardrails-design.md`.
 
 ## History
 

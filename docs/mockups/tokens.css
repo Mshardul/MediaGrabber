@@ -21,7 +21,7 @@
   --fs-kicker:11px; --fs-data:11px; --fs-th:10px;
   --ease:cubic-bezier(.2,.7,.2,1); --dur:160ms;
   --doc-w:calc(var(--window-w-wide) + var(--sp-5) * 2); --window-w:960px; --window-w-narrow:820px; --window-w-wide:1440px; --window-h:720px; --window-h-wide:900px;
-  --column-w:760px; --page-gutter:var(--sp-6); --page-pad-y:var(--sp-5); --card-pad-x:var(--sp-5); --page-content-w:calc(var(--column-w) - var(--page-gutter) * 2); --field-h:34px;
+  --column-w:760px; --column-w-wide:960px; --page-gutter:var(--sp-6); --page-pad-y:var(--sp-5); --card-pad-x:var(--sp-5); --page-content-w:calc(var(--column-w) - var(--page-gutter) * 2); --field-h:34px;
 }
 
 /* Sizes by role: screens.css and the pages use these names, never a raw length */
@@ -44,7 +44,7 @@
   --prose-max-w:54ch;
   --number-field-w:96px; --stepper-value-min-w:32px;
   --toggle-w:40px; --toggle-h:22px; --toggle-thumb:16px; --toggle-on-x:20px;
-  --orb-size-onboarding-narrow:300px;
+  --orb-size-onboarding-narrow:380px;
   --onboarding-status-h:2lh;
 }
 
@@ -161,20 +161,20 @@
 }
 
 /* Large orb on empty and welcome screens */
-:root{--orb-size:380px}
+:root{--orb-size:380px; --orb-size-empty:420px; --orb-size-empty-narrow:380px; --orb-size-empty-wide:520px; --orb-size-onboarding:420px; --orb-size-onboarding-wide:520px}
 
 /* Playlist picker and downloads table */
 :root{--picker-w:560px; --check-size:16px; --row-h:40px; --head-h:34px; --group-h:52px; --spine-x:24px; --child-indent:44px;
   --col-progress:92px; --col-speed:80px; --col-eta:56px; --col-quality:100px; --col-size:72px; --col-menu:44px; --col-check:40px; --col-title-min:260px}
 
 /* Home */
-:root{--orb-size-grab:300px; --orb-size-grab-narrow:220px; --orb-size-grab-wide:360px; --thumb-w:64px; --thumb-h:36px; --type-w:64px}
+:root{--orb-size-grab:380px; --orb-size-grab-narrow:340px; --orb-size-grab-wide:480px; --thumb-w:64px; --thumb-h:36px; --type-w:64px}
 
 /* Help: answer bubbles and the orb beside them */
-:root{--orb-size-help:250px; --help-bubble-w:420px; --help-slide:400ms}
+:root{--orb-size-help:250px; --orb-size-help-narrow:230px; --orb-size-help-wide:340px; --help-scene-w-wide:1100px; --help-bubble-w:420px; --help-slide:400ms}
 
 /* About and Developer */
-:root{--orb-size-about:180px; --prefs-control-w:240px; --prefs-row-h:52px; --prefs-tile:30px; --portrait-size:128px; --portrait-ring-size:260px}
+:root{--orb-size-about:200px; --orb-size-about-narrow:190px; --orb-size-about-wide:280px; --prefs-control-w:240px; --prefs-row-h:52px; --prefs-tile:30px; --portrait-size:128px; --portrait-ring-size:260px}
 
 /* Palette swatches: each palette's accent pair, drawn whichever palette is active */
 :root{

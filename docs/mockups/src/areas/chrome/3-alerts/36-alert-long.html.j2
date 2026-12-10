@@ -3,7 +3,7 @@
 {% set screen_id = "alert-long" %}
 {% set title = "Alert, long title" %}
 {% set caption = "One line: a long title is cut short, and the action stays under the text." %}
-{% set tickets = ["mg-217", "mg-242"] %}
+{% set tickets = ["mg-217"] %}
 {% call window(health="healthy", alerts=(1, none)) %}
 <div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
 {{ toasts([

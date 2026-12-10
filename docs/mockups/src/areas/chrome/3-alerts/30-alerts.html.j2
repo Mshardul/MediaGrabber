@@ -3,7 +3,7 @@
 {% set screen_id = "alerts" %}
 {% set title = "Alerts" %}
 {% set caption = "A result that needs no action slides in at the bottom right, with the action under the text on the right. It leaves after four seconds or when closed, stays in the Notifications pane, and raises the bell's count." %}
-{% set tickets = ["mg-216", "mg-217", "mg-242"] %}
+{% set tickets = ["mg-216", "mg-217", "mg-310"] %}
 {% call window(health="healthy", alerts=(1, none)) %}
 <div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
 {{ toasts([("healthy", "Slow-baked sourdough, start to finish saved", "Reveal")]) }}

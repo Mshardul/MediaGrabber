@@ -3,7 +3,7 @@
 {% set screen_id = "dialogs-quit-in-window" %}
 {% set title = "A dialog in the window" %}
 {% set caption = "The whole window dims behind the card; clicks on the dim area do nothing. Return presses the filled button, destructive ones included, and Esc cancels." %}
-{% set tickets = ["mg-250"] %}
+{% set tickets = ["mg-015"] %}
 {% call window(progress=62) %}
 <div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
 <div class="scrim">{{ question_card(data.DIALOGS["app"][1]) }}</div>

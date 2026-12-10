@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Chrome: Alerts</title>
-<link rel="stylesheet" href="../tokens.css?v=e070969580">
-<link rel="stylesheet" href="../screens.css?v=e070969580">
-<script src="../screens.js?v=e070969580"></script>
+<link rel="stylesheet" href="../tokens.css?v=586d212266">
+<link rel="stylesheet" href="../screens.css?v=586d212266">
+<script src="../screens.js?v=586d212266"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
-<script src="../help.js?v=e070969580" defer></script>
+<script src="../help.js?v=586d212266" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -168,7 +168,7 @@
 <h1 class="doc-title">Chrome: Alerts</h1>
 <figure class="screen" id="alerts">
   <figcaption><b>Alerts</b>A result that needs no action slides in at the bottom right, with the action under the text on the right. It leaves after four seconds or when closed, stays in the Notifications pane, and raises the bell&#39;s count.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-216">Planned · mg-216</span> <span class="planned" data-ticket="mg-217">Planned · mg-217</span> <span class="planned" data-ticket="mg-242">Planned · mg-242</span> </p>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-216">Planned · mg-216</span> <span class="planned" data-ticket="mg-217">Planned · mg-217</span> <span class="planned" data-ticket="mg-310">Planned · mg-310</span> </p>
 <div class="window">
   <div class="titlebar">
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -353,7 +353,7 @@
 </figure>
 <figure class="screen" id="alert-list-no-copy">
   <figcaption><b>Alert, unreadable list, no copy</b>Opens the Notifications pane and stays until closed; Storage also lists a Problem while changes go unsaved.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-255">Planned · mg-255</span> <span class="planned" data-ticket="mg-244">Planned · mg-244</span> <span class="planned" data-ticket="mg-312">Planned · mg-312</span> </p>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-244">Planned · mg-244</span> <span class="planned" data-ticket="mg-255">Planned · mg-255</span> <span class="planned" data-ticket="mg-312">Planned · mg-312</span> </p>
 <div class="window">
   <div class="titlebar">
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -399,7 +399,7 @@
 </figure>
 <figure class="screen" id="alert-playlist">
   <figcaption><b>Alert, playlist saved</b>One summary for the whole playlist, not one per video. A summary with no failures only pops up.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-217">Planned · mg-217</span> </p>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-217">Planned · mg-217</span> <span class="planned" data-ticket="mg-310">Planned · mg-310</span> </p>
 <div class="window">
   <div class="titlebar">
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -443,7 +443,7 @@
 </figure>
 <figure class="screen" id="alert-long">
   <figcaption><b>Alert, long title</b>One line: a long title is cut short, and the action stays under the text.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-217">Planned · mg-217</span> <span class="planned" data-ticket="mg-242">Planned · mg-242</span> </p>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-217">Planned · mg-217</span> </p>
 <div class="window">
   <div class="titlebar">
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -761,7 +761,7 @@
 </figure>
 <figure class="screen" id="alert-limit">
   <figcaption><b>Alert, download limit still settling</b>Lowering Simultaneous downloads below the number running says so here, not under the stepper. It only pops up and clears itself.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-319">Planned · mg-319</span> <span class="planned" data-ticket="mg-217">Planned · mg-217</span> </p>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-217">Planned · mg-217</span> <span class="planned" data-ticket="mg-319">Planned · mg-319</span> </p>
 <div class="window">
   <div class="titlebar">
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -803,9 +803,53 @@
 
 </div>
 </figure>
+<figure class="screen" id="alert-incoming-link">
+  <figcaption><b>Alert, link detected</b>A copied link detected away from the Grab view, or a link sent on purpose while Home is busy, pops up with Grab. Grab opens the Grab view and starts checking the link. It leaves after four seconds and stays in the Notifications pane.</figcaption>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-217">Planned · mg-217</span> <span class="planned" data-ticket="mg-279">Planned · mg-279</span> </p>
+<div class="window">
+  <div class="titlebar">
+  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
+</span><span>MediaGrabber</span></span>
+  <div class="nav-cluster">
+    <nav class="nav">
+      <span class="on" aria-current="page" role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
+      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
+      <span role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
+      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
+    </nav>
+    <span class="nav-sep" role="separator"></span>
+    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg><span class="badge lv-warning">1</span></button>
+  </div>
+</div>
+  <div class="chips">
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-signin"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-signin"/></svg><span>Sign-in</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+  <button type="button" class="chip lv-healthy">
+    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy" viewBox="0 0 24 24" role="img" aria-label="Healthy"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>  </button>
+</div>
+<div class="window-body"><ul class="rail has-icons">
+  <li title="Grab"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="rail-label">Grab</span></li>
+  <li class="rail-divider" role="separator"></li>
+  <li class="on" aria-current="true" title="All"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">All</span></li>
+  <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-probing"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-probing"/></svg></span><span class="rail-label">Downloading</span></li>
+  <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-completed"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-completed"/></svg></span><span class="rail-label">Done</span></li>
+  <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-paused"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-paused"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
+</ul><div class="content"></div></div>
+<div class="alerts"><div class="alert-list">
+<div class="alert" role="status">
+  <svg class="mark lv-warning" viewBox="0 0 24 24" role="img" aria-label="Warning"><path class="mark-shape" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z"/><path d="M12 11v6M12 7.5h.01"/></svg><p>Link detected: youtube.com/watch?v=…9Wq4</p><button type="button" class="btn btn-plain btn-icon size-compact" title="Close" aria-label="Close"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-close"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-close"/></svg></button>
+<div class="alert-action"><button type="button" class="btn btn-standard size-compact"><span class="btn-label">Grab</span></button></div></div></div></div>
+
+</div>
+</figure>
 <figure class="screen" id="notification">
   <figcaption><b>Notification while in the background</b>Macs draw it. A saved or failed download and every Blocked or Problem issue notify; a cleared problem and a failed fix do not. A click opens the file or that chip&#39;s dialog, and a playlist sends one summary.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-105">Planned · mg-105</span> <span class="planned" data-ticket="mg-311">Planned · mg-311</span> </p>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-311">Planned · mg-311</span> <span class="planned" data-ticket="mg-315">Planned · mg-315</span> </p>
 <div class="desktop">
   <div class="mac-notification" role="status">
     <span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>

@@ -16,7 +16,7 @@ Related today: the reason on the row (mg-018) and Restart on every failed row (m
 
 ## Declined for Phase 17
 
-Subtitles and embed, a menu-bar extra, schedules, stats, bandwidth graphs, a light and dark variant of each skin, and a compact breakpoint. Looked at while scoping site and identity work, and left unscheduled.
+Subtitles and embed, a menu-bar extra, schedules, stats, bandwidth graphs, and a light and dark variant of each skin. Looked at while scoping site and identity work, and left unscheduled.
 
 ### A permissively licensed replacement for the sign-in helper
 
@@ -31,3 +31,13 @@ The app is signed ad hoc, so the first launch needs Open Anyway in System Settin
 ### Weekly live-network check
 
 A scheduled workflow that runs the built app against the real network once a week: the setup check, a download from a Creative Commons source, m4a and mp3 extraction, and a token request from the sign-in helper. It would report through GitHub's failure email and never block a release. The downloader updater is what keeps downloads working when a site changes, so this only adds an early warning.
+
+## App features
+
+Designs that have no mockup yet. Each gets drawn and approved before it becomes work.
+
+- **App tour.** After a fresh install or an update, a short tour of what the app does, which can be skipped.
+- **Logo redesign.** The orb logo designed for both themes in 2D and 3D, with the shapes and sizes each use needs. The Tape Deck progress ring's thickness is settled with the logo outline.
+- **Hidden orb view.** A trippy view of the rotating orb, opened from the logo, in the window or full screen. Esc closes it, nothing flashes rapidly, and it respects Reduce Motion.
+- **Other apps.** The Developer page lists the developer's other apps, each with icon, name, one-line description and link, and hides the section while there are none.
+- **Support links.** Once accounts such as Buy Me a Coffee exist, the Developer page links to them.

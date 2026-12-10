@@ -45,7 +45,7 @@ This design supersedes the CLI at `cli/youtube-downloader/`, which is left in pl
 | Engine | Shell out to `yt-dlp`, one child process per download; parse `--progress-template` output. |
 | Signing | **Ad-hoc signed** (no paid Apple Developer account), hardened runtime off; the first launch needs **Open Anyway**. CI signs every bundled executable ad-hoc, then the app, inside-out. See §10. |
 | Binary deps | All bundled in the app; nothing is installed. **`yt-dlp`**, **`ffmpeg`**, **`ffprobe`** and **`node`** live in `Contents/Resources/Tools/`, and the **YouTube check** (the `bgutil-ytdlp-pot-provider` server and its plugin) in `Contents/Resources/Shield/`, supervised as a child process on `127.0.0.1`. `ManagedTools` resolves every tool; there is no `PATH` or Homebrew lookup. See §7.2, §10. |
-| Concurrency | Adaptive (default 2, Preferences cap 5), rate-limit-aware scheduler — not a fixed semaphore. |
+| Concurrency | Adaptive (default 3, Preferences cap 6), rate-limit-aware scheduler — not a fixed semaphore. |
 | Persistence | Queue, history, and table column state persisted to `~/Library/Application Support`; interrupted downloads resume on relaunch. |
 | Destination folder | Default set in Preferences (user-editable, `~/Downloads`); per-download override in the Home runway's "Save to" slot; last-used remembered. |
 | Add flows | Paste into the Home field; clipboard auto-detect on app activation; Services / Share ("Download with…"); drag a URL onto the window or Dock. Every flow lands in the same Home field. |
@@ -285,12 +285,14 @@ A group header row sits above the playlist's videos: a collapse caret, the playl
 
 `⏫` on a **cooling** row, or on a **queued** row that is **not immediately schedulable** (deferred / host-blocked), starts it immediately. If the (adaptive) concurrency cap is full it evicts the **oldest-started** running job and re-queues it — **confirm first** when eviction will happen; **no Remark** for the eviction event. Force-start **overrides** a host cooldown or open circuit for that one job and does **not** clear the host's `RateState` — siblings stay gated. A `.cooldown` job returns to `.queued` (its deferral is cancelled) and then starts.
 
-### 5.7 Notifications — four non-overlapping channels
+### 5.7 Alerts and notifications
 
-1. **Toast** (bottom-right, stacked, ~4s auto-dismiss) — download successes (with a Reveal action) and health-chip refresh failures.
-2. **Row treatment + the Inactive rail badge** — per-job download failures / cancels. These do **not** toast.
-3. **Warning banner** (bottom) — engine / host-level conditions.
-4. **Native macOS notification** — a download failure that happens while the app is backgrounded.
+1. **Health chips** — lasting engine, host, sign-in, tools and storage conditions, by level. Each chip opens a dialog listing its issues with their fixes.
+2. **Alerts** — one-off events: a popup bottom right, timed or closed by hand, kept in the floating Notifications pane that the title-bar bell opens. Important ones open the pane.
+3. **Row treatment + the Inactive rail badge** — every failed or cancelled download keeps its own reason.
+4. **Native macOS notification** — issues, saved downloads and failed downloads while the app is in the background.
+
+Wording, levels and rules are in `docs/design-system.md` §4.1 and §4.4.
 
 ### 5.8 Onboarding
 
