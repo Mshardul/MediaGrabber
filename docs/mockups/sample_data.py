@@ -407,7 +407,7 @@ CANCELLABLE = ("queued", "probing", "running", "paused", "waitingForNetwork", "c
 GROUP_ACTIONS = (
     ("pause", "Pause all", ("running",)),
     ("restart", "Restart failed", ("failed", "cancelled")),
-    ("close", "Cancel all", CANCELLABLE),
+    ("stop", "Cancel all", CANCELLABLE),
 )
 
 
@@ -432,20 +432,37 @@ def rollup_tenths(children):
     return round(total / len(children) / 10) * 10
 
 
-# Every video-level action, with the states that offer it.
+# Video-level actions as group, icon, label and offering states; a group change draws a divider.
 VIDEO_ACTIONS = (
-    ("pause", "Pause", ("running",)),
-    ("resume", "Resume", ("paused",)),
-    ("close", "Cancel", CANCELLABLE),
-    ("force-start", "Force start", ("cooldown",)),
-    ("restart", "Restart", ("failed", "cancelled")),
-    ("sign-in", "Restart with sign-in", ()),
-    ("lock", "Enter passcode", ()),
-    ("folder", "Reveal", ("completed",)),
-    ("trash", "Remove", tuple(STATE_LABELS)),
-    ("open", "Open", tuple(STATE_LABELS)),
-    ("log", "Log", tuple(s for s in STATE_LABELS if s not in ("queued", "probing"))),
+    ("flow", "pause", "Pause", ("running",)),
+    ("flow", "resume", "Resume", ("paused",)),
+    ("flow", "stop", "Cancel", CANCELLABLE),
+    ("recovery", "restart", "Restart", ("failed", "cancelled")),
+    ("recovery", "sign-in", "Restart with sign-in", ()),
+    ("recovery", "lock", "Enter passcode", ()),
+    ("queue", "force-start", "Force start", ("cooldown",)),
+    ("video", "reveal", "Reveal", ("completed",)),
+    ("video", "open", "Open", tuple(STATE_LABELS)),
+    ("video", "log", "Log", tuple(s for s in STATE_LABELS if s not in ("queued", "probing"))),
+    ("remove", "trash", "Remove", tuple(STATE_LABELS)),
 )
+# Shown beside a greyed action in the popover caption.
+ACTION_WHY = {
+    "Pause": "only while downloading",
+    "Resume": "only while paused",
+    "Cancel": "only until it finishes",
+    "Restart": "only after a failure or a cancel",
+    "Restart with sign-in": "only when signing in could fix the failure",
+    "Enter passcode": "only when a recording asks for one",
+    "Force start": "only when it is waiting to start",
+    "Reveal": "only once it is saved",
+    "Log": "not before it starts",
+    "Pause all": "only while something is downloading",
+    "Restart failed": "only when something failed or was cancelled",
+    "Cancel all": "only while something is unfinished",
+}
+# The selection bar keeps a fixed slot for these and shows the rest only when they apply.
+BAR_ALWAYS = ("Pause", "Resume", "Cancel", "Restart", "Remove")
 
 SIGN_IN_FAILURES = ("ageRestricted", "private", "botCheck")
 PASSCODE_FAILURES = ("passcodeRequired", "passcodeRejected")
@@ -529,13 +546,13 @@ SIZES = (
     ("wide", "Wide 1440"),
 )
 
-# Placeholders until the icon set lands; the Compact layout shows the Home rail as icons only.
+# The Compact layout shows the Home rail as icons only.
 RAIL_ICONS = {
-    "Grab": "video",
-    "All": "log",
-    "Downloading": "state-probing",
-    "Done": "state-completed",
-    "Inactive": "state-paused",
+    "Grab": "grab",
+    "All": "rail-all",
+    "Downloading": "rail-downloading",
+    "Done": "rail-done",
+    "Inactive": "rail-inactive",
     "Downloads": "folder",
     "Appearance": "picture",
     "Network": "connection",

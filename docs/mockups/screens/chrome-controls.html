@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Chrome: Buttons and popups</title>
-<link rel="stylesheet" href="../tokens.css?v=586d212266">
-<link rel="stylesheet" href="../screens.css?v=586d212266">
-<script src="../screens.js?v=586d212266"></script>
+<link rel="stylesheet" href="../tokens.css?v=1bc5467314">
+<link rel="stylesheet" href="../screens.css?v=1bc5467314">
+<script src="../screens.js?v=1bc5467314"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
-<script src="../help.js?v=586d212266" defer></script>
+<script src="../help.js?v=1bc5467314" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -32,15 +32,6 @@
 <symbol id="aurora-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></symbol>
 <symbol id="aurora-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM12 11v6M12 7.5h.01"/></symbol>
 <symbol id="aurora-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
-<symbol id="aurora-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
-<symbol id="aurora-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
-<symbol id="aurora-resume" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
-<symbol id="aurora-restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></symbol>
-<symbol id="aurora-force-start" viewBox="0 0 24 24"><path d="M12 21V8M6 14l6-6 6 6M5 3h14"/></symbol>
-<symbol id="aurora-sign-in" viewBox="0 0 24 24"><path d="M14 10a4 4 0 1 0-3.5 4L12 14h2v2h2v2h3v-3l-5-5M7.5 9h.01"/></symbol>
-<symbol id="aurora-open" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM3 12h18M12 3c-5 6-5 12 0 18M12 3c5 6 5 12 0 18"/></symbol>
-<symbol id="aurora-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
-<symbol id="aurora-log" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM9 12h6M9 16h6"/></symbol>
 <symbol id="aurora-columns" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM9 4v16M15 4v16"/></symbol>
 <symbol id="aurora-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol>
 <symbol id="aurora-grip" viewBox="0 0 24 24"><path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01"/></symbol>
@@ -63,10 +54,26 @@
 <symbol id="aurora-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21H3zM9.5 21v-6h5v6"/></symbol>
 <symbol id="aurora-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
 <symbol id="aurora-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></symbol>
-<symbol id="aurora-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2"/></symbol>
 <symbol id="aurora-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
 <symbol id="aurora-question" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
 <symbol id="aurora-person" viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="aurora-force-start" viewBox="0 0 24 24"><path class="au-line" d="M12 20V8M6.5 13.5 12 8l5.5 5.5"/><path class="au-detail" d="M5 4h14"/></symbol>
+<symbol id="aurora-grab" viewBox="0 0 24 24"><path class="au-line au-bold" d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5"/><path class="au-fill au-bold" d="M12 7.4a4.6 4.6 0 1 0 0 9.2a4.6 4.6 0 1 0 0-9.2z"/><path class="au-dot-b" d="M10.7 9.5a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0-2.4z"/></symbol>
+<symbol id="aurora-lock" viewBox="0 0 24 24"><path class="au-fill" d="M6 11h12v9H6z"/><path class="au-line" d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/><path class="au-detail" d="M12 14.5v2"/></symbol>
+<symbol id="aurora-log" viewBox="0 0 24 24"><path class="au-fill" d="M6 3h8l4 4v14H6z"/><path class="au-detail" d="M9 12h6M9 16h6"/></symbol>
+<symbol id="aurora-more" viewBox="0 0 24 24"><path class="au-dot" d="M1.6 12a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0z M9.1 12a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0z M16.6 12a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0z"/></symbol>
+<symbol id="aurora-open" viewBox="0 0 24 24"><path class="au-line" d="M10 5H5v14h14v-5"/><path class="au-detail" d="M14 4h6v6M20 4l-9 9"/></symbol>
+<symbol id="aurora-pause" viewBox="0 0 24 24"><path class="au-fill" d="M7.5 5h2.5v14H7.5zM14 5h2.5v14H14z"/></symbol>
+<symbol id="aurora-rail-all" viewBox="0 0 24 24"><path class="au-line" d="M9 6h12M9 12h12M9 18h12"/><path class="au-detail" d="M3 6h2M3 12h2M3 18h2"/></symbol>
+<symbol id="aurora-rail-done" viewBox="0 0 24 24"><path class="au-fill" d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18z"/><path class="au-detail" d="M8 12.5l3 3 5-6"/></symbol>
+<symbol id="aurora-rail-downloading" viewBox="0 0 24 24"><path class="au-fill" d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18z"/><path class="au-detail" d="M12 8v8M8.5 12.5 12 16l3.5-3.5"/></symbol>
+<symbol id="aurora-rail-inactive" viewBox="0 0 24 24"><path class="au-line" d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18z"/><path class="au-detail" d="M5.6 5.6l12.8 12.8"/></symbol>
+<symbol id="aurora-restart" viewBox="0 0 24 24"><path class="au-line" d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path class="au-detail" d="M20.5 3.5v6h-6"/></symbol>
+<symbol id="aurora-resume" viewBox="0 0 24 24"><path class="au-fill" d="M8 5l11 7-11 7z"/></symbol>
+<symbol id="aurora-reveal" viewBox="0 0 24 24"><path class="au-line" d="M3 18V6h6l2 2h8v3"/><path class="au-fill" d="M3 18l3-7h16l-3 7z"/><path class="au-detail" d="M8 15h8"/></symbol>
+<symbol id="aurora-sign-in" viewBox="0 0 24 24"><path class="au-line" d="M8 11.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7z"/><path class="au-line" d="M10.5 12.5L20 3M16.5 6.5l2.5 2.5M13.5 9.5l2 2"/></symbol>
+<symbol id="aurora-stop" viewBox="0 0 24 24"><path class="au-fill" d="M6.5 6.5h11v11h-11z"/></symbol>
+<symbol id="aurora-trash" viewBox="0 0 24 24"><path class="au-fill" d="M6 7l1 13h10l1-13z"/><path class="au-line" d="M4 7h16M9 7V4h6v3"/><path class="au-detail" d="M10 11v6M14 11v6"/></symbol>
 <symbol id="tapedeck-connection" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01"/></symbol>
 <symbol id="tapedeck-signin" viewBox="0 0 24 24"><path d="M14 10a4 4 0 1 0-3.5 4L12 14h2v2h2v2h3v-3l-5-5M7.5 9h.01"/></symbol>
 <symbol id="tapedeck-tools" viewBox="0 0 24 24"><path d="M14.5 6a4.5 4.5 0 0 0-5.8 5.8L3 17.5 6.5 21l5.7-5.7A4.5 4.5 0 0 0 18 9.5l-3 3-3.5-3.5 3-3"/></symbol>
@@ -83,15 +90,6 @@
 <symbol id="tapedeck-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></symbol>
 <symbol id="tapedeck-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM12 11v6M12 7.5h.01"/></symbol>
 <symbol id="tapedeck-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
-<symbol id="tapedeck-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
-<symbol id="tapedeck-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
-<symbol id="tapedeck-resume" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
-<symbol id="tapedeck-restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></symbol>
-<symbol id="tapedeck-force-start" viewBox="0 0 24 24"><path d="M12 21V8M6 14l6-6 6 6M5 3h14"/></symbol>
-<symbol id="tapedeck-sign-in" viewBox="0 0 24 24"><path d="M14 10a4 4 0 1 0-3.5 4L12 14h2v2h2v2h3v-3l-5-5M7.5 9h.01"/></symbol>
-<symbol id="tapedeck-open" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM3 12h18M12 3c-5 6-5 12 0 18M12 3c5 6 5 12 0 18"/></symbol>
-<symbol id="tapedeck-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
-<symbol id="tapedeck-log" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM9 12h6M9 16h6"/></symbol>
 <symbol id="tapedeck-columns" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM9 4v16M15 4v16"/></symbol>
 <symbol id="tapedeck-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol>
 <symbol id="tapedeck-grip" viewBox="0 0 24 24"><path d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01"/></symbol>
@@ -114,10 +112,26 @@
 <symbol id="tapedeck-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21H3zM9.5 21v-6h5v6"/></symbol>
 <symbol id="tapedeck-gear" viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol>
 <symbol id="tapedeck-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l2 2H4zM10 21h4"/></symbol>
-<symbol id="tapedeck-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4M12 15v2"/></symbol>
 <symbol id="tapedeck-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
 <symbol id="tapedeck-question" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
 <symbol id="tapedeck-person" viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="tapedeck-force-start" viewBox="0 0 24 24"><path class="td-b" d="M5 2.5h14v3.5H5z"/><path class="td-a" d="M12 8l8 8h-5v5.5H9V16H4z"/></symbol>
+<symbol id="tapedeck-grab" viewBox="0 0 24 24"><path class="td-sa" d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5"/><path class="td-a td-eo" d="M12 6.8a5.2 5.2 0 1 0 0 10.4a5.2 5.2 0 1 0 0-10.4zM10.4 8.9a1.5 1.5 0 1 0 0 3.0a1.5 1.5 0 1 0 0-3.0z"/></symbol>
+<symbol id="tapedeck-lock" viewBox="0 0 24 24"><path class="td-sb" d="M8 11V8a4 4 0 0 1 8 0v3"/><path class="td-a" d="M5 11h14v10H5z"/><path class="td-p" d="M12 14.2a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2zM11.4 16.8h1.2v2h-1.2z"/></symbol>
+<symbol id="tapedeck-log" viewBox="0 0 24 24"><path class="td-a" d="M5.5 2.5h9.5l4 4v15H5.5z"/><path class="td-b" d="M15 2.5v4h4z"/><path class="td-sp" d="M9 12h6.5M9 16.5h6.5"/></symbol>
+<symbol id="tapedeck-more" viewBox="0 0 24 24"><path class="td-a" d="M1.6 12a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0z M9.1 12a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0z M16.6 12a2.9 2.9 0 1 0 5.8 0a2.9 2.9 0 1 0-5.8 0z"/></symbol>
+<symbol id="tapedeck-open" viewBox="0 0 24 24"><path class="td-sa" d="M10.5 4.5h-6v15h15v-6"/><path class="td-sb" d="M19.5 4.5L11 13"/><path class="td-b" d="M13.5 3H21v7.5z"/></symbol>
+<symbol id="tapedeck-pause" viewBox="0 0 24 24"><path class="td-a" d="M5.5 4h5v16h-5zM13.5 4h5v16h-5z"/></symbol>
+<symbol id="tapedeck-rail-all" viewBox="0 0 24 24"><path class="td-a" d="M3 4h18v4.2H3z"/><path class="td-a" d="M3 9.9h18v4.2H3z"/><path class="td-a" d="M3 15.8h18v4.2H3z"/></symbol>
+<symbol id="tapedeck-rail-done" viewBox="0 0 24 24"><path class="td-a" d="M12 2.5a9.5 9.5 0 1 1 0 19a9.5 9.5 0 0 1 0-19z"/><path class="td-sp" d="M7.5 12.5l3 3 6-6.5"/></symbol>
+<symbol id="tapedeck-rail-downloading" viewBox="0 0 24 24"><path class="td-a" d="M12 2.5a9.5 9.5 0 1 1 0 19a9.5 9.5 0 0 1 0-19z"/><path class="td-p" d="M10.2 6.5h3.6v5h3L12 17.5l-4.8-6h3z"/></symbol>
+<symbol id="tapedeck-rail-inactive" viewBox="0 0 24 24"><path class="td-sa" d="M12 3.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 0 1 0-17z"/><path class="td-sb" d="M6 6l12 12"/></symbol>
+<symbol id="tapedeck-restart" viewBox="0 0 24 24"><path class="td-sa" d="M19 12.5a7.5 7.5 0 1 1-2.2-5.3"/><path class="td-b" d="M21.5 2.5v8.5H13z"/></symbol>
+<symbol id="tapedeck-resume" viewBox="0 0 24 24"><path class="td-a" d="M6 3.5v17L20.5 12z"/></symbol>
+<symbol id="tapedeck-reveal" viewBox="0 0 24 24"><path class="td-a" d="M2.5 19.5V4.5h7l2.5 2.5h9.5v5H2.5z"/><path class="td-b" d="M2.5 4.5h7L12 7H2.5z"/><path class="td-sp" d="M2.5 19.5l3.5-8h16.5l-3.5 8z"/><path class="td-a" d="M2.5 19.5l3.5-8h16.5l-3.5 8z"/></symbol>
+<symbol id="tapedeck-sign-in" viewBox="0 0 24 24"><path class="td-sa" d="M8 11.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7z"/><path class="td-sa" d="M10.5 12.5L20 3M16.5 6.5l2.5 2.5M13.5 9.5l2 2"/></symbol>
+<symbol id="tapedeck-stop" viewBox="0 0 24 24"><path class="td-a" d="M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="tapedeck-trash" viewBox="0 0 24 24"><path class="td-a" d="M5.5 9h13l-1.3 12.5H6.8z"/><path class="td-b" d="M3 4.5h18V8H3z"/><path class="td-sb" d="M9 4.5v-2h6v2"/><path class="td-sp" d="M10 12.5v6M14 12.5v6"/></symbol>
 </svg>
 <header class="doc-bar">
   <nav class="doc-menu" aria-label="Pages">

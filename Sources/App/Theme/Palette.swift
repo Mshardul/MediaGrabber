@@ -19,8 +19,10 @@ struct PaletteTokens {
 
     let accent: Color
     let accent2: Color
+    let accentInk: Color
     let warn: Color
     let danger: Color
+    let dangerInk: Color
 
     let goFillStart: Color
     let goFillEnd: Color
@@ -61,8 +63,10 @@ extension PaletteTokens {
         onAccent: Color(hex: "#07080B"),
         accent: Color(hex: "#5EF2C8"),
         accent2: Color(hex: "#8B7BFF"),
+        accentInk: Color(hex: "#5EF2C8"),
         warn: Color(hex: "#FFC24B"),
         danger: Color(hex: "#FF7A6B"),
+        dangerInk: Color(hex: "#FF7A6B"),
         goFillStart: Color(hex: "#5EF2C8"),
         goFillEnd: Color(hex: "#8B7BFF"),
         barFillStart: Color(hex: "#5EF2C8"),
@@ -118,8 +122,10 @@ extension PaletteTokens {
         faint: "#6E6452",
         accent: "#D2601A",
         accent2: "#0E5C57",
+        accentInk: "#9D4C19",
         warn: "#9C5A00",
         danger: "#B4472A",
+        dangerInk: "#A64328",
         go: "#E4A11B"
     )
 
@@ -131,8 +137,10 @@ extension PaletteTokens {
         faint: "#6A626C",
         accent: "#E98C89",
         accent2: "#5A2E52",
+        accentInk: "#875457",
         warn: "#9A6410",
         danger: "#C25B57",
+        dangerInk: "#9A4B4A",
         go: "#E8B24A"
     )
 
@@ -144,8 +152,10 @@ extension PaletteTokens {
         faint: "#5E6872",
         accent: "#2FA69A",
         accent2: "#1F3350",
+        accentInk: "#266C69",
         warn: "#8E6318",
         danger: "#D9694C",
+        dangerInk: "#934F3F",
         go: "#F2B12E"
     )
 
@@ -183,8 +193,10 @@ extension PaletteTokens {
             onAccent: Color(hex: "#07080B"),
             accent: Color(hex: accent),
             accent2: Color(hex: accent2),
+            accentInk: Color(hex: accent),
             warn: Color(hex: warn),
             danger: Color(hex: danger),
+            dangerInk: Color(hex: danger),
             goFillStart: Color(hex: accent),
             goFillEnd: Color(hex: goEnd),
             barFillStart: Color(hex: accent),
@@ -206,8 +218,10 @@ extension PaletteTokens {
         faint: String,
         accent: String,
         accent2: String,
+        accentInk: String,
         warn: String,
         danger: String,
+        dangerInk: String,
         go: String
     ) -> PaletteTokens {
         let inkColor = Color(hex: ink)
@@ -228,8 +242,10 @@ extension PaletteTokens {
             onAccent: inkColor,
             accent: accentColor,
             accent2: Color(hex: accent2),
+            accentInk: Color(hex: accentInk),
             warn: Color(hex: warn),
             danger: Color(hex: danger),
+            dangerInk: Color(hex: dangerInk),
             goFillStart: Color(hex: go),
             goFillEnd: Color(hex: go),
             barFillStart: accentColor,

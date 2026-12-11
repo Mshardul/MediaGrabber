@@ -42,7 +42,7 @@
     {{ picker(choice.folder, "folder", "fill") }}
     {% if open == "folder" %}{{ popover("Save to", data.FOLDER_ROWS, choice.folder) }}{% endif %}
   </div>
-  <div class="grab">{{ button(grab, "main", "large") }}</div>
+  <div class="grab">{{ button(grab, "main", "large", lead="grab") }}</div>
 </div>
 {%- endmacro %}
 

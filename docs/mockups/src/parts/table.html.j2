@@ -6,8 +6,13 @@
 {# Key, heading, whether it has a filter. #}
 {% set columns = (("title", "Title", true), ("progress", "Progress", false), ("speed", "Speed", false), ("eta", "ETA", false), ("quality", "Quality", true), ("size", "Size", false)) %}
 
-{% macro action_button(name, label, offered, hover=false) -%}
-<button type="button" class="btn btn-standard btn-icon size-compact" title="{{ label }}" aria-label="{{ label }}"{% if not offered %} disabled{% endif %}>{{ icon(name) }}{% if hover %}<span class="hover-label" role="tooltip">{{ label }}</span>{% endif %}</button>
+{% macro action_button(name, label, offered, hovered=false) -%}
+<button type="button" class="btn btn-standard btn-icon size-compact{% if hovered %} is-hover{% endif %}{% if name == "trash" %} act-danger{% endif %}" title="{{ label }}" aria-label="{{ label }}"{% if not offered %} disabled{% endif %}>{{ icon(name) }}</button>
+{%- endmacro %}
+
+{# The line under a toolbar names the hovered action at once, with the reason when it is greyed. #}
+{% macro actions_caption(hovered) -%}
+<p class="actions-caption" role="status">{% if hovered %}<b>{{ hovered[0] }}</b>{% if not hovered[1] %}<span>{{ data.ACTION_WHY[hovered[0]] }}</span>{% endif %}{% endif %}</p>
 {%- endmacro %}
 
 {% macro columns_menu(drag=none, drop=none) -%}
@@ -31,10 +36,15 @@
   {% if selected %}
   <div class="selection" role="toolbar" aria-label="Selected downloads">
     <b>{{ selected|length }} selected</b>
-    {% for name, label, states in data.VIDEO_ACTIONS if label not in data.ROW_ONLY_ACTIONS %}
-      {% set found = namespace(any=false) %}
-      {% for download in selected %}{% if data.offers(download, label, states) %}{% set found.any = true %}{% endif %}{% endfor %}
-    {{ action_button(name, label, found.any) }}
+    {% set bar = namespace(group=none) %}
+    {% for group, name, label, states in data.VIDEO_ACTIONS if label not in data.ROW_ONLY_ACTIONS %}
+      {% set found = namespace(count=0) %}
+      {% for download in selected %}{% if data.offers(download, label, states) %}{% set found.count = found.count + 1 %}{% endif %}{% endfor %}
+      {% if label in data.BAR_ALWAYS or (found.count == 1 if label == "Force start" else found.count > 0) %}
+    {% if bar.group and bar.group != group %}<span class="actions-divider" role="separator"></span>{% endif %}
+    {% set bar.group = group %}
+    {{ action_button(name, label, found.count > 0) }}
+      {% endif %}
     {% endfor %}
     {{ button("Clear", "plain", "compact") }}
   </div>
@@ -45,9 +55,17 @@
 
 {% macro row_actions(download, hover=none) -%}
 <div class="row-actions" role="toolbar" aria-label="Actions">
-  {% for name, label, states in data.VIDEO_ACTIONS %}
-  {{ action_button(name, label, data.offers(download, label, states), label == hover) }}
-  {% endfor %}
+  <div class="actions-strip">
+    {% set strip = namespace(group=none, hovered=none) %}
+    {% for group, name, label, states in data.VIDEO_ACTIONS %}
+    {% set offered = data.offers(download, label, states) %}
+    {% if strip.group and strip.group != group %}<span class="actions-divider" role="separator"></span>{% endif %}
+    {% set strip.group = group %}
+    {% if label == hover %}{% set strip.hovered = (label, offered) %}{% endif %}
+    {{ action_button(name, label, offered, label == hover) }}
+    {% endfor %}
+  </div>
+  {{ actions_caption(strip.hovered) }}
 </div>
 {%- endmacro %}
 
@@ -104,9 +122,15 @@
 
 {% macro group_menu(children, hover=none) -%}
 <div class="row-actions" role="toolbar" aria-label="Playlist actions">
-  {% for name, label, states in data.GROUP_ACTIONS %}
-  {{ action_button(name, label, children|selectattr("state", "in", states)|list|length > 0, label == hover) }}
-  {% endfor %}
+  <div class="actions-strip">
+    {% set strip = namespace(hovered=none) %}
+    {% for name, label, states in data.GROUP_ACTIONS %}
+    {% set offered = children|selectattr("state", "in", states)|list|length > 0 %}
+    {% if label == hover %}{% set strip.hovered = (label, offered) %}{% endif %}
+    {{ action_button(name, label, offered, label == hover) }}
+    {% endfor %}
+  </div>
+  {{ actions_caption(strip.hovered) }}
 </div>
 {%- endmacro %}
 

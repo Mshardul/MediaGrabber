@@ -1,0 +1,31 @@
+{% from "parts/table.html.j2" import action_button %}
+{% from "parts/controls.html.j2" import icon %}
+{% set screen_id = "icons-home" %}
+{% set title = "Home icons (locked)" %}
+{% set caption = "Every Home icon, drawn once per theme: large, as a button, and greyed. Switch theme and palette above." %}
+{% set tickets = ["mg-010"] %}
+{% set groups = (
+  ("Flow", (("pause", "Pause"), ("resume", "Resume"), ("stop", "Cancel"))),
+  ("Recovery", (("restart", "Restart"), ("sign-in", "Restart with sign-in"), ("lock", "Enter passcode"))),
+  ("Queue", (("force-start", "Force start"),)),
+  ("About this video", (("reveal", "Reveal"), ("open", "Open"), ("log", "Log"))),
+  ("Remove", (("trash", "Remove"),)),
+  ("Rail", (("rail-all", "All"), ("rail-downloading", "Downloading"), ("rail-done", "Done"), ("rail-inactive", "Inactive"))),
+  ("Other", (("grab", "Grab"), ("more", "Actions"))),
+) %}
+<div class="icon-sheet">
+  {% for group, items in groups %}
+  <section class="icon-group">
+    <h3>{{ group }}</h3>
+    <ul>
+      {% for name, label in items %}
+      <li class="icon-tile">
+        <span class="icon-big">{{ icon(name) }}</span>
+        <span class="icon-pair">{{ action_button(name, label, true) }}{{ action_button(name, label, false) }}</span>
+        <span class="icon-label">{{ label }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>

@@ -33,7 +33,7 @@
   --r-check:4px;
   --tracking:.08em; --tracking-doc:.14em; --tracking-tight:-.03em;
   --fs-brand:16px; --fs-page-title:20px; --fs-dialog-title:15px; --fs-btn-large:14px;
-  --icon-size:15px; --icon-size-head:19px; --icon-size-xs:11px; --icon-size-field:13px; --check-icon-size:12px;
+  --icon-size:15px; --icon-size-grab:18px; --icon-size-sheet:48px; --icon-glow-r:3px; --icon-tile-w:150px; --icon-size-head:19px; --icon-size-xs:11px; --icon-size-field:13px; --check-icon-size:12px;
   --mark-size-inline:16px; --icon-nudge:-1px; --mark-nudge:3px;
   --spinner-size:12px; --light-size:12px; --status-logo-size:14px; --logo-inset:2px;
   --ring-thickness:3px; --ring-thickness-edge:2.5px;

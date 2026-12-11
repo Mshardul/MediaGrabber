@@ -112,16 +112,13 @@ Layout, spacing, iconography, copy voice, and component anatomy do **not** chang
 
 ### 3.4 Iconography
 
-Icons replace text wherever the meaning stays clear: playful in Tape Deck, restrained in Aurora. An icon-only control keeps a spoken label and a hover label.
+Icons replace text wherever the meaning stays clear: playful in Tape Deck, restrained in Aurora. An icon-only control keeps a spoken label and a name on hover or focus.
 
-_Open: no icon is decided. The libraries and every glyph below are proposals to be reviewed on the Icons mockup page._
+Icons are **drawn for the app as SVGs, one drawing per theme** — the only axis where the two themes draw differently: Tape Deck draws flat two-colour prints: solid shapes with no outline, plus paper-coloured cut-outs. Aurora draws thin glass line-art with a faint tint and a soft glow. Both use a 24-unit grid. Colour follows one rule in both: the palette's first colour is the main body (the dominant colour) of every icon, and the second colour appears only as a small accent. Remove takes the danger colours, and a glyph on a filled button takes that button's label colour. Within a theme every glyph shares one drawing style — never mixed. Only the glyphs listed below are bundled, as an asset catalog.
 
-Icons are **bundled SVGs, one library per theme** — the only axis where the two themes draw from different sources:
+**Home set (drawn, locked).** The drawings below are final: only the user reopens them. Shown for both themes on the Icons mockup page: pause, resume, cancel, restart, restart-with-sign-in, enter-passcode, force-start, reveal, open, log, remove, more, the four rail glyphs (all, downloading, done, inactive) and grab. Grab is the orb inside four viewfinder corners (capture), drawn at 18px on the Grab button, where every other icon is 15px. Cancel is a stop square, so × only ever means close. **Where the drawings live.** Every drawn icon is one SVG file per theme in `Resources/Icons/aurora/` and `Resources/Icons/tapedeck/`: a 24 by 24 viewBox and plain paths whose `class` names its role (primary, secondary, tint, cut-out) and never a colour. The mockups build their sprites from these files, and the app draws the same paths with its own small renderer and fills each role from the current palette, so the two cannot drift and no SVG library is needed. The Phosphor and Lucide names in the table below are the proposals for every glyph not yet drawn.
 
-- **Tape Deck → Phosphor Bold** (`@phosphor-icons/core`, MIT). Heavy filled-outline weight; matches the 2px borders.
-- **Aurora → Lucide** (`lucide`, ISC). Clean 2px stroke; matches the hairline borders.
-
-Within a theme every glyph comes from that one library — never mixed. Only the glyphs listed below are bundled, as an asset catalog. A `NOTICE` file credits both libraries.
+_Open: every glyph outside the Home set is still a proposal, to be drawn and reviewed on the Icons mockup page._
 
 **Rendering.** Each glyph is a template image tinted with the current context colour (`--text`, `--dim`, `--accent`, `--danger`, …). An `Icon` SwiftUI view takes a semantic case (`Icon(.pause)`), reads the active theme from `ThemeEnvironment`, and resolves the right asset. Nominal size 16px in dense spots (row actions, table headers, chips), 15px in nav, up to 20–22px in onboarding.
 
@@ -132,7 +129,8 @@ Within a theme every glyph comes from that one library — never mixed. Only the
 | Rows and playlist actions | more | `dots-three` | `ellipsis` |
 | Rows and playlist actions | pause | `pause` | `pause` |
 | Rows and playlist actions | resume | `play` | `play` |
-| Rows and playlist actions | cancel (also close) | `x` | `x` |
+| Rows and playlist actions | cancel | `stop` | `stop` |
+| Choices and fields | close | `x` | `x` |
 | Rows and playlist actions | force-start | `arrow-line-up` | `arrow-up-to-line` |
 | Rows and playlist actions | retry (also Updates) | `arrow-clockwise` | `rotate-cw` |
 | Rows and playlist actions | retry-with-cookies | `key` | `key-round` |
@@ -351,7 +349,7 @@ The "resolve link & arm Grab" pattern.
   - `Save to` — `SkinnedPicker`: default folder, last-used (if distinct), "Choose…" for a new folder. Every new link starts on the default folder — never renders unfilled.
   - _(playlist only)_ no extra slot — item selection happens in the picker modal (§4.3)
   - The slots use `SkinnedSegment` / `SkinnedPicker`, not the native `Menu`.
-- **Grab button** — at the end of the runway, past a divider. Type, Format, Language, and Save-to are always pre-filled; the user may change any of them before Grab. Label: `Grab` (single item) / `Grab all N` / `Add N` (after picker). Theme fill: Tape Deck `--go` solid; Aurora `--go-fill` gradient.
+- **Grab button** — at the end of the runway, past a divider. Type, Format, Language, and Save-to are always pre-filled; the user may change any of them before Grab. Label: `Grab` (single item) / `Grab all N` / `Add N` (after picker). Theme fill: Tape Deck `--go` solid; Aurora `--go-fill` gradient. The button carries the grab glyph before its label.
 
 #### 4.2.3 Downloads table
 
@@ -359,7 +357,7 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 
 **Layout:** the shared **left rail** (§4.1) + table body (not top filter chips), with no paste field above it.
 
-- **Rail** — `All · Downloading · Done · Inactive`. Inactive shows a count badge when > 0 (failed + cancelled). Every rail count caps at 99 and reads `99+` from 100, in the full and the icon-only rail alike; in the icon-only rail the badge starts at the icon's centre and grows rightward. Mapping: Downloading = probing, running, queued, paused, waitingForNetwork, cooldown; Done = completed; Inactive = failed, cancelled.
+- **Rail** — `All · Downloading · Done · Inactive`, each with its icon before the name. Inactive shows a count badge when > 0 (failed + cancelled). Every rail count caps at 99 and reads `99+` from 100, in the full and the icon-only rail alike; in the icon-only rail the badge starts at the icon's centre and grows rightward. Mapping: Downloading = probing, running, queued, paused, waitingForNetwork, cooldown; Done = completed; Inactive = failed, cancelled.
 - **`⊞ Columns` button** — opens a list of columns in the current order, each with a checkbox. Rows can be reordered there by dragging or by keyboard. **Reset columns** sits at the bottom (Preferences → Advanced keeps its own reset).
 - **Hidden rows** — while any column filter is active, the Columns-button row shows how many rows are shown (such as "2 of 40 shown") and **Clear filters**, beside any selection actions.
 
@@ -397,7 +395,7 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 - No per-row expansion. No detail view. The Actions column remains the primary per-row interaction model and stays visible while a multi-select is active.
 - **Default columns fit** the default window without sideways scrolling, with full headings and values.
 - **Selection column** (leading, fixed width, not a `ColumnID`) + ⌘-click / Shift-click over visible child order; header checkbox selects all currently visible children.
-- **Selection actions** use the Columns-button row, so table rows never move: `N selected`, Pause, Resume, Cancel, Force start, Restart, Restart with sign-in and Remove as icons (enabled when any selected row offers it, per `job-status-and-actions.md` §8), and Clear. Shown only while rows are selected. Not a floating footer.
+- **Selection actions** use the Columns-button row, so table rows never move: `N selected`, then icon buttons in fixed slots, grouped by dividers: Pause, Resume, Cancel · Restart · Remove, each enabled when any selected row offers it (per `job-status-and-actions.md` §8) and greyed otherwise, then **Clear** as text. Force start (only when exactly one selected row offers it) and Restart with sign-in take a slot only while a selected row offers them. Reveal, Open, Log and Enter passcode act on one video, so the bar never shows them. Shown only while rows are selected. Not a floating footer.
 - **Grid substrate:** AppKit draws headers and body cells with shared palette / type / spacing tokens (`DownloadsGridTokens`). SwiftUI owns shell outside the grid (rail, batch bar, Columns menu). Do not default to `NSHostingView` per cell.
 
 **Headers and filters:** header cells show a drag grip (not on Title), a filter button and resize dividers; resizing shows no width readout. A column with an active filter has the same bright name as a sorted one and its filter button filled with `--accent`; the two states differ only in which icon is on (sort arrow, filled filter button), and a column can show both. A filter popover opens against its own header, uses the theme, updates its checkmarks while open and has a clear action for that column, labelled **Clear filter**. The Title filter is a search box. The Destination filter matches the folder name it lists. Esc clears the selection. **Restart** is offered on every failed row.
@@ -414,11 +412,11 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 - _Type_ — `Audio` / `Video`. _Quality_ — what was actually downloaded (`1080p` … or `m4a` / `mp3`), never the requested value or an arrow; a dash until it is known. Both `--dim`.
 - _Size_ — known total; `--dim`; em-dash until known.
 - _Site_ — utility face, `--dim`.
-- _Actions_ — one three-dot button per row, opening a small toolbar of icon buttons (glyphs per §3.4), each with a hover label. It holds every video-level action in `job-status-and-actions.md`; those not offered in the current state are disabled.
+- _Actions_ — one three-dot button per row, opening a toolbar of icon buttons (glyphs per §3.4) in fixed slots, grouped by dividers: Pause, Resume, Cancel · Restart, Restart with sign-in, Enter passcode · Force start · Reveal, Open, Log · Remove. It holds every video-level action in `job-status-and-actions.md`; those not offered in the current state are greyed. A caption line under the icons names the hovered or focused action at once and, for a greyed one, says why. Remove takes the danger colour.
 
 #### 4.2.4 Playlist group in the table
 
-- **Group header row** — spans the table above the playlist's videos. Contains, in order: a three-state checkbox in the table's checkbox column, a disclosure caret (collapses/expands the whole group), the playlist name, a rollup (item count, counts of done, failed, cancelled and in progress with zeros hidden, and a mini progress bar), and a three-dot button that opens the same small toolbar of icon buttons as a video row, each with a hover label, holding the group-level actions (Pause all · Restart failed · Cancel all — see `job-status-and-actions.md` §3b), each enabled or disabled by what the group's videos allow. Video rows inside the group have their own toolbar of video-level actions. Background `--accent-2` at low alpha. Show the group when any child matches the selected rail.
+- **Group header row** — spans the table above the playlist's videos. Contains, in order: a three-state checkbox in the table's checkbox column, a disclosure caret (collapses/expands the whole group), the playlist name, a rollup (item count, counts of done, failed, cancelled and in progress with zeros hidden, and a mini progress bar), and a three-dot button that opens the same toolbar of icon buttons as a video row, with the same caption line, holding the group-level actions (Pause all · Restart failed · Cancel all — see `job-status-and-actions.md` §3b), each enabled or disabled by what the group's videos allow. Video rows inside the group have their own toolbar of video-level actions. Background `--accent-2` at low alpha. Show the group when any child matches the selected rail.
 - **Child rows** — the playlist's videos, indented. A single **continuous vertical spine** runs down the left at the indent position. Each child has a short horizontal connector from the spine to its content.
 - **Row divider lines between children start _after_ the spine** (indented to align with content) — they never cross it, so the spine reads as one unbroken line.
 - **Collapsed** — children hidden; the header row remains, showing the rollup only.

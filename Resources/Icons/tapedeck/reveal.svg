@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path class="td-a" d="M2.5 19.5V4.5h7l2.5 2.5h9.5v5H2.5z"/>
+  <path class="td-b" d="M2.5 4.5h7L12 7H2.5z"/>
+  <path class="td-sp" d="M2.5 19.5l3.5-8h16.5l-3.5 8z"/>
+  <path class="td-a" d="M2.5 19.5l3.5-8h16.5l-3.5 8z"/>
+</svg>

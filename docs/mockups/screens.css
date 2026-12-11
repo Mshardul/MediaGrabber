@@ -42,6 +42,27 @@ a{color:var(--doc-link)}
 /* Icons: one sprite per theme, with the heavier stroke in Tape Deck */
 svg.icon,svg.mark{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 svg.icon{width:var(--icon-size);height:var(--icon-size)}
+.choices .grab svg.icon{width:var(--icon-size-grab);height:var(--icon-size-grab)}
+.solid,.td-ink{fill:currentColor;stroke:none}
+.au-line,.au-fill,.au-fill-b,.au-detail{fill:none;stroke-width:1.75}
+.au-line,.au-fill{stroke:var(--tone-a,var(--accent))}
+.au-fill{fill:color-mix(in srgb,var(--tone-a,var(--accent)) 18%,transparent)}
+.au-detail{stroke:var(--tone-b,var(--accent-2))}
+.au-fill-b{stroke:var(--tone-b,var(--accent-2));fill:color-mix(in srgb,var(--tone-b,var(--accent-2)) 18%,transparent)}
+.au-bold{stroke-width:2.2}
+.au-dot-b{fill:var(--tone-b,var(--accent-2));stroke:none}
+.au-dot{fill:var(--tone-a,var(--accent));stroke:none}
+.btn-main svg.icon{--tone-a:var(--on-accent);--tone-b:var(--on-accent)}
+.td-a,.td-b,.td-p{stroke:none}
+.td-eo{fill-rule:evenodd}
+.td-a{fill:var(--tone-a,var(--accent-ink))}
+.td-b{fill:var(--tone-b,var(--accent-2))}
+.td-p{fill:var(--panel-solid)}
+.td-sa,.td-sb,.td-sp{fill:none;stroke-width:3}
+.td-sa{stroke:var(--tone-a,var(--accent-ink))}
+.td-sb{stroke:var(--tone-b,var(--accent-2))}
+.td-sp{stroke:var(--panel-solid);stroke-width:2.4}
+:root[data-theme="aurora"] :is(.row-actions,.selection,.icon-big,.rail) svg.icon{filter:drop-shadow(0 0 var(--icon-glow-r) color-mix(in srgb,var(--accent) 45%,transparent))}
 :root[data-theme="aurora"] .only-tapedeck,:root[data-theme="tapedeck"] .only-aurora{display:none}
 :root[data-theme="tapedeck"] svg.icon{stroke-width:2.6}
 
@@ -96,10 +117,12 @@ svg.mark{width:var(--icon-size);height:var(--icon-size);stroke:var(--mark-ink);s
 .rail li.rail-divider{height:0;margin:var(--sp-2) var(--sp-1);padding:0;border-top:var(--bw-structure) solid var(--stroke)}
 .rail li.on{background:var(--panel-hi);color:var(--text);font-weight:var(--w-strong)}
 .rail-icon{display:none}
+.rail:not(.prefs-rail) .rail-icon{display:flex;margin-right:var(--sp-2)}
+.rail:not(.prefs-rail) .rail-label{flex:1}
 /* Compact layout: every rail keeps only its icons */
 .window.narrow .rail.has-icons{width:var(--rail-w-compact)}
 .window.narrow .rail.has-icons li{position:relative;justify-content:center;padding:0}
-.window.narrow .rail.has-icons .rail-icon{display:flex}
+.window.narrow .rail.has-icons .rail-icon{display:flex;margin-right:0}
 .window.narrow .rail.has-icons .rail-label{position:absolute;width:var(--hair-w);height:var(--hair-w);overflow:hidden;clip-path:inset(50%)}
 .window.narrow .rail.has-icons .badge{position:absolute;top:calc(var(--sp-1) * -1);left:50%;background:var(--panel-solid)}
 .badge{min-width:var(--badge-min-w);padding:0 var(--sp-1);border:var(--bw-small) solid var(--danger-ink);border-radius:var(--r-pill);color:var(--danger-ink);font:var(--fs-th)/var(--badge-lh) var(--font-mono);text-align:center}
@@ -358,10 +381,14 @@ svg.mark{width:var(--icon-size);height:var(--icon-size);stroke:var(--mark-ink);s
 .window.narrow .tr > .td-menu{right:0}
 
 /* Row actions: a small toolbar beside the three-dot button */
-.row-actions{position:absolute;top:50%;right:calc(100% - var(--sp-1));z-index:4;display:flex;gap:var(--sp-1);padding:var(--sp-1);transform:translateY(-50%);background:var(--popup-bg);border:var(--bw-structure) solid var(--stroke);border-radius:var(--r-control);box-shadow:var(--popup-shadow)}
+.row-actions{position:absolute;top:50%;right:calc(100% - var(--sp-1));z-index:4;display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-1);transform:translateY(-50%);background:var(--popup-bg);border:var(--bw-structure) solid var(--stroke);border-radius:var(--r-control);box-shadow:var(--popup-shadow)}
 .row-actions .btn,.selection .btn-icon{position:relative}
-.hover-label,.remark{white-space:nowrap;background:var(--popup-bg);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-chip);box-shadow:var(--popup-shadow);color:var(--text);font:var(--fs-small)/1.5 var(--font-body)}
-.hover-label{position:absolute;top:calc(100% + var(--sp-2));left:50%;z-index:5;padding:var(--sp-0) var(--sp-2);transform:translateX(-50%)}
+.actions-strip{display:flex;align-items:center;gap:var(--sp-1)}
+.actions-divider{align-self:stretch;width:var(--bw-small);margin:0 var(--sp-1);background:var(--hair)}
+.actions-caption{min-height:calc(var(--fs-small) * 1.5);padding:var(--sp-1) var(--sp-2) var(--sp-0);border-top:var(--bw-small) solid var(--hair);font:var(--fs-small)/1.5 var(--font-body);color:var(--text);white-space:nowrap}
+.actions-caption span{margin-left:var(--sp-2);color:var(--dim)}
+.act-danger{--tone-a:var(--danger-ink);--tone-b:var(--danger-ink)}
+.remark{white-space:nowrap;background:var(--popup-bg);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-chip);box-shadow:var(--popup-shadow);color:var(--text);font:var(--fs-small)/1.5 var(--font-body)}
 .remark{padding:var(--sp-1) var(--sp-3)}
 .td-title .remark{position:absolute;top:calc(100% - var(--sp-1));left:var(--child-indent);z-index:4}
 .sentences{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-1);list-style:none}
@@ -593,3 +620,12 @@ svg.mark{width:var(--icon-size);height:var(--icon-size);stroke:var(--mark-ink);s
 .diag-technical summary{cursor:pointer;padding:var(--sp-1) 0;font-weight:var(--w-strong);color:var(--text)}
 .diag-technical{margin-top:var(--sp-5)}
 .diag-technical[open] summary{margin-bottom:var(--sp-2)}
+
+/* Icon sheet */
+.icon-sheet{display:flex;flex-direction:column;gap:var(--sp-4)}
+.icon-group h3{margin-bottom:var(--sp-2);font:var(--fs-th) var(--font-mono);letter-spacing:var(--tracking);text-transform:uppercase;color:var(--faint)}
+.icon-group ul{display:flex;flex-wrap:wrap;gap:var(--sp-3);list-style:none}
+.icon-tile{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);width:var(--icon-tile-w);padding:var(--sp-3);background:var(--panel);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-control)}
+.icon-big svg.icon{width:var(--icon-size-sheet);height:var(--icon-size-sheet)}
+.icon-pair{display:flex;gap:var(--sp-1)}
+.icon-label{font:var(--fs-small) var(--font-body);color:var(--dim);text-align:center}

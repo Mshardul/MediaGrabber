@@ -150,6 +150,7 @@ final class GridFocusButton: NSButton {
 }
 
 final class GridActionsCellView: NSTableCellView {
+    private static let glyphSize: CGFloat = 15
     private var buttons: [NSButton] = []
     private var onAction: ((RowAction) -> Void)?
 
@@ -175,7 +176,7 @@ final class GridActionsCellView: NSTableCellView {
             let enabled = TablePresentation.isActionEnabled(action, available: available)
             button.isEnabled = enabled
             button.isHidden = !enabled
-            button.contentTintColor = tokens.text
+            button.image = Self.glyph(for: action, theme: tokens.iconTheme)
             button.layer?.borderWidth = tokens.controlBorderWidth
             button.layer?.borderColor = tokens.stroke.cgColor
             button.layer?.backgroundColor = tokens.panel.cgColor
@@ -198,17 +199,12 @@ final class GridActionsCellView: NSTableCellView {
             stack.centerYAnchor.constraint(equalTo: centerYAnchor)
         ])
 
-        for action in RowAction.displayOrder {
+        for _ in RowAction.displayOrder {
             let button = GridFocusButton(frame: .zero)
             button.isBordered = false
             button.focusRingType = .default
             button.imagePosition = .imageOnly
             button.setButtonType(.momentaryChange)
-            let glyph = NSImage(
-                systemSymbolName: action.iconKind.systemSymbolName,
-                accessibilityDescription: action.accessibilityLabel
-            )
-            button.image = glyph?.withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 11, weight: .regular))
             button.target = self
             button.action = #selector(handleAction(_:))
             button.translatesAutoresizingMaskIntoConstraints = false
@@ -223,6 +219,13 @@ final class GridActionsCellView: NSTableCellView {
             buttons.append(button)
             stack.addArrangedSubview(button)
         }
+    }
+
+    private static func glyph(for action: RowAction, theme: Theme) -> NSImage? {
+        let kind = action.iconKind
+        guard let name = kind.drawnName else { return nil }
+        let palette = IconPalette(theme: theme, variant: kind.iconVariant)
+        return IconImage.make(name, palette: palette, theme: theme, size: glyphSize)
     }
 
     @objc

@@ -77,6 +77,7 @@ let project = Project(
                 .folderReference(path: "Resources/Tools"),
                 .folderReference(path: "Resources/Shield"),
                 .folderReference(path: "Resources/Licenses"),
+                .folderReference(path: "Resources/Icons"),
                 "Resources/Privacy.txt"
             ],
             dependencies: [

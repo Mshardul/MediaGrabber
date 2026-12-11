@@ -12,32 +12,16 @@ struct Icon: View {
     let kind: IconKind
     var size: CGFloat = 16
 
-    var body: some View {
-        Image(systemName: symbolName)
-            .font(.system(size: size, weight: .medium))
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
-    }
+    @Environment(\.theme) private var theme
 
-    private var symbolName: String {
-        switch kind {
-        case .pause: "pause.fill"
-        case .resume: "play.fill"
-        case .cancel: "xmark"
-        case .forceStart: "arrow.up.to.line"
-        case .retry: "arrow.clockwise"
-        case .retryWithCookies: "key.fill"
-        case .enterPasscode: "lock.fill"
-        case .reveal: "folder"
-        case .openInBrowser: "globe"
-        case .remove: "trash"
-        case .showLog: "doc.text"
-        case .sortNeutral: "arrow.up.arrow.down"
-        case .sortAsc: "chevron.up"
-        case .sortDesc: "chevron.down"
-        case .filter: "line.3.horizontal.decrease.circle"
-        case .columnsMenu: "tablecells"
-        case .warning: "exclamationmark.triangle.fill"
+    var body: some View {
+        if let name = kind.drawnName, let drawing = IconLibrary.drawing(name, theme: theme.kind) {
+            DrawnIconView(drawing: drawing, palette: IconPalette(theme: theme, variant: kind.iconVariant), size: size)
+        } else {
+            Image(systemName: kind.systemSymbolName)
+                .font(.system(size: size, weight: .medium))
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
         }
     }
 }

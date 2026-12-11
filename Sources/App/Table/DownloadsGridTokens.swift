@@ -20,6 +20,7 @@ struct DownloadsGridTokens {
     let barFillEnd: NSColor
     let hairlineWidth: CGFloat
     let controlBorderWidth: CGFloat
+    let iconTheme: Theme
 
     let cell: NSFont
     let body13Semibold: NSFont
@@ -47,6 +48,7 @@ struct DownloadsGridTokens {
         barFillEnd: hex("#8B7BFF"),
         hairlineWidth: 1,
         controlBorderWidth: 1,
+        iconTheme: Theme(.aurora),
         cell: GridFont.body(13),
         body13Semibold: GridFont.body(13, .semibold),
         body12Medium: GridFont.body(12, .medium),
@@ -76,6 +78,7 @@ struct DownloadsGridTokens {
             barFillEnd: nsColor(palette.barFillEnd),
             hairlineWidth: theme.hairlineWidth,
             controlBorderWidth: theme.controlBorderWidth,
+            iconTheme: theme,
             cell: GridFont.body(13, family: theme.bodyFamily),
             body13Semibold: GridFont.body(13, .semibold, family: theme.bodyFamily),
             body12Medium: GridFont.body(12, .medium, family: theme.bodyFamily),

@@ -18,6 +18,7 @@
 <svg class="sprite" aria-hidden="true">
 {% for theme, theme_name, palettes in themes %}
 {% include "icons/" ~ theme ~ ".svg.j2" %}
+{{ drawn_icons(theme) }}
 {% endfor %}
 </svg>
 <header class="doc-bar">
