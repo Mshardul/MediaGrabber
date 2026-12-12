@@ -79,14 +79,14 @@
 {% macro downloads_pane(custom=none) -%}
 {% call group("Downloading", "Simultaneous downloads drop on their own if a site rate-limits you. Some failures aren't retried.") %}
 {% call row("Downloads folder", "folder") %}{{ picker("~/Downloads", "folder") }}{% endcall %}
-{% call row("Simultaneous downloads", "restart") %}{{ stepper(3, "Simultaneous downloads") }}{% endcall %}
+{% call row("Simultaneous downloads", "lanes") %}{{ stepper(3, "Simultaneous downloads") }}{% endcall %}
 {% call row("Automatic retries", "restart") %}{{ stepper(2, "Automatic retries") }}{% endcall %}
-{% call row("Clipboard detection", "check") %}{{ onoff(true, "Clipboard detection") }}{% endcall %}
+{% call row("Clipboard detection", "clipboard") %}{{ onoff(true, "Clipboard detection") }}{% endcall %}
 {% endcall %}
 {% call group("Format", "Video falls back to the highest quality available if the exact height isn't offered.") %}
 {% call row("Media type", "video") %}{{ segment(("Last used", "Video", "Audio"), "Last used") }}{% endcall %}
-{% call row("Video quality", "video") %}{{ picker("Last used", "quality") }}{% endcall %}
-{% call row("Audio language", "audio") %}{{ picker("Last used") }}{% endcall %}
+{% call row("Video quality", "quality") %}{{ picker("Last used", "quality") }}{% endcall %}
+{% call row("Audio language", "language") %}{{ picker("Last used") }}{% endcall %}
 {% call row("Audio format", "audio") %}{{ segment(("Last used", "M4A", "MP3"), "Last used") }}{% endcall %}
 {% call row("Filename format", "log") %}{{ picker("Custom…" if custom else "Title") }}{% endcall %}
 {% if custom %}
@@ -98,7 +98,7 @@
 {% call row("Notify in the background", "bell") %}{{ onoff(true, "Notify in the background") }}{% endcall %}
 {% endcall %}
 {% call group("After downloading") %}
-{% call row("Open on double-click", "folder") %}{{ onoff(false, "Open on double-click") }}{% endcall %}
+{% call row("Open on double-click", "pointer") %}{{ onoff(false, "Open on double-click") }}{% endcall %}
 {% call row("Video player", "video") %}{{ picker("Default app") }}{% endcall %}
 {% call row("Audio player", "audio") %}{{ picker("Default app") }}{% endcall %}
 {% endcall %}
@@ -106,14 +106,14 @@
 
 {% macro appearance_pane(theme="aurora") -%}
 {% call group() %}
-{% call row("Theme", "picture") %}{{ segment(("Aurora", "Tape Deck"), "Aurora" if theme == "aurora" else "Tape Deck") }}{% endcall %}
-{% call row("Palette", "picture") %}{{ swatches(theme, "mint" if theme == "aurora" else "teal") }}{% endcall %}
+{% call row("Theme", "theme") %}{{ segment(("Aurora", "Tape Deck"), "Aurora" if theme == "aurora" else "Tape Deck") }}{% endcall %}
+{% call row("Palette", "palette") %}{{ swatches(theme, "mint" if theme == "aurora" else "teal") }}{% endcall %}
 {% endcall %}
 {%- endmacro %}
 
 {% macro network_pane(error=false, limited=true) -%}
 {% call group() %}
-{% call row("Proxy server", "connection") %}{{ field("proxy.local" if error else "", "No proxy", invalid=error) }}{% endcall %}
+{% call row("Proxy server", "proxy") %}{{ field("proxy.local" if error else "", "No proxy", invalid=error) }}{% endcall %}
 {% call row("Force IPv4", "connection") %}{{ onoff(false, "Force IPv4") }}{% endcall %}
 {% call row("Limit download speed", "pulse") %}{{ onoff(limited, "Limit download speed") }}{% endcall %}
 {% call row("Speed limit", "pulse") %}{{ field("2000", suffix="KB/s", disabled=not limited) }}{% endcall %}
@@ -122,15 +122,15 @@
 
 {% macro signin_pane(state="none") -%}
 {% call group() %}
-{% call row("Browser", "signin") %}{{ picker("None" if state == "none" else "Safari") }}{% endcall %}
+{% call row("Browser", "open") %}{{ picker("None" if state == "none" else "Safari") }}{% endcall %}
 {% if state != "none" %}
 {% call row("Use sign-in for", "person") %}{{ segment(("All sites", "Only these sites"), "All sites" if state == "denied" else "Only these sites") }}{% endcall %}
 {% endif %}
 {% endcall %}
 {% if state == "sites" %}
 {% call group("Sites", "Sign-in is used only for these sites.") %}
-{% call row("vimeo.com", "signin") %}{{ button("Remove") }}{% endcall %}
-{% call row("example.org", "signin") %}{{ button("Remove") }}{% endcall %}
+{% call row("vimeo.com", "open") %}{{ button("Remove") }}{% endcall %}
+{% call row("example.org", "open") %}{{ button("Remove") }}{% endcall %}
 {% endcall %}
 {% endif %}
 {% if state != "none" %}
@@ -168,7 +168,7 @@
 {% call row("App data", "folder") %}{{ button("Show in Finder") }}{% endcall %}
 {% endcall %}
 {% call group("Reset", "These don't touch your downloaded files.") %}
-{% call row("Reset columns", "restart") %}{{ button("Reset columns") }}{% endcall %}
+{% call row("Reset columns", "columns") %}{{ button("Reset columns") }}{% endcall %}
 {% call row("Reset settings", "restart") %}{{ button("Reset settings…", "danger") }}{% endcall %}
 {% endcall %}
 {% call group("Remove", "Removes MediaGrabber and everything it saved. Your downloaded files stay where they are.") %}
@@ -180,7 +180,7 @@
 {% call group("Health") %}
 {% call row("MediaGrabber", "pulse") %}{{ fact(data.APP_VERSION) }}{% endcall %}
 {% for label, value, verdict in data.DIAGNOSTIC_ROWS %}
-{% call row(label, "pulse") %}{% if not checked and label == "Last check" %}{{ fact("Not checked yet") }}{% else %}{{ fact(value, verdict) }}{% endif %}{% endcall %}
+{% call row(label, data.DIAGNOSTIC_ICONS.get(label, "pulse")) %}{% if not checked and label == "Last check" %}{{ fact("Not checked yet") }}{% else %}{{ fact(value, verdict) }}{% endif %}{% endcall %}
 {% endfor %}
 {% endcall %}
 <details class="diag-technical"{% if technical %} open{% endif %}><summary>Technical details</summary>
@@ -189,12 +189,12 @@
 {% endcall %}
 </details>
 {% call group("Report", "Copy the details, or send them.") %}
-{% call row("Copy report", "log") %}{{ button("Copy report") }}{% endcall %}
-{% call row("Share diagnostic bundle", "log") %}{{ button("Share bundle") }}{% endcall %}
-{% call row("Report a problem", "question") %}{{ button("Report a problem") }}{% endcall %}
+{% call row("Copy report", "copy") %}{{ button("Copy report") }}{% endcall %}
+{% call row("Share diagnostic bundle", "share") %}{{ button("Share bundle") }}{% endcall %}
+{% call row("Report a problem", "mail") %}{{ button("Report a problem") }}{% endcall %}
 {% endcall %}
 {% call group("Logs", "More detail for troubleshooting.") %}
 {% call row("Log files", "folder") %}{{ button("Show in Finder") }}{% endcall %}
-{% call row("Verbose logging", "pulse") %}{{ onoff(false, "Verbose logging") }}{% endcall %}
+{% call row("Verbose logging", "log") %}{{ onoff(false, "Verbose logging") }}{% endcall %}
 {% endcall %}
 {%- endmacro %}

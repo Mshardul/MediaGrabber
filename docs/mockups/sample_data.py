@@ -577,6 +577,9 @@ FIRST_RAIL = (
 LEVELS = {"blocked": "Blocked", "problem": "Problem", "warning": "Warning", "healthy": "Healthy"}
 _SEVERITY = ("blocked", "problem", "warning", "healthy")
 
+# The sign-in chip and rows show the same drawing as the sign-in restart.
+ICON_ALIASES = {"signin": "sign-in"}
+
 CATEGORIES = (
     ("connection", "Connection"),
     ("signin", "Sign-in"),
@@ -1181,6 +1184,14 @@ DIAGNOSTIC_ROWS = (
     ("Connection", "Online, no VPN", "ok"),
     ("Slowdowns", "None", "ok"),
 )
+DIAGNOSTIC_ICONS = {
+    "Downloader": "rail-downloading",
+    "Media tools": "tools",
+    "YouTube check": "search",
+    "Browser sign-in": "sign-in",
+    "Connection": "connection",
+    "Slowdowns": "state-cooldown",
+}
 DIAGNOSTIC_TECHNICAL = (
     ("Helper port", "127.0.0.1:8421"),
     ("Client order", "web, ios, tv"),

@@ -1,0 +1,19 @@
+{% from "parts/controls.html.j2" import icon %}
+{% set screen_id = "icons-dialog" %}
+{% set title = "Dialog header icons (locked)" %}
+{% set caption = "Each drawing large, then at the size it is used. Switch theme and palette above." %}
+{% set tickets = ["mg-010"] %}
+<div class="icon-sheet">
+  <section class="icon-group">
+    <h3>Dialog headers</h3>
+    <ul>
+      {% for kind, label in (("info", "Question"), ("warning", "Warning"), ("error", "Destructive confirm")) %}
+      <li class="icon-tile">
+        <span class="icon-big type-{{ kind }}">{{ icon("dialog-" ~ kind) }}</span>
+        <span class="type-{{ kind }}">{{ icon("dialog-" ~ kind) }}</span>
+        <span class="icon-label">{{ label }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>

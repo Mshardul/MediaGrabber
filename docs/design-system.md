@@ -118,7 +118,23 @@ Icons are **drawn for the app as SVGs, one drawing per theme** — the only axis
 
 **Home set (drawn, locked).** The drawings below are final: only the user reopens them. Shown for both themes on the Icons mockup page: pause, resume, cancel, restart, restart-with-sign-in, enter-passcode, force-start, reveal, open, log, remove, more, the four rail glyphs (all, downloading, done, inactive) and grab. Grab is the orb inside four viewfinder corners (capture), drawn at 18px on the Grab button, where every other icon is 15px. Cancel is a stop square, so × only ever means close. **Where the drawings live.** Every drawn icon is one SVG file per theme in `Resources/Icons/aurora/` and `Resources/Icons/tapedeck/`: a 24 by 24 viewBox and plain paths whose `class` names its role (primary, secondary, tint, cut-out) and never a colour. The mockups build their sprites from these files, and the app draws the same paths with its own small renderer and fills each role from the current palette, so the two cannot drift and no SVG library is needed. The Phosphor and Lucide names in the table below are the proposals for every glyph not yet drawn.
 
-_Open: every glyph outside the Home set is still a proposal, to be drawn and reviewed on the Icons mockup page._
+**Row status set (drawn, locked).** The orb family: each state is the app's orb changed so that its outline tells it apart at 16pt. Queued is an orb with another behind it; probing is a magnifier holding the orb; paused is the orb split in two; waiting for network is two brackets and a dot; cooldown is a crescent with a spark; completed is a disc with a tick; cancelled is a ring holding a stop square; failed is a cracked orb. They are drawn and coloured exactly like the Home set, following the palette; only failed takes the danger colour. Until the app can name them these files sit in `docs/mockups/icons-pending/`.
+
+**Level set (drawn, locked).** The orb with something added to it, drawn like the Home set and coloured by severity. Healthy is the orb with a tick, the same drawing as completed; Warning is the orb with a small second orb; Problem is the orb beside an exclamation mark; Blocked is the orb with a bar across it. These files also sit in `docs/mockups/icons-pending/`.
+
+**Title bar set (drawn, locked).** Familiar objects, drawn and coloured like the Home set: a house (Home), three sliders (Preferences), a circled ? (Help), a circled i (About), a bell (Notifications), and for the chips wifi arcs (Connection), the sign-in restart's key (Sign-in) a wrench (Tools) and an opened hard disk with its platter and arm (Storage). Tape Deck draws them in the bar's text colour with an amber accent. In both themes unselected title bar icons stay at full strength; the pill behind the icon alone marks the current page. The new files sit in `docs/mockups/icons-pending/`.
+
+**Dialog header set (drawn, locked).** Road signs, so each kind keeps its own outline without colour: a square with an i for a question, a triangle with ! for a warning, an octagon with ! for confirming something destructive. The first follows the palette, the others take the warning and danger colours. None uses ×, which only means close. The files sit in `docs/mockups/icons-pending/`.
+
+**Table control set (drawn, locked).** Solid wedges. Sort is a wedge with a stem (an arrow), up or down; the disclosure triangle is a plain wedge, right when closed and down when open, and dropdown pickers use the open one. Filter is a funnel, the columns menu a framed table with its middle column filled, and the drag grip six dots. In the table header these take the header's text colour; the grip in the columns menu stays faint. The files sit in `docs/mockups/icons-pending/`.
+
+**Choice and field set (drawn, locked).** Familiar objects: a camera (video), a two-note (audio), a monitor (quality), a globe (language), a folder, a framed picture, a box with an up arrow (share), a magnifier (search), a tick and ×. They follow the palette; the tick in a checkbox takes the box's text colour, and the thumbnail placeholder and a row's video or audio mark stay faint. The files sit in `docs/mockups/icons-pending/`.
+
+**Link and page set (drawn, locked).** A branch graph (GitHub), two people (LinkedIn), work tiles (Portfolio), an @ sign (Email), a gauge (Diagnostics) and an ID badge (the Developer page and the sign-in scope row). The GitHub and LinkedIn glyphs are the app's own, not those companies' logos. On the tinted link buttons they take the button's colour. The files sit in `docs/mockups/icons-pending/`.
+
+**Preferences row set (drawn, locked).** Each row shows its own subject and reuses the drawing that subject has elsewhere in the app. Seven are only used here: two-way arrows (simultaneous downloads), a clipboard, a pointer (open on double-click), a half-filled disc (theme), a palette, a relay (proxy) and two sheets (copy). The files sit in `docs/mockups/icons-pending/`.
+
+_Open: "what's new" has no drawing yet; no screen shows it._
 
 **Rendering.** Each glyph is a template image tinted with the current context colour (`--text`, `--dim`, `--accent`, `--danger`, …). An `Icon` SwiftUI view takes a semantic case (`Icon(.pause)`), reads the active theme from `ThemeEnvironment`, and resolves the right asset. Nominal size 16px in dense spots (row actions, table headers, chips), 15px in nav, up to 20–22px in onboarding.
 
@@ -130,7 +146,6 @@ _Open: every glyph outside the Home set is still a proposal, to be drawn and rev
 | Rows and playlist actions | pause | `pause` | `pause` |
 | Rows and playlist actions | resume | `play` | `play` |
 | Rows and playlist actions | cancel | `stop` | `stop` |
-| Choices and fields | close | `x` | `x` |
 | Rows and playlist actions | force-start | `arrow-line-up` | `arrow-up-to-line` |
 | Rows and playlist actions | retry (also Updates) | `arrow-clockwise` | `rotate-cw` |
 | Rows and playlist actions | retry-with-cookies | `key` | `key-round` |
@@ -139,54 +154,7 @@ _Open: every glyph outside the Home set is still a proposal, to be drawn and rev
 | Rows and playlist actions | open-in-browser | `globe` | `globe` |
 | Rows and playlist actions | remove | `trash` | `trash-2` |
 | Rows and playlist actions | show-log (also licences) | `file-text` | `file-text` |
-| Row status | state-queued | `clock` | `clock` |
-| Row status | state-probing | `circle-dashed` | `loader-circle` |
-| Row status | state-paused | `pause-circle` | `circle-pause` |
-| Row status | state-waiting-for-network | `wifi-slash` | `wifi-off` |
-| Row status | state-cooldown | `hourglass` | `hourglass` |
-| Row status | state-completed | `check-circle` | `circle-check` |
-| Row status | state-cancelled | `prohibit` | `ban` |
-| Row status | state-failed | `x-circle` | `circle-x` |
-| Levels and dialogs | level-blocked | `warning-octagon` | `octagon-alert` |
-| Levels and dialogs | warning (Problem level, warning dialog) | `warning` | `triangle-alert` |
-| Levels and dialogs | info (Warning level, info dialog) | `info` | `info` |
-| Levels and dialogs | level-healthy | `check-circle` | `circle-check` |
-| Levels and dialogs | dialog-error | `x-circle` | `circle-x` |
-| Table | sort-asc | `caret-up` | `chevron-up` |
-| Table | sort-desc | `caret-down` | `chevron-down` |
-| Table | filter | `funnel` | `funnel` |
-| Table | grip | `dots-six-vertical` | `grip-vertical` |
-| Table | columns-menu | `columns-plus-right` | `columns-3` |
-| Table | disclosure-collapsed | `caret-right` | `chevron-right` |
-| Table | disclosure-expanded (also picker chevron) | `caret-down` | `chevron-down` |
-| Title bar and health | nav-home | `house` | `house` |
-| Title bar and health | nav-preferences | `gear` | `settings` |
-| Title bar and health | nav-help | `question` | `circle-help` |
-| Title bar and health | nav-about | `info` | `info` |
-| Title bar and health | bell | `bell` | `bell` |
-| Title bar and health | chip-connection | `wifi-high` | `wifi` |
-| Title bar and health | chip-sign-in | `key` | `key-round` |
-| Title bar and health | chip-tools (also Advanced) | `wrench` | `wrench` |
-| Title bar and health | chip-storage | `hard-drive` | `hard-drive` |
-| Choices and fields | video | `video-camera` | `video` |
-| Choices and fields | audio | `music-note` | `music` |
-| Choices and fields | quality | `monitor` | `monitor` |
-| Choices and fields | language | `translate` | `languages` |
-| Choices and fields | folder | `folder` | `folder` |
-| Choices and fields | picture | `image` | `image` |
-| Choices and fields | share | `export` | `share` |
-| Choices and fields | search | `magnifying-glass` | `search` |
-| Choices and fields | check (also selected, done) | `check` | `check` |
-| Choices and fields | copy | `copy` | `copy` |
-| Rails and pages | nav-diagnostics | `stethoscope` | `stethoscope` |
-| Rails and pages | person | `user` | `user` |
-| Rails and pages | speed | `gauge` | `gauge` |
 | Links | whats-new | `sparkle` | `sparkles` |
-| Links | github (also Project page) | `github-logo` | open |
-| Links | linkedin | `linkedin-logo` | open |
-| Links | portfolio | `globe` | `globe` |
-| Links | mail | `envelope-simple` | `mail` |
-| Links | report-problem | `bug` | `bug` |
 
 Lucide has no brand logos, so the Aurora GitHub and LinkedIn glyphs are still to be chosen. The running row has no status glyph: it shows the motif spinner. Icons for individual Preferences rows are not chosen yet.
 

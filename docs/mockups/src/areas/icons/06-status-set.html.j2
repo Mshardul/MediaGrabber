@@ -1,0 +1,33 @@
+{% from "parts/table.html.j2" import status %}
+{% from "parts/controls.html.j2" import icon %}
+{% from "parts/health.html.j2" import mark %}
+{% set screen_id = "icons-status" %}
+{% set title = "Row status and level icons (locked)" %}
+{% set caption = "Each drawing large, then at the size it is used. Switch theme and palette above." %}
+{% set tickets = ["mg-010"] %}
+<div class="icon-sheet">
+  <section class="icon-group">
+    <h3>Row status</h3>
+    <ul>
+      {% for state in ("queued", "probing", "paused", "waitingForNetwork", "cooldown", "completed", "cancelled", "failed") %}
+      <li class="icon-tile">
+        <span class="icon-big status st-{{ state }}">{{ icon("state-" ~ state) }}</span>
+        {{ status(state) }}
+        <span class="icon-label">{{ data.STATE_LABELS[state] }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="icon-group">
+    <h3>Levels</h3>
+    <ul>
+      {% for level in ("healthy", "warning", "problem", "blocked") %}
+      <li class="icon-tile">
+        <span class="icon-big">{{ mark(level) }}</span>
+        {{ mark(level) }}
+        <span class="icon-label">{{ data.LEVELS[level] }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>

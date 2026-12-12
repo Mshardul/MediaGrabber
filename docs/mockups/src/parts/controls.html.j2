@@ -1,6 +1,7 @@
 {# Controls shared by every screen. Their widths are fixed and never follow the label. #}
 
 {% macro icon(name) -%}
+{%- set name = data.ICON_ALIASES.get(name, name) -%}
 {%- for theme, theme_name, palettes in data.THEMES -%}
 <svg class="icon only-{{ theme }}" viewBox="0 0 24 24" aria-hidden="true"><use href="#{{ theme }}-{{ name }}"/></svg>
 {%- endfor -%}
@@ -19,7 +20,7 @@
 {%- endmacro %}
 
 {% macro picker(label, lead=none, kind="") -%}
-<button type="button" class="picker{% if kind %} picker-{{ kind }}{% endif %}" title="{{ label }}">{% if lead %}<span class="lead">{{ icon(lead) }}</span>{% endif %}<span class="btn-label{% if kind == 'icon' %} sr-only{% endif %}">{{ label }}</span>{{ icon("chevron-down") }}</button>
+<button type="button" class="picker{% if kind %} picker-{{ kind }}{% endif %}" title="{{ label }}">{% if lead %}<span class="lead">{{ icon(lead) }}</span>{% endif %}<span class="btn-label{% if kind == 'icon' %} sr-only{% endif %}">{{ label }}</span>{{ icon("disclosure-open") }}</button>
 {%- endmacro %}
 
 {% macro segment(options, selected) -%}

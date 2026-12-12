@@ -1,0 +1,24 @@
+{% from "parts/controls.html.j2" import icon %}
+{% set screen_id = "icons-title-bar" %}
+{% set title = "Title bar icons (locked)" %}
+{% set caption = "Each drawing large, then at the size it is used. Switch theme and palette above." %}
+{% set tickets = ["mg-010"] %}
+<div class="icon-sheet">
+  {% for group, names in (
+    ("Pages and bell", (("home", "Home"), ("gear", "Preferences"), ("question", "Help"), ("info", "About"), ("bell", "Notifications"))),
+    ("Health chips", (("connection", "Connection"), ("sign-in", "Sign-in"), ("tools", "Tools"), ("storage", "Storage"))),
+  ) %}
+  <section class="icon-group">
+    <h3>{{ group }}</h3>
+    <ul>
+      {% for name, label in names %}
+      <li class="icon-tile">
+        <span class="icon-big">{{ icon(name) }}</span>
+        {{ icon(name) }}
+        <span class="icon-label">{{ label }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>

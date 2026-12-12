@@ -3,7 +3,7 @@
 
 {% macro question_card(spec) -%}
 <div class="dialog" role="dialog" aria-modal="true" aria-label="{{ spec.title }}">
-  <header class="dialog-head type-{{ spec.kind }}">{{ icon(spec.kind) }}<h3>{{ spec.title }}</h3></header>
+  <header class="dialog-head type-{{ spec.kind }}">{{ icon("dialog-" ~ spec.kind) }}<h3>{{ spec.title }}</h3></header>
   <div class="dialog-body">
     <p class="dialog-message">{{ spec.message }}</p>
     {% if spec.dont_ask %}<label class="dialog-ask">{{ check("false", "Don't ask again") }}<span>Don't ask again</span></label>{% endif %}
@@ -21,7 +21,7 @@
 {% macro dialog(kind, title, message, buttons) -%}
 <div class="scrim">
   <div class="dialog" role="dialog" aria-modal="true" aria-label="{{ title }}">
-    <header class="dialog-head type-{{ kind }}">{{ icon(kind) }}<h3>{{ title }}</h3></header>
+    <header class="dialog-head type-{{ kind }}">{{ icon("dialog-" ~ kind) }}<h3>{{ title }}</h3></header>
     <div class="dialog-body">
       <p class="dialog-message">{{ message }}</p>
       {{ caller() }}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path class="au-fill" d="M3 4h18v16H3z"/>
+  <path class="au-detail" d="M6 17l4.500-6 3 4 2-2.500 2.500 4.500"/>
+  <path class="au-dot-b" d="M16 6.9a1.6 1.6 0 1 1 0 3.2a1.6 1.6 0 1 1 0 -3.2z"/>
+</svg>
