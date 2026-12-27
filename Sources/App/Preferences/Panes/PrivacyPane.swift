@@ -9,15 +9,10 @@ enum PrivacyText {
 
 struct PrivacyPane: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            PrefPaneHeader(.privacy)
-
-            ScrollView {
-                Text(PrivacyText.load() ?? "The privacy statement could not be loaded.")
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+        PrefPane(.privacy) {
+            Text(PrivacyText.load() ?? "The privacy statement could not be loaded.")
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

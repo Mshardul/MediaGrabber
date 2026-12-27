@@ -45,6 +45,7 @@ struct RunwayView: View {
 
     private var grabButton: some View {
         SkinnedPrimaryButton("Grab", enabled: canGrab, action: onGrab)
+            .frame(width: SkinnedPrimaryButton.compactWidth)
             .accessibilityLabel("Grab")
     }
 

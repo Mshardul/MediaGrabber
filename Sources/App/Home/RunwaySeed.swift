@@ -9,13 +9,10 @@ struct RunwaySeed: Equatable {
 }
 
 func runwaySeed(from prefs: Preferences) -> RunwaySeed {
-    let folder = prefs.lastUsedDownloadFolder != prefs.defaultDownloadFolder
-        ? prefs.lastUsedDownloadFolder
-        : prefs.defaultDownloadFolder
-    return RunwaySeed(
-        mediaType: prefs.lastMediaType ?? prefs.defaultMediaType,
-        videoHeight: prefs.lastVideoHeight ?? prefs.defaultVideoHeight,
-        audioFormat: prefs.lastAudioFormat ?? prefs.defaultAudioFormat,
-        downloadFolder: folder
+    RunwaySeed(
+        mediaType: prefs.startingMediaType,
+        videoHeight: prefs.startingVideoHeight,
+        audioFormat: prefs.startingAudioFormat,
+        downloadFolder: prefs.defaultDownloadFolder
     )
 }

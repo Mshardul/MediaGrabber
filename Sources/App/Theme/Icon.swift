@@ -49,7 +49,7 @@ extension RowAction {
         case .resume: "Resume"
         case .cancel: "Cancel"
         case .forceStart: "Force start"
-        case .retry: "Retry"
+        case .retry: "Restart"
         case .retryWithCookies: "Restart with sign-in"
         case .enterPasscode: "Enter passcode"
         case .reveal: "Reveal in Finder"

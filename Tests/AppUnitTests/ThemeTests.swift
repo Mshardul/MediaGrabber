@@ -66,8 +66,8 @@ final class ThemeTests: XCTestCase {
         XCTAssertEqual(srgbHex(accent), "#B6F04A")
     }
 
-    func test_paletteSwatch_is56PointsWide() {
-        XCTAssertEqual(AppearancePane.swatchWidth, 56)
+    func test_paletteSwatch_hasTheCompactControlHeight() {
+        XCTAssertEqual(AppearancePane.swatchHeight, 28)
     }
 
     func test_gridTokens_useTheThemeTypefaces() {

@@ -8,13 +8,11 @@ struct SignInCookiesPane: View {
     @State private var model: CookiePaneModel?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            PrefPaneHeader(.cookies)
+        PrefPane(.cookies) {
             if let model {
                 content(model)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear {
             if model == nil {
                 model = CookiePaneModel(
@@ -40,34 +38,26 @@ struct SignInCookiesPane: View {
         if let jobID = appModel.pendingCookieRetryJobID {
             pendingRetryBanner(jobID: jobID)
         }
-        browserRow(model)
+        PrefGroup(line: Self.browserHelper) {
+            browserRow(model)
+            if !model.source.isNone {
+                signInScopeRow(model)
+            }
+            firefoxProfileRow(model)
+        } notice: {
+            browserNotice(model)
+        }
+        if !model.source.isNone, model.signInScope == .listedSites {
+            sitesGroup(model)
+        }
         if !model.source.isNone {
-            signInScopeRow(model)
-        }
-        firefoxProfileRow(model)
-        if model.showsChromiumNotFoundNote {
-            chromiumNotFoundRow(model)
-        }
-        if model.showsFullDiskAccessRow {
-            fullDiskAccessRow(model)
-        }
-        if model.canTestSignIn {
-            testSignInRow(model)
-        }
-        if model.showsLearnMore {
-            learnMoreRow(model)
-        }
-        if model.showsTip {
-            tipBlock
+            accessGroup(model)
         }
     }
 
     private func browserRow(_ model: CookiePaneModel) -> some View {
         @Bindable var model = model
-        return PrefRow(
-            "Browser",
-            helper: Self.browserHelper
-        ) {
+        return PrefRow("Browser") {
             SkinnedPicker(
                 caption: "Browser",
                 rows: Self.browserRows,
@@ -75,8 +65,21 @@ struct SignInCookiesPane: View {
                     get: { Self.displayCase(for: model.source) },
                     set: { model.source = Self.cookieSource(for: $0) }
                 ),
-                triggerLabel: Self.displayName(for: model.source)
+                triggerLabel: Self.displayName(for: model.source),
+                fillsWidth: true
             )
+        }
+    }
+
+    private func signInScopeRow(_ model: CookiePaneModel) -> some View {
+        PrefRow("Use sign-in for") {
+            SkinnedSegment(
+                "Use sign-in for", options: [SignInScope.allSites, .listedSites],
+                selection: Binding(
+                    get: { model.signInScope },
+                    set: { model.signInScope = $0 }
+                )
+            ) { $0 == .allSites ? "All sites" : "Only these sites" }
         }
     }
 
@@ -94,38 +97,69 @@ struct SignInCookiesPane: View {
                         get: { model.selectedFirefoxProfile ?? Self.defaultProfileName(model) },
                         set: { model.selectedFirefoxProfile = $0 }
                     ),
-                    triggerLabel: model.selectedFirefoxProfile ?? Self.defaultProfileName(model)
+                    triggerLabel: model.selectedFirefoxProfile ?? Self.defaultProfileName(model),
+                    fillsWidth: true
                 )
             }
-        } else if model.showsFirefoxNoProfilesNote {
-            PrefRow("Firefox profile") {
-                Text("No Firefox profiles found.")
-                    .font(theme.bodyFont(11.5, .regular))
+        }
+    }
+
+    @ViewBuilder
+    private func browserNotice(_ model: CookiePaneModel) -> some View {
+        if model.showsFirefoxNoProfilesNote {
+            warningLine("No Firefox profiles found.")
+        }
+        if model.showsChromiumNotFoundNote {
+            warningLine("\(Self.displayName(for: model.source)) isn't installed, so there's no sign-in to use.")
+        }
+    }
+
+    private func sitesGroup(_ model: CookiePaneModel) -> some View {
+        PrefGroup("Sites", line: "Sign-in is used only for these sites.") {
+            ForEach(model.signInSites, id: \.self) { site in
+                PrefRow(SiteNames.display(site)) {
+                    SkinnedRowButton("Remove") { model.removeSignInSite(site) }
+                }
+            }
+        } notice: {
+            if model.signInSites.isEmpty {
+                Text("Cookies go nowhere until you add a site.")
+                    .font(theme.bodyFont(12, .regular))
                     .foregroundStyle(theme.palette.dim)
             }
         }
     }
 
-    private func chromiumNotFoundRow(_ model: CookiePaneModel) -> some View {
-        PrefRow(Self.displayName(for: model.source)) {
-            HStack(spacing: Spacing.s1) {
-                Icon(kind: .warning, size: 12).foregroundStyle(theme.palette.warn)
-                Text("\(Self.displayName(for: model.source)) isn't installed, so there's no sign-in to use.")
-                    .font(theme.bodyFont(11.5, .regular))
-                    .foregroundStyle(theme.palette.dim)
+    private func accessGroup(_ model: CookiePaneModel) -> some View {
+        PrefGroup(
+            "\(Self.displayName(for: model.source)) access",
+            line: model.showsTip ? Self.tipText : nil
+        ) {
+            if model.showsFullDiskAccessRow {
+                fullDiskAccessRow(model)
             }
+            if model.canTestSignIn {
+                testSignInRow(model)
+            }
+            if model.showsLearnMore {
+                PrefRow("Cookie access for \(Self.displayName(for: model.source))") {
+                    SkinnedRowButton("Learn more \u{2197}") { model.openHelp() }
+                }
+            }
+        } notice: {
+            if model.showsFullDiskAccessRow, model.safariAccess == .denied {
+                warningLine("MediaGrabber needs Full Disk Access to read Safari's sign-in.")
+            }
+            testResultLine(model.signInTest)
         }
     }
 
     private func testSignInRow(_ model: CookiePaneModel) -> some View {
-        PrefRow("Test sign-in", helper: "Checks that MediaGrabber can read your browser's sign-in.") {
-            VStack(alignment: .trailing, spacing: Spacing.s1) {
-                Button(model.signInTest == .running ? "Testing…" : "Test sign-in") {
-                    Task { await model.testSignIn() }
-                }
-                .disabled(model.signInTest == .running)
-                testResultLine(model.signInTest)
+        PrefRow("Test sign-in") {
+            SkinnedRowButton(model.signInTest == .running ? "Testing…" : "Test sign-in") {
+                Task { await model.testSignIn() }
             }
+            .disabled(model.signInTest == .running)
             .screenshotHook("signIn.test") { await model.testSignIn() }
         }
     }
@@ -141,26 +175,18 @@ struct SignInCookiesPane: View {
             Label(text, systemImage: "exclamationmark.triangle.fill")
                 .font(theme.bodyFont(11.5, .regular))
                 .foregroundStyle(theme.palette.warn)
-                .multilineTextAlignment(.trailing)
         case .idle, .running:
             EmptyView()
         }
     }
 
-    private func learnMoreRow(_ model: CookiePaneModel) -> some View {
-        PrefRow("Cookie access for \(Self.displayName(for: model.source))") {
-            Button("Learn more \u{2197}") { model.openHelp() }
-                .buttonStyle(.plain)
-                .font(theme.bodyFont(12, .medium))
-                .foregroundStyle(theme.palette.accent)
+    private func warningLine(_ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.s1) {
+            Icon(kind: .warning, size: 12).foregroundStyle(theme.palette.warn)
+            Text(text)
+                .font(theme.bodyFont(11.5, .regular))
+                .foregroundStyle(theme.palette.dim)
         }
-    }
-
-    private var tipBlock: some View {
-        Text(Self.tipText)
-            .font(theme.bodyFont(11.5, .regular))
-            .foregroundStyle(theme.palette.dim)
-            .padding(.top, Spacing.s3)
     }
 
     @ViewBuilder
@@ -168,22 +194,19 @@ struct SignInCookiesPane: View {
         switch model.safariAccess {
         case .granted:
             PrefRow("Full Disk Access") {
-                HStack(spacing: Spacing.s1) {
-                    Circle().fill(theme.palette.accent).frame(width: 8, height: 8)
-                    Text("Full Disk Access granted.")
-                        .font(theme.bodyFont(12, .regular))
-                        .foregroundStyle(theme.palette.dim)
-                }
+                Text("Granted")
+                    .font(theme.bodyFont(12, .regular))
+                    .foregroundStyle(theme.palette.dim)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: ControlSize.standardHeight)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: theme.controlRadius)
+                            .stroke(theme.palette.hair, lineWidth: theme.hairlineWidth)
+                    )
             }
         case .denied:
-            PrefRow(
-                "Full Disk Access",
-                helper: "MediaGrabber needs Full Disk Access to read Safari's sign-in."
-            ) {
-                HStack(spacing: Spacing.s2) {
-                    Icon(kind: .warning, size: 12).foregroundStyle(theme.palette.warn)
-                    Button("Open System Settings") { model.openFullDiskAccessSettings() }
-                }
+            PrefRow("Full Disk Access") {
+                SkinnedRowButton("Open System Settings") { model.openFullDiskAccessSettings() }
             }
         case .noContainer:
             EmptyView()
@@ -192,13 +215,7 @@ struct SignInCookiesPane: View {
 
     private func pendingRetryBanner(jobID: UUID) -> some View {
         let title = appModel.rowStore.rows.first { $0.id == jobID }?.snapshot.title
-        return HStack(alignment: .firstTextBaseline, spacing: Spacing.s2) {
-            Icon(kind: .warning, size: 12).foregroundStyle(theme.palette.warn)
-            Text(Self.pendingBannerText(jobTitle: title))
-                .font(theme.bodyFont(12, .regular))
-                .foregroundStyle(theme.palette.text)
-        }
-        .padding(.vertical, Spacing.s3)
+        return warningLine(Self.pendingBannerText(jobTitle: title))
     }
 
     // MARK: - Static helpers (unit-tested without rendering)
@@ -259,35 +276,5 @@ struct SignInCookiesPane: View {
         model.firefoxProfiles.first(where: \.isDefault)?.name
             ?? model.firefoxProfiles.first?.name
             ?? ""
-    }
-}
-
-extension SignInCookiesPane {
-    private func signInScopeRow(_ model: CookiePaneModel) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.s2) {
-            Picker("Use sign-in for", selection: Binding(
-                get: { model.signInScope },
-                set: { model.signInScope = $0 }
-            )) {
-                Text("All sites").tag(SignInScope.allSites)
-                Text("Only these sites").tag(SignInScope.listedSites)
-            }
-            .pickerStyle(.segmented)
-            if model.signInScope == .listedSites {
-                if model.signInSites.isEmpty {
-                    Text("Cookies go nowhere until you add a site.")
-                        .font(theme.bodyFont(13, .regular))
-                        .foregroundStyle(theme.palette.dim)
-                }
-                ForEach(model.signInSites, id: \.self) { site in
-                    HStack {
-                        Text(SiteNames.display(site))
-                        Spacer()
-                        Button("Remove") { model.removeSignInSite(site) }
-                    }
-                }
-            }
-        }
-        .padding(.bottom, Spacing.s3)
     }
 }

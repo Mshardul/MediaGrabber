@@ -9,14 +9,12 @@
         static let dragHintKey = DragLinkHint.dismissedKey
 
         let model: AppModel
-        let installer: OnboardingInstaller
         let engine: DummyEngine
         let world: DummyWorld
         let now: Date
 
         init(composition: ScreenshotComposition, now: Date = Date()) {
             model = composition.model
-            installer = composition.installer
             engine = composition.engine
             world = composition.world
             self.now = now

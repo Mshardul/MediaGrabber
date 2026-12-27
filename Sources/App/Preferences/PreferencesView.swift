@@ -4,12 +4,8 @@ struct PreferencesView: View {
     let selectedPane: PreferencesPane
 
     var body: some View {
-        ScrollView {
-            paneBody
-                .padding(Spacing.s6)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        paneBody
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     @ViewBuilder

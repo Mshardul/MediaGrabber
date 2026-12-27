@@ -1,6 +1,6 @@
 import SwiftUI
 
-public enum MotifMood: Sendable {
+enum MotifMood: Sendable {
     case waiting
     case resting
     case clouded

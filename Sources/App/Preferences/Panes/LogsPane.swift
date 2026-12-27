@@ -9,23 +9,17 @@ struct LogsPane: View {
 
     var body: some View {
         @Bindable var prefs = appModel.prefs
-        return VStack(alignment: .leading, spacing: 0) {
-            PrefPaneHeader(.logs)
-
-            PrefRow("Log files") {
-                Button("Show in Finder") {
-                    appModel.revealSink.reveal([logFolderURL])
+        return PrefPane(.logs) {
+            PrefGroup(line: "More detail for troubleshooting.") {
+                PrefRow("Log files") {
+                    SkinnedRowButton("Show in Finder") {
+                        appModel.revealSink.reveal([logFolderURL])
+                    }
+                }
+                PrefRow("Verbose logging") {
+                    OnOffSegment("Verbose logging", isOn: $prefs.verboseLogging)
                 }
             }
-
-            PrefRow(
-                "Verbose logging",
-                helper: "More detail for troubleshooting."
-            ) {
-                SkinnedToggle(isOn: $prefs.verboseLogging)
-                    .labelsHidden()
-            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

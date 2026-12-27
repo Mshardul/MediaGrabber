@@ -13,51 +13,25 @@ struct NetworkPane: View {
 
     var body: some View {
         @Bindable var prefs = appModel.prefs
-        return VStack(alignment: .leading, spacing: 0) {
-            PrefPaneHeader(.network)
-
-            PrefRow(
-                "Proxy server",
-                helper: "http://host:port \u{2014} blank for none."
-            ) {
-                TextField("", text: $proxyText)
-                    .textFieldStyle(.plain)
-                    .font(theme.bodyFont(12, .regular))
-                    .foregroundStyle(theme.palette.text)
-                    .frame(width: 200)
-                    .padding(Spacing.s1)
-                    .background(
-                        theme.palette.panel,
-                        in: RoundedRectangle(cornerRadius: theme.controlRadius)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: theme.controlRadius)
-                            .stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth)
-                    )
-                    .focused($proxyFocused)
-                    .onSubmit { commitProxy(prefs) }
-                    .onChange(of: proxyFocused) { _, focused in
-                        guard !focused else { return }
-                        commitProxy(prefs)
-                    }
-            }
-
-            PrefRow(
-                "Force IPv4",
-                helper: "Can help when connections stall."
-            ) {
-                SkinnedToggle(isOn: $prefs.forceIPv4)
-                    .labelsHidden()
-            }
-
-            PrefRow(
-                "Speed limit",
-                helper: "Applies to each download separately."
-            ) {
-                speedStepper(prefs)
+        return PrefPane(.network) {
+            PrefGroup {
+                PrefRow("Proxy server") {
+                    PrefTextField(text: $proxyText, placeholder: "Blank for none", font: theme.bodyFont(12, .regular))
+                        .focused($proxyFocused)
+                        .onSubmit { commitProxy(prefs) }
+                        .onChange(of: proxyFocused) { _, focused in
+                            guard !focused else { return }
+                            commitProxy(prefs)
+                        }
+                }
+                PrefRow("Force IPv4") {
+                    OnOffSegment("Force IPv4", isOn: $prefs.forceIPv4)
+                }
+                PrefRow("Speed limit") {
+                    speedStepper(prefs)
+                }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { proxyText = appModel.prefs.proxyURL ?? "" }
     }
 
@@ -67,18 +41,12 @@ struct NetworkPane: View {
     }
 
     private func speedStepper(_ prefs: Preferences) -> some View {
-        HStack(spacing: Spacing.s2) {
-            Text(prefs.speedLimitKBps == 0 ? "Off" : "\(prefs.speedLimitKBps) KB/s")
-                .font(theme.monoFont(12, .regular))
-                .foregroundStyle(theme.palette.dim)
-                .frame(minWidth: 64, alignment: .trailing)
-            Stepper(
-                "",
-                onIncrement: { stepSpeed(prefs, up: true) },
-                onDecrement: { stepSpeed(prefs, up: false) }
-            )
-            .labelsHidden()
-        }
+        SkinnedStepper(
+            text: prefs.speedLimitKBps == 0 ? "Off" : "\(prefs.speedLimitKBps) KB/s",
+            canDecrement: prefs.speedLimitKBps > 0,
+            decrement: { stepSpeed(prefs, up: false) },
+            increment: { stepSpeed(prefs, up: true) }
+        )
     }
 
     private func stepSpeed(_ prefs: Preferences, up: Bool) {

@@ -2,11 +2,19 @@ import SwiftUI
 
 struct SkinnedSegment<Option: Hashable>: View {
     @Environment(\.theme) private var theme
+    @Environment(\.isEnabled) private var isEnabled
+    private let caption: String
     private let options: [Option]
     @Binding private var selection: Option
     private let label: (Option) -> String
 
-    init(_ options: [Option], selection: Binding<Option>, label: @escaping (Option) -> String) {
+    init(
+        _ caption: String,
+        options: [Option],
+        selection: Binding<Option>,
+        label: @escaping (Option) -> String
+    ) {
+        self.caption = caption
         self.options = options
         _selection = selection
         self.label = label
@@ -21,10 +29,11 @@ struct SkinnedSegment<Option: Hashable>: View {
         .padding(2)
         .background(theme.palette.panel, in: shape)
         .overlay(shape.stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth))
+        .opacity(isEnabled ? 1 : 0.45)
         .focusable()
         .onMoveCommand(perform: move)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Segmented control")
+        .accessibilityLabel(caption)
     }
 
     private var shape: RoundedRectangle {
@@ -37,9 +46,8 @@ struct SkinnedSegment<Option: Hashable>: View {
             .font(theme.bodyFont(12, .medium))
             .foregroundStyle(selected ? theme.palette.text : theme.palette.dim)
             .frame(maxWidth: .infinity)
-            .frame(height: 34)
+            .frame(height: ControlSize.standardHeight - 4)
             .padding(.horizontal, Spacing.s2)
-            .padding(.vertical, Spacing.s1)
             .background(selected ? theme.palette.panelSolid : .clear, in: shape)
             .contentShape(Rectangle())
             .onTapGesture { selection = option }

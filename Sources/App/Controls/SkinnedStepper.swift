@@ -2,45 +2,52 @@ import SwiftUI
 
 struct SkinnedStepper: View {
     @Environment(\.theme) private var theme
-    @Binding private var value: Int
-    private let range: ClosedRange<Int>
+    private let text: String
+    private let canDecrement: Bool
+    private let canIncrement: Bool
+    private let decrement: () -> Void
+    private let increment: () -> Void
 
-    init(value: Binding<Int>, in range: ClosedRange<Int> = 0 ... 99) {
-        _value = value
-        self.range = range
+    init(
+        text: String,
+        canDecrement: Bool = true,
+        canIncrement: Bool = true,
+        decrement: @escaping () -> Void,
+        increment: @escaping () -> Void
+    ) {
+        self.text = text
+        self.canDecrement = canDecrement
+        self.canIncrement = canIncrement
+        self.decrement = decrement
+        self.increment = increment
+    }
+
+    init(value: Binding<Int>, in range: ClosedRange<Int>) {
+        self.init(
+            text: "\(value.wrappedValue)",
+            canDecrement: value.wrappedValue > range.lowerBound,
+            canIncrement: value.wrappedValue < range.upperBound,
+            decrement: { value.wrappedValue -= 1 },
+            increment: { value.wrappedValue += 1 }
+        )
     }
 
     var body: some View {
         HStack(spacing: 0) {
-            stepperButton("−", canDecrement, action: {
-                if canDecrement {
-                    value -= 1
-                }
-            })
-            Text("\(value)")
+            stepperButton("−", canDecrement, action: decrement)
+            Text(text)
                 .font(theme.monoFont(12, .medium))
                 .foregroundStyle(theme.palette.text)
-                .frame(minWidth: 28)
-            stepperButton("+", canIncrement, action: {
-                if canIncrement {
-                    value += 1
-                }
-            })
+                .frame(maxWidth: .infinity)
+            stepperButton("+", canIncrement, action: increment)
         }
-        .padding(2)
+        .padding(.horizontal, 2)
+        .frame(height: ControlSize.standardHeight)
         .background(theme.palette.panel, in: RoundedRectangle(cornerRadius: theme.controlRadius))
         .overlay(
             RoundedRectangle(cornerRadius: theme.controlRadius)
                 .stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth)
         )
-    }
-
-    private var canDecrement: Bool {
-        value > range.lowerBound
-    }
-
-    private var canIncrement: Bool {
-        value < range.upperBound
     }
 
     private func stepperButton(
@@ -52,7 +59,7 @@ struct SkinnedStepper: View {
             Text(title)
                 .font(theme.bodyFont(13, .semibold))
                 .foregroundStyle(enabled ? theme.palette.text : theme.palette.faint)
-                .frame(width: 24, height: 24)
+                .frame(width: ControlSize.compactHeight, height: ControlSize.compactHeight)
                 .background(
                     RoundedRectangle(cornerRadius: theme.controlRadius)
                         .fill(enabled ?

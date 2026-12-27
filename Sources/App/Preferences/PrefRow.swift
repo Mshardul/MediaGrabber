@@ -1,58 +1,35 @@
 import SwiftUI
 
+enum PrefLayout {
+    static let rowHeight: CGFloat = 52
+    static let controlWidth: CGFloat = 240
+}
+
 struct PrefRow<Control: View>: View {
     @Environment(\.theme) private var theme
 
     private let label: String
-    private let helper: String?
     private let control: () -> Control
 
-    init(_ label: String, helper: String? = nil, @ViewBuilder control: @escaping () -> Control) {
+    init(_ label: String, @ViewBuilder control: @escaping () -> Control) {
         self.label = label
-        self.helper = helper
         self.control = control
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: Spacing.s4) {
-                VStack(alignment: .leading, spacing: Spacing.s1) {
-                    Text(label)
-                        .font(theme.bodyFont(13, .semibold))
-                        .foregroundStyle(theme.palette.text)
-                    if let helper {
-                        Text(helper)
-                            .font(theme.bodyFont(11.5, .regular))
-                            .foregroundStyle(theme.palette.dim)
-                    }
-                }
-                Spacer(minLength: Spacing.s4)
-                control()
-            }
-            .padding(.vertical, Spacing.s3)
-            Divider().overlay(theme.palette.hair)
+        HStack(spacing: Spacing.s4) {
+            Text(label)
+                .font(theme.bodyFont(13, .semibold))
+                .foregroundStyle(theme.palette.text)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            control()
+                .frame(width: PrefLayout.controlWidth, alignment: .trailing)
         }
-    }
-}
-
-struct PrefPaneHeader: View {
-    @Environment(\.theme) private var theme
-    private let pane: PreferencesPane
-
-    init(_ pane: PreferencesPane) {
-        self.pane = pane
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s1) {
-            Text(pane.subtitle)
-                .font(theme.bodyFont(11.5, .regular))
-                .foregroundStyle(theme.palette.dim)
-            Text(pane.title)
-                .font(theme.displayFont(20, .heavy))
-                .foregroundStyle(theme.palette.headline)
-            Divider().overlay(theme.palette.hair)
+        .padding(.horizontal, Spacing.s4)
+        .frame(height: PrefLayout.rowHeight)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(theme.palette.hair).frame(height: theme.hairlineWidth)
         }
-        .padding(.bottom, Spacing.s2)
     }
 }

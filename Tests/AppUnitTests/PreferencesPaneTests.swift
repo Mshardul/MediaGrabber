@@ -10,8 +10,9 @@ final class PreferencesPaneTests: XCTestCase {
     }
 
     func test_railOrder() {
-        XCTAssertEqual(PreferencesRailGroup.general.panes, [.downloads, .appearance, .network])
-        XCTAssertEqual(PreferencesRailGroup.youtube.panes, [.cookies])
+        XCTAssertEqual(PreferencesRailGroup.general.panes, [.downloads, .appearance])
+        XCTAssertEqual(PreferencesRailGroup.networkAndSignIn.panes, [.network, .cookies])
+        XCTAssertEqual(PreferencesRailGroup.networkAndSignIn.caption, "Network & sign-in")
         XCTAssertEqual(
             PreferencesRailGroup.system.panes,
             [.updates, .logs, .privacy, .licenses, .advanced, .diagnostics]

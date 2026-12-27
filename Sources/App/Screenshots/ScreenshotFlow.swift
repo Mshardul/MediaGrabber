@@ -8,6 +8,8 @@
         case overlays
         case preferences
         case about
+        // The README pictures; taken only when asked for by name.
+        case showcase
 
         @MainActor
         var scenes: [SceneSpec] {
@@ -19,6 +21,7 @@
             case .overlays: OverlayScenes.all
             case .preferences: PreferencesScenes.all
             case .about: AboutScenes.all
+            case .showcase: ShowcaseScenes.all
             }
         }
     }

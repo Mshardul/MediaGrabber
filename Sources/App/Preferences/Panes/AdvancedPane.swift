@@ -3,52 +3,43 @@ import SwiftUI
 
 struct AdvancedPane: View {
     @Environment(AppModel.self) private var appModel
-    @Environment(\.theme) private var theme
 
     private var appDataURL: URL {
         appModel.locations.applicationSupport
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            PrefPaneHeader(.advanced)
-
-            PrefRow("App data") {
-                Button("Show in Finder") {
-                    appModel.revealSink.reveal([appDataURL])
+        PrefPane(.advanced) {
+            PrefGroup("App data") {
+                PrefRow("App data") {
+                    SkinnedRowButton("Show in Finder") {
+                        appModel.revealSink.reveal([appDataURL])
+                    }
                 }
             }
-
-            PrefRow(
-                "Reset columns",
-                helper: "Table layout back to default."
-            ) {
-                Button("Reset") {
-                    appModel.columnConfig = .default
+            PrefGroup("Reset", line: "These don't touch your downloaded files.") {
+                PrefRow("Reset columns") {
+                    SkinnedRowButton("Reset columns") {
+                        appModel.columnConfig = .default
+                    }
+                }
+                PrefRow("Reset settings") {
+                    SkinnedRowButton("Reset settings\u{2026}", destructive: true) {
+                        confirmReset()
+                    }
                 }
             }
-
-            PrefRow(
-                "Reset settings",
-                helper: "All preferences back to default. Downloads are untouched."
+            PrefGroup(
+                "Remove",
+                line: "Removes MediaGrabber and everything it saved. Your downloaded files stay where they are."
             ) {
-                Button("Reset\u{2026}") {
-                    confirmReset()
+                PrefRow("Uninstall MediaGrabber") {
+                    SkinnedRowButton("Uninstall\u{2026}", destructive: true) {
+                        Task { await appModel.uninstall() }
+                    }
                 }
-                .foregroundStyle(theme.palette.danger)
-            }
-
-            PrefRow(
-                "Uninstall MediaGrabber",
-                helper: "Removes the app and everything it saved. Downloaded files stay."
-            ) {
-                Button("Uninstall\u{2026}") {
-                    Task { await appModel.uninstall() }
-                }
-                .foregroundStyle(theme.palette.danger)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func confirmReset() {

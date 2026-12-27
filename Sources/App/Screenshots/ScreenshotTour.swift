@@ -133,7 +133,7 @@
             await scene.prepare(stage)
             generation += 1
             isStaging = false
-            window.place(contentSize: Self.windowSize)
+            window.place(contentSize: scene.size ?? Self.windowSize)
             await window.settle()
             await scene.interact(stage)
             await window.settle()

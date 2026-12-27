@@ -24,7 +24,11 @@
             return world.testRunPasses ? .success(DummyWorld.testRunMetadata) : .failure(.unavailable)
         }
 
-        func probePlaylist(_: String, context _: ExtractorContext) async -> Result<PlaylistDump, MetadataError> {
+        func probePlaylist(
+            _: String,
+            context _: ExtractorContext,
+            onWait _: (@Sendable (Date?) -> Void)?
+        ) async -> Result<PlaylistDump, MetadataError> {
             .failure(.unsupported)
         }
     }

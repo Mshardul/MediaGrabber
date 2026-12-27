@@ -29,7 +29,7 @@ final class UserFacingJargonTests: XCTestCase {
         XCTAssertEqual(AboutView.mediaToolsTitle, "Media tools")
         XCTAssertEqual(
             AppModelDialogs.probeErrorMessage(for: .ytDlpMissing),
-            "The downloader isn't installed. Open setup."
+            "MediaGrabber's downloader can't run. Reinstall MediaGrabber."
         )
         for sentence in sentences {
             let lower = sentence.lowercased()

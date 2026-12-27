@@ -33,7 +33,7 @@ struct YouTubeCheckNudgeBanner: View {
                     appModel.youtubeCheckNudgeDismissed = true
                 }
             }
-            .padding(.horizontal, Spacing.s6)
+            .padding(.horizontal, PageLayout.gutter)
             .padding(.top, Spacing.s3)
         }
     }

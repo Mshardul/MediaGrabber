@@ -5,7 +5,12 @@ enum ProbeStatusCopy {
     static let checking = "Checking link…"
     static let checkingZoom = "Checking link… Zoom links can take up to a minute."
 
-    static func message(for link: String) -> String {
+    static let waiting = "Waiting to check the link…"
+
+    static func message(for link: String, isWaiting: Bool = false) -> String {
+        if isWaiting {
+            return waiting
+        }
         let host = RateHost(urlString: link.trimmingCharacters(in: .whitespacesAndNewlines)).canonical
         return host == "zoom.us" || host.hasSuffix(".zoom.us") ? checkingZoom : checking
     }
@@ -13,6 +18,7 @@ enum ProbeStatusCopy {
 
 struct ProbeStatusView: View {
     let link: String
+    var isWaiting = false
 
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -26,12 +32,12 @@ struct ProbeStatusView: View {
                 .frame(width: 16, height: 16)
                 .rotationEffect(.degrees(angle))
                 .accessibilityHidden(true)
-            Text(ProbeStatusCopy.message(for: link))
+            Text(ProbeStatusCopy.message(for: link, isWaiting: isWaiting))
                 .font(theme.bodyFont(12, .regular))
                 .foregroundStyle(theme.palette.text)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(ProbeStatusCopy.message(for: link))
+        .accessibilityLabel(ProbeStatusCopy.message(for: link, isWaiting: isWaiting))
         .onAppear {
             guard !reduceMotion, !RunMode.isScreenshotTour else { return }
             withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: false)) {

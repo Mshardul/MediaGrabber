@@ -40,8 +40,7 @@ struct AboutView: View {
     var body: some View {
         ScrollView {
             tabBody
-                .padding(Spacing.s6)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .centredPage()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task {

@@ -40,7 +40,8 @@ final class ScreenshotDummyValuesTests: XCTestCase {
         XCTAssertEqual(Set(failed.map(\.0)), [
             "rate_limited", "bot_check", "sabr_gated", "formats_missing", "cookie_read_failed", "geo_blocked",
             "private", "unavailable", "age_restricted", "network_down", "disk_full", "permission_denied",
-            "incomplete", "dep_missing", "pot_provider_down", "passcode_required", "passcode_rejected", "unknown"
+            "incomplete", "dep_missing", "pot_provider_down", "passcode_required", "passcode_rejected", "unknown",
+            "forbidden", "access_denied"
         ])
         XCTAssertEqual(Set(failed.map(\.1)).count, failed.count, "two failures read the same")
     }
@@ -223,8 +224,8 @@ final class ScreenshotDummyValuesTests: XCTestCase {
     private func errorName(_ errorClass: ErrorClass) -> String {
         switch errorClass {
         case .rateLimited, .botCheck, .sabrGated, .formatsMissing, .cookieReadFailed, .geoBlocked, .private,
-             .unavailable, .ageRestricted, .networkDown, .diskFull, .permissionDenied, .incomplete, .depMissing,
-             .potProviderDown, .passcodeRequired, .passcodeRejected, .unknown:
+             .unavailable, .ageRestricted, .networkDown, .diskFull, .permissionDenied, .accessDenied, .forbidden,
+             .incomplete, .depMissing, .potProviderDown, .passcodeRequired, .passcodeRejected, .unknown:
             errorClass.key
         }
     }

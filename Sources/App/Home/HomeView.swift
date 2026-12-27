@@ -58,9 +58,7 @@ struct HomeView: View {
                 DragLinkHintView()
                 stepStrip
             }
-            .padding(Spacing.s6)
-            .frame(maxWidth: 760, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            .centredPage(alignment: .leading)
             Spacer(minLength: 0)
         }
     }
@@ -89,7 +87,7 @@ struct HomeView: View {
     @ViewBuilder
     private var probeStatus: some View {
         if appModel.isProbing {
-            ProbeStatusView(link: appModel.homeFieldText)
+            ProbeStatusView(link: appModel.homeFieldText, isWaiting: appModel.isAwaitingProbeSlot)
         }
     }
 
@@ -145,6 +143,12 @@ struct HomeView: View {
                     .font(theme.bodyFont(12, .regular))
                     .foregroundStyle(theme.palette.danger)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                if appModel.probeCanRetry {
+                    SkinnedTextButton("Try again") {
+                        Task { await appModel.reprobeCurrentLink() }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 if let prompt = appModel.shieldSetup.probePrompt {
                     ShieldPromptButton(prompt: prompt)
                 }
@@ -237,11 +241,12 @@ struct HomeView: View {
 
     private func grab() {
         Task {
-            await appModel.grab(overrides: runwayOverrides)
+            let queued = await appModel.grab(overrides: runwayOverrides)
             if appModel.isPlaylistPickerPresented {
                 rebuildPlaylistPickerModel()
                 return
             }
+            guard queued else { return }
             appModel.hasGrabbedOnce = true
             appModel.showTableView()
             appModel.homeFieldText = ""
@@ -273,12 +278,12 @@ extension HomeView {
         return VStack(spacing: 0) {
             YouTubeCheckNudgeBanner()
             pasteBlock()
-                .padding(.horizontal, Spacing.s6)
-                .padding(.top, Spacing.s4)
+                .padding(.horizontal, PageLayout.gutter)
+                .padding(.top, PageLayout.paddingY)
 
             if appModel.hasGrabbedOnce {
                 ShareExtensionTipView(openURLSink: appModel.openURLSink)
-                    .padding(.horizontal, Spacing.s6)
+                    .padding(.horizontal, PageLayout.gutter)
                     .padding(.top, Spacing.s3)
             }
 
@@ -294,7 +299,8 @@ extension HomeView {
 
     private func addPlaylistSelection() async {
         guard let playlistPickerModel, playlistPickerModel.selectedCount > 0 else { return }
-        await appModel.addPlaylistSelection(model: playlistPickerModel, overrides: runwayOverrides)
+        let queued = await appModel.addPlaylistSelection(model: playlistPickerModel, overrides: runwayOverrides)
+        guard queued else { return }
         appModel.hasGrabbedOnce = true
         appModel.showTableView()
         appModel.homeFieldText = ""
@@ -355,6 +361,12 @@ extension HomeView {
     }
 
     private var selectedAudioLanguage: AudioLanguage {
+        guard appModel.resolvedVideo != nil else {
+            return AudioLanguageSeed.withoutTracks(
+                last: appModel.prefs.lastAudioLanguage,
+                policy: appModel.prefs.defaultAudioLanguagePolicy
+            )
+        }
         let tracks = languagePickerTracks
         let track = tracks.first { $0.id == selectedTrackID } ?? tracks.first
         guard let track else {
@@ -364,10 +376,13 @@ extension HomeView {
     }
 
     private func seedCatalog(_ meta: MediaMetadata?) {
-        guard let meta else { return }
+        guard let meta else {
+            // A playlist, or a cleared link, must not keep the last video's quality.
+            videoHeight = appModel.prefs.startingVideoHeight
+            return
+        }
         videoHeight = VideoQualityOptions.seed(
-            last: appModel.prefs.lastVideoHeight,
-            defaultHeight: appModel.prefs.defaultVideoHeight,
+            preferred: appModel.prefs.startingVideoHeight,
             offered: VideoQualityOptions.offered(from: meta)
         )
         selectedTrackID = AudioLanguageSeed.pick(

@@ -159,20 +159,21 @@ struct DiagnosticsPane: View {
     @State private var model: DiagnosticsPaneModel?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            Text(PreferencesPane.diagnostics.subtitle)
-                .font(theme.bodyFont(11.5, .regular))
-                .foregroundStyle(theme.palette.dim)
-                .padding(.bottom, Spacing.s3)
-            Divider().overlay(theme.palette.hair)
-
+        PrefPane(.diagnostics) {
             if let model {
                 results(model)
                     .screenshotHook("diagnostics.run") { await model.runCheck() }
             }
+        } action: {
+            SkinnedPrimaryButton(
+                "Run check",
+                enabled: !(model?.isRunningCheck ?? true),
+                height: ControlSize.standardHeight
+            ) {
+                Task { await model?.runCheck() }
+            }
+            .frame(width: 144)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .task {
             if model == nil {
                 model = makeModel()
@@ -193,19 +194,6 @@ struct DiagnosticsPane: View {
                     .padding(.top, Spacing.s3)
             }
         }
-    }
-
-    private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(PreferencesPane.diagnostics.title)
-                .font(theme.displayFont(20, .heavy))
-                .foregroundStyle(theme.palette.headline)
-            Spacer()
-            SkinnedPrimaryButton("Run check", enabled: !(model?.isRunningCheck ?? true)) {
-                Task { await model?.runCheck() }
-            }
-        }
-        .padding(.bottom, Spacing.s1)
     }
 
     private func lastRunLine(_ model: DiagnosticsPaneModel) -> some View {
@@ -319,7 +307,11 @@ private struct UnavailableMetadataProbe: MetadataProbing {
         .failure(.ytDlpMissing)
     }
 
-    func probePlaylist(_: String, context _: ExtractorContext) async -> Result<PlaylistDump, MetadataError> {
+    func probePlaylist(
+        _: String,
+        context _: ExtractorContext,
+        onWait _: (@Sendable (Date?) -> Void)?
+    ) async -> Result<PlaylistDump, MetadataError> {
         .failure(.ytDlpMissing)
     }
 }

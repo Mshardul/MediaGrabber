@@ -36,13 +36,13 @@ enum PreferencesPane: String, CaseIterable, Hashable {
         case .cookies:
             "Sign in to reach private or age-restricted videos on sites that need it."
         case .updates:
-            "Check for new versions of the app and the downloader."
+            "Check for a newer version of MediaGrabber."
         case .logs:
             "What the app records, and where to find it."
         case .privacy:
             "What MediaGrabber collects and why."
         case .advanced:
-            "Reset options. These don't touch your downloaded files."
+            "Reset options or remove MediaGrabber. Your downloaded files stay."
         case .diagnostics:
             "Check the app's health when something looks wrong."
         case .licenses:
@@ -52,8 +52,8 @@ enum PreferencesPane: String, CaseIterable, Hashable {
 
     var group: PreferencesRailGroup {
         switch self {
-        case .downloads, .appearance, .network: .general
-        case .cookies: .youtube
+        case .downloads, .appearance: .general
+        case .network, .cookies: .networkAndSignIn
         case .updates, .logs, .privacy, .advanced, .diagnostics, .licenses: .system
         }
     }
@@ -61,13 +61,13 @@ enum PreferencesPane: String, CaseIterable, Hashable {
 
 enum PreferencesRailGroup: String, CaseIterable, Hashable {
     case general
-    case youtube
+    case networkAndSignIn
     case system
 
     var caption: String {
         switch self {
         case .general: "General"
-        case .youtube: "YouTube"
+        case .networkAndSignIn: "Network & sign-in"
         case .system: "System"
         }
     }

@@ -16,6 +16,19 @@ final class RunwaySeedTests: XCTestCase {
         XCTAssertEqual(seed.audioFormat, .m4a)
     }
 
+    func test_aFixedDefaultBeatsTheLastChoice() {
+        let stored = prefs()
+        stored.defaultMediaType = .video
+        stored.defaultVideoHeight = 720
+        stored.lastMediaType = .audio
+        stored.lastVideoHeight = 480
+        stored.lastUsedDownloadFolder = URL(fileURLWithPath: "/tmp/elsewhere")
+        let seed = runwaySeed(from: stored)
+        XCTAssertEqual(seed.mediaType, .video)
+        XCTAssertEqual(seed.videoHeight, 720)
+        XCTAssertEqual(seed.downloadFolder, stored.defaultDownloadFolder)
+    }
+
     func test_prefersLastSelected() {
         let stored = prefs()
         stored.lastMediaType = .audio

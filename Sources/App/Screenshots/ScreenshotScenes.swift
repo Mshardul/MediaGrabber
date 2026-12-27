@@ -15,6 +15,8 @@
         var hooks: [String] = []
         // Popovers and sheets that must be on screen in the picture.
         var overlays = 0
+        // Nil takes the tour's window size.
+        var size: CGSize?
         // Checked before the capture, so a state that was not reached fails the run.
         var expect: @MainActor (AppModel) -> Bool
     }
@@ -31,7 +33,7 @@
 
         static func selected(_ options: ScreenshotOptions, from scenes: [SceneSpec] = all) -> [SceneSpec] {
             scenes.filter { scene in
-                (options.flow == nil || scene.flow == options.flow)
+                (options.flow == nil ? scene.flow != .showcase : scene.flow == options.flow)
                     && (options.scene == nil || scene.name == options.scene)
             }
         }

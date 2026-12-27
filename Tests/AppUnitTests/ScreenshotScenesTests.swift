@@ -114,6 +114,17 @@ final class ScreenshotScenesTests: XCTestCase {
         }
     }
 
+    func test_readmePicturesAreTakenOnlyWhenAskedFor() {
+        let everything = ScreenshotOptions(outputDir: URL(fileURLWithPath: "/tmp"), scene: nil, theme: nil)
+        XCTAssertFalse(ScreenshotScenes.selected(everything).contains { $0.flow == .showcase })
+        var showcase = everything
+        showcase.flow = .showcase
+        XCTAssertEqual(
+            ScreenshotScenes.selected(showcase).map(\.name),
+            ["showcase-home", "showcase-table", "showcase-preferences"]
+        )
+    }
+
     func test_selectedByFlow() {
         let onboarding = ScreenshotOptions(
             outputDir: URL(fileURLWithPath: "/tmp"), scene: nil, theme: nil, flow: .onboarding

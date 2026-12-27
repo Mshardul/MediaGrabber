@@ -14,6 +14,31 @@
             DummyQueueState(jobs: (active(now: now) + finished + failures).map(\.snapshot))
         }
 
+        static func showcase() -> DummyQueueState {
+            DummyQueueState(jobs: (downloading + showcaseRest).map(\.snapshot))
+        }
+
+        private static var showcaseRest: [ScreenshotJob] {
+            [
+                ScreenshotJob(number: 4, title: "Sourdough, start to finish", state: .queued, attempt: 0),
+                saved(11, "Designing a type family", bytes: 412_000_000, seconds: 2710),
+                saved(12, "A walk through the morning market", bytes: 268_000_000, seconds: 1184),
+                saved(13, "Bridge engineering, lecture 7", bytes: 731_000_000, seconds: 5400)
+            ]
+        }
+
+        private static func saved(_ number: Int, _ title: String, bytes: Int64, seconds: Int) -> ScreenshotJob {
+            ScreenshotJob(
+                number: number,
+                title: title,
+                state: .completed,
+                durationSeconds: seconds,
+                sizeBytes: bytes,
+                quality: "1080p",
+                integrity: .passed
+            )
+        }
+
         static func playlist(now: Date, collapsed: Bool) -> DummyQueueState {
             let group = PersistedPlaylistGroup(
                 id: playlistGroupID,

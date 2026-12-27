@@ -9,7 +9,7 @@
                 .rateLimited(retryAfterSeconds: 120), .botCheck, .sabrGated, .formatsMissing,
                 .cookieReadFailed, .geoBlocked, .private, .unavailable, .ageRestricted, .networkDown,
                 .diskFull, .permissionDenied, .incomplete, .depMissing, .potProviderDown,
-                .passcodeRequired, .passcodeRejected,
+                .passcodeRequired, .passcodeRejected, .forbidden, .accessDenied,
                 .unknown(raw: "The site returned an unexpected response.")
             ]
             return classes.enumerated().map { offset, errorClass in

@@ -10,6 +10,12 @@ struct DownloadsPane: View {
     @State private var customTemplate = ""
     @FocusState private var filenameFocused: Bool
 
+    private static let downloadingLine = "Simultaneous downloads drop on their own if a site "
+        + "rate-limits you. Some failures aren't retried."
+    private static let lastUsed = "Last used"
+    private static let formatLine = "Video falls back to the highest quality available "
+        + "if the exact height isn't offered."
+
     private static let qualityLadder: [(label: String, height: Int)] = [
         ("2160p", 2160),
         ("1440p", 1440),
@@ -21,104 +27,102 @@ struct DownloadsPane: View {
 
     var body: some View {
         @Bindable var prefs = appModel.prefs
-        return VStack(alignment: .leading, spacing: 0) {
-            PrefPaneHeader(.downloads)
+        return PrefPane(.downloads) {
+            downloadingGroup(prefs)
+            formatGroup(prefs)
+        }
+        .onAppear {
+            namingPreset = FileNamingPreset.matching(appModel.prefs.filenameTemplate)
+            customTemplate = appModel.prefs.filenameTemplate
+        }
+    }
 
+    private func downloadingGroup(_ prefs: Preferences) -> some View {
+        @Bindable var prefs = prefs
+        return PrefGroup("Downloading", line: Self.downloadingLine) {
             PrefRow("Downloads folder") {
                 folderButton(prefs)
             }
-
-            PrefRow(
-                "Simultaneous downloads",
-                helper: "Automatically reduced if a site rate-limits you."
-            ) {
-                VStack(alignment: .trailing, spacing: Spacing.s1) {
-                    SkinnedStepper(value: $prefs.maxConcurrentDownloads, in: 1 ... 6)
-                        .labelsHidden()
-                    Text("\(prefs.maxConcurrentDownloads)")
-                        .font(theme.monoFont(12, .regular))
-                        .foregroundStyle(theme.palette.dim)
-                    if shouldShowConcurrencyNote(
-                        newValue: prefs.maxConcurrentDownloads,
-                        runningCount: runningCount
-                    ) {
-                        ConcurrencyNote(runningCount: runningCount)
-                    }
-                }
+            PrefRow("Simultaneous downloads") {
+                SkinnedStepper(value: $prefs.maxConcurrentDownloads, in: 1 ... 6)
             }
-
-            PrefRow(
-                "Automatic retries",
-                helper: "How many times to retry a failed download. Some failures aren't retried."
-            ) {
+            PrefRow("Automatic retries") {
                 SkinnedStepper(value: $prefs.maxAutoRetries, in: 1 ... 5)
-                    .labelsHidden()
-                    .overlay(alignment: .trailing) {
-                        Text("\(prefs.maxAutoRetries)")
-                            .font(theme.monoFont(12, .regular))
-                            .foregroundStyle(theme.palette.dim)
-                            .offset(x: -44)
-                    }
             }
-
-            PrefRow("Media type") {
-                SkinnedSegment(
-                    [MediaType.video, .audio],
-                    selection: $prefs.defaultMediaType
-                ) { $0 == .video ? "Video" : "Audio" }
-            }
-
-            PrefRow(
-                "Video quality",
-                helper: "Highest available if the exact height isn't offered."
-            ) {
-                SkinnedPicker(
-                    caption: "Resolution",
-                    rows: Self.qualityLadder.map {
-                        SkinnedPickerRow(id: $0.height, title: $0.label, subtitle: nil)
-                    },
-                    selection: $prefs.defaultVideoHeight,
-                    triggerLabel: qualityLabel(prefs.defaultVideoHeight),
-                    screen: "prefs"
-                )
-            }
-
-            PrefRow(
-                "Audio language",
-                helper: "Used when this video has that kind of track."
-            ) {
-                SkinnedSegment(
-                    [AudioLanguagePolicy.youtubeDefault, .original],
-                    selection: $prefs.defaultAudioLanguagePolicy
-                ) { $0 == .youtubeDefault ? "YouTube default" : "Original" }
-            }
-
-            PrefRow("Audio format") {
-                SkinnedSegment(
-                    [AudioFormat.m4a, .mp3],
-                    selection: $prefs.defaultAudioFormat
-                ) { $0.rawValue.uppercased() }
-            }
-
-            PrefRow("Filename format") {
-                filenameControl(prefs)
-            }
-
-            PrefRow(
-                "Clipboard detection",
-                helper: "Offer to grab links you copy."
-            ) {
-                SkinnedToggle(isOn: $prefs.detectClipboardLinks)
-                    .labelsHidden()
+            PrefRow("Clipboard detection") {
+                OnOffSegment("Clipboard detection", isOn: $prefs.detectClipboardLinks)
                     .onChange(of: prefs.detectClipboardLinks) { _, enabled in
                         Task { await appModel.setClipboardDetection(enabled) }
                     }
             }
+        } notice: {
+            if shouldShowConcurrencyNote(newValue: prefs.maxConcurrentDownloads, runningCount: runningCount) {
+                ConcurrencyNote(runningCount: runningCount)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .onAppear {
-            namingPreset = FileNamingPreset.matching(appModel.prefs.filenameTemplate)
-            customTemplate = appModel.prefs.filenameTemplate
+    }
+
+    private func formatGroup(_ prefs: Preferences) -> some View {
+        @Bindable var prefs = prefs
+        return PrefGroup("Format", line: Self.formatLine) {
+            startingChoiceRows(prefs)
+            PrefRow("Filename format") {
+                filenamePicker(prefs)
+            }
+            if namingPreset == .custom {
+                PrefRow("Custom format") {
+                    customTemplateField(prefs)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func startingChoiceRows(_ prefs: Preferences) -> some View {
+        @Bindable var prefs = prefs
+        PrefRow("Media type") {
+            SkinnedSegment(
+                "Default type",
+                options: [MediaType?.none, .video, .audio],
+                selection: $prefs.defaultMediaType
+            ) { type in
+                switch type {
+                case .video: "Video"
+                case .audio: "Audio"
+                case nil: Self.lastUsed
+                }
+            }
+        }
+        PrefRow("Video quality") {
+            SkinnedPicker(
+                caption: "Resolution",
+                rows: [SkinnedPickerRow(id: Int?.none, title: Self.lastUsed, subtitle: nil)]
+                    + Self.qualityLadder.map {
+                        SkinnedPickerRow(id: Optional($0.height), title: $0.label, subtitle: nil)
+                    },
+                selection: $prefs.defaultVideoHeight,
+                triggerLabel: qualityLabel(prefs.defaultVideoHeight),
+                fillsWidth: true,
+                screen: "prefs"
+            )
+        }
+        PrefRow("Audio language") {
+            SkinnedPicker(
+                caption: "Language",
+                rows: [AudioLanguagePolicy.lastUsed, .youtubeDefault, .original].map {
+                    SkinnedPickerRow(id: $0, title: languageLabel($0), subtitle: nil)
+                },
+                selection: $prefs.defaultAudioLanguagePolicy,
+                triggerLabel: languageLabel(prefs.defaultAudioLanguagePolicy),
+                fillsWidth: true
+            )
+        }
+        PrefRow("Audio format") {
+            SkinnedSegment(
+                "Default audio format",
+                options: [AudioFormat?.none, .m4a, .mp3],
+                selection: $prefs.defaultAudioFormat
+            ) { $0?.rawValue.uppercased() ?? Self.lastUsed }
         }
     }
 
@@ -126,65 +130,49 @@ struct DownloadsPane: View {
         appModel.rowStore.rows.filter { $0.snapshot.state == .running }.count
     }
 
-    private func qualityLabel(_ height: Int) -> String {
-        Self.qualityLadder.first { $0.height == height }?.label ?? "\(height)p"
+    private func languageLabel(_ policy: AudioLanguagePolicy) -> String {
+        switch policy {
+        case .lastUsed: Self.lastUsed
+        case .youtubeDefault: "YouTube default"
+        case .original: "Original"
+        }
+    }
+
+    private func qualityLabel(_ height: Int?) -> String {
+        guard let height else { return Self.lastUsed }
+        return Self.qualityLadder.first { $0.height == height }?.label ?? "\(height)p"
     }
 
     private func folderButton(_ prefs: Preferences) -> some View {
         let shown = (prefs.defaultDownloadFolder.path as NSString).abbreviatingWithTildeInPath
-        return Button {
+        return SkinnedRowButton(shown) {
             chooseDefaultFolder(prefs)
-        } label: {
-            Text(shown)
-                .font(theme.bodyFont(12, .medium))
-                .foregroundStyle(theme.palette.text)
-                .padding(.horizontal, Spacing.s2)
-                .padding(.vertical, Spacing.s1)
-                .background(
-                    theme.palette.panel,
-                    in: RoundedRectangle(cornerRadius: theme.controlRadius)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.controlRadius)
-                        .stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth)
-                )
         }
-        .buttonStyle(.plain)
-        .fixedSize()
     }
 
-    private func filenameControl(_ prefs: Preferences) -> some View {
-        VStack(alignment: .trailing, spacing: Spacing.s2) {
-            SkinnedPicker(
-                caption: "File naming",
-                rows: FileNamingPreset.allCases.map {
-                    SkinnedPickerRow(id: $0, title: $0.rowLabel, subtitle: $0.exampleSubtitle)
-                },
-                selection: Binding(
-                    get: { namingPreset },
-                    set: { applyPreset($0, prefs) }
-                ),
-                triggerLabel: namingPreset.rowLabel
-            )
-            if namingPreset == .custom {
-                TextField("", text: $customTemplate)
-                    .textFieldStyle(.plain)
-                    .font(theme.monoFont(12, .regular))
-                    .foregroundStyle(theme.palette.text)
-                    .frame(width: 260)
-                    .padding(Spacing.s1)
-                    .background(
-                        theme.palette.panel,
-                        in: RoundedRectangle(cornerRadius: theme.controlRadius)
-                    )
-                    .focused($filenameFocused)
-                    .onSubmit { commitCustom(prefs) }
-                    .onChange(of: filenameFocused) { _, focused in
-                        guard !focused, namingPreset == .custom else { return }
-                        commitCustom(prefs)
-                    }
+    private func filenamePicker(_ prefs: Preferences) -> some View {
+        SkinnedPicker(
+            caption: "File naming",
+            rows: FileNamingPreset.allCases.map {
+                SkinnedPickerRow(id: $0, title: $0.rowLabel, subtitle: $0.exampleSubtitle)
+            },
+            selection: Binding(
+                get: { namingPreset },
+                set: { applyPreset($0, prefs) }
+            ),
+            triggerLabel: namingPreset.rowLabel,
+            fillsWidth: true
+        )
+    }
+
+    private func customTemplateField(_ prefs: Preferences) -> some View {
+        PrefTextField(text: $customTemplate, font: theme.monoFont(12, .regular))
+            .focused($filenameFocused)
+            .onSubmit { commitCustom(prefs) }
+            .onChange(of: filenameFocused) { _, focused in
+                guard !focused, namingPreset == .custom else { return }
+                commitCustom(prefs)
             }
-        }
     }
 
     private func applyPreset(_ preset: FileNamingPreset, _ prefs: Preferences) {

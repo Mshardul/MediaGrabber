@@ -58,7 +58,10 @@
             false
         }
 
-        func preview(_: String) async -> Result<MediaMetadata, MetadataError> {
+        func preview(
+            _: String,
+            onWait _: (@Sendable (Date?) -> Void)?
+        ) async -> Result<MediaMetadata, MetadataError> {
             switch world.linkResult {
             case let .video(metadata): .success(metadata)
             case let .failure(error): .failure(error)
@@ -67,7 +70,10 @@
             }
         }
 
-        func previewPlaylist(_: String) async -> Result<PlaylistDump, MetadataError> {
+        func previewPlaylist(
+            _: String,
+            onWait _: (@Sendable (Date?) -> Void)?
+        ) async -> Result<PlaylistDump, MetadataError> {
             switch world.linkResult {
             case let .playlist(dump): .success(dump)
             case let .failure(error): .failure(error)

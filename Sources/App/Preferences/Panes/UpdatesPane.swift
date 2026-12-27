@@ -6,23 +6,20 @@ struct UpdatesPane: View {
 
     var body: some View {
         @Bindable var prefs = appModel.prefs
-        return VStack(alignment: .leading, spacing: 0) {
-            PrefPaneHeader(.updates)
-
-            PrefRow(
-                "Check for app updates automatically",
-                helper: appModel.canReplaceItself
+        return PrefPane(.updates) {
+            PrefGroup(
+                line: appModel.canReplaceItself
                     ? "Looks for a newer MediaGrabber release once a day."
                     : InstallLocation.updateBlockedMessage
             ) {
-                SkinnedToggle(isOn: $prefs.autoCheckAppUpdates)
-                    .labelsHidden()
-                    .disabled(!appModel.canReplaceItself)
-                    .onChange(of: prefs.autoCheckAppUpdates) { _, enabled in
-                        appModel.setAutomaticUpdateChecks(enabled)
-                    }
+                PrefRow("Check for app updates automatically") {
+                    OnOffSegment("Check for app updates automatically", isOn: $prefs.autoCheckAppUpdates)
+                        .disabled(!appModel.canReplaceItself)
+                        .onChange(of: prefs.autoCheckAppUpdates) { _, enabled in
+                            appModel.setAutomaticUpdateChecks(enabled)
+                        }
+                }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
