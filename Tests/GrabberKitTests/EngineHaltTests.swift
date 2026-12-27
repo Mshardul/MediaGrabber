@@ -103,6 +103,27 @@ final class EngineHaltTests: XCTestCase {
         XCTAssertNil(collector.latestSnapshot()?.queueHalt)
     }
 
+    func test_networkDropAndReturn_keepsTheMissingDownloaderHalt() async {
+        let net = FakeNetworkMonitor()
+        let runner = FakeProcessRunner()
+        let probe = FakeMetadataProbe()
+        probe.result(.failure(.launchFailed))
+        let engine = EngineFixture.engine(runner: runner, probe: probe, networkMonitor: net)
+        let collector = EventCollector(engine.events)
+        let id = await submitJob(engine, Fix.request())
+        _ = await collector.waitForState(id) { _ in
+            collector.latestSnapshot()?.queueHalt == .depMissing
+        }
+
+        net.goOffline()
+        _ = await collector.waitForState(id) { _ in collector.latestSnapshot()?.isOnline == false }
+        XCTAssertEqual(collector.latestSnapshot()?.queueHalt, .depMissing)
+        net.goOnline()
+        _ = await collector.waitForState(id) { _ in collector.latestSnapshot()?.isOnline == true }
+
+        XCTAssertEqual(collector.latestSnapshot()?.queueHalt, .depMissing)
+    }
+
     func test_revalidateWithDepsMissing_haltStands() async {
         let runner = FakeProcessRunner()
         let probe = FakeMetadataProbe()

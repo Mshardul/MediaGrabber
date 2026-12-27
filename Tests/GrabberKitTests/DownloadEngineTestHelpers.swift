@@ -109,6 +109,30 @@ extension XCTestCase {
         XCTAssertTrue(reached, "job never reached expected state", file: file, line: line)
     }
 
+    // Moves fake time on each time the engine has had a turn, so a slow machine only costs more steps.
+    func advanceToFailure(
+        _ clock: FakeClock,
+        _ collector: EventCollector,
+        _ id: UUID,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) async {
+        for _ in 0 ..< 100 {
+            clock.advance(by: .seconds(600))
+            let failed = await collector.waitForState(id, { state in
+                if case .failed = state {
+                    true
+                } else {
+                    false
+                }
+            }, timeout: 0.05)
+            if failed {
+                return
+            }
+        }
+        XCTFail("job never failed", file: file, line: line)
+    }
+
     // Returns after a time limit either way, so the caller asserts on the count.
     func waitForLaunches(_ runner: FakeProcessRunner, _ count: Int) async {
         for _ in 0 ..< 200 where runner.launches.count < count {

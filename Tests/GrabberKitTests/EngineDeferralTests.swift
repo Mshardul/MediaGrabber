@@ -54,6 +54,45 @@ final class EngineDeferralTests: XCTestCase {
         probe.result(FakeMetadataProbe.success(title: "Clip"))
     }
 
+    // Sleeps as the real clock does, waking at once when cancelled, and counts each timer armed.
+    private final class CountingClock: Clock {
+        let timers = LockedBox(0)
+        var now: Date {
+            Date(timeIntervalSince1970: 0)
+        }
+
+        func sleep(until deadline: Date) async {
+            timers.mutate { $0 += 1 }
+            try? await Task.sleep(for: .seconds(deadline.timeIntervalSince(now)))
+        }
+    }
+
+    func test_aReplacedTimerDoesNotArmAnother() async {
+        let clock = CountingClock()
+        let engine = DownloadEngine(
+            dependencies: EngineDependencies(
+                runner: FakeProcessRunner(),
+                probe: FakeMetadataProbe(),
+                envProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
+                clock: clock,
+                ytDlp: .fixed(Fix.ytDlp),
+                jobLogDir: Fix.scratchLogDir(),
+                cookieBrowsers: TestLocations.make().browsers
+            ),
+            preferences: Preferences(
+                defaults: UserDefaults(suiteName: UUID().uuidString)!,
+                downloadsFolder: TestLocations.make().downloads
+            )
+        )
+
+        await engine.deferStartForTest(UUID(), until: Date(timeIntervalSince1970: 60))
+        await engine.deferStartForTest(UUID(), until: Date(timeIntervalSince1970: 90))
+        try? await Task.sleep(for: .milliseconds(100))
+
+        XCTAssertLessThanOrEqual(clock.timers.read { $0 }, 2)
+        await engine.shutdown()
+    }
+
     func test_deferredJobStartsOnlyAfterDeadline() async {
         let clock = FakeClock(now: Date(timeIntervalSince1970: 0))
         let runner = heldRunner()
@@ -148,6 +187,24 @@ final class EngineDeferralTests: XCTestCase {
         let deadline = Date().addingTimeInterval(3)
         await engine.shutdown()
         XCTAssertLessThan(Date(), deadline)
+    }
+
+    func test_forceStartDropsTheWait_soPauseAndResumeStartAtOnce() async {
+        let clock = FakeClock(now: Date(timeIntervalSince1970: 0))
+        let runner = heldRunner()
+        let probe = FakeMetadataProbe()
+        probedJob(probe)
+        let engine = engine(clock: clock, runner: runner, probe: probe)
+        let collector = EventCollector(engine.events)
+        let (blocker, target) = await blockedTarget(engine, collector, probe)
+        await engine.deferStartForTest(target, until: Date(timeIntervalSince1970: 3600))
+
+        await engine.forceStart(target)
+        await engine.cancel(blocker)
+        await engine.pause(target)
+        await engine.resume(target)
+
+        await expectState(collector, target) { $0 == .running }
     }
 
     func testCancelDeferralRemovesEntry() async {

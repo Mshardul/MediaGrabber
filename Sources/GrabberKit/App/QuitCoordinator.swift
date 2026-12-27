@@ -35,7 +35,10 @@ public final class QuitCoordinator: Sendable {
             }
         }
 
-        await persistence.flushNow()
+        let failures = await persistence.flushNow()
+        if !failures.isEmpty {
+            guard await confirmer.confirm(Self.unsavedConfirmation(failures)) else { return false }
+        }
         await engine.shutdown()
         return true
     }
@@ -45,6 +48,16 @@ public final class QuitCoordinator: Sendable {
         return ConfirmationRequest(
             title: "Quit MediaGrabber?",
             message: message,
+            confirmTitle: "Quit Anyway",
+            cancelTitle: "Cancel",
+            isDestructive: true
+        )
+    }
+
+    private static func unsavedConfirmation(_ failures: [String]) -> ConfirmationRequest {
+        ConfirmationRequest(
+            title: "Couldn't save before quitting",
+            message: failures.joined(separator: " ") + " Quitting now loses those changes.",
             confirmTitle: "Quit Anyway",
             cancelTitle: "Cancel",
             isDestructive: true

@@ -38,7 +38,11 @@ extension DownloadEngine {
         let started = ContinuousClock.now
         let execution = prepared.runner.run(prepared.launch)
         logEvent(.processLaunched(jobID: id, executable: "yt-dlp", argvRedacted: prepared.redactedArgv))
-        try? prepared.jobLog.writeHeader()
+        do {
+            try prepared.jobLog.writeHeader()
+        } catch {
+            reportJobLogFailure(id, error)
+        }
         async let processResult = execution.result()
         let outcome = await drainDownload(
             id: id, lines: execution.lines, jobLog: prepared.jobLog
@@ -49,6 +53,9 @@ extension DownloadEngine {
             durationMs: Int((ContinuousClock.now - started) / .milliseconds(1))
         ))
         prepared.jobLog.close()
+        if let error = prepared.jobLog.writeError {
+            reportJobLogFailure(id, error)
+        }
         if let file = prepared.infoFile {
             try? FileManager.default.removeItem(at: file)
         }
@@ -70,6 +77,12 @@ extension DownloadEngine {
             extractedZeroCookies: outcome.extractedZeroCookies,
             sawAudioOnly: outcome.sawAudioOnly
         )
+    }
+
+    private func reportJobLogFailure(_ id: UUID, _ error: Error) {
+        guard let job = jobs.first(where: { $0.id == id }), !job.reportedLogFailure else { return }
+        job.reportedLogFailure = true
+        logEvent(.jobLogWriteFailed(jobID: id, error: error.localizedDescription))
     }
 
     private struct PreparedDownload {

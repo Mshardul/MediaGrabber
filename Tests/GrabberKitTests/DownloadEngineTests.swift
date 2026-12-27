@@ -119,17 +119,7 @@ final class DownloadEngineTests: XCTestCase {
         let id = await submitJob(engine, Fix.request())
         _ = await collector.waitForState(id) { $0 == .running }
         _ = await collector.waitForState(id) { $0 == .queued }
-        for _ in 0 ..< 3 {
-            clock.advance(by: .seconds(600))
-            try? await Task.sleep(for: .milliseconds(40))
-        }
-        await expectState(collector, id) { state in
-            if case .failed = state {
-                true
-            } else {
-                false
-            }
-        }
+        await advanceToFailure(clock, collector, id)
         XCTAssertEqual(
             collector.latestSnapshot()?.jobs.first { $0.id == id }?.state,
             .failed(.networkDown)
@@ -148,17 +138,7 @@ final class DownloadEngineTests: XCTestCase {
         let id = await submitJob(engine, Fix.request())
         _ = await collector.waitForState(id) { $0 == .running }
         _ = await collector.waitForState(id) { $0 == .queued }
-        for _ in 0 ..< 3 {
-            clock.advance(by: .seconds(600))
-            try? await Task.sleep(for: .milliseconds(40))
-        }
-        await expectState(collector, id) { state in
-            if case .failed = state {
-                true
-            } else {
-                false
-            }
-        }
+        await advanceToFailure(clock, collector, id)
         guard case let .failed(.unknown(raw)) = collector.latestSnapshot()?.jobs
             .first(where: { $0.id == id })?.state
         else {

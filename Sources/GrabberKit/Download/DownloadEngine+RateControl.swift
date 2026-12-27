@@ -101,9 +101,7 @@ extension DownloadEngine {
     }
 
     private func resumeFromNetwork() {
-        if queueHalt == .networkDown {
-            queueHalt = nil
-        }
+        queueHalts.remove(.networkDown)
         for job in jobs where job.state == .waitingForNetwork {
             job.state = .queued
             move(job, toTail: true)
@@ -111,7 +109,7 @@ extension DownloadEngine {
     }
 
     private func parkForNetworkLoss() {
-        queueHalt = .networkDown
+        queueHalts.insert(.networkDown)
         for job in jobs where job.state == .running || job.state == .probing {
             if job.state == .probing {
                 probeTask?.cancel()

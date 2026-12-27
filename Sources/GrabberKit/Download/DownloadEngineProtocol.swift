@@ -30,8 +30,9 @@ public protocol DownloadEngineProtocol: Sendable {
     func setPlaylistGroupCollapsed(id: UUID, _ collapsed: Bool) async
     func loadPlaylistGroupsFromPersistence() async
 
-    func preview(_ url: String) async -> Result<MediaMetadata, MetadataError>
-    func previewPlaylist(_ url: String) async -> Result<PlaylistDump, MetadataError>
+    func preview(_ url: String, onWait: (@Sendable (Date?) -> Void)?) async -> Result<MediaMetadata, MetadataError>
+    func previewPlaylist(_ url: String, onWait: (@Sendable (Date?) -> Void)?) async
+        -> Result<PlaylistDump, MetadataError>
     func submitPlaylistItems(_ items: [PlaylistSubmitItem]) async -> [UUID]
     func ensureShield() async
     func restartShield() async -> Bool
@@ -142,7 +143,7 @@ public struct EngineDependencies: Sendable {
             clock: SystemClock()
         )
         let potProvider = PotProviderProcess(
-            installer: PotPluginInstaller.live(locations: locations),
+            installer: PotPluginInstaller.live(locations: locations, log: log),
             runner: runner,
             pinger: URLSessionShieldPinger(),
             tuning: tuning,
@@ -152,14 +153,14 @@ public struct EngineDependencies: Sendable {
         return EngineDependencies(
             runner: runner,
             probe: MetadataProbe(ytDlp: ytDlp, runner: runner, bucket: bucket, log: log),
-            envProbe: EnvironmentProbe(tools: .live(locations: locations)),
+            envProbe: EnvironmentProbe(tools: .live()),
             clock: SystemClock(),
             ytDlp: ytDlp,
             jobLogDir: locations.jobLogs,
             cookieBrowsers: locations.browsers,
             debugFlags: debugFlags,
             tuning: tuning,
-            ffprobeURL: ffprobeURL ?? Self.locateFfprobe(locations: locations),
+            ffprobeURL: ffprobeURL ?? Self.locateFfprobe(),
             log: log,
             persistence: persistence ?? NoopPersisting(),
             networkMonitor: NWPathNetworkMonitor(
@@ -168,17 +169,17 @@ public struct EngineDependencies: Sendable {
             ),
             potProvider: potProvider,
             playerClientOrder: LivePlayerClientOrder(directory: locations.playerClients, log: log),
-            nodeURL: Self.locateNode(locations: locations)
+            nodeURL: Self.locateNode()
         )
     }
 
-    private static func locateNode(locations: AppLocations) -> URL? {
-        let url = ManagedTools.live(locations: locations).nodeURL
+    private static func locateNode() -> URL? {
+        let url = ManagedTools.live().nodeURL
         return FileManager.default.isExecutableFile(atPath: url.path) ? url : nil
     }
 
-    private static func locateFfprobe(locations: AppLocations) -> URL? {
-        let url = ManagedTools.live(locations: locations).ffprobeURL
+    private static func locateFfprobe() -> URL? {
+        let url = ManagedTools.live().ffprobeURL
         return FileManager.default.isExecutableFile(atPath: url.path) ? url : nil
     }
 }
@@ -189,7 +190,10 @@ public struct NoopPersisting: QueuePersisting {
     public func saveHistory(_: [PersistedJob]) {}
     public func saveColumns(_: ColumnConfig) {}
     public func savePlaylistGroups(_: [PersistedPlaylistGroup]) {}
-    public func flushNow() async {}
+    public func flushNow() async -> [String] {
+        []
+    }
+
     public func disableWrites() {}
     public func loadQueue() -> [PersistedJob] {
         []
@@ -201,5 +205,15 @@ public struct NoopPersisting: QueuePersisting {
 
     public func loadPlaylistGroups() -> [PersistedPlaylistGroup] {
         []
+    }
+}
+
+public extension DownloadEngineProtocol {
+    func preview(_ url: String) async -> Result<MediaMetadata, MetadataError> {
+        await preview(url, onWait: nil)
+    }
+
+    func previewPlaylist(_ url: String) async -> Result<PlaylistDump, MetadataError> {
+        await previewPlaylist(url, onWait: nil)
     }
 }

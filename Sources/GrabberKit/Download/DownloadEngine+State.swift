@@ -55,10 +55,10 @@ extension DownloadEngine {
 
     // The raw halt plus derived reasons (an open circuit) the queue must surface as halted.
     func effectiveQueueHalt() -> QueueHaltReason? {
-        if queueHalt == .depMissing {
+        if queueHalts.contains(.depMissing) {
             return .depMissing
         }
-        if queueHalt == .networkDown {
+        if queueHalts.contains(.networkDown) {
             return .networkDown
         }
         guard !rateLimiter.circuitOpenHosts.isEmpty else {
@@ -81,8 +81,22 @@ extension DownloadEngine {
     }
 
     func emitSnapshot() {
+        logStateChanges()
         eventContinuation.yield(.snapshot(buildSnapshot()))
         persistProjections()
+    }
+
+    // Every transition ends in a snapshot, so comparing here catches them all in one place.
+    private func logStateChanges() {
+        var states: [UUID: String] = [:]
+        for job in jobs {
+            let state = String(String(describing: job.state).prefix { $0 != "(" })
+            states[job.id] = state
+            if let previous = loggedStates[job.id], previous != state {
+                logEvent(.jobStateChanged(jobID: job.id, from: previous, to: state))
+            }
+        }
+        loggedStates = states
     }
 
     func emitProgress(_ delta: [UUID: Progress]) {

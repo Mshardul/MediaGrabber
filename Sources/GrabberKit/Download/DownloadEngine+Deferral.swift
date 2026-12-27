@@ -44,8 +44,14 @@ extension DownloadEngine {
         let clock = dependencies.clock
         deferralTask = Task { [weak self] in
             await clock.sleep(until: earliest)
-            await self?.fireDueDeferrals()
+            await self?.deferralTimerFired()
         }
+    }
+
+    // A replaced timer wakes early; only the live one may fire and re-arm.
+    private func deferralTimerFired() {
+        guard !Task.isCancelled else { return }
+        fireDueDeferrals()
     }
 
     private func fireDueDeferrals() {

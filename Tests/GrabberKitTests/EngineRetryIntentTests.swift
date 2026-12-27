@@ -55,17 +55,7 @@ final class EngineRetryIntentTests: XCTestCase {
         request: DownloadRequest
     ) async -> UUID {
         let id = await submitJob(engine, request)
-        for _ in 0 ..< 4 {
-            clock.advance(by: .seconds(600))
-            try? await Task.sleep(for: .milliseconds(40))
-        }
-        await expectState(collector, id) { state in
-            if case .failed = state {
-                true
-            } else {
-                false
-            }
-        }
+        await advanceToFailure(clock, collector, id)
         return id
     }
 
@@ -185,7 +175,7 @@ final class EngineRetryIntentTests: XCTestCase {
         XCTAssertNotEqual(after?.state, .cancelled)
     }
 
-    func test_noOpOnNonRetryableClass() async {
+    func test_restartsAFailureNoAutomaticRetryWouldTouch() async throws {
         let clock = FakeClock(now: Date(timeIntervalSince1970: 0))
         let runner = FakeProcessRunner()
         runner.script(
@@ -203,9 +193,9 @@ final class EngineRetryIntentTests: XCTestCase {
         let id = await submitJob(engine, Fix.request())
         await expectState(collector, id) { $0 == .failed(.geoBlocked) }
 
+        let launches = runner.launches.count
         await engine.retry(id)
-        try? await Task.sleep(for: .milliseconds(30))
-        XCTAssertEqual(job(collector, id)?.state, .failed(.geoBlocked))
+        try await waitUntil(timeout: .seconds(2)) { runner.launches.count > launches }
     }
 
     func test_noOpOnNonFailedJob() async {

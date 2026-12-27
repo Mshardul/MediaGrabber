@@ -31,6 +31,8 @@ final class DownloadJob: @unchecked Sendable {
     var probeWaitUntil: Date?
     // Memory only, never persisted; cleared when this job reaches a final state.
     var videoPassword: String?
+    // Memory only, so a log that cannot be written is reported once per job.
+    var reportedLogFailure = false
     // Memory only. Identifies the current download run so stale exits are ignored.
     var runID: UUID?
     // Memory only. The first download launch takes it, so a retry always starts from the link.

@@ -91,17 +91,7 @@ final class EngineRetryTests: XCTestCase {
         let collector = EventCollector(engine.events)
 
         let id = await submitJob(engine, Fix.request())
-        for _ in 0 ..< 5 {
-            clock.advance(by: .seconds(600))
-            try? await Task.sleep(for: .milliseconds(40))
-        }
-        await expectState(collector, id) { state in
-            if case .failed = state {
-                true
-            } else {
-                false
-            }
-        }
+        await advanceToFailure(clock, collector, id)
         XCTAssertEqual(job(collector, id)?.attempt, 2)
     }
 

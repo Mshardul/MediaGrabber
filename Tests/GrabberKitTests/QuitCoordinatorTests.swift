@@ -94,15 +94,29 @@ final class QuitCoordinatorTests: XCTestCase {
         XCTAssertTrue(engine.shutdownCalled)
     }
 
-    func test_flushFailure_doesNotBlockQuit() async {
+    func test_flushFailure_isShownAndCancelStopsQuit() async {
         let engine = FakeEngine()
         let persistence = FakeQueuePersisting()
+        persistence.stubFlushFailures(["The download list couldn't be saved."])
+        let confirmer = FakeConfirmer(answering: false)
+        let coordinator = makeCoordinator(engine: engine, persistence: persistence, confirmer: confirmer)
+
+        let shouldQuit = await coordinator.requestTerminate()
+
+        XCTAssertFalse(shouldQuit)
+        XCTAssertFalse(engine.shutdownCalled)
+        XCTAssertEqual(confirmer.seenRequests.first?.message.contains("The download list couldn't be saved."), true)
+    }
+
+    func test_flushFailure_confirmedStillQuits() async {
+        let engine = FakeEngine()
+        let persistence = FakeQueuePersisting()
+        persistence.stubFlushFailures(["The download list couldn't be saved."])
         let coordinator = makeCoordinator(engine: engine, persistence: persistence)
 
         let shouldQuit = await coordinator.requestTerminate()
 
         XCTAssertTrue(shouldQuit)
-        XCTAssertEqual(persistence.flushCount, 1)
         XCTAssertTrue(engine.shutdownCalled)
     }
 }
@@ -174,11 +188,17 @@ private final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
     func setPlaylistGroupCollapsed(id _: UUID, _: Bool) async {}
     func loadPlaylistGroupsFromPersistence() async {}
 
-    func preview(_: String) async -> Result<MediaMetadata, MetadataError> {
+    func preview(
+        _: String,
+        onWait _: (@Sendable (Date?) -> Void)?
+    ) async -> Result<MediaMetadata, MetadataError> {
         .failure(.network)
     }
 
-    func previewPlaylist(_: String) async -> Result<PlaylistDump, MetadataError> {
+    func previewPlaylist(
+        _: String,
+        onWait _: (@Sendable (Date?) -> Void)?
+    ) async -> Result<PlaylistDump, MetadataError> {
         .failure(.malformedOutput)
     }
 

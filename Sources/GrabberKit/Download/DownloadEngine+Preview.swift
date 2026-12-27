@@ -1,9 +1,9 @@
 import Foundation
 
 public extension DownloadEngine {
-    func preview(_ url: String) async -> Result<MediaMetadata, MetadataError> {
+    func preview(_ url: String, onWait: (@Sendable (Date?) -> Void)?) async -> Result<MediaMetadata, MetadataError> {
         shieldStatus = await dependencies.potProvider.status
-        if queueHalt == .networkDown {
+        if queueHalts.contains(.networkDown) {
             return .failure(.network)
         }
         let host = RateHost(urlString: url)
@@ -11,12 +11,15 @@ public extension DownloadEngine {
             return .failure(.hostBlocked)
         }
         let probe = dependencies.probe
-        return await probeWithClientFailover(url: url) { await probe.probe(url, context: $0) }
+        return await probeWithClientFailover(url: url) { await probe.probe(url, context: $0, onWait: onWait) }
     }
 
-    func previewPlaylist(_ url: String) async -> Result<PlaylistDump, MetadataError> {
+    func previewPlaylist(
+        _ url: String,
+        onWait: (@Sendable (Date?) -> Void)?
+    ) async -> Result<PlaylistDump, MetadataError> {
         shieldStatus = await dependencies.potProvider.status
-        if queueHalt == .networkDown {
+        if queueHalts.contains(.networkDown) {
             return .failure(.network)
         }
         let host = RateHost(urlString: url)
@@ -24,7 +27,7 @@ public extension DownloadEngine {
             return .failure(.hostBlocked)
         }
         let probe = dependencies.probe
-        return await probeWithClientFailover(url: url) { await probe.probePlaylist(url, context: $0) }
+        return await probeWithClientFailover(url: url) { await probe.probePlaylist(url, context: $0, onWait: onWait) }
     }
 
     func ensureShield() async {
@@ -88,5 +91,23 @@ extension DownloadEngine {
             videoPassword: passcode ?? passcodes[url],
             jsRuntimeURL: isYouTube ? dependencies.nodeURL : nil
         )
+    }
+}
+
+extension DownloadEngine {
+    // The helper can crash and restart on its own, so it reports its changes rather than waiting to be asked.
+    func startShieldMonitoring(_ changes: AsyncStream<ShieldStatus>) {
+        shieldTask = Task { [weak self] in
+            for await status in changes {
+                await self?.applyShieldStatus(status)
+            }
+        }
+    }
+
+    private func applyShieldStatus(_ status: ShieldStatus) {
+        guard !isShuttingDown, status != shieldStatus else { return }
+        shieldStatus = status
+        bump()
+        emitSnapshot()
     }
 }

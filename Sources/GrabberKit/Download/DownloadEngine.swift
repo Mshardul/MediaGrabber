@@ -6,7 +6,7 @@ public actor DownloadEngine: DownloadEngineProtocol {
 
     var jobs: [DownloadJob] = []
     var revision: UInt64 = 0
-    var queueHalt: QueueHaltReason?
+    var queueHalts: Set<QueueHaltReason> = []
     var deferrals: [(id: UUID, notBefore: Date)] = []
     var hostWakeIDs: [RateHost: UUID] = [:]
     var deferralTask: Task<Void, Never>?
@@ -17,6 +17,8 @@ public actor DownloadEngine: DownloadEngineProtocol {
     var isOnline = true
     var networkTask: Task<Void, Never>?
     var shieldStatus: ShieldStatus = .missing
+    var shieldTask: Task<Void, Never>?
+    var loggedStates: [UUID: String] = [:]
     // Passcodes typed for a link before its job exists; a submitted job takes its link's entry for itself.
     var passcodes: [String: String] = [:]
     var ytDlpVersionCache: (url: URL, version: String)?
@@ -37,6 +39,10 @@ public actor DownloadEngine: DownloadEngineProtocol {
         let monitor = dependencies.networkMonitor
         Task { [weak self] in
             await self?.startNetworkMonitoring(monitor)
+        }
+        let shieldChanges = dependencies.potProvider.statusChanges
+        Task { [weak self] in
+            await self?.startShieldMonitoring(shieldChanges)
         }
     }
 
@@ -140,9 +146,7 @@ public actor DownloadEngine: DownloadEngineProtocol {
     public func revalidate() async {
         let report = await dependencies.envProbe.probe()
         guard report.isReadyForDownloads else { return }
-        if queueHalt == .depMissing {
-            queueHalt = nil
-        }
+        queueHalts.remove(.depMissing)
         bump()
         emitSnapshot()
         evaluateSchedule()
@@ -161,6 +165,8 @@ public actor DownloadEngine: DownloadEngineProtocol {
     public func resume(_ id: UUID) async {
         guard let index = pausedJobIndex(id) else { return }
         let job = jobs.remove(at: index)
+        cancelDeferral(id)
+        job.cooldownUntil = nil
         job.state = .queued
         job.progress = nil
         job.sizeBytes = nil
@@ -206,49 +212,6 @@ public actor DownloadEngine: DownloadEngineProtocol {
         evaluateSchedule()
     }
 
-    public func willForceStartEvict(_ id: UUID) async -> Bool {
-        guard let job = jobs.first(where: { $0.id == id }),
-              job.state == .queued || isCooldownState(job.state)
-        else { return false }
-        return runningJobs().count >= effectiveCap
-    }
-
-    public func forceStart(_ id: UUID) async {
-        guard let forced = jobs.first(where: { $0.id == id }),
-              forced.state == .queued || isCooldownState(forced.state)
-        else { return }
-
-        let host = RateHost(urlString: forced.request.url)
-        if rateLimiter.blocked(host: host, now: dependencies.clock.now) {
-            logEvent(.hostBlockOverridden(host: host.canonical, jobID: id))
-        }
-        if isCooldownState(forced.state) {
-            forced.state = .queued
-            forced.cooldownUntil = nil
-            cancelDeferral(id)
-        }
-
-        let victim = runningJobs().count >= effectiveCap ? oldestStartedRunningJob() : nil
-        if let victim {
-            move(victim, toTail: true)
-            victim.state = .queued
-            victim.progress = nil
-        }
-        move(forced, toTail: false)
-        forced.state = .running
-        forced.startedAt = .now
-
-        bump()
-        emitSnapshot()
-        logEvent(.jobForceStarted(id: id, evicted: victim?.id))
-
-        if let victim {
-            childTasks[victim.id]?.cancel()
-        }
-        launchDownload(id: id)
-        evaluateSchedule()
-    }
-
     public func shutdown() async {
         isShuttingDown = true
         for job in jobs where job.state == .running || job.state == .probing {
@@ -259,6 +222,8 @@ public actor DownloadEngine: DownloadEngineProtocol {
         deferralTask = nil
         networkTask?.cancel()
         networkTask = nil
+        shieldTask?.cancel()
+        shieldTask = nil
         for (_, task) in childTasks {
             await task.value
         }
@@ -294,7 +259,7 @@ public actor DownloadEngine: DownloadEngineProtocol {
 extension DownloadEngine {
     func evaluateSchedule() {
         guard !isShuttingDown else { return }
-        guard queueHalt == nil else { return }
+        guard queueHalts.isEmpty else { return }
         rateLimiter.setPreferencesCap(cap)
         let now = dependencies.clock.now
         let rateBlocked = blockedHostIDs(now: now, queuedOnly: true)

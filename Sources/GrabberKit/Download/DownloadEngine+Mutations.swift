@@ -37,6 +37,7 @@ extension DownloadEngine {
             probeInFlight = false
             probeTask = nil
         }
+        guard !isShuttingDown else { return }
         guard let job = jobs.first(where: { $0.id == id }) else {
             return
         }
@@ -92,6 +93,8 @@ extension DownloadEngine {
         sawAudioOnly: Bool = false
     ) {
         childTasks[id] = nil
+        // Quitting cancels every child; the saved state must stay what it was.
+        guard !isShuttingDown else { return }
         guard let job = jobs.first(where: { $0.id == id }) else {
             evaluateSchedule()
             return
@@ -332,7 +335,7 @@ extension DownloadEngine {
         job.state = .queued
         job.progress = nil
         job.startedAt = nil
-        queueHalt = .depMissing
+        queueHalts.insert(.depMissing)
         bump()
         emitSnapshot()
     }

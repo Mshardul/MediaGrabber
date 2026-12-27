@@ -50,9 +50,9 @@ final class AvailableActionsTests: XCTestCase {
         XCTAssertFalse(set.contains(.forceStart))
     }
 
-    func test_failedActions_geoBlockedHasNoRetry() {
+    func test_failedActions_geoBlockedOffersRestart() {
         let set = actions(.failed(.geoBlocked))
-        XCTAssertFalse(set.contains(.retry))
+        XCTAssertTrue(set.contains(.retry))
         XCTAssertTrue(set.isSuperset(of: [.showLog, .remove, .openInBrowser]))
     }
 
@@ -126,10 +126,10 @@ final class AvailableActionsTests: XCTestCase {
         XCTAssertFalse(set.contains(.retryWithCookies))
     }
 
-    func test_failedPrivate_noRetry_withSuggestOffersSignInRestart() {
+    func test_failedPrivate_withSuggestOffersBothRestarts() {
         let set = DownloadEngine.availableActions(for: .failed(.private), signInAdvice: .suggest)
         XCTAssertTrue(set.contains(.retryWithCookies))
-        XCTAssertFalse(set.contains(.retry))
+        XCTAssertTrue(set.contains(.retry))
     }
 
     func test_snapshot_ageRestricted_unconfiguredSuggests_configuredChecksBrowser() async throws {

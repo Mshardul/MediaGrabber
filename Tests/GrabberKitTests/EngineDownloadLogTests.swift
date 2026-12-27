@@ -49,6 +49,19 @@ final class EngineDownloadLogTests: XCTestCase {
         event["fields"] as? [String: String] ?? [:]
     }
 
+    func testJobStateChangesAreLogged() async {
+        let runner = FakeProcessRunner()
+        runner.script(Fix.completingScript(), forPathEndingIn: "yt-dlp")
+        let engine = Fix.engine(runner: runner, probe: successProbe(), log: LogWriter(directory: directory))
+        let collector = EventCollector(engine.events)
+
+        let id = await submitJob(engine, Fix.request())
+        await expectState(collector, id) { $0 == .completed }
+        let changes = await waitForEvents("job.state_changed", count: 4).map(fields)
+
+        XCTAssertEqual(changes.compactMap { $0["to"] }, ["probing", "queued", "running", "completed"])
+    }
+
     func testEveryAttemptRecordsItsArgumentsAndHowItEnded() async throws {
         let runner = FakeProcessRunner()
         runner.scripts(
