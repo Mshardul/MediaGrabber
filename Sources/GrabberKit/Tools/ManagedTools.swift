@@ -2,24 +2,14 @@ import Foundation
 
 public struct ManagedTools: Sendable {
     public let resourceRoot: URL
-    public let supportRoot: URL
-    public let isExecutable: @Sendable (URL) -> Bool
 
-    public init(
-        resourceRoot: URL,
-        supportRoot: URL,
-        isExecutable: @escaping @Sendable (URL) -> Bool = { url in
-            FileManager.default.isExecutableFile(atPath: url.path)
-        }
-    ) {
+    public init(resourceRoot: URL) {
         self.resourceRoot = resourceRoot
-        self.supportRoot = supportRoot
-        self.isExecutable = isExecutable
     }
 
-    public static func live(bundle: Bundle = .main, locations: AppLocations) -> ManagedTools {
+    public static func live(bundle: Bundle = .main) -> ManagedTools {
         let resources = bundle.resourceURL ?? bundle.bundleURL.appendingPathComponent("Contents/Resources")
-        return ManagedTools(resourceRoot: resources, supportRoot: locations.applicationSupport)
+        return ManagedTools(resourceRoot: resources)
     }
 
     public var bundledYtDlp: URL {

@@ -6,7 +6,7 @@ final class ShieldInstallerTests: XCTestCase {
     private let support = URL(fileURLWithPath: "/tmp/mg-shield-support")
 
     private var tools: ManagedTools {
-        ManagedTools(resourceRoot: resources, supportRoot: support, isExecutable: { _ in false })
+        ManagedTools(resourceRoot: resources)
     }
 
     func testInstallSucceedsWhenServerAndPluginExist() async {

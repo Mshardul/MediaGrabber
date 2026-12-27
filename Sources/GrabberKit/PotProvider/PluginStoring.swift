@@ -4,6 +4,8 @@ public protocol PluginStoring: Sendable {
     func fileExists(atPath: String) -> Bool
     func copyItem(at: URL, to: URL) throws
     func createDirectory(at: URL) throws
+    func removeItem(at: URL) throws
+    func contentsEqual(atPath: String, andPath: String) -> Bool
 }
 
 struct FoundationPluginStore: PluginStoring {
@@ -17,5 +19,13 @@ struct FoundationPluginStore: PluginStoring {
 
     func createDirectory(at url: URL) throws {
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+    }
+
+    func removeItem(at url: URL) throws {
+        try FileManager.default.removeItem(at: url)
+    }
+
+    func contentsEqual(atPath path: String, andPath other: String) -> Bool {
+        FileManager.default.contentsEqual(atPath: path, andPath: other)
     }
 }

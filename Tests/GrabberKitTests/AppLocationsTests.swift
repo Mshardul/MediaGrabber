@@ -31,8 +31,12 @@ final class AppLocationsTests: XCTestCase {
             "/tmp/h/Library/Application Support/MediaGrabber",
             "/tmp/h/Library/Logs/MediaGrabber",
             "/tmp/h/Library/Caches/app.mediagrabber.mac",
-            "/tmp/h/Library/Saved Application State/app.mediagrabber.mac.savedState"
+            "/tmp/h/Library/Saved Application State/app.mediagrabber.mac.savedState",
+            "/tmp/h/Library/HTTPStorages/app.mediagrabber.mac",
+            "/tmp/h/Library/HTTPStorages/app.mediagrabber.mac.binarycookies",
+            "/tmp/h/Library/Cookies/app.mediagrabber.mac.binarycookies"
         ])
+        XCTAssertEqual(locations.extensionContainer.path, "/tmp/h/Library/Containers/app.mediagrabber.mac.share")
         XCTAssertEqual(locations.preferenceFile.lastPathComponent, "app.mediagrabber.mac.plist")
     }
 

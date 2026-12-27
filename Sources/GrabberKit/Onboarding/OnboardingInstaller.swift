@@ -32,12 +32,12 @@ public final class OnboardingInstaller {
         shieldInstaller: ShieldInstaller? = nil,
         isShieldInstalled: (@Sendable () -> Bool)? = nil
     ) {
-        self.probe = probe ?? EnvironmentProbe(tools: .live(locations: locations))
+        self.probe = probe ?? EnvironmentProbe(tools: .live())
         self.makeCanaryProbe = makeCanaryProbe
         self.isShieldInstalled = isShieldInstalled ?? {
             PotPluginInstaller.live(locations: locations).resolveServerLaunch(port: 0) != nil
         }
-        self.shieldInstaller = shieldInstaller ?? ShieldInstaller(tools: .live(locations: locations))
+        self.shieldInstaller = shieldInstaller ?? ShieldInstaller(tools: .live())
         steps = Dictionary(
             uniqueKeysWithValues: OnboardingStepID.allCases.map { ($0, .pending) }
         )

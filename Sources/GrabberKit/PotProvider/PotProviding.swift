@@ -2,6 +2,7 @@ import Foundation
 
 public protocol PotProviding: Sendable {
     var status: ShieldStatus { get async }
+    var statusChanges: AsyncStream<ShieldStatus> { get }
     func ensure() async
     func restart() async
     func stop() async
@@ -14,6 +15,10 @@ public struct MissingPotProvider: PotProviding {
 
     public var status: ShieldStatus {
         get async { .missing }
+    }
+
+    public var statusChanges: AsyncStream<ShieldStatus> {
+        AsyncStream { $0.finish() }
     }
 
     public func ensure() async {}

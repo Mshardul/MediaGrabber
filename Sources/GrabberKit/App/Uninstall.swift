@@ -26,7 +26,8 @@ public enum UninstallCopy {
         "Everything MediaGrabber saved is gone. Move the app to the Trash yourself."
     public static let failedTitle = "Couldn't remove MediaGrabber"
     public static let failedMessage =
-        "MediaGrabber couldn't remove what it saved, so the app is still installed."
+        "MediaGrabber couldn't remove everything it saved, so it's still installed. "
+            + "It will restart so you can keep using it."
 
     public static func message(activeTitles: [String]) -> String {
         let base = "Remove MediaGrabber and everything it saved? Your downloaded files stay where they are."

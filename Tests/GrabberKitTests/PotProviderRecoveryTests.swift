@@ -26,6 +26,27 @@ final class PotProviderRecoveryTests: XCTestCase {
         await provider.stop()
     }
 
+    func testStatusChangesArePublished() async {
+        let runner = FakeProcessRunner()
+        runner.perRunDelay = .seconds(60)
+        let provider = PotProviderProcess(
+            installer: PotInstallerFixtures.bgutil(),
+            runner: runner,
+            pinger: FakePinger(true),
+            tuning: .default,
+            log: nil
+        )
+        var changes = provider.statusChanges.makeAsyncIterator()
+
+        await provider.ensure()
+        let first = await changes.next()
+        await provider.stop()
+        let second = await changes.next()
+
+        XCTAssertEqual(first, .running(port: 4416))
+        XCTAssertEqual(second, .down)
+    }
+
     func testConcurrentEnsureDoesNotOverlapChildren() async {
         let runner = FakeProcessRunner()
         runner.perRunDelay = .seconds(60)
@@ -115,25 +136,6 @@ final class PotProviderRecoveryTests: XCTestCase {
         XCTAssertEqual(status, .down)
         XCTAssertEqual(runner.launches.count, 1, "nothing may start after stop")
     }
-
-    private func waitUntil(
-        timeout: Duration,
-        _ condition: @escaping () async -> Bool
-    ) async throws {
-        let deadline = ContinuousClock.now.advanced(by: timeout)
-        while ContinuousClock.now < deadline {
-            if await condition() {
-                return
-            }
-            try await Task.sleep(for: .milliseconds(50))
-        }
-        if await condition() {
-            return
-        }
-        throw TimeoutError()
-    }
-
-    private struct TimeoutError: Error {}
 }
 
 private final class GatedPinger: ShieldPinging, Sendable {

@@ -6,14 +6,17 @@ public struct PotPluginInstaller: Sendable {
     private let isExecutable: @Sendable (URL) -> Bool
     private let fileExists: @Sendable (URL) -> Bool
     private let pluginStore: any PluginStoring
+    private let onFailure: @Sendable (String) -> Void
 
     public init(
         pluginDestination: URL,
         tools: ManagedTools,
         isExecutable: @escaping @Sendable (URL) -> Bool,
         fileExists: @escaping @Sendable (URL) -> Bool,
-        pluginStore: any PluginStoring
+        pluginStore: any PluginStoring,
+        onFailure: @escaping @Sendable (String) -> Void = { _ in }
     ) {
+        self.onFailure = onFailure
         self.pluginDestination = pluginDestination
         self.tools = tools
         self.isExecutable = isExecutable
@@ -21,13 +24,16 @@ public struct PotPluginInstaller: Sendable {
         self.pluginStore = pluginStore
     }
 
-    public static func live(locations: AppLocations) -> PotPluginInstaller {
+    public static func live(locations: AppLocations, log: LogWriter? = nil) -> PotPluginInstaller {
         PotPluginInstaller(
             pluginDestination: locations.pluginStore,
-            tools: .live(locations: locations),
+            tools: .live(),
             isExecutable: { FileManager.default.isExecutableFile(atPath: $0.path) },
             fileExists: { FileManager.default.fileExists(atPath: $0.path) },
-            pluginStore: FoundationPluginStore()
+            pluginStore: FoundationPluginStore(),
+            onFailure: { error in
+                Task { await log?.log(.pluginCopyFailed(error: error)) }
+            }
         )
     }
 
@@ -36,15 +42,25 @@ public struct PotPluginInstaller: Sendable {
             return []
         }
         let dest = pluginDestination
-        try? pluginStore.createDirectory(at: dest)
         let target = dest.appendingPathComponent(source.lastPathComponent)
-        if !pluginStore.fileExists(atPath: target.path) {
-            try? pluginStore.copyItem(at: source, to: target)
+        do {
+            try pluginStore.createDirectory(at: dest)
+            try replaceIfDifferent(target, with: source)
+        } catch {
+            onFailure("\(error)")
         }
         guard pluginStore.fileExists(atPath: target.path) else {
             return []
         }
         return [dest]
+    }
+
+    private func replaceIfDifferent(_ target: URL, with source: URL) throws {
+        if pluginStore.fileExists(atPath: target.path) {
+            guard !pluginStore.contentsEqual(atPath: source.path, andPath: target.path) else { return }
+            try pluginStore.removeItem(at: target)
+        }
+        try pluginStore.copyItem(at: source, to: target)
     }
 
     public func resolveServerLaunch(port: Int, host: String = "127.0.0.1") -> ProcessLaunch? {

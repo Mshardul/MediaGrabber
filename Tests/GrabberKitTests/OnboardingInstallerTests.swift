@@ -70,7 +70,7 @@ final class OnboardingInstallerTests: XCTestCase {
             locations: TestLocations.make(),
             probe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
             shieldInstaller: ShieldInstaller(
-                tools: ManagedTools.live(locations: TestLocations.make()),
+                tools: ManagedTools.live(),
                 fileExists: { _ in true }
             )
         )

@@ -65,7 +65,7 @@ final class EngineJobLogTests: XCTestCase {
         versionRunner.script(.stdout("2026.11.23"), forPathEndingIn: "yt-dlp")
         let root = URL(fileURLWithPath: "/tmp/mg-tools")
         let locator = YtDlpLocator(
-            tools: ManagedTools(resourceRoot: root, supportRoot: root, isExecutable: { _ in true }),
+            tools: ManagedTools(resourceRoot: root),
             runner: versionRunner
         )
         let runner = FakeProcessRunner()

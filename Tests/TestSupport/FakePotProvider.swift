@@ -20,15 +20,22 @@ public actor FakePotProvider: PotProviding {
     public private(set) var ensureCount = 0
     public private(set) var restartCount = 0
     public private(set) var stopCount = 0
+    public nonisolated let statusChanges: AsyncStream<ShieldStatus>
+    private nonisolated let changes: AsyncStream<ShieldStatus>.Continuation
 
     public init(
         status: ShieldStatus = .missing,
         baseURL: URL? = nil,
         pluginDirs: [URL] = []
     ) {
+        (statusChanges, changes) = AsyncStream<ShieldStatus>.makeStream()
         self.status = status
         self.baseURL = baseURL
         self.pluginDirs = pluginDirs
+    }
+
+    public nonisolated func push(_ status: ShieldStatus) {
+        changes.yield(status)
     }
 
     public func ensure() async {

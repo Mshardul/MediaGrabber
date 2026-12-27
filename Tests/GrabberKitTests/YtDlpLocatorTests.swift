@@ -6,11 +6,7 @@ final class YtDlpLocatorTests: XCTestCase {
     private let bundled = URL(fileURLWithPath: "/bundle/Tools/yt-dlp")
 
     private func tools() -> ManagedTools {
-        ManagedTools(
-            resourceRoot: URL(fileURLWithPath: "/bundle"),
-            supportRoot: URL(fileURLWithPath: "/support"),
-            isExecutable: { _ in true }
-        )
+        ManagedTools(resourceRoot: URL(fileURLWithPath: "/bundle"))
     }
 
     func testPointsAtTheBundledCopyWithoutRunningAnything() {

@@ -10,11 +10,7 @@ enum PotInstallerFixtures {
         let mainJS = URL(fileURLWithPath: "/bundle/Resources/Shield/server/build/main.js")
         return PotPluginInstaller(
             pluginDestination: home.appendingPathComponent("Library/Application Support/MediaGrabber/yt-dlp-plugins"),
-            tools: ManagedTools(
-                resourceRoot: URL(fileURLWithPath: "/bundle/Resources"),
-                supportRoot: home.appendingPathComponent("Library/Application Support/MediaGrabber"),
-                isExecutable: { _ in false }
-            ),
+            tools: ManagedTools(resourceRoot: URL(fileURLWithPath: "/bundle/Resources")),
             isExecutable: { $0 == node },
             fileExists: { $0 == node || $0 == mainJS },
             pluginStore: FakePluginStore()
@@ -24,11 +20,7 @@ enum PotInstallerFixtures {
     static func empty() -> PotPluginInstaller {
         PotPluginInstaller(
             pluginDestination: home.appendingPathComponent("Library/Application Support/MediaGrabber/yt-dlp-plugins"),
-            tools: ManagedTools(
-                resourceRoot: URL(fileURLWithPath: "/bundle/Resources"),
-                supportRoot: home.appendingPathComponent("Library/Application Support/MediaGrabber"),
-                isExecutable: { _ in false }
-            ),
+            tools: ManagedTools(resourceRoot: URL(fileURLWithPath: "/bundle/Resources")),
             isExecutable: { _ in false },
             fileExists: { _ in false },
             pluginStore: FakePluginStore()

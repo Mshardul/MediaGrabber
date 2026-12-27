@@ -20,6 +20,36 @@ public struct ProcessLaunch: Sendable {
     }
 }
 
+extension ProcessLaunch {
+    // A force quit or crash skips every cleanup path, so a small shell watches the app and stops the child.
+    func stopping(withProcess parent: Int32) -> ProcessLaunch {
+        let watchdog = """
+        parent=$1; shift
+        "$@" & child=$!
+        # Asks first, then forces a child still running after two seconds.
+        stop_child() {
+            kill "$child" 2>/dev/null
+            tries=0
+            while kill -0 "$child" 2>/dev/null && [ "$tries" -lt 20 ]; do
+                sleep 0.1
+                tries=$((tries + 1))
+            done
+            kill -9 "$child" 2>/dev/null
+        }
+        trap stop_child TERM INT
+        while kill -0 "$parent" 2>/dev/null && kill -0 "$child" 2>/dev/null; do
+            sleep 1 & wait $!
+        done
+        stop_child
+        wait "$child"
+        """
+        var launch = self
+        launch.executableURL = URL(fileURLWithPath: "/bin/sh")
+        launch.arguments = ["-c", watchdog, "sh", String(parent), executableURL.path] + arguments
+        return launch
+    }
+}
+
 public enum ProcessLine: Sendable {
     case stdout(String)
     case stderr(String)

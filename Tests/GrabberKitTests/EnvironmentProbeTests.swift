@@ -4,11 +4,10 @@ import XCTest
 
 final class EnvironmentProbeTests: XCTestCase {
     private let resources = URL(fileURLWithPath: "/bundle/Resources")
-    private let support = URL(fileURLWithPath: "/support")
 
     private func probe(runner: FakeProcessRunner, present: Set<String>) -> EnvironmentProbe {
         EnvironmentProbe(
-            tools: ManagedTools(resourceRoot: resources, supportRoot: support, isExecutable: { _ in true }),
+            tools: ManagedTools(resourceRoot: resources),
             runner: runner,
             isExecutable: { present.contains($0.path) }
         )
@@ -19,7 +18,7 @@ final class EnvironmentProbeTests: XCTestCase {
         runner.script(.stdout("2025.09.26\n"), forPathEndingIn: "yt-dlp")
         runner.script(.stdout("ffmpeg version 8.0 Copyright\n"), forPathEndingIn: "ffmpeg")
         runner.script(.stdout("ffprobe version 8.0 Copyright\n"), forPathEndingIn: "ffprobe")
-        let tools = ManagedTools(resourceRoot: resources, supportRoot: support, isExecutable: { _ in true })
+        let tools = ManagedTools(resourceRoot: resources)
         let present = [tools.bundledYtDlp.path, tools.ffmpegURL.path, tools.ffprobeURL.path]
         let report = await probe(runner: runner, present: Set(present)).probe()
         XCTAssertEqual(report.ytDlp?.version, "2025.09.26")

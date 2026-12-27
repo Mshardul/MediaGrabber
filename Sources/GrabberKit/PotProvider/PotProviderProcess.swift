@@ -8,7 +8,16 @@ actor PotProviderProcess: PotProviding {
     private let log: LogWriter?
     private let portChecker: any LoopbackPortChecking
 
-    private var statusValue: ShieldStatus = .missing
+    private var statusValue: ShieldStatus = .missing {
+        didSet {
+            if statusValue != oldValue {
+                changes.yield(statusValue)
+            }
+        }
+    }
+
+    nonisolated let statusChanges: AsyncStream<ShieldStatus>
+    private let changes: AsyncStream<ShieldStatus>.Continuation
     private var childTask: Task<Void, Never>?
     private var childStartedAt = ContinuousClock.now
     private var generation = 0
@@ -25,6 +34,7 @@ actor PotProviderProcess: PotProviding {
         log: LogWriter?,
         portChecker: any LoopbackPortChecking = AlwaysFreePortChecker()
     ) {
+        (statusChanges, changes) = AsyncStream<ShieldStatus>.makeStream()
         self.installer = installer
         self.runner = runner
         self.pinger = pinger
@@ -119,7 +129,7 @@ actor PotProviderProcess: PotProviding {
             return
         }
         childStartedAt = .now
-        watch(runner.run(launch))
+        watch(runner.run(launch.stopping(withProcess: ProcessInfo.processInfo.processIdentifier)))
         await applyHealth(port: port)
     }
 

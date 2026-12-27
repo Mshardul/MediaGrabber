@@ -13,6 +13,8 @@ public enum InstallLocation {
     public static let alreadyThereMessage =
         "A copy is already in Applications. Quit this one and open that copy."
     public static let moveFailedMessage = "MediaGrabber couldn't move itself. Drag it into Applications."
+    public static let relaunchFailedTitle = "MediaGrabber couldn't restart"
+    public static let relaunchFailedMessage = "Quit MediaGrabber, then open it again from your Applications folder."
 
     public static func canReplaceItself(bundleURL: URL, userApplications: URL) -> Bool {
         let path = resolvedPath(bundleURL)

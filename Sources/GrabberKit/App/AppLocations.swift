@@ -108,8 +108,16 @@ public struct AppLocations: Sendable, Equatable {
             library.appendingPathComponent(
                 "Saved Application State/\(Self.preferenceDomain).savedState",
                 isDirectory: true
-            )
+            ),
+            library.appendingPathComponent("HTTPStorages/\(Self.preferenceDomain)", isDirectory: true),
+            library.appendingPathComponent("HTTPStorages/\(Self.preferenceDomain).binarycookies"),
+            library.appendingPathComponent("Cookies/\(Self.preferenceDomain).binarycookies")
         ]
+    }
+
+    // Owned by macOS, which may refuse to delete it.
+    public var extensionContainer: URL {
+        library.appendingPathComponent("Containers/\(Self.preferenceDomain).share", isDirectory: true)
     }
 
     public var preferenceFile: URL {
