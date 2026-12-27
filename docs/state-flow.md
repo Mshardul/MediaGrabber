@@ -68,22 +68,22 @@ stateDiagram-v2
 | `.queued` → `.paused` | user pauses | `pause` | `pause` guards `state == .running`, so on a pure `.queued` job this is a no-op affordance. |
 | `.probing` → `.queued` | probe succeeded | `recordProbeResult(.success)` | Writes title/extractor/duration. `defer` runs `evaluateSchedule()`, so the job can go straight to `.running`. |
 | `.probing` → `.failed` | probe failed (non-launch error) | `recordProbeResult(.failure)` | `MetadataError` maps: `.network → .networkDown`, `.botCheck → .botCheck`, `.clientRefused → .sabrGated`, `.hostBlocked → .rateLimited`, others → `.unknown`. Before the failure is recorded, `probeWithClientFailover` retries a YouTube `.botCheck` or `.clientRefused` probe on the next player client (one try per client in `PlayerClientRotation.sequence`, at most four, spaced by the metadata token bucket); any other failure is terminal at once. There is no auto-retry from a probe after that. |
-| `.probing` → `.queued` (+ `queueHalt = .depMissing`) | probe hit `launch failed:` / exit 127 | `recordProbeResult` → `haltForDepMissing` | The whole scheduler halts until `revalidate()` clears `.depMissing`. |
-| `.probing` → `.waitingForNetwork` | network went offline | `applyNetworkChange(false)` → `parkForNetworkLoss` | Cancels `probeTask`, `probeInFlight = false`, `queueHalt = .networkDown`. |
+| `.probing` → `.queued` (+ `.depMissing` halt) | probe hit `launch failed:` / exit 127 | `recordProbeResult` → `haltForDepMissing` | The whole scheduler halts until `revalidate()` removes `.depMissing`. |
+| `.probing` → `.waitingForNetwork` | network went offline | `applyNetworkChange(false)` → `parkForNetworkLoss` | Cancels `probeTask`, `probeInFlight = false`, adds the `.networkDown` halt. |
 | `.probing` → `.cancelled` | user cancels | `cancel` (`.probing` arm) → `markCancelled` | Cancels `probeTask` first. |
 | `.running` → `.completed` | process exit 0 and integrity check did not fail | `recordExit` → `completeIfClean` | Sets `actualQuality`, `integrityVerdict`, `outputFiles`, `finishedAt`. Fires `RatePolicyEvent.cleanSuccess` for the host (`recordCleanSuccessFor`). |
 | `.running` → `.failed` | error is not auto-retryable, **or** `attempt >= maxAutoRetries` | `recordExit` → `routeFailure` | Auto-retryable classes: `.rateLimited, .networkDown, .incomplete, .unknown, .botCheck, .sabrGated, .formatsMissing`. `strikeHostIfRateLimited` runs first regardless. Integrity `.failed` also lands here. |
 | `.running` → `.queued` (auto-retry, backoff) | auto-retryable non-rate error, budget left | `routeFailure` → `reQueueForBackoff` | `attempt += 1`, `state = .queued`, `cooldownUntil = now + Backoff.delay(attempt, retryAfter:)`. Held out of the scheduler by `deferredIDs` until the deferral fires. |
 | `.running` → `.queued` (auto-retry, host rate) | `.rateLimited`, budget left, a sibling on the same host is already cooling, or the host is `.circuitOpen` | `routeFailure` → `reQueueForHostRate` | `attempt += 1`, `state = .queued`. Held out by `blockedHostIDs` while `rateLimiter.blocked(host)`. |
 | `.running` → `.cooldown(until:)` (auto-retry, host rate) | `.rateLimited`, budget left, host has a cooldown deadline, **no** sibling already cooling for that host | `reQueueForHostRate` | `attempt += 1`, `state = .cooldown(deadline)`, `cooldownUntil = deadline`, `deferStart(id, until: deadline)`. **At most one `.cooldown` job per host** — the rest stay `.queued`. Logs `jobDeferred(.hostCooldown)`. |
-| `.running` → `.cancelled` | process reported `wasCancelled`, or user cancels a running job | `recordExit` (`wasCancelled` arm) — the tail of `cancel` on `.running`, which cancels the child task first | — |
+| `.running` → `.cancelled` | process reported `wasCancelled`, or user cancels a running job | `recordExit` (`wasCancelled` arm) — the tail of `cancel` on `.running`, which cancels the child task first | Exits during `shutdown()` are ignored by `recordExit` and `recordProbeResult`, so quitting never cancels or fails a job. |
 | `.running` → `.paused` | user pauses | `pause` | Cancels `childTasks[id]`, frees the slot via `evaluateSchedule`. |
-| `.running` → `.waitingForNetwork` | network went offline | `parkForNetworkLoss` | Cancels the child task, `progress = nil`, `queueHalt = .networkDown`. The SIGTERM'd job's own `recordExit` bails on `guard state == .running`. |
+| `.running` → `.waitingForNetwork` | network went offline | `parkForNetworkLoss` | Cancels the child task, `progress = nil`, adds the `.networkDown` halt. The SIGTERM'd job's own `recordExit` bails on `guard state == .running`. |
 | `.running` → `.queued` (eviction) | another job Force Started while the cap was full and this was the oldest running job | `forceStart` | Victim moves to the tail, `progress = nil`; its child task is cancelled. |
 | `.running` → `.queued` (+ `.depMissing`) | download child reported `launch failed:` / exit 127 | `recordExit` → `haltForDepMissing` | — |
 | `.paused` → `.queued` | user resumes | `resume` | Re-appends the job at the tail, clears progress/size. |
 | `.paused` → `.cancelled` | user cancels | `cancel` → `markCancelled` | — |
-| `.waitingForNetwork` → `.queued` | network came back online | `applyNetworkChange(true)` → `resumeFromNetwork` | Clears the `.networkDown` halt, every parked job → `.queued` at the tail, then `evaluateSchedule`. |
+| `.waitingForNetwork` → `.queued` | network came back online | `applyNetworkChange(true)` → `resumeFromNetwork` | Removes the `.networkDown` halt (any other halt stays), every parked job → `.queued` at the tail, then `evaluateSchedule`. |
 | `.cooldown(until:)` → `.queued` | cooldown deadline elapsed | `fireDueDeferrals` → `resumeIfCooldownElapsed` | Guard `until <= now`. `cooldownUntil = nil`, then `evaluateSchedule`. One dormant `deferralTask` sleeps to the earliest deadline. |
 | `.cooldown(until:)` → `.running` | user Force Start | `forceStart` | `.cooldown → .queued` inline first (clears `cooldownUntil`, `cancelDeferral`), then the normal eviction + launch path. |
 | `.failed(ErrorClass)` → `.queued` | user Restart | `retry` | Offered only when `errorClass.presentation.offeredActions` contains `.retry`. Clears `finishedAt`/`progress`/`sizeBytes`/`integrityVerdict`/`actualQuality` and `burnedPlayerClients`, moves to the tail. **Always** `attempt = 0` and deletes part files — no smart-resume exception, even for a transient error with a live `.part` on disk (deliberate: Restart always starts fresh, including the first player client). |
@@ -91,11 +91,11 @@ stateDiagram-v2
 | `.failed(ErrorClass)` → `.queued` | user Restart with sign-in | `retryWithCookies` | Offered when `signInAdvice` is `.suggest` (no browser chosen, or Only these sites and this host is not on the list). With a browser already chosen and the host unlisted, confirming adds the host and then calls `retryWithCookies`. That requires `SignInPolicy.fixableBySignIn`, sets `attempt = 0`, clears `burnedPlayerClients`, and deletes part files. Cookies are attached only when `SignInScopePolicy.sendsCookies` is true for that host. |
 | any terminal → _(evicted)_ | terminal-job count exceeds 200 | `enforceTerminalCap` | Oldest-`finishedAt` terminal jobs beyond 200 are dropped from memory and their job log deleted. |
 
-**Retry gates** — `Sources/GrabberKit/Download/FailurePresentation.swift`. `.retry` is offered for every error class **except** `geoBlocked, private, unavailable, ageRestricted, depMissing, sabrGated`. `.retryWithCookies` is never offered by the class alone: `DownloadEngine.availableActions` adds it when `SignInPolicy` returns `.suggest`, and also when the scope is Only these sites, a browser is chosen, and this host is not on the list. `.suggest` is age-restricted or private on any host, or a YouTube bot-check, when cookies were not sent for that host. When cookies were sent, the advice is `.checkBrowser` and no restart action is added. So `.failed(.geoBlocked)` is fully terminal; `.failed(.private)` offers Restart with sign-in when cookies were not sent for that host.
+**Retry gates** — `Sources/GrabberKit/Download/FailurePresentation.swift`. `.retry` is offered for every error class; a passcode failure offers Enter passcode as well. `.retryWithCookies` is never offered by the class alone: `DownloadEngine.availableActions` adds it when `SignInPolicy` returns `.suggest`, and also when the scope is Only these sites, a browser is chosen, and this host is not on the list. `.suggest` is age-restricted or private on any host, or a YouTube bot-check, when cookies were not sent for that host. When cookies were sent, the advice is `.checkBrowser` and no restart action is added. `.failed(.private)` also offers Restart with sign-in when cookies were not sent for that host.
 
 ### Terminal states
 
-`.completed`, `.cancelled`, `.failed` — persisted to `history`, not `queue`. `.completed` and `.cancelled` leave only by `remove`. `.failed` also leaves by Restart / Restart with sign-in when the failure offers one; otherwise it is fully terminal.
+`.completed`, `.cancelled`, `.failed` — persisted to `history`, not `queue`. `.completed` and `.cancelled` leave only by `remove`. `.failed` also leaves by Restart or Restart with sign-in.
 
 ### "Active" vs schedulable
 
@@ -141,7 +141,7 @@ Clipboard, drag, Services, and `mediagrabber://open?url=` all land in the Home f
 
 ### Ingress into the queue-halt state
 
-`QueueHaltReason` (`JobSnapshot.swift`) has three cases — `.depMissing`, `.networkDown`, `.circuitOpen` — checked in that priority order by `effectiveQueueHalt()`. `.depMissing` and `.networkDown` are raw (`queueHalt` is set directly); `.circuitOpen` is **derived** only when a circuit is open **and** nothing is `.running`/`.probing` **and** no `.queued` job is startable. `evaluateSchedule` early-returns on the raw `queueHalt`, not the derived `.circuitOpen`, so a Force Started job can still run through an open circuit.
+`QueueHaltReason` (`JobSnapshot.swift`) has three cases — `.depMissing`, `.networkDown`, `.circuitOpen` — checked in that priority order by `effectiveQueueHalt()`. `.depMissing` and `.networkDown` are raw and kept side by side in `queueHalts`, so clearing one leaves the other; `.circuitOpen` is **derived** only when a circuit is open **and** nothing is `.running`/`.probing` **and** no `.queued` job is startable. `evaluateSchedule` early-returns while `queueHalts` is not empty, not the derived `.circuitOpen`, so a Force Started job can still run through an open circuit.
 
 ---
 
@@ -256,7 +256,7 @@ stateDiagram-v2
     down --> running : auto-restart after potRestartBackoffSeconds
 ```
 
-`DownloadEngine.shieldStatus` mirrors the actor's value; it is refreshed in `preview` / `previewPlaylist` / `ensureShield` / `restartShield` / `shutdown` and carried in `QueueSnapshot.shieldStatus`. `makeContext` sets `potBaseURL` only when the status is `.running` **and** the host is YouTube. A dead shield does **not** halt the queue — YouTube jobs run without POT and may fail with `.botCheck`, which is auto-retryable.
+`DownloadEngine.shieldStatus` mirrors the actor's value; it is refreshed in `preview` / `previewPlaylist` / `ensureShield` / `restartShield` / `shutdown` and carried in `QueueSnapshot.shieldStatus`. The engine also follows `PotProviding.statusChanges`, so a helper that dies or recovers on its own updates the snapshot at once. `makeContext` sets `potBaseURL` only when the status is `.running` **and** the host is YouTube. A dead shield does **not** halt the queue — YouTube jobs run without POT and may fail with `.botCheck`, which is auto-retryable.
 
 ---
 

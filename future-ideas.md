@@ -39,5 +39,5 @@ Designs that have no mockup yet. Each gets drawn and approved before it becomes 
 - **App tour.** After a fresh install or an update, a short tour of what the app does, which can be skipped.
 - **Logo redesign.** The orb logo designed for both themes in 2D and 3D, with the shapes and sizes each use needs. The Tape Deck progress ring's thickness is settled with the logo outline.
 - **Hidden orb view.** A trippy view of the rotating orb, opened from the logo, in the window or full screen. Esc closes it, nothing flashes rapidly, and it respects Reduce Motion.
-- **Other apps.** The Developer page lists the developer's other apps, each with icon, name, one-line description and link, and hides the section while there are none.
+- **Other apps.** The Developer page lists the developer's other apps, each with icon, name, one-line description and link, and hides the section while there are none. Once other apps are ready to release, the website's developer page also gains a paragraph about them.
 - **Support links.** Once accounts such as Buy Me a Coffee exist, the Developer page links to them.

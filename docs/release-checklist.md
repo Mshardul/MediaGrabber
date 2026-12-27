@@ -2,7 +2,7 @@
 
 Run through this list before every release, in order.
 
-1. Clean-account install: install the built disk image on a macOS user account that has never run MediaGrabber. On first launch macOS blocks the app — right-click and choose **Open Anyway**. Confirm About's **"Read licenses"** opens each license text, and that the **Privacy** pane shows the privacy statement.
+1. Clean-account install: install the built disk image on a macOS user account that has never run MediaGrabber. On first launch macOS blocks the app: open **System Settings → Privacy & Security** and choose **Open Anyway**. Confirm About's **"Read licenses"** opens each license text, and that the **Privacy** pane shows the privacy statement.
 
 2. YouTube link that needs the helper: paste a YouTube link and confirm the download starts (the bot-check shield runs on your Mac).
 
@@ -22,3 +22,7 @@ Run through this list before every release, in order.
 10. Bad-release recovery: delete the newest release so the previous one becomes latest by commit date; keep the explicit latest flag; re-run the feed check.
 
 11. Before a release: every Preferences pane and row in the built app matches the mockups at all three window widths, in both themes.
+
+12. Before tagging the first public release, the seven install pictures are on the product page: `.venv/bin/python scripts/site-build.py && .venv/bin/python scripts/site-check.py --publishing build/site` passes.
+
+13. Compare each panel and privacy sentence on the product page, and each step on its Help page, with the app.
