@@ -1,4 +1,5 @@
 import Foundation
+import GrabberKit
 
 enum IncomingLinkSchemeError: Error, Equatable {
     case wrongScheme
@@ -39,13 +40,12 @@ enum IncomingLinkScheme {
               !decodedValue.isEmpty,
               let components = URLComponents(string: decodedValue),
               let webURL = components.url,
-              let webScheme = components.scheme?.lowercased(),
-              !webScheme.isEmpty
+              webURL.scheme?.isEmpty == false
         else {
             return .failure(.malformed)
         }
 
-        guard webScheme == "http" || webScheme == "https" else {
+        guard LinkExtractor.isWebLink(webURL) else {
             return .failure(.notWebURL)
         }
 

@@ -49,6 +49,18 @@ final class ShareExtractorTests: XCTestCase {
         XCTAssertNil(result)
     }
 
+    func test_fileLink_isIgnoredAndSharedTextUsed() async {
+        let mixed = item(url: URL(fileURLWithPath: "/tmp/page.html"))
+        mixed.attachments?.append(NSItemProvider(object: "see https://example.com/c" as NSString))
+        let result = await ShareExtractor.extractURL(from: [mixed])
+        XCTAssertEqual(result?.absoluteString, "https://example.com/c")
+    }
+
+    func test_fileLinkAlone_returnsNil() async {
+        let result = await ShareExtractor.extractURL(from: [item(url: URL(fileURLWithPath: "/tmp/page.html"))])
+        XCTAssertNil(result)
+    }
+
     func test_firstItemWins_whenMultiple() async throws {
         let items = try [
             item(url: XCTUnwrap(URL(string: "https://first.example"))),

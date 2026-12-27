@@ -12,7 +12,7 @@ public enum ShareExtractor {
             if let url = await firstURL(in: attachments) {
                 return url
             }
-            if let text = await firstPlainText(in: attachments), let url = LinkExtractor.extract(from: text) {
+            if let url = await firstLinkInText(of: attachments) {
                 return url
             }
         }
@@ -22,17 +22,17 @@ public enum ShareExtractor {
     // loadItem(forTypeIdentifier:) returns raw coder output, not the bridged type — loadObject coerces correctly.
     private static func firstURL(in attachments: [NSItemProvider]) async -> URL? {
         for provider in attachments where provider.canLoadObject(ofClass: URL.self) {
-            if let url = await loadURLObject(from: provider) {
+            if let url = await loadURLObject(from: provider), LinkExtractor.isWebLink(url) {
                 return url
             }
         }
         return nil
     }
 
-    private static func firstPlainText(in attachments: [NSItemProvider]) async -> String? {
+    private static func firstLinkInText(of attachments: [NSItemProvider]) async -> URL? {
         for provider in attachments where provider.canLoadObject(ofClass: String.self) {
-            if let text = await loadStringObject(from: provider) {
-                return text
+            if let text = await loadStringObject(from: provider), let url = LinkExtractor.extract(from: text) {
+                return url
             }
         }
         return nil

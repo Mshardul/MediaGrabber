@@ -38,6 +38,23 @@ final class LinkExtractorTests: XCTestCase {
         XCTAssertNil(LinkExtractor.extract(from: "   "))
     }
 
+    func testDropsSentencePunctuationAfterALink() {
+        for text in ["see https://a.example/x.", "(see https://a.example/x)", "https://a.example/x, then"] {
+            XCTAssertEqual(LinkExtractor.extract(from: text)?.absoluteString, "https://a.example/x", text)
+        }
+    }
+
+    func testKeepsABracketTheLinkOpened() {
+        XCTAssertEqual(
+            LinkExtractor.extract(from: "https://a.example/Foo_(bar).")?.absoluteString,
+            "https://a.example/Foo_(bar)"
+        )
+    }
+
+    func testAnySchemeCase() {
+        XCTAssertNotNil(LinkExtractor.extractWholeString(from: "HTTPS://a.example/x"))
+    }
+
     func testWholeStringBareLink() {
         XCTAssertEqual(
             LinkExtractor.extractWholeString(from: "  https://example.com/a  ")?.absoluteString,

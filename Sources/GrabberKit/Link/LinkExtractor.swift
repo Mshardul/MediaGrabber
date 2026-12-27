@@ -11,7 +11,7 @@ public enum LinkExtractor {
             return nil
         }
 
-        return URL(string: String(text[range]))
+        return url(from: text[range])
     }
 
     public static func extractWholeString(from raw: String) -> URL? {
@@ -27,7 +27,25 @@ public enum LinkExtractor {
             return nil
         }
 
-        return URL(string: String(text[range]))
+        return url(from: text[range])
+    }
+
+    public static func isWebLink(_ url: URL) -> Bool {
+        ["http", "https"].contains(url.scheme?.lowercased())
+    }
+
+    // Sentence punctuation after a link is not part of it; a bracket is kept when the link opened it.
+    private static func url(from candidate: Substring) -> URL? {
+        var link = candidate
+        while let last = link.last, punctuation.contains(last) || isUnopened(last, in: link) {
+            link = link.dropLast()
+        }
+        return URL(string: String(link))
+    }
+
+    private static func isUnopened(_ character: Character, in link: Substring) -> Bool {
+        guard let opening = brackets[character] else { return false }
+        return link.count { $0 == character } > link.count { $0 == opening }
     }
 
     private static func firstHTTPURLRange(in text: String) -> Range<String.Index>? {
@@ -37,7 +55,9 @@ public enum LinkExtractor {
         for scheme in schemes {
             var searchStart = text.startIndex
             while searchStart < text.endIndex {
-                guard let found = text.range(of: scheme, range: searchStart ..< text.endIndex) else {
+                guard let found = text.range(
+                    of: scheme, options: .caseInsensitive, range: searchStart ..< text.endIndex
+                ) else {
                     break
                 }
                 let urlEnd = endOfURL(in: text, startingAt: found.lowerBound)
@@ -62,4 +82,6 @@ public enum LinkExtractor {
 
     // Angle brackets wrap URLs in mail clients and Markdown; a bare URL never contains them.
     private static let terminators: Set<Character> = ["<", ">"]
+    private static let punctuation: Set<Character> = [".", ",", ";", ":", "!", "?", "'", "\"", "’", "”"]
+    private static let brackets: [Character: Character] = [")": "(", "]": "[", "}": "{"]
 }
