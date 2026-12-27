@@ -26,7 +26,7 @@ asset_name() {
 
 allowed() {
     local version="$1"
-    printf 'MediaGrabber-%s.dmg\nSHA256SUMS\nappcast.xml\n' "$version"
+    printf 'MediaGrabber-%s.dmg\nMediaGrabber.dmg\nSHA256SUMS\nappcast.xml\n' "$version"
     while read -r name v url _; do
         [ -n "$name" ] || continue
         asset_name "$name" "$v" "$url"

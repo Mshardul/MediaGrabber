@@ -47,6 +47,7 @@ export MG_TOOLS_LOCK="$work/tools.lock"
 export MG_TOOLS_OUT="$work/out"
 
 expected="MediaGrabber-0.1.0.dmg
+MediaGrabber.dmg
 SHA256SUMS
 appcast.xml
 ffmpeg-7.1.1.tar.xz

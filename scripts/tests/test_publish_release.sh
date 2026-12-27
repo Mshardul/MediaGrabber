@@ -15,12 +15,12 @@ log="$work/gh.log"
 state="$work/state"
 assets="$work/assets"
 mkdir -p "$state" "$assets"
-touch "$assets/MediaGrabber-$version.dmg" "$assets/SHA256SUMS" "$assets/appcast.xml"
+touch "$assets/MediaGrabber-$version.dmg" "$assets/MediaGrabber.dmg" "$assets/SHA256SUMS" "$assets/appcast.xml"
 printf 'source\n' >"$work/source.tar.xz"
 sha="$(shasum -a 256 "$work/source.tar.xz" | cut -d' ' -f1)"
 printf 'ffmpeg 7.1.1 file://%s %s mirror\n' "$work/source.tar.xz" "$sha" >"$work/tools.lock"
 cp "$work/source.tar.xz" "$assets/ffmpeg-7.1.1.tar.xz"
-printf 'MediaGrabber-%s.dmg\nSHA256SUMS\nappcast.xml\nffmpeg-7.1.1.tar.xz\n' "$version" >"$state/assets"
+printf 'MediaGrabber-%s.dmg\nMediaGrabber.dmg\nSHA256SUMS\nappcast.xml\nffmpeg-7.1.1.tar.xz\n' "$version" >"$state/assets"
 : >"$work/notes.md"
 
 printf '#!/usr/bin/env bash\nexit 0\n' >"$work/feed-ok"
@@ -42,7 +42,7 @@ reset() {
     : >"$log"
     rm -f "$state/existing" "$state/drafts"
     : >"$state/drafts"
-    printf 'MediaGrabber-%s.dmg\nSHA256SUMS\nappcast.xml\nffmpeg-7.1.1.tar.xz\n' "$version" >"$state/assets"
+    printf 'MediaGrabber-%s.dmg\nMediaGrabber.dmg\nSHA256SUMS\nappcast.xml\nffmpeg-7.1.1.tar.xz\n' "$version" >"$state/assets"
 }
 
 check() {
@@ -78,7 +78,7 @@ check_order "draft is created before it is published" "release create $tag" "-F 
 check "the asset list is checked before publishing" grep -q "release view $tag --json assets" "$log"
 
 reset
-printf 'MediaGrabber-%s.dmg\nSHA256SUMS\nappcast.xml\n' "$version" >"$state/assets"
+printf 'MediaGrabber-%s.dmg\nMediaGrabber.dmg\nSHA256SUMS\nappcast.xml\n' "$version" >"$state/assets"
 if run_publish "$work/feed-ok" >/dev/null 2>&1; then
     printf 'FAIL - a wrong asset list must fail\n'
     fails=$((fails + 1))

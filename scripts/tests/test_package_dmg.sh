@@ -20,7 +20,8 @@ cp "$repo/scripts/fetch-tools.sh" "$repo/scripts/release-assets.sh" "$repo/scrip
 cp "$repo/scripts/release/package-dmg.sh" "$root/scripts/release/"
 cat >"$root/scripts/create-dmg" <<'FAKE'
 #!/usr/bin/env bash
-printf 'image\n' >"$3"
+printf '%s\n' "$@" >"$(dirname "$0")/create-dmg.args"
+printf 'image\n' >"${@: -2:1}"
 FAKE
 chmod +x "$root/scripts/create-dmg"
 
@@ -83,10 +84,12 @@ fetch_then_package() {
     PATH="$work/bin:$PATH" MG_TOOLS_LOCK="$lock" \
         bash "$root/scripts/release/package-dmg.sh" "$work/App.app" 0.1.0 "$assets" >"$work/output" 2>&1 ||
         fail "packaging failed"
+    grep -qx -- '--app-drop-link' "$root/scripts/create-dmg.args" || fail "the disk image should offer an Applications shortcut"
     [ ! -s "$MG_CURL_LOG" ] || fail "packaging downloaded again: $(cat "$MG_CURL_LOG")"
     [ "$(grep -c '^reused from the cache: ' "$work/output")" = 3 ] || fail "packaging should reuse all three sources"
     (cd "$assets" && shasum -a 256 -c SHA256SUMS >/dev/null) || fail "SHA256SUMS should match the assets"
-    [ "$(wc -l <"$assets/SHA256SUMS" | tr -d ' ')" = 4 ] || fail "SHA256SUMS should list the image and three sources"
+    [ "$(wc -l <"$assets/SHA256SUMS" | tr -d ' ')" = 5 ] || fail "SHA256SUMS should list both image names and three sources"
+    cmp -s "$assets/MediaGrabber-0.1.0.dmg" "$assets/MediaGrabber.dmg" || fail "the plain name should be the same disk image"
 }
 
 unset MG_TOOLS_OUT

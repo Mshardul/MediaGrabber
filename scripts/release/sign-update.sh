@@ -18,11 +18,18 @@ fi
 
 : "${GH_TOKEN:?GH_TOKEN is required}" "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
 
-tool="$(find . "$HOME/Library/Caches/tuist" "$HOME/Library/Developer/Xcode/DerivedData" -path '*Sparkle/bin/sign_update' -type f 2>/dev/null | head -1 || true)"
-[ -n "$tool" ] || {
-    echo "sign_update not found" >&2
+# Only this build's Sparkle artifact is the pinned version; any other sign_update may not be.
+derived="${MG_DERIVED_DATA:-$root/build}"
+tool="$derived/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update"
+pinned="$(sed -n 's/.*sparkle-project\/Sparkle", exact: "\([^"]*\)".*/\1/p' "$root/Project.swift")"
+[ -n "$pinned" ] || {
+    echo "could not read the pinned Sparkle version from Project.swift" >&2
     exit 1
 }
+if ! [ -x "$tool" ] || ! grep -q "releases/download/$pinned/" "$derived/SourcePackages/workspace-state.json" 2>/dev/null; then
+    echo "the pinned Sparkle sign_update was not found under $derived; build the app first" >&2
+    exit 1
+fi
 
 key="$(mktemp)"
 current="$(mktemp)"

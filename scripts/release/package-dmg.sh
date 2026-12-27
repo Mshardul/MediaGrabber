@@ -14,11 +14,16 @@ staging="$(mktemp -d)"
 trap 'rm -rf "$staging"' EXIT
 cp -R "$app" "$staging/"
 rm -f "$dmg"
-"$root/scripts/create-dmg" --volname "MediaGrabber $version" "$dmg" "$staging"
+"$root/scripts/create-dmg" --volname "MediaGrabber $version" \
+    --window-size 600 400 --icon-size 128 \
+    --icon "$(basename "$app")" 150 180 --app-drop-link 450 180 \
+    "$dmg" "$staging"
 [ -f "$dmg" ] || {
     echo "dmg not created" >&2
     exit 1
 }
+# The product page links to a name that stays the same across versions.
+cp "$dmg" "$assets/MediaGrabber.dmg"
 
 MG_TOOLS_LOCK="${MG_TOOLS_LOCK:-$root/scripts/tools.lock}" \
     "$root/scripts/release-assets.sh" sources "$assets"

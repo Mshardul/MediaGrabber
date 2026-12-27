@@ -18,12 +18,26 @@ check() {
     fi
 }
 
-# A home with only DerivedData, like a CI runner that has no tuist cache folder.
+# A derived-data folder holding only this build's pinned Sparkle artifact, like the release build.
+repo="$(cd "$(dirname "$0")/../.." && pwd)"
+pinned="$(sed -n 's/.*sparkle-project\/Sparkle", exact: "\([^"]*\)".*/\1/p' "$repo/Project.swift")"
 home="$work/home"
-tool_dir="$home/Library/Developer/Xcode/DerivedData/App/SourcePackages/artifacts/sparkle/Sparkle/bin"
+derived="$work/derived"
+tool_dir="$derived/SourcePackages/artifacts/sparkle/Sparkle/bin"
 mkdir -p "$tool_dir" "$work/bin" "$work/run" "$work/assets"
 printf '#!/bin/sh\necho '"'"'sparkle:edSignature="SIG123" length="12"'"'"'\n' >"$tool_dir/sign_update"
 chmod +x "$tool_dir/sign_update"
+write_state() {
+    printf '{"source":{"url":"https://github.com/sparkle-project/Sparkle/releases/download/%s/Sparkle-for-Swift-Package-Manager.zip"}}\n' "$1" \
+        >"$derived/SourcePackages/workspace-state.json"
+}
+write_state "$pinned"
+# Decoys the script must ignore: another project's DerivedData and a copy in the working directory.
+decoy_dir="$home/Library/Developer/Xcode/DerivedData/OtherApp/SourcePackages/artifacts/sparkle/Sparkle/bin"
+mkdir -p "$decoy_dir" "$work/run/Sparkle/bin"
+printf '#!/bin/sh\necho '"'"'sparkle:edSignature="DECOY" length="12"'"'"'\n' >"$decoy_dir/sign_update"
+cp "$decoy_dir/sign_update" "$work/run/Sparkle/bin/sign_update"
+chmod +x "$decoy_dir/sign_update" "$work/run/Sparkle/bin/sign_update"
 printf 'disk image\n' >"$work/run/MediaGrabber-0.1.0.dmg"
 : >"$work/github-output"
 
@@ -43,13 +57,14 @@ STUB
 chmod +x "$work/bin/gh"
 
 run_sign() {
-    (cd "$work/run" && HOME="$home" PATH="$work/bin:$PATH" GITHUB_OUTPUT="$work/github-output" \
+    (cd "$work/run" && HOME="$home" MG_DERIVED_DATA="$derived" PATH="$work/bin:$PATH" GITHUB_OUTPUT="$work/github-output" \
         GH_TOKEN=test GITHUB_REPOSITORY=owner/repo \
         SPARKLE_EDDSA_PRIVATE_KEY=key bash "$script" MediaGrabber-0.1.0.dmg 0.1.0 "$work/assets")
 }
 
 check "signing succeeds when no earlier release exists" run_sign
 check "the appcast carries the signature" grep -q 'SIG123' "$work/assets/appcast.xml"
+check "a sign_update found elsewhere is ignored" bash -c "! grep -q DECOY $work/assets/appcast.xml"
 check "the signed output is written for the workflow" grep -qx 'signed=true' "$work/github-output"
 
 # Test: an earlier release exists (its feed must be downloaded and kept)
@@ -87,17 +102,24 @@ esac
 STUB
 chmod +x "$work/bin/gh"
 
-msg="$(cd "$work/run" && HOME="$home" PATH="$work/bin:$PATH" GITHUB_OUTPUT="$work/github-output" \
+msg="$(cd "$work/run" && HOME="$home" MG_DERIVED_DATA="$derived" PATH="$work/bin:$PATH" GITHUB_OUTPUT="$work/github-output" \
     GH_TOKEN=test GITHUB_REPOSITORY=owner/repo \
     SPARKLE_EDDSA_PRIVATE_KEY=key bash "$script" MediaGrabber-0.1.0.dmg 0.1.0 "$work/assets" 2>&1 || true)"
 check "authentication error fails the script" bash -c "grep -q 'failed to look up the latest release' <<<\"$msg\""
 
-# Test: sign_update not found
-rm -rf "$home/Library"
-mkdir -p "$home"
-msg="$(cd "$work/run" && HOME="$home" PATH="$work/bin:$PATH" GH_TOKEN=test GITHUB_REPOSITORY=owner/repo \
+# Test: the pinned sign_update is missing, so a copy elsewhere must not be used.
+mv "$tool_dir/sign_update" "$tool_dir/sign_update.bak"
+msg="$(cd "$work/run" && HOME="$home" MG_DERIVED_DATA="$derived" PATH="$work/bin:$PATH" GH_TOKEN=test GITHUB_REPOSITORY=owner/repo \
     SPARKLE_EDDSA_PRIVATE_KEY=key bash "$script" MediaGrabber-0.1.0.dmg 0.1.0 "$work/assets" 2>&1 || true)"
-check "the failure says sign_update was not found" bash -c "grep -q 'sign_update not found' <<<\"$msg\""
+check "a missing pinned sign_update fails the script" bash -c "grep -q 'the pinned Sparkle sign_update was not found' <<<\"$msg\""
+mv "$tool_dir/sign_update.bak" "$tool_dir/sign_update"
+
+# Test: the build resolved a different Sparkle version than Project.swift pins.
+write_state "0.0.0"
+msg="$(cd "$work/run" && HOME="$home" MG_DERIVED_DATA="$derived" PATH="$work/bin:$PATH" GH_TOKEN=test GITHUB_REPOSITORY=owner/repo \
+    SPARKLE_EDDSA_PRIVATE_KEY=key bash "$script" MediaGrabber-0.1.0.dmg 0.1.0 "$work/assets" 2>&1 || true)"
+check "an unpinned Sparkle build fails the script" bash -c "grep -q 'the pinned Sparkle sign_update was not found' <<<\"$msg\""
+write_state "$pinned"
 
 if [ "$fails" -ne 0 ]; then
     printf '\n%d test(s) failed\n' "$fails"
