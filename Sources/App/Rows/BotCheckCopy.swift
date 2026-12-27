@@ -22,6 +22,7 @@ enum BotCheckCopy {
             }
         }
         let site = isYouTube ? "YouTube" : "This site"
+        let name = isYouTube ? "YouTube" : "this site"
         let vpnHint = "Try turning off your VPN"
         switch advice {
         case .suggest:
@@ -29,7 +30,7 @@ enum BotCheckCopy {
             return "\(site) didn't accept this request. \(first), or sign in with your browser in Preferences."
         case .checkBrowser:
             let first = vpnActive ? vpnHint : "Try again"
-            return "\(site) didn't accept this request. \(first), or check that your browser is signed in to \(site)."
+            return "\(site) didn't accept this request. \(first), or check that your browser is signed in to \(name)."
         case .none:
             return vpnActive
                 ? "\(site) didn't accept this request. Try turning off your VPN."

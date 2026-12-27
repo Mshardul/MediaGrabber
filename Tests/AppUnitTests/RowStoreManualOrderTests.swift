@@ -52,8 +52,9 @@ final class RowStoreManualOrderTests: XCTestCase {
         store.apply(.snapshot(queueSnapshot([snap(1), snap(2), snap(3)])))
         let ids = store.rows.map(\.id)
 
+        XCTAssertEqual(store.visibleRows.map(\.id), [ids[2], ids[1], ids[0]])
         XCTAssertTrue(store.moveVisibleItem(from: 0, to: 2))
-        XCTAssertEqual(store.visibleRows.map(\.id), [ids[1], ids[0], ids[2]])
+        XCTAssertEqual(store.visibleRows.map(\.id), [ids[1], ids[2], ids[0]])
     }
 
     func test_moveVisibleItem_refusesHeaderSource() {

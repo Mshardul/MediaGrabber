@@ -142,7 +142,7 @@ enum TablePresentation {
     }
 
     static func remarkDisplay(for row: RowModel) -> String {
-        row.remarkText
+        row.liveRemark()
     }
 
     static func progressFraction(for snapshot: JobSnapshot) -> Double? {

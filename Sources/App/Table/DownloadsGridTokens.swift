@@ -59,7 +59,6 @@ struct DownloadsGridTokens {
 
     static func make(theme: Theme) -> DownloadsGridTokens {
         let palette = theme.palette
-        let type = DownloadsGridTokens.aurora
         return DownloadsGridTokens(
             ground: nsColor(palette.ground),
             panelSolid: nsColor(palette.panelSolid),

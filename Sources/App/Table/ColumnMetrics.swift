@@ -33,6 +33,16 @@ enum ColumnMetrics {
         widths[column] ?? 80
     }
 
+    // Wide enough for the whole heading with its icons, used when the window has the room.
+    static func roomyWidth(for column: ColumnID, headerFont: NSFont) -> CGFloat {
+        let text = title(for: column).uppercased() as NSString
+        let heading = text.size(withAttributes: GridHeaderCell.titleAttributes(font: headerFont)).width
+        let icons = (supportsSort(column) ? 1 : 0) + (supportsFilter(column) ? 1 : 0)
+        let header = ceil(heading) + GridHeaderCell.padding + GridHeaderCell.iconWidth * CGFloat(icons)
+        // A speed such as "11.4 MB/s" is longer than its heading.
+        return max(width(for: column), header, column == .speed ? 80 : 0)
+    }
+
     static func resolvedWidth(for column: ColumnID, config: ColumnConfig) -> CGFloat {
         if let override = config.columnWidths[column] {
             return clamped(CGFloat(override), for: column)

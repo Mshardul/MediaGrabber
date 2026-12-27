@@ -20,6 +20,7 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
     let tableView = GridTableView()
 
     var items: [VisibleItem] = []
+    var paintedRows: [RowPaint] = []
     var visibleColumns: [ColumnID] = []
     var columnConfig = ColumnConfig.default
     var selectedJobIDs: Set<UUID> = []
@@ -46,6 +47,8 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
     var onRowReorder: ((Int, Int) -> Void)?
 
     var keyboardFocusRow = -1
+    var countdownTask: Task<Void, Never>?
+    let failurePopover = NSPopover()
 
     var rootView: NSView {
         scrollView
@@ -66,6 +69,13 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
             name: NSView.frameDidChangeNotification,
             object: scrollView.contentView
         )
+        scrollView.contentView.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(viewportDidScroll),
+            name: NSView.boundsDidChangeNotification,
+            object: scrollView.contentView
+        )
     }
 
     func sync(_ state: DownloadsGridSyncState) {
@@ -83,6 +93,7 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
 
         if columnsChanged || tableView.tableColumns.isEmpty {
             rebuildColumns()
+            applyResolvedWidths()
         } else {
             applyResolvedWidths()
             refreshSelectionHeaderTitle()
@@ -90,9 +101,11 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
         }
         // RowModel mutates in place; reload each sync so progress/status stay fresh.
         clampKeyboardFocus()
+        paintedRows = RowPaint.paints(of: items)
         tableView.reloadData()
         applySelectionHighlight()
         refreshKeyboardChrome()
+        updateCountdownTimer()
         if let scrollToRowID = state.scrollToRowID {
             scrollToJob(scrollToRowID)
             onClearScrollTarget?()
@@ -164,31 +177,6 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
         for columnID in visibleColumns where columnID != .thumbnail {
             tableView.addTableColumn(makeDataColumn(for: columnID))
         }
-    }
-
-    func applyResolvedWidths() {
-        applyingColumnWidths = true
-        defer { applyingColumnWidths = false }
-        for column in tableView.tableColumns {
-            let width = DownloadsGridColumns.resolvedWidth(
-                for: column.identifier,
-                config: columnConfig
-            )
-            if abs(column.width - width) > 0.5 {
-                column.width = width
-            }
-            if shouldLockMaxWidth(for: column) {
-                column.maxWidth = width
-            }
-        }
-        fillViewportWithTitle()
-    }
-
-    private func shouldLockMaxWidth(for column: NSTableColumn) -> Bool {
-        guard let columnID = DownloadsGridColumns.columnID(from: column.identifier) else {
-            return false
-        }
-        return !ColumnMetrics.isResizable(columnID)
     }
 
     func selectionHeaderTitle() -> String {

@@ -14,6 +14,7 @@ extension DownloadsGridController {
             && selectionAnchorID == state.selectionAnchorID
             && visibleChildOrder == state.visibleChildOrder
             && items == state.items
+            && paintedRows == RowPaint.paints(of: state.items)
     }
 
     func refreshLiveColumns() {
@@ -38,12 +39,23 @@ extension DownloadsGridController {
         )
     }
 
+    @objc
+    func viewportDidScroll() {
+        tableView.repinAllRows()
+    }
+
     func fillViewportWithTitle() {
         let titleIdentifier = DownloadsGridColumns.identifier(for: .title)
         guard let title = tableView.tableColumn(withIdentifier: titleIdentifier) else { return }
         let base = DownloadsGridColumns.resolvedWidth(for: titleIdentifier, config: columnConfig)
         let others = tableView.tableColumns.filter { $0 !== title }.reduce(CGFloat(0)) { $0 + $1.width }
-        let target = max(base, scrollView.contentSize.width - others)
+        let actions = tableView.tableColumn(withIdentifier: DownloadsGridColumns.identifier(for: .actions))
+        let target = PinnedColumns.titleWidth(
+            wanted: max(base, scrollView.contentSize.width - others),
+            viewport: scrollView.contentSize.width,
+            otherPinned: DownloadsGridColumns.selectionWidth + (actions?.width ?? 0),
+            minimum: ColumnMetrics.minWidth(for: .title)
+        )
         guard abs(title.width - target) > 0.5 else { return }
         let wasApplying = applyingColumnWidths
         applyingColumnWidths = true
@@ -53,7 +65,7 @@ extension DownloadsGridController {
 
     @objc
     func viewportDidResize() {
-        fillViewportWithTitle()
+        applyResolvedWidths()
     }
 
     func tableViewColumnDidResize(_ notification: Notification) {
@@ -83,7 +95,7 @@ extension DownloadsGridController {
             return
         }
 
-        guard let source = movedColumnID(at: newIndex), source != .actions else {
+        guard let source = movedColumnID(at: newIndex), source != .actions, source != .title else {
             undoColumnMove(from: newIndex, to: oldIndex)
             return
         }
@@ -140,15 +152,59 @@ extension DownloadsGridController {
         guard let last = columns.last,
               DownloadsGridColumns.columnID(from: last.identifier) == .actions
         else { return false }
-        let selectionMoved = columns.dropFirst().contains {
-            $0.identifier == DownloadsGridColumns.selectionIdentifier
-        }
-        return !selectionMoved
+        // Title stays second, so it can stay pinned.
+        return columns.count > 1 && DownloadsGridColumns.columnID(from: columns[1].identifier) == .title
     }
 
     private func undoColumnMove(from newIndex: Int, to oldIndex: Int) {
         applyingColumnOrder = true
         tableView.moveColumn(newIndex, toColumn: oldIndex)
         applyingColumnOrder = false
+    }
+
+    func applyResolvedWidths() {
+        applyingColumnWidths = true
+        defer { applyingColumnWidths = false }
+        let roomy = roomyWidthsFit()
+        for column in tableView.tableColumns {
+            var width = DownloadsGridColumns.resolvedWidth(
+                for: column.identifier,
+                config: columnConfig
+            )
+            if roomy, let roomyWidth = roomyWidth(for: column) {
+                width = roomyWidth
+            }
+            if abs(column.width - width) > 0.5 {
+                column.width = width
+            }
+            if shouldLockMaxWidth(for: column) {
+                column.maxWidth = width
+            }
+        }
+        fillViewportWithTitle()
+    }
+
+    // Nil for the title, which takes what is left, and for a width the user chose.
+    private func roomyWidth(for column: NSTableColumn) -> CGFloat? {
+        guard let columnID = DownloadsGridColumns.columnID(from: column.identifier),
+              columnID != .title, ColumnMetrics.isResizable(columnID),
+              columnConfig.columnWidths[columnID] == nil
+        else { return nil }
+        return ColumnMetrics.roomyWidth(for: columnID, headerFont: tokens.header)
+    }
+
+    private func roomyWidthsFit() -> Bool {
+        let needed = tableView.tableColumns.reduce(CGFloat(0)) { total, column in
+            total + (roomyWidth(for: column)
+                ?? DownloadsGridColumns.resolvedWidth(for: column.identifier, config: columnConfig))
+        }
+        return needed <= scrollView.contentSize.width
+    }
+
+    private func shouldLockMaxWidth(for column: NSTableColumn) -> Bool {
+        guard let columnID = DownloadsGridColumns.columnID(from: column.identifier) else {
+            return false
+        }
+        return !ColumnMetrics.isResizable(columnID)
     }
 }

@@ -28,4 +28,54 @@ extension RowStore {
         }
         .sorted { ($0.label, $0.value) < ($1.label, $1.value) }
     }
+
+    func passesChip(_ row: RowModel) -> Bool {
+        switch activeChip {
+        case .all:
+            true
+        case .downloading:
+            isDownloadingState(row.snapshot.state)
+        case .done:
+            row.snapshot.state == .completed
+        case .inactive:
+            isInactiveState(row.snapshot.state)
+        }
+    }
+
+    private func isDownloadingState(_ state: JobState) -> Bool {
+        switch state {
+        case .queued, .probing, .running, .paused, .waitingForNetwork, .cooldown: true
+        default: false
+        }
+    }
+
+    private func isInactiveState(_ state: JobState) -> Bool {
+        switch state {
+        case .failed, .cancelled: true
+        default: false
+        }
+    }
+
+    func passesColumnFilters(_ row: RowModel) -> Bool {
+        for (column, allowed) in columnConfig.columnFilters where !allowed.isEmpty {
+            let value = filterValue(row, column: column)
+            if !allowed.contains(value) {
+                return false
+            }
+        }
+        return true
+    }
+
+    func filterValue(_ row: RowModel, column: ColumnID) -> String {
+        switch column {
+        case .title: row.snapshot.title ?? "—"
+        case .type: row.typeLabel
+        case .quality: row.qualityLabel
+        case .site: row.siteLabel
+        case .status: row.statusText
+        case .destination: row.snapshot.destFolder.path
+        case .clientUsed: row.snapshot.playerClientUsed ?? "—"
+        default: ""
+        }
+    }
 }

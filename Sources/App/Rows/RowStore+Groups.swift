@@ -60,6 +60,16 @@ extension RowStore {
         }
     }
 
+    // Every row in the order the table draws it, including filtered and collapsed ones.
+    func displayOrder() -> [UUID] {
+        sorted(makeVisibleBlocks(filteredIDs: Set(rows.map(\.id)))).flatMap { block -> [UUID] in
+            switch block {
+            case let .single(row, _): [row.id]
+            case let .group(group): group.visibleChildren.map(\.id)
+            }
+        }
+    }
+
     private func makeVisibleBlocks(filteredIDs: Set<UUID>) -> [VisibleBlock] {
         let grouped = Dictionary(grouping: rows.enumerated().compactMap(groupedRow)) { $0.id }
         let groupedIDs = Set(grouped.keys)
@@ -142,6 +152,7 @@ extension RowStore {
             totalCount: total,
             completedCount: completed,
             failedCount: failed,
+            restartableCount: snapshots.filter(\.state.isFailedOrCancelled).count,
             runningCount: running,
             cancellableCount: cancellable,
             rollupFraction: fraction,
@@ -164,7 +175,7 @@ extension RowStore {
 
     private func sorted(_ blocks: [VisibleBlock]) -> [VisibleBlock] {
         if let column = activeSortColumn {
-            return blocks.sorted { compare($0, $1, column: column) }
+            return blocks.sorted { compare($0, $1, column: column, ascending: activeSortAscending) }
         }
         if let order = manualOrder {
             let rank = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($1, $0) })
@@ -180,10 +191,11 @@ extension RowStore {
                 return left < right
             }
         }
-        return blocks.sorted { originalIndex($0) < originalIndex($1) }
+        // Sorting off means the normal order: newest first.
+        return blocks.sorted { compare($0, $1, column: .addedAt, ascending: false) }
     }
 
-    private func compare(_ lhs: VisibleBlock, _ rhs: VisibleBlock, column: ColumnID) -> Bool {
+    private func compare(_ lhs: VisibleBlock, _ rhs: VisibleBlock, column: ColumnID, ascending: Bool) -> Bool {
         let left = sortValue(lhs, column: column)
         let right = sortValue(rhs, column: column)
         switch (left, right) {
@@ -191,7 +203,7 @@ extension RowStore {
             if leftValue == rightValue {
                 return queuePositionTiebreak(lhs, rhs)
             }
-            return activeSortAscending ? leftValue < rightValue : leftValue > rightValue
+            return ascending ? leftValue < rightValue : leftValue > rightValue
         case (nil, _?):
             return false
         case (_?, nil):
@@ -275,8 +287,7 @@ extension RowStore {
         if label == "—" || label.isEmpty {
             return nil
         }
-        let prefix = label.components(separatedBy: " → ").first ?? label
-        if prefix.hasSuffix("p"), let value = Int(prefix.dropLast()) {
+        if label.hasSuffix("p"), let value = Int(label.dropLast()) {
             return Double(value)
         }
         return Self.audioQualityOrder[label.lowercased()]

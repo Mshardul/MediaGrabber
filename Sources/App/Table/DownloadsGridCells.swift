@@ -22,6 +22,10 @@ extension DownloadsGridController {
         }
     }
 
+    func tableView(_: NSTableView, didAdd rowView: NSTableRowView, forRow _: Int) {
+        rowView.needsLayout = true
+    }
+
     func tableView(_: NSTableView, heightOfRow row: Int) -> CGFloat {
         isHeaderRow(row) ? 48 : 41
     }
@@ -95,8 +99,6 @@ extension DownloadsGridController {
             statusCell(for: row, tableView: tableView)
         case .progress:
             progressCell(for: row, tableView: tableView)
-        case .quality:
-            qualityCell(for: row, tableView: tableView)
         case .actions:
             actionsCell(for: row, tableView: tableView)
         default:
@@ -130,7 +132,8 @@ extension DownloadsGridController {
             state: row.snapshot.state,
             tokens: tokens,
             thumbnailURL: row.snapshot.thumbnailURL,
-            showThumbnail: visibleColumns.contains(.thumbnail)
+            showThumbnail: visibleColumns.contains(.thumbnail),
+            detail: row.failureReason
         )
         return cell
     }
@@ -158,20 +161,6 @@ extension DownloadsGridController {
         cell.identifier = NSUserInterfaceItemIdentifier("progress-cell")
         cell.apply(
             fraction: TablePresentation.progressFraction(for: row.snapshot).map { CGFloat($0) },
-            tokens: tokens
-        )
-        return cell
-    }
-
-    private func qualityCell(for row: RowModel, tableView: NSTableView) -> NSView {
-        let cell = tableView.makeView(
-            withIdentifier: NSUserInterfaceItemIdentifier("quality-cell"),
-            owner: nil
-        ) as? GridQualityCellView ?? GridQualityCellView()
-        cell.identifier = NSUserInterfaceItemIdentifier("quality-cell")
-        cell.apply(
-            text: row.qualityLabel,
-            pickedAsBest: row.qualityPickedAsBest,
             tokens: tokens
         )
         return cell
@@ -300,83 +289,5 @@ extension DownloadsGridController {
         let row = sender.tag
         guard row >= 0, row < items.count, case let .header(group) = items[row] else { return }
         onTogglePlaylistGroupCollapsed?(group.id, !group.isCollapsed)
-    }
-}
-
-final class GridTableView: NSTableView {
-    var onRowClick: ((Int, Int, NSEvent.ModifierFlags) -> Void)?
-    var onKeyboardCommand: ((GridKeyboard.Command) -> Void)?
-    var onBecameFirstResponder: (() -> Void)?
-
-    override func becomeFirstResponder() -> Bool {
-        let accepted = super.becomeFirstResponder()
-        if accepted {
-            onBecameFirstResponder?()
-        }
-        return accepted
-    }
-
-    override func keyDown(with event: NSEvent) {
-        let command = GridKeyboard.command(
-            keyCode: event.keyCode,
-            shift: event.modifierFlags.contains(.shift)
-        )
-        guard command != .ignored else {
-            super.keyDown(with: event)
-            return
-        }
-        onKeyboardCommand?(command)
-    }
-
-    override func mouseDown(with event: NSEvent) {
-        let point = convert(event.locationInWindow, from: nil)
-        let row = row(at: point)
-        let column = column(at: point)
-        guard row >= 0 else {
-            super.mouseDown(with: event)
-            return
-        }
-        onRowClick?(row, column, event.modifierFlags)
-    }
-}
-
-final class GridRowView: NSTableRowView {
-    var tokens = DownloadsGridTokens.aurora
-    var isGroupHeader = false
-    var isKeyboardFocused = false
-
-    override func draw(_ dirtyRect: NSRect) {
-        super.draw(dirtyRect)
-        drawSeparator(in: dirtyRect)
-        guard isKeyboardFocused else { return }
-        tokens.accent.setStroke()
-        let path = NSBezierPath(rect: bounds.insetBy(dx: 1, dy: 1))
-        path.lineWidth = 2
-        path.stroke()
-    }
-
-    override func drawBackground(in dirtyRect: NSRect) {
-        let fill = isGroupHeader
-            ? tokens.accent2.withAlphaComponent(0.10)
-            : tokens.ground
-        fill.setFill()
-        dirtyRect.fill()
-    }
-
-    override func drawSelection(in dirtyRect: NSRect) {
-        guard selectionHighlightStyle != .none else { return }
-        tokens.accent2.withAlphaComponent(0.10).setFill()
-        dirtyRect.fill()
-    }
-
-    override func drawSeparator(in _: NSRect) {
-        let color = isGroupHeader ? tokens.stroke : tokens.hair
-        color.setStroke()
-        let path = NSBezierPath()
-        let lineY = bounds.minY + tokens.hairlineWidth / 2
-        path.move(to: NSPoint(x: bounds.minX, y: lineY))
-        path.line(to: NSPoint(x: bounds.maxX, y: lineY))
-        path.lineWidth = tokens.hairlineWidth
-        path.stroke()
     }
 }

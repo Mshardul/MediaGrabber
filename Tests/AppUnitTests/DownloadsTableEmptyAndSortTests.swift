@@ -120,17 +120,17 @@ extension DownloadsTableTests {
     }
 
     func test_qualityColumnSortsByResolution() throws {
-        let low = try XCTUnwrap(qualityKey(kind: .video(maxHeight: 480)))
-        let mid = try XCTUnwrap(qualityKey(kind: .video(maxHeight: 1080)))
+        let low = try XCTUnwrap(qualityKey(kind: .video(maxHeight: 480), actual: "480p"))
+        let mid = try XCTUnwrap(qualityKey(kind: .video(maxHeight: 1080), actual: "1080p"))
         let high = try XCTUnwrap(qualityKey(kind: .video(maxHeight: Int.max), actual: "2160p"))
         XCTAssertEqual(low, 480)
         XCTAssertLessThan(low, mid)
         XCTAssertLessThan(mid, high)
     }
 
-    func test_qualityColumnSortsRequestedThenActualByRequest() throws {
+    func test_qualityColumnSortsByDownloadedResolution() throws {
         let key = try XCTUnwrap(qualityKey(kind: .video(maxHeight: 1080), actual: "720p"))
-        XCTAssertEqual(key, 1080)
+        XCTAssertEqual(key, 720)
     }
 
     func test_qualityColumnSortsAudioFormats() throws {
@@ -140,6 +140,7 @@ extension DownloadsTableTests {
     }
 
     func test_qualityColumnWithoutKnownQualityHasNoSortKey() {
+        XCTAssertNil(qualityKey(kind: .video(maxHeight: 1080)))
         XCTAssertNil(qualityKey(kind: .video(maxHeight: Int.max)))
     }
 }

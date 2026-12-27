@@ -321,7 +321,7 @@ final class GridGroupTitleCellView: NSTableCellView {
 
 final class GridGroupActionsCellView: NSTableCellView {
     private let pauseButton = GridFocusButton(title: "Pause all", target: nil, action: nil)
-    private let retryButton = GridFocusButton(title: "Retry failed", target: nil, action: nil)
+    private let retryButton = GridFocusButton(title: "Restart failed", target: nil, action: nil)
     private let cancelButton = GridFocusButton(title: "Cancel all", target: nil, action: nil)
     private var onAction: ((PlaylistGroupAction) -> Void)?
 
@@ -342,7 +342,7 @@ final class GridGroupActionsCellView: NSTableCellView {
     ) {
         self.onAction = onAction
         style(pauseButton, enabled: group.runningCount > 0, tokens: tokens)
-        style(retryButton, enabled: group.failedCount > 0, tokens: tokens)
+        style(retryButton, enabled: group.restartableCount > 0, tokens: tokens)
         style(cancelButton, enabled: group.cancellableCount > 0, tokens: tokens)
     }
 

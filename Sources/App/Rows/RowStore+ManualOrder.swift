@@ -10,24 +10,10 @@ extension RowStore {
 
     @discardableResult
     func moveVisibleItem(from fromIndex: Int, to toIndex: Int) -> Bool {
-        guard visibleItems.indices.contains(fromIndex) else { return false }
-        guard case let .child(source) = visibleItems[fromIndex] else { return false }
+        guard moveRefusal(from: fromIndex, to: toIndex) == nil,
+              case let .child(source) = visibleItems[fromIndex]
+        else { return false }
         let sourceGroup = source.snapshot.playlistGroupID
-
-        if let sourceGroup {
-            guard let destChild = destinationChild(at: toIndex),
-                  destChild.snapshot.playlistGroupID == sourceGroup
-            else { return false }
-        } else if toIndex < visibleItems.count {
-            switch visibleItems[toIndex] {
-            case .header:
-                break
-            case let .child(dest):
-                if dest.snapshot.playlistGroupID != nil {
-                    return false
-                }
-            }
-        }
 
         let scopeIDs = scopedVisibleChildIDs(for: source)
         guard let fromScope = scopeIDs.firstIndex(of: source.id) else { return false }
@@ -44,6 +30,19 @@ extension RowStore {
         manualOrder = spliceManualOrder(reorderedScope: reordered)
         recomputeVisible()
         return true
+    }
+
+    // Why this drop is not allowed, or nil when it is.
+    func moveRefusal(from fromIndex: Int, to toIndex: Int) -> String? {
+        guard visibleItems.indices.contains(fromIndex), case let .child(source) = visibleItems[fromIndex] else {
+            return "Only a video can be moved."
+        }
+        let below = destinationChild(at: toIndex)?.snapshot.playlistGroupID
+        guard let group = source.snapshot.playlistGroupID else {
+            return below == nil ? nil : "A video can't be moved inside a playlist."
+        }
+        let above = destinationChild(at: toIndex - 1)?.snapshot.playlistGroupID
+        return below == group || above == group ? nil : "A playlist video can only move within its playlist."
     }
 
     func reconcileManualOrderWithRows() {
@@ -100,7 +99,7 @@ extension RowStore {
     }
 
     private func spliceManualOrder(reorderedScope: [UUID]) -> [UUID] {
-        let base = manualOrder ?? rows.map(\.id)
+        let base = manualOrder ?? displayOrder()
         let scopeSet = Set(reorderedScope)
         var result: [UUID] = []
         var scopeIterator = reorderedScope.makeIterator()

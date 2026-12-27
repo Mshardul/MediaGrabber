@@ -28,6 +28,32 @@ final class RowStoreGroupTests: XCTestCase {
         XCTAssertEqual(store.groups.first?.addedAt, Date(timeIntervalSince1970: 10))
     }
 
+    func test_sortOffShowsNewestFirst() {
+        var config = ColumnConfig.default
+        config.sortColumn = nil
+        config.sortDirection = nil
+        let store = RowStore(columnConfig: config)
+        store.applyGroups([group(title: "Road Trip", id: groupID)])
+        store.apply(.snapshot(queueSnapshot([
+            snap(1, title: "Oldest", addedAt: 5),
+            snap(2, title: "First", playlistGroupID: groupID, playlistIndex: 1, addedAt: 10),
+            snap(3, title: "Newest", addedAt: 30)
+        ])))
+
+        XCTAssertEqual(visibleItemTitles(store.visibleItems), ["Newest", "Road Trip", "First", "Oldest"])
+    }
+
+    func test_groupWithOnlyCancelledVideosCanRestartThem() {
+        let store = RowStore()
+        store.applyGroups([group(id: groupID)])
+        store.apply(.snapshot(queueSnapshot([
+            snap(1, state: .cancelled, playlistGroupID: groupID, playlistIndex: 1)
+        ])))
+
+        XCTAssertEqual(store.groups.first?.failedCount, 0)
+        XCTAssertEqual(store.groups.first?.restartableCount, 1)
+    }
+
     func test_groupSortBreaksEqualValueTiesByQueuePosition() {
         let secondGroupID = UUID(uuidString: "10000000-0000-0000-0000-000000000002")!
         let store = RowStore()

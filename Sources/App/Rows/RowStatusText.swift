@@ -23,20 +23,21 @@ enum RowRemarkText {
         queuePosition: Int?,
         rate: HostRateDisplayState?,
         vpnActive: Bool = false,
-        shieldStatus: ShieldStatus = .missing
+        shieldStatus: ShieldStatus = .missing,
+        now: Date = .now
     ) -> String {
         switch snapshot.state {
         case .queued:
-            queued(snapshot, queuePosition: queuePosition, rate: rate)
+            queued(snapshot, queuePosition: queuePosition, rate: rate, now: now)
         case .waitingForNetwork:
             "No connection"
         case let .cooldown(until):
-            "Try again in " + CountdownFormat.mmss(until: until, now: .now)
+            "Try again in " + CountdownFormat.mmss(until: until, now: now)
         case let .failed(errorClass):
             sentence(for: errorClass, snapshot: snapshot, vpnActive: vpnActive, shieldStatus: shieldStatus)
         case .probing:
             if let until = snapshot.probeWaitUntil {
-                "Waiting for probe slot · " + CountdownFormat.mmss(until: until, now: .now)
+                "Waiting to check the link · " + CountdownFormat.mmss(until: until, now: now)
             } else {
                 ""
             }
@@ -45,15 +46,40 @@ enum RowRemarkText {
         }
     }
 
-    private static func queued(_ snapshot: JobSnapshot, queuePosition: Int?, rate: HostRateDisplayState?) -> String {
+    // The time the remark counts down to, so the table knows which rows to redraw each second.
+    static func countdownDeadline(for snapshot: JobSnapshot, rate: HostRateDisplayState?) -> Date? {
+        switch snapshot.state {
+        case .queued:
+            if case .circuitOpen = rate?.state {
+                return nil
+            }
+            if case let .cooldown(until, _) = rate?.state {
+                return until
+            }
+            return snapshot.attempt > 0 ? snapshot.cooldownUntil : nil
+        case let .cooldown(until):
+            return until
+        case .probing:
+            return snapshot.probeWaitUntil
+        default:
+            return nil
+        }
+    }
+
+    private static func queued(
+        _ snapshot: JobSnapshot,
+        queuePosition: Int?,
+        rate: HostRateDisplayState?,
+        now: Date
+    ) -> String {
         if case .circuitOpen = rate?.state {
             return "Rate-limited"
         }
         if case let .cooldown(until, _) = rate?.state {
-            return "Try again in " + CountdownFormat.mmss(until: until, now: .now)
+            return "Try again in " + CountdownFormat.mmss(until: until, now: now)
         }
-        if snapshot.attempt > 0, let until = snapshot.cooldownUntil, until > .now {
-            return "Try again in " + CountdownFormat.mmss(until: until, now: .now)
+        if snapshot.attempt > 0, let until = snapshot.cooldownUntil, until > now {
+            return "Try again in " + CountdownFormat.mmss(until: until, now: now)
         }
         if let queuePosition {
             return "#\(queuePosition)"

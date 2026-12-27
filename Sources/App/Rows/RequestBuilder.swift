@@ -23,7 +23,7 @@ enum RequestBuilder {
         prefs: Preferences,
         overrides: RunwayOverrides
     ) -> DownloadRequest {
-        let kind = overrides.kind ?? prefs.defaultKind
+        let kind = overrides.kind ?? prefs.startingKind
         return DownloadRequest(
             url: resolved.sourceURL,
             destFolder: overrides.destFolder ?? prefs.lastUsedDownloadFolder,

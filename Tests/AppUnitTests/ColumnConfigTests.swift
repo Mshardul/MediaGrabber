@@ -174,6 +174,18 @@ final class ColumnConfigTests: XCTestCase {
         XCTAssertEqual(config.columnWidths.count, 1)
     }
 
+    func test_titleStaysFirst() throws {
+        let json = """
+        { "visibleColumns": ["title", "actions", "status"], "columnOrder": ["status", "title", "actions"] }
+        """
+        var config = try JSONDecoder().decode(ColumnConfig.self, from: Data(json.utf8))
+        XCTAssertEqual(config.columnOrder.first, .title)
+
+        config.moveColumn(from: .title, to: .actions)
+        config.moveColumn(from: .status, to: .title)
+        XCTAssertEqual(Array(config.columnOrder.prefix(2)), [.title, .status])
+    }
+
     func test_moveColumnBeforeActions() {
         var config = ColumnConfig(
             visibleColumns: [.title, .progress, .site, .actions],

@@ -53,6 +53,17 @@ final class BotCheckCopyTests: XCTestCase {
         )
     }
 
+    func testOtherSite_namesItInLowerCaseMidSentence() {
+        XCTAssertEqual(
+            BotCheckCopy.sentence(vpnActive: false, shieldStatus: running, isYouTube: false, advice: .checkBrowser),
+            "This site didn't accept this request. Try again, or check that your browser is signed in to this site."
+        )
+    }
+
+    func testRestartActionsUseTheWordTheFailureSentencesUse() {
+        XCTAssertEqual(RowAction.retry.accessibilityLabel, "Restart")
+    }
+
     func testProbeErrorHostBlockedWhileCoolingShowsTheRemainingTime() {
         let now = Date(timeIntervalSince1970: 60)
         let state = RateState.cooldown(until: Date(timeIntervalSince1970: 125), strikes: 1)
@@ -84,7 +95,7 @@ final class BotCheckCopyTests: XCTestCase {
     func testProbeErrorClientRefusedSaysYouTubeIsNotOfferingTheVideo() {
         XCTAssertEqual(
             AppModelDialogs.probeErrorMessage(for: .clientRefused, isYouTube: true),
-            "YouTube isn't offering a downloadable video for this link."
+            "YouTube isn't offering a downloadable video for this link. Try again later."
         )
     }
 

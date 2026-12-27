@@ -22,6 +22,14 @@ final class GridHeaderCell: NSTableHeaderCell {
     var sortActive = false
     var filterActive = false
 
+    static let iconWidth: CGFloat = 14
+    // The cell's insets on both sides plus the gap between heading and icons.
+    static let padding: CGFloat = 24
+
+    nonisolated static func titleAttributes(font: NSFont) -> [NSAttributedString.Key: Any] {
+        [.font: font, .kern: 0.8]
+    }
+
     override func draw(withFrame cellFrame: NSRect, in _: NSView) {
         tokens.panelSolid.setFill()
         cellFrame.fill()
@@ -49,7 +57,7 @@ final class GridHeaderCell: NSTableHeaderCell {
                 at: NSPoint(x: iconX, y: cellFrame.midY - 6),
                 tint: sortActive ? tokens.accent : tokens.faint
             )
-            iconX += 14
+            iconX += Self.iconWidth
         }
         if showsFilter {
             drawSymbol(
@@ -71,7 +79,7 @@ final class GridHeaderCell: NSTableHeaderCell {
     }
 
     private func titleAttributes(color: NSColor? = nil) -> [NSAttributedString.Key: Any] {
-        var attrs: [NSAttributedString.Key: Any] = [.font: tokens.header, .kern: 0.8]
+        var attrs = Self.titleAttributes(font: tokens.header)
         if let color {
             attrs[.foregroundColor] = color
         }
@@ -92,14 +100,14 @@ final class GridHeaderCell: NSTableHeaderCell {
         var iconX = cellFrame.minX + 8 + min(titleWidth, cellFrame.width - 16 - iconReserve) + 4
 
         if showsSort {
-            let sortRect = NSRect(x: iconX, y: cellFrame.minY, width: 14, height: cellFrame.height)
+            let sortRect = NSRect(x: iconX, y: cellFrame.minY, width: Self.iconWidth, height: cellFrame.height)
             if sortRect.contains(point) {
                 return .sort
             }
-            iconX += 14
+            iconX += Self.iconWidth
         }
         if showsFilter {
-            let filterRect = NSRect(x: iconX, y: cellFrame.minY, width: 14, height: cellFrame.height)
+            let filterRect = NSRect(x: iconX, y: cellFrame.minY, width: Self.iconWidth, height: cellFrame.height)
             if filterRect.contains(point) {
                 return .filter
             }
@@ -108,7 +116,7 @@ final class GridHeaderCell: NSTableHeaderCell {
     }
 
     private var iconReserve: CGFloat {
-        (showsSort ? 14 : 0) + (showsFilter ? 14 : 0) + 8
+        (showsSort ? Self.iconWidth : 0) + (showsFilter ? Self.iconWidth : 0) + 8
     }
 
     private func drawSymbol(_ name: String, at origin: NSPoint, tint: NSColor) {
@@ -143,6 +151,40 @@ final class DownloadsGridHeaderView: NSTableHeaderView {
     private var readoutView: ColumnWidthReadoutView?
     private var resizingColumnIndex: Int?
 
+    private var table: GridTableView? {
+        tableView as? GridTableView
+    }
+
+    override func headerRect(ofColumn column: Int) -> NSRect {
+        let rect = super.headerRect(ofColumn: column)
+        guard let table, column >= 0, column < table.numberOfColumns else { return rect }
+        return rect.offsetBy(dx: table.pinnedOffset(column), dy: 0)
+    }
+
+    override func column(at point: NSPoint) -> Int {
+        table?.pinnedColumn(atX: point.x) ?? super.column(at: point)
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard let table else { return }
+        for column in PinnedColumns.indices(of: table.numberOfColumns) where table.pinnedOffset(column) != 0 {
+            table.tableColumns[column].headerCell.draw(withFrame: headerRect(ofColumn: column), in: self)
+        }
+    }
+
+    // A pinned heading away from its own place takes clicks here; AppKit would act on the column beneath.
+    private func handlePinnedClick(at point: NSPoint) -> Bool {
+        guard let table, let index = table.pinnedColumn(atX: point.x), table.pinnedOffset(index) != 0 else {
+            return false
+        }
+        let column = table.tableColumns[index]
+        if column.identifier == DownloadsGridColumns.selectionIdentifier {
+            table.delegate?.tableView?(table, mouseDownInHeaderOf: column)
+        }
+        return true
+    }
+
     override func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         if event.clickCount == 2, let columnIndex = resizeHandleColumnIndex(at: point) {
@@ -158,6 +200,10 @@ final class DownloadsGridHeaderView: NSTableHeaderView {
                 onHeaderAffordanceClick?(columnIndex, hit, event)
                 return
             }
+        }
+
+        if handlePinnedClick(at: point) {
+            return
         }
 
         if let resizingIndex = resizeHandleColumnIndex(at: point) {

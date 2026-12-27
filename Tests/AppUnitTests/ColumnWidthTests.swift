@@ -32,6 +32,18 @@ final class ColumnWidthTests: XCTestCase {
     }
 
     @MainActor
+    func test_roomyWidthsShowEveryDefaultHeadingWhole() {
+        let font = DownloadsGridTokens.aurora.header
+        for column in ColumnID.defaultVisible where ColumnMetrics.isResizable(column) && column != .title {
+            let heading = ColumnMetrics.title(for: column).uppercased() as NSString
+            let textWidth = heading.size(withAttributes: GridHeaderCell.titleAttributes(font: font)).width
+            let roomy = ColumnMetrics.roomyWidth(for: column, headerFont: font)
+            let icons: CGFloat = ColumnMetrics.supportsFilter(column) ? 2 : 1
+            XCTAssertGreaterThanOrEqual(roomy - 24 - 14 * icons, textWidth, "\(column)")
+        }
+    }
+
+    @MainActor
     func test_titleCueDiffersForFailedAndSaved() {
         let tokens = DownloadsGridTokens.aurora
         let failed = GridTitleCellView()

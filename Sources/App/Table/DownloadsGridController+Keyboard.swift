@@ -60,6 +60,7 @@ extension DownloadsGridController {
         tableView.scrollRowToVisible(next)
         refreshKeyboardChrome()
         announceKeyboardRow()
+        showFocusedFailure()
     }
 
     func toggleKeyboardSelection() {

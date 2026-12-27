@@ -72,42 +72,39 @@ final class RowModelStatusTests: XCTestCase {
         let snap = snapshot(state: .failed(.rateLimited()), attempt: 5)
         XCTAssertEqual(
             RowModel.remark(for: snap, queuePosition: nil, rate: nil),
-            "The site is limiting how fast we can download right now."
+            "The site is limiting downloads right now. Wait a while, then Restart."
         )
     }
 
-    func test_quality_actualDiffersShowsArrow() {
+    func test_quality_actualDiffersShowsOnlyDownloaded() {
         let snap = snapshot(kind: .video(maxHeight: 1080), actualQuality: "720p")
-        XCTAssertEqual(RowModel.quality(for: snap), "1080p → 720p")
+        XCTAssertEqual(RowModel.quality(for: snap), "720p")
     }
 
-    func test_quality_actualMatchesShowsRequest() {
+    func test_quality_downloadedMatchingRequestShowsDownloaded() {
         let snap = snapshot(kind: .video(maxHeight: 1080), actualQuality: "1080p")
         XCTAssertEqual(RowModel.quality(for: snap), "1080p")
     }
 
-    func test_quality_actualNilShowsRequest() {
+    func test_quality_actualNilShowsDash() {
         let snap = snapshot(kind: .video(maxHeight: 1080), actualQuality: nil)
-        XCTAssertEqual(RowModel.quality(for: snap), "1080p")
+        XCTAssertEqual(RowModel.quality(for: snap), "—")
     }
 
-    func test_quality_bestAvailableShowsResolvedHeightAndASeparateMark() {
+    func test_quality_bestAvailableShowsOnlyDownloadedOrDash() {
         let pending = snapshot(kind: .video(maxHeight: Int.max), actualQuality: nil)
         XCTAssertEqual(RowModel.quality(for: pending), "—")
-        XCTAssertTrue(RowModel.qualityPickedAsBest(for: pending))
 
         let finished = snapshot(kind: .video(maxHeight: Int.max), actualQuality: "900p")
         XCTAssertEqual(RowModel.quality(for: finished), "900p")
-        XCTAssertTrue(RowModel.qualityPickedAsBest(for: finished))
         let row = RowModel(finished, queuePosition: nil)
         XCTAssertEqual(TablePresentation.cellText(for: row, column: .quality), "900p")
         XCTAssertFalse(TablePresentation.cellText(for: row, column: .quality).contains("Best"))
     }
 
-    func test_quality_explicitHeightHasNoBestMark() {
-        let snap = snapshot(kind: .video(maxHeight: 1080), actualQuality: "720p")
-        XCTAssertEqual(RowModel.quality(for: snap), "1080p → 720p")
-        XCTAssertFalse(RowModel.qualityPickedAsBest(for: snap))
+    func test_quality_audioShowsDownloadedFormat() {
+        let snap = snapshot(kind: .audio(format: .m4a))
+        XCTAssertEqual(RowModel.quality(for: snap), "m4a")
     }
 
     func test_badge_hiddenWhileRetrying() {
@@ -115,6 +112,15 @@ final class RowModelStatusTests: XCTestCase {
         XCTAssertNil(retrying.queueBadge)
         let fresh = RowModel(snapshot(state: .queued, attempt: 0), queuePosition: 3)
         XCTAssertEqual(fresh.queueBadge, "#3")
+    }
+
+    func test_countdownRemarkMovesWithTheClock() {
+        let deadline = Date(timeIntervalSince1970: 1000)
+        let model = RowModel(snapshot(state: .cooldown(until: deadline)), queuePosition: nil)
+
+        XCTAssertTrue(model.isCountingDown)
+        XCTAssertEqual(model.liveRemark(now: deadline.addingTimeInterval(-90)), "Try again in 1:30")
+        XCTAssertEqual(model.liveRemark(now: deadline.addingTimeInterval(-30)), "Try again in 0:30")
     }
 
     func test_patch_rateDisplayChangeUpdatesRemarkNotStatus() {

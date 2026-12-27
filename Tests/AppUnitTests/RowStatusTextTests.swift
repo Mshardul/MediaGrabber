@@ -139,7 +139,7 @@ final class RowStatusTextTests: XCTestCase {
             queuePosition: nil,
             rate: nil
         )
-        XCTAssertTrue(remark.hasPrefix("Waiting for probe slot · "))
+        XCTAssertTrue(remark.hasPrefix("Waiting to check the link · "))
     }
 
     func test_remark_probingWithoutWait_isEmpty() {

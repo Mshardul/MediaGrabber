@@ -48,7 +48,7 @@ final class OrbSpinnerView: NSView {
 
     @objc fileprivate func checkReducedMotion() {
         let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        if reduceMotion {
+        if reduceMotion || RunMode.isScreenshotTour {
             stopAnimating()
         } else if !isAnimating {
             startAnimating()
@@ -124,12 +124,13 @@ final class GridTitleCellView: NSTableCellView {
         state: JobState,
         tokens: DownloadsGridTokens,
         thumbnailURL: String? = nil,
-        showThumbnail: Bool = false
+        showThumbnail: Bool = false,
+        detail: String = ""
     ) {
         label.stringValue = title
         label.font = tokens.cell
         label.textColor = tokens.text
-        label.toolTip = title
+        label.toolTip = detail.isEmpty ? title : title + "\n" + detail
         dot.layer?.backgroundColor = tokens.statusDotColor(for: state).cgColor
 
         let isRunning = state == .running || state == .probing
@@ -185,12 +186,13 @@ final class GridTitleCellView: NSTableCellView {
             dot.widthAnchor.constraint(equalToConstant: 6),
             dot.heightAnchor.constraint(equalToConstant: 6),
 
-            thumbnail.leadingAnchor.constraint(equalTo: dot.trailingAnchor, constant: 6),
+            // Clear of the spinner, which is wider than the dot it replaces.
+            thumbnail.leadingAnchor.constraint(equalTo: dot.trailingAnchor, constant: 10),
             thumbnail.centerYAnchor.constraint(equalTo: centerYAnchor),
             thumbnail.widthAnchor.constraint(equalToConstant: 52),
             thumbnail.heightAnchor.constraint(equalToConstant: 30),
 
-            spinner.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            spinner.centerXAnchor.constraint(equalTo: dot.centerXAnchor),
             spinner.centerYAnchor.constraint(equalTo: centerYAnchor),
             spinner.widthAnchor.constraint(equalToConstant: 14),
             spinner.heightAnchor.constraint(equalToConstant: 14),

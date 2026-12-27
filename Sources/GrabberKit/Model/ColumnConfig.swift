@@ -47,6 +47,12 @@ public struct ColumnConfig: Codable, Sendable, Equatable {
 
     public static let `default` = ColumnConfig()
 
+    // The starting sort was never asked for, so a row move drops it without a question.
+    public var hasChosenSort: Bool {
+        sortColumn != nil
+            && (sortColumn != Self.default.sortColumn || sortDirection != Self.default.sortDirection)
+    }
+
     private enum CodingKeys: String, CodingKey {
         case visibleColumns, columnOrder, sortColumn, sortDirection, columnFilters, columnWidths
     }
@@ -95,7 +101,8 @@ public struct ColumnConfig: Codable, Sendable, Equatable {
 
     // Actions is pinned last + always visible; Title is always visible.
     public mutating func enforceInvariants() {
-        columnOrder.removeAll { $0 == .actions }
+        columnOrder.removeAll { $0 == .actions || $0 == .title }
+        columnOrder.insert(.title, at: 0)
         columnOrder.append(.actions)
         for required in [ColumnID.title, .actions] where !visibleColumns.contains(required) {
             visibleColumns.append(required)
@@ -170,7 +177,7 @@ public struct ColumnConfig: Codable, Sendable, Equatable {
 
     // Destination `.actions` means "place just before Actions" (Actions stays pinned last).
     public mutating func moveColumn(from source: ColumnID, to destination: ColumnID) {
-        guard source != .actions, source != destination else { return }
+        guard source != .actions, source != .title, source != destination else { return }
         guard let fromIndex = columnOrder.firstIndex(of: source),
               let toIndex = columnOrder.firstIndex(of: destination)
         else { return }
