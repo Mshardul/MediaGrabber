@@ -11,6 +11,7 @@ class Language(Enum):
     SHELL = auto()
     PYTHON = auto()
     CONFIG = auto()
+    TEMPLATE = auto()
     OTHER = auto()
 
 
@@ -54,6 +55,8 @@ def language_of(path: str, first_line: str) -> Language:
     name = PurePosixPath(path)
     if name.name == "Makefile":
         return Language.CONFIG
+    if path.startswith("site-src/") and name.suffix == ".html":
+        return Language.TEMPLATE
     if language := _EXTENSIONS.get(name.suffix):
         return language
     interpreter = _interpreter(first_line)

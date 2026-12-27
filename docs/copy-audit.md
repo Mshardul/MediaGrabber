@@ -4,9 +4,6 @@ Sentences changed for plain language, plus the sign-in and probe sentences that 
 
 | Surface | Trigger | String | True | Plain | Says what is wrong | Later action |
 | --- | --- | --- | --- | --- | --- | --- |
-| Row / probe | YouTube bot-check, helper down | YouTube didn't accept this request because the YouTube check stopped working. | yes | yes | yes | Restart on the health chip |
-| Row / probe | YouTube bot-check, helper missing | YouTube didn't accept this request. The YouTube check is missing. | yes | yes | yes | Download again on the Tools chip |
-| Probe | Downloader missing | The downloader is missing. Downloads can't start. | yes | yes | yes | Download again on the Tools chip |
 | Alert | Download saved | <title> saved | yes | yes | yes | Reveal |
 | Alert | Download failed | Couldn't save <title> | yes | yes | yes | Restart |
 | Alert | Playlist saved | <playlist>: N videos saved | yes | yes | yes | Reveal |
@@ -27,25 +24,43 @@ Sentences changed for plain language, plus the sign-in and probe sentences that 
 | Banner | Helper down | The YouTube check stopped working. Some YouTube downloads may fail or be lower quality. | yes | yes | yes | Restart |
 | Diagnostics | Downloader row | Downloader | yes | yes | yes | none |
 | Diagnostics | Media tools row | Media tools | yes | yes | yes | none |
-| Sign-in | Age-restricted, no browser | This video is age-restricted. Signing in with your browser may let you download it. | kept | yes | yes | Restart with sign-in |
-| Sign-in | Age-restricted, browser chosen | This video is age-restricted. Make sure your browser is signed in to an account that can watch it. | kept | yes | yes | Preferences |
-| Sign-in | Private, no browser | This video is private. If you have access, signing in with your browser may let you download it. | kept | yes | yes | Restart with sign-in |
-| Sign-in | Private, browser chosen | This video is private. Make sure your browser is signed in to an account that has access. | kept | yes | yes | Preferences |
 | Probe | Bad link | That doesn't look like a valid link. | kept | yes | yes | none |
 | Probe | Unsupported | That site isn't supported. | kept | yes | yes | none |
-| Probe | Unavailable | This video isn't available. | kept | yes | yes | none |
-| Probe | YouTube refused every client | YouTube isn't offering a downloadable video for this link. | yes | yes | yes | Try again later |
-| Probe | Network | No internet connection. | kept | yes | yes | none |
-| Probe | Sign-in unreadable | Couldn't read your browser's sign-in. Close the browser and try again. | kept | yes | yes | Close the browser |
 | Probe | Cooling | This site is cooling down. Try again in m:ss. | kept | yes | yes | Wait |
 | Probe | Paused | This site is paused. Choose Retry now to continue. | kept | yes | yes | Retry now |
 | Preferences | Only these sites, empty list | Cookies go nowhere until you add a site. | yes | yes | yes | A later failure can add the site |
 | Dialog | Add a site | Use your signed-in browser for YouTube? | yes | yes | yes | Use sign-in |
-| Row | YouTube check offline | The YouTube check is offline. | yes | yes | yes | none |
 | Quit | Downloader missing | Downloads are paused — the downloader needs reinstalling. Quit anyway? | yes | yes | yes | Quit |
 | Launch | App is outside Applications | It can't update itself from this location. Your downloads stay where they are. | yes | yes | yes | Move |
 | Updates / About | App is outside Applications | Move MediaGrabber into Applications before it can update itself. | yes | yes | yes | Move on next launch |
 | Preferences | Uninstall | Remove MediaGrabber and everything it saved? Your downloaded files stay where they are. | yes | yes | yes | Uninstall |
 | Preferences | Uninstall, Trash refused | Everything MediaGrabber saved is gone. Move the app to the Trash yourself. | yes | yes | yes | Reveal in Finder |
 
-Row remarks for a failed download use `FailurePresentation`: the site is limiting speed; not available in your region; private; no longer available; age-restricted and needs a sign-in; no internet; couldn't read the browser's sign-in; disk full; folder isn't writable; kept ending early; downloader needs reinstalling; couldn't verify this request; YouTube isn't offering a downloadable video; picked quality isn't available; YouTube check is offline; recording needs a passcode; passcode didn't work. An unknown failure shows the tool's own sentence, which can still name the downloader. Dialogs cover download again, already queued, file moved, log unavailable, grab this link, couldn't open that link, start this now, remove, cancel playlist, clear sorting, an update is available, and cancel selected. Onboarding steps are Paste a link, Pick a format, and Press Grab. Diagnostics lists the Downloader and Media tools versions as plain facts, and says Not checked yet and Run a health check or copy a report for support.
+Dialogs cover download again, already queued, file moved, log unavailable, grab this link, couldn't open that link, start this now, remove, cancel playlist, clear sorting, an update is available, and cancel selected. Onboarding steps are Paste a link, Pick a format, and Press Grab. Diagnostics lists the Downloader and Media tools versions as plain facts, and says Not checked yet and Run a health check or copy a report for support.
+
+## Failure sentences
+
+One problem has one sentence, whatever the site, VPN or sign-in setting. It names no site and ends with words that are true both under the paste field and on a row. `both` means the paste field and the failed row; a failure notification says the same as the row.
+
+| Problem | Sentence | Shows at |
+| --- | --- | --- |
+| Request refused (bot check) | The site didn't accept this request. Wait a while or turn off any VPN, then try again. | both |
+| YouTube check stopped or not set up | This download couldn't be verified. Fix the check at the top of the window, then try again. | both |
+| Private | This video is private. It needs a browser sign-in with access, then try again. | both |
+| Age-restricted | This video is age-restricted. It needs a browser sign-in that can watch it, then try again. | both |
+| Removed | This video is no longer available. Open it in your browser to check. | both |
+| Region | This video isn't available in your region. Open it in your browser to check. | both |
+| Too many requests | The site is limiting requests. Wait a while, then try again. | both |
+| Refused | The site refused this request. Try again, or open the link in your browser. | both |
+| No video offered | The site isn't offering a downloadable video for this link. Try again later. | both |
+| No internet | No internet connection. Check it, then try again. | both |
+| Sign-in unreadable | Couldn't read your browser's sign-in. Close the browser, then try again. | both |
+| Downloader broken | MediaGrabber's downloader can't run. Reinstall MediaGrabber, then try again. | both |
+| Passcode needed | This recording needs a passcode. Choose Enter passcode. | both |
+| Passcode wrong | That passcode didn't work. Choose Enter passcode to try again. | both |
+| Unknown | Something went wrong for an unknown reason. Try again, or open the link in your browser. | both |
+| Quality missing | The quality you picked isn't available. Grab the link again with another quality. | row |
+| Disk full | The disk is full. Free some space, then try again. | row |
+| Folder not writable | The download folder isn't writable. Allow writing to it, then try again. | row |
+| File access | macOS refused access to a file. Try again, or open Log for the details. | row |
+| Ended early | The download kept ending early. Check your connection, then try again. | row |

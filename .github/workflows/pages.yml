@@ -1,9 +1,6 @@
 name: pages
 
 on:
-  push:
-    branches: [main]
-    paths: ['site/**']
   workflow_dispatch:
 
 permissions:
@@ -23,9 +20,18 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+      - name: Build the site
+        run: |
+          pip install -r requirements.txt
+          python scripts/site-build.py
+      - name: Check the site is complete
+        run: python scripts/site-check.py --publishing build/site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: build/site
       - id: deployment
         uses: actions/deploy-pages@v5

@@ -16,8 +16,8 @@ final class UserFacingJargonTests: XCTestCase {
             OnboardingView.youtubeCheckTitle,
             AboutView.downloaderTitle,
             AboutView.mediaToolsTitle,
-            BotCheckCopy.sentence(vpnActive: false, shieldStatus: .down, isYouTube: true, advice: .suggest),
-            BotCheckCopy.sentence(vpnActive: false, shieldStatus: .missing, isYouTube: true, advice: .suggest),
+            ErrorClass.botCheck.presentation.sentence,
+            ErrorClass.potProviderDown.presentation.sentence,
             AppModelDialogs.probeErrorMessage(for: .ytDlpMissing)
         ]
         XCTAssertEqual(on, "YouTube check · on")
@@ -29,7 +29,7 @@ final class UserFacingJargonTests: XCTestCase {
         XCTAssertEqual(AboutView.mediaToolsTitle, "Media tools")
         XCTAssertEqual(
             AppModelDialogs.probeErrorMessage(for: .ytDlpMissing),
-            "MediaGrabber's downloader can't run. Reinstall MediaGrabber."
+            "MediaGrabber's downloader can't run. Reinstall MediaGrabber, then try again."
         )
         for sentence in sentences {
             let lower = sentence.lowercased()

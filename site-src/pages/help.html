@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block title %}Help · MediaGrabber{% endblock %}
+{% block description %}A download failed? Find the message and what to do.{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{{ root }}css/components/page.css" />
+    <link rel="stylesheet" href="{{ root }}css/sections/help.css" />
+{% endblock %}
+{% block content %}
+    <h1 class="page-title">Download failed?</h1>
+    <p class="lead">Find the message on the row. It is listed here word for word.</p>
+    {% for group in help_groups %}
+        <section class="group-list">
+            <h2>{{ group.group }}</h2>
+            {% for entry in group.entries %}
+                <details class="box fail" id="{{ entry.id }}">
+                    <summary>
+                        <span class="messages">
+                            {% for message in entry.messages %}
+                                <span class="msg">{{ message }}</span>
+                            {% endfor %}
+                        </span>
+                        <span class="what">What to do</span>
+                    </summary>
+                    <div class="how">
+                        <p>{{ entry.meaning }}</p>
+                        <ul>
+                            {% for step in entry.steps %}
+                                <li>{{ step }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </details>
+            {% endfor %}
+        </section>
+    {% endfor %}
+    <div class="box stuck">
+        <b>Still stuck?</b>
+        <p class="lead">For any other message: in the app, open Preferences → Diagnostics, press Run check, then Share diagnostic bundle, and report the problem.</p>
+        <a class="btn small"
+           href="https://github.com/Mshardul/MediaGrabber/issues"
+           target="_blank"
+           rel="noopener"
+           aria-label="Report a problem (opens in a new tab)">Report a problem</a>
+    </div>
+{% endblock %}

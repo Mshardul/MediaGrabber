@@ -147,33 +147,31 @@ final class RowStatusTextTests: XCTestCase {
         XCTAssertEqual(remark, "")
     }
 
-    func test_remark_botCheckOnYouTube_shieldRunning() {
-        let remark = RowRemarkText.text(
-            for: snap(.failed(.botCheck), advice: .suggest),
-            queuePosition: nil, rate: nil, shieldStatus: .running(port: 1234)
-        )
-        XCTAssertEqual(
-            remark,
-            "YouTube didn't accept this request. Try again, or sign in with your browser in Preferences."
-        )
+    func test_remark_botCheck_saysTheSameOnEverySite() {
+        for host in ["https://youtube.com/x", "https://vimeo.com/1"] {
+            let remark = RowRemarkText.text(
+                for: snap(.failed(.botCheck), host: host, advice: .suggest),
+                queuePosition: nil, rate: nil, shieldStatus: .running(port: 1234)
+            )
+            XCTAssertEqual(remark, ErrorClass.botCheck.presentation.sentence, host)
+        }
     }
 
-    func test_remark_botCheckOnYouTube_shieldMissing_blamesShield() {
-        let remark = RowRemarkText.text(
-            for: snap(.failed(.botCheck), advice: .suggest), queuePosition: nil, rate: nil, shieldStatus: .missing
-        )
-        XCTAssertTrue(remark.contains("isn't set up"))
+    func test_remark_botCheckOnYouTube_withNoWorkingCheck_pointsAtTheCheck() {
+        for status in [ShieldStatus.down, .missing] {
+            let remark = RowRemarkText.text(
+                for: snap(.failed(.botCheck)), queuePosition: nil, rate: nil, shieldStatus: status
+            )
+            XCTAssertEqual(remark, ErrorClass.potProviderDown.presentation.sentence, "\(status)")
+        }
     }
 
-    func test_remark_botCheckOnOtherSite_neverBlamesShield() {
+    func test_remark_botCheckOnOtherSite_neverBlamesTheCheck() {
         let remark = RowRemarkText.text(
             for: snap(.failed(.botCheck), host: "https://vimeo.com/1"),
-            queuePosition: nil,
-            rate: nil,
-            shieldStatus: .missing
+            queuePosition: nil, rate: nil, shieldStatus: .missing
         )
-        XCTAssertTrue(remark.hasPrefix("This site didn't accept"))
-        XCTAssertFalse(remark.contains("shield"))
+        XCTAssertEqual(remark, ErrorClass.botCheck.presentation.sentence)
     }
 
     // MARK: - Failure remarks
@@ -186,32 +184,12 @@ final class RowStatusTextTests: XCTestCase {
         RowRemarkText.text(for: snap(.failed(errorClass), host: host, advice: advice), queuePosition: nil, rate: nil)
     }
 
-    func test_remark_ageRestricted_unconfigured_suggestsSignIn() {
-        XCTAssertEqual(
-            failedRemark(.ageRestricted, advice: .suggest),
-            "This video is age-restricted. Signing in with your browser may let you download it."
-        )
-    }
-
-    func test_remark_ageRestricted_configured_asksToCheckBrowser() {
-        XCTAssertEqual(
-            failedRemark(.ageRestricted, advice: .checkBrowser),
-            "This video is age-restricted. Make sure your browser is signed in to an account that can watch it."
-        )
-    }
-
-    func test_remark_private_unconfigured_suggestsSignIn() {
-        XCTAssertEqual(
-            failedRemark(.private, host: "https://vimeo.com/1", advice: .suggest),
-            "This video is private. If you have access, signing in with your browser may let you download it."
-        )
-    }
-
-    func test_remark_private_configured_asksToCheckBrowser() {
-        XCTAssertEqual(
-            failedRemark(.private, advice: .checkBrowser),
-            "This video is private. Make sure your browser is signed in to an account that has access."
-        )
+    func test_remark_privateAndAgeRestricted_doNotChangeWithTheSignInSetting() {
+        for errorClass in [ErrorClass.private, .ageRestricted] {
+            for advice in [SignInAdvice.none, .suggest, .checkBrowser] {
+                XCTAssertEqual(failedRemark(errorClass, advice: advice), errorClass.presentation.sentence)
+            }
+        }
     }
 
     func test_remark_formatsMissingAndRateLimited_neverMentionSignIn() {
@@ -220,10 +198,5 @@ final class RowStatusTextTests: XCTestCase {
             XCTAssertFalse(remark.contains("sign"))
             XCTAssertFalse(remark.contains("cookie"))
         }
-    }
-
-    func test_remark_nonYouTubeBotCheck_neverMentionsSignIn() {
-        let remark = failedRemark(.botCheck, host: "https://vimeo.com/1", advice: .none)
-        XCTAssertEqual(remark, "This site didn't accept this request. Try again later, or turn off your VPN.")
     }
 }

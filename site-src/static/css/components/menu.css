@@ -1,0 +1,39 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border: var(--inset-border);
+  border-radius: var(--r-ctl);
+  color: var(--text);
+  font: 500 12px var(--body);
+}
+.menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 130px;
+  padding: 6px 0;
+  background: var(--card);
+  border: var(--border-w) solid var(--border-c);
+  border-radius: var(--r-card);
+  box-shadow: var(--card-shadow);
+}
+.menu-caption {
+  padding: 2px 12px 6px;
+  border-bottom: 1px solid var(--hair);
+  font: 500 10px var(--mono);
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.option {
+  padding: 5px 12px 0 30px;
+  position: relative;
+  font: 500 13px var(--body);
+  color: var(--text);
+}
+.option.chosen::before {
+  content: "\2713";
+  position: absolute;
+  left: 12px;
+  color: var(--accent);
+}

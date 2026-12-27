@@ -82,32 +82,36 @@ STATE_LABELS = {
 }
 
 FAILURE_SENTENCES = {
-    "rateLimited": "This site is limiting downloads right now. Wait a few minutes, then restart.",
-    "botCheck": "YouTube didn't accept this request. Try again later, or turn off your VPN.",
-    "sabrGated": "YouTube isn't offering a downloadable video for this link. Try another link.",
+    "rateLimited": "The site is limiting requests. Wait a while, then try again.",
+    "botCheck": (
+        "The site didn't accept this request. Wait a while or turn off any VPN, then try again."
+    ),
+    "sabrGated": "The site isn't offering a downloadable video for this link. Try again later.",
     "formatsMissing": (
-        "The quality you picked isn't available for this video. Grab it again and pick another."
+        "The quality you picked isn't available. Grab the link again with another quality."
     ),
-    "cookieReadFailed": (
-        "Couldn't read your browser's sign-in. Allow access in System Settings, then restart."
+    "cookieReadFailed": "Couldn't read your browser's sign-in. Close the browser, then try again.",
+    "geoBlocked": "This video isn't available in your region. Open it in your browser to check.",
+    "private": "This video is private. It needs a browser sign-in with access, then try again.",
+    "unavailable": "This video is no longer available. Open it in your browser to check.",
+    "ageRestricted": (
+        "This video is age-restricted. It needs a browser sign-in "
+        "that can watch it, then try again."
     ),
-    "geoBlocked": "This video isn't available in your region. Try from another network location.",
-    "private": "This video is private. If you have access, restart with sign-in.",
-    "unavailable": "This video is no longer available. You can remove it from the list.",
-    "ageRestricted": "This video is age-restricted. Restart with sign-in.",
-    "networkDown": "No internet connection. Reconnect, then restart.",
-    "diskFull": "The disk is full. Free some space, then restart.",
-    "permissionDenied": (
-        "The download folder isn't writable. Choose another folder in Preferences, then restart."
-    ),
-    "incomplete": "The download kept stopping early. Check your connection, then restart.",
-    "depMissing": "This copy of MediaGrabber is damaged. Download a fresh copy.",
+    "networkDown": "No internet connection. Check it, then try again.",
+    "diskFull": "The disk is full. Free some space, then try again.",
+    "permissionDenied": "The download folder isn't writable. Allow writing to it, then try again.",
+    "incomplete": "The download kept ending early. Check your connection, then try again.",
+    "depMissing": "MediaGrabber's downloader can't run. Reinstall MediaGrabber, then try again.",
     "potProviderDown": (
-        "The YouTube check is offline. Restart it from the Tools chip, then restart this download."
+        "This download couldn't be verified. Fix the check "
+        "at the top of the window, then try again."
     ),
-    "passcodeRequired": "This recording needs a passcode. Enter it to continue.",
-    "passcodeRejected": "That passcode didn't work. Enter it again.",
-    "unknown": "This download failed. Restart it, or open Log for details.",
+    "passcodeRequired": "This recording needs a passcode. Choose Enter passcode.",
+    "passcodeRejected": "That passcode didn't work. Choose Enter passcode to try again.",
+    "unknown": (
+        "Something went wrong for an unknown reason. Try again, or open the link in your browser."
+    ),
 }
 
 FIRST_RUN_STEPS = (

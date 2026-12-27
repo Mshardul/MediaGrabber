@@ -86,6 +86,32 @@ final class AppModelJobTransitionsTests: XCTestCase {
         XCTAssertEqual(router.notifiedFailures.count, 1)
     }
 
+    func test_failureNotificationSaysWhatTheRowSays() async throws {
+        let engine = FakeEngine()
+        let router = FakeNotificationRouter()
+        let model = makeModel(engine: engine, notificationRouter: router)
+        model.isAppActive = { false }
+
+        let jobID = UUID()
+        let url = "https://www.youtube.com/watch?v=x"
+        let running = AppModelTestHelpers.jobSnapshot(id: jobID, url: url, state: .running)
+        engine.emit(.snapshot(QueueSnapshot(
+            jobs: [running], revision: 1, queueHalt: nil,
+            hostRateSummary: [:], isOnline: true, shieldStatus: .down
+        )))
+        model.startConsumerForTesting()
+        try await pollUntil { model.rowStore.rows.count == 1 }
+
+        let failed = AppModelTestHelpers.jobSnapshot(id: jobID, url: url, state: .failed(.botCheck))
+        engine.emit(.snapshot(QueueSnapshot(
+            jobs: [failed], revision: 2, queueHalt: nil,
+            hostRateSummary: [:], isOnline: true, shieldStatus: .down
+        )))
+        try await pollUntil { !router.notifiedFailures.isEmpty }
+
+        XCTAssertEqual(router.notifiedFailures.first?.reason, ErrorClass.potProviderDown.presentation.sentence)
+    }
+
     func test_jobTransitionToFailed_whileActive_doesNotToastOrNotify() async throws {
         let engine = FakeEngine()
         let router = FakeNotificationRouter()

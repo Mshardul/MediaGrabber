@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="aurora">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>
+            {% block title %}{% endblock %}
+        </title>
+        <meta name="description" content="{% block description %}{% endblock %}" />
+        <meta property="og:title" content="{{ self.title() }}" />
+        <meta property="og:description" content="{{ self.description() }}" />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="{{ address }}" />
+        <meta property="og:image"
+              content="https://mshardul.github.io/MediaGrabber/assets/share-card.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script>
+      try {
+        const theme = localStorage.getItem("mg-theme");
+        if (theme === "aurora" || theme === "tapedeck") document.documentElement.dataset.theme = theme;
+      } catch (error) {
+        console.warn("The saved theme could not be read.", error);
+      }
+        </script>
+        <link rel="icon" href="{{ root }}assets/icons/icon_32x32@2x.png" />
+        <link rel="stylesheet" href="{{ root }}css/tokens.css" />
+        <link rel="stylesheet" href="{{ root }}css/base.css" />
+        <link rel="stylesheet" href="{{ root }}css/components/button.css" />
+        <link rel="stylesheet" href="{{ root }}css/components/switch.css" />
+        <link rel="stylesheet" href="{{ root }}css/components/panel.css" />
+        <link rel="stylesheet" href="{{ root }}css/components/row.css" />
+        <link rel="stylesheet" href="{{ root }}css/components/menu.css" />
+        <link rel="stylesheet" href="{{ root }}css/components/nav.css" />
+        <link rel="stylesheet" href="{{ root }}css/components/burger.css" />
+        <link rel="stylesheet" href="{{ root }}css/components/step.css" />
+        <link rel="stylesheet" href="{{ root }}css/components/disclosure.css" />
+        <link rel="stylesheet" href="{{ root }}css/sections/header.css" />
+        <link rel="stylesheet" href="{{ root }}css/sections/footer.css" />
+        {%- block head %}{% endblock %}
+        <script type="module" src="{{ root }}js/main.js"></script>
+    </head>
+    <body>
+        <svg class="sprite" aria-hidden="true">
+            <symbol id="i-pause" viewBox="0 0 16 16">
+            <path d="M5 3v10M11 3v10" />
+            </symbol>
+            <symbol id="i-resume" viewBox="0 0 16 16">
+            <path d="M4 3l9 5-9 5z" />
+            </symbol>
+            <symbol id="i-cancel" viewBox="0 0 16 16">
+            <path d="M4 4l8 8M12 4l-8 8" />
+            </symbol>
+            <symbol id="i-reveal" viewBox="0 0 16 16">
+            <path d="M2 4h4l2 2h6v7H2z" />
+            </symbol>
+            <symbol id="i-chevron" viewBox="0 0 16 16">
+            <path d="M4 6l4 4 4-4" />
+            </symbol>
+            <symbol id="i-check" viewBox="0 0 16 16">
+            <path d="M3 8l4 4 6-8" />
+            </symbol>
+        </svg>
+        <a class="skip" href="#main">Skip to content</a>
+        <div class="wrap">
+            {% include "parts/header.html" %}
+            <main id="main"
+                  tabindex="-1"
+                  class="{% block main_class %}page{% endblock %}">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+        {% include "parts/footer.html" %}
+    </body>
+</html>

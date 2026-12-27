@@ -1,0 +1,61 @@
+.burger {
+  display: none;
+}
+.burger summary {
+  list-style: none;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: var(--border-w) solid var(--border-c);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.burger summary::-webkit-details-marker {
+  display: none;
+}
+.burger i {
+  width: 16px;
+  height: 2px;
+  background: var(--head);
+  transition: transform 0.2s;
+}
+.burger[open] i:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+.burger[open] i:nth-child(2) {
+  opacity: 0;
+}
+.burger[open] i:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+/* The header is the positioned parent, so the card spans its width. */
+.burger nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  flex-direction: column;
+  gap: 0;
+  padding: 8px;
+  background: var(--card);
+  border: var(--border-w) solid var(--border-c);
+  border-radius: var(--r-card);
+  box-shadow: var(--win-shadow);
+}
+.burger nav a {
+  padding: 13px 14px;
+  color: var(--head);
+  border-bottom: 1px solid var(--hair);
+}
+.burger nav a:last-child {
+  border: 0;
+}
+@media (max-width: 1040px) {
+  .burger {
+    display: block;
+  }
+}

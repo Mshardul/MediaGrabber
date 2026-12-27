@@ -41,6 +41,8 @@ class Exec(Protocol):
     def run(self, argv: list[str], cwd: Path) -> Completed: ...
 
 
+# The tools installed by make venv, each with the text before its version number.
+_FROM_VENV = {"ruff": "ruff ", "djlint": "djlint, version "}
 # Either one makes a tool drop rules and still report a pass.
 _SILENCERS = ("SWIFTLINT_DISABLE_SOURCEKIT", "SHELLCHECK_OPTS")
 
@@ -123,6 +125,23 @@ def _shfmt_reports(done: Completed) -> list[_Report]:
     return reports
 
 
+_DJLINT_LINE = re.compile(r"(.+?):(\d+):\d+:([A-Z]+\d+) (.+)")
+# A file that would change is named on the line above a rule of box characters.
+_DJLINT_CHANGE = re.compile(r"^(\S.*)\n\u2500{3,}$", re.M)
+
+
+def _djlint_reports(done: Completed) -> list[_Report]:
+    matches = (_DJLINT_LINE.fullmatch(line) for line in done.stdout.splitlines())
+    return [_Report(match[3], match[1], int(match[2]), match[4]) for match in matches if match]
+
+
+def _djlint_format_reports(done: Completed) -> list[_Report]:
+    return [
+        _Report("format", path, None, "File is not formatted")
+        for path in _DJLINT_CHANGE.findall(done.stdout)
+    ]
+
+
 # A tool that leaves a file out can still exit 0, so its own account of the run is checked too.
 Doubt = Callable[[Completed, int], str | None]
 
@@ -147,6 +166,13 @@ def _swiftlint_doubt(done: Completed, expected: int) -> str | None:
     if _NO_SOURCEKIT.search(done.stderr):
         return "skipped a rule that needs SourceKit"
     return _count_doubt(_LINT_SUMMARY, done, expected)
+
+
+_DJLINT_SUMMARY = re.compile(r"(?:Linting|Checking|Reformatting) \d+/(\d+) files?")
+
+
+def _djlint_doubt(done: Completed, expected: int) -> str | None:
+    return _count_doubt(_DJLINT_SUMMARY, done, expected)
 
 
 def _ruff_doubt(done: Completed, expected: int) -> str | None:
@@ -227,8 +253,43 @@ _SHELLCHECK = _Tool(
     check=_Step(("--norc", "-x", "--format=json1"), _shellcheck_reports),
 )
 
-_FIX_ORDER = (_RUFF, _SWIFTFORMAT, _SHFMT, _RUFF_FORMAT)
-_CHECK_ORDER = (_SWIFTFORMAT, _SHFMT, _RUFF, _RUFF_FORMAT, _SWIFTLINT, _SHELLCHECK)
+# Settings come from .djlintrc, so that an editor and these checks agree.
+_DJLINT = _Tool(
+    "djlint",
+    "djlint",
+    Language.TEMPLATE,
+    check=_Step(
+        (
+            "--lint",
+            "--no-github-output",
+            "--linter-output-format",
+            "{filename}:{line}:{code} {message}",
+        ),
+        _djlint_reports,
+    ),
+    doubt=_djlint_doubt,
+)
+_DJLINT_FORMAT = _Tool(
+    "djlint-format",
+    "djlint",
+    Language.TEMPLATE,
+    check=_Step(("--check", "--no-github-output"), _djlint_format_reports),
+    # Without --warn, rewriting a file counts as a failure.
+    fix=_Step(("--reformat", "--warn")),
+    doubt=_djlint_doubt,
+)
+
+_FIX_ORDER = (_RUFF, _SWIFTFORMAT, _SHFMT, _RUFF_FORMAT, _DJLINT_FORMAT)
+_CHECK_ORDER = (
+    _SWIFTFORMAT,
+    _SHFMT,
+    _RUFF,
+    _RUFF_FORMAT,
+    _DJLINT,
+    _DJLINT_FORMAT,
+    _SWIFTLINT,
+    _SHELLCHECK,
+)
 
 
 class _Unavailable(Exception):
@@ -264,7 +325,8 @@ class _Run:
     def binary(self, name: str) -> str:
         if name not in self._binaries:
             try:
-                self._binaries[name] = self._ruff() if name == "ruff" else self._from_mise(name)
+                find = self._from_venv if name in _FROM_VENV else self._from_mise
+                self._binaries[name] = find(name)
             except _Unavailable as problem:
                 self._binaries[name] = problem
         found = self._binaries[name]
@@ -295,16 +357,17 @@ class _Run:
         _require_version(self._answer(["mise", "which", "--version", name]), pin)
         return path
 
-    def _ruff(self) -> str:
+    def _from_venv(self, name: str) -> str:
         try:
             requirements = (self.root / "requirements.txt").read_text()
         except (OSError, ValueError) as error:
             raise _Unavailable(f"has no readable pin in requirements.txt: {error!r}") from error
-        pin = re.search(r"^ruff==([^\s;#]+)", requirements, re.M)
+        pin = re.search(rf"^{name}==([^\s;#]+)", requirements, re.M)
         if not pin:
             raise _Unavailable("is not pinned in requirements.txt")
-        path = str(self.root / ".venv/bin/ruff")
-        _require_version(self._answer([path, "--version"]).removeprefix("ruff "), pin.group(1))
+        path = str(self.root / ".venv/bin" / name)
+        answer = self._answer([path, "--version"])
+        _require_version(answer.removeprefix(_FROM_VENV[name]), pin.group(1))
         return path
 
 

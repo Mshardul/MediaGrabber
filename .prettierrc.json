@@ -1,4 +1,5 @@
 {
   "proseWrap": "never",
-  "embeddedLanguageFormatting": "off"
+  "embeddedLanguageFormatting": "off",
+  "overrides": [{ "files": "site-src/**", "options": { "printWidth": 120 } }]
 }

@@ -1,0 +1,34 @@
+{% import "parts/ui.html" as ui %}
+<header>
+    {{ ui.brand(root) }}
+    <nav>
+        {{ ui.section_links(root, page) }}
+        <i class="split" aria-hidden="true"></i>
+        {{ ui.help_link(root, page) }}
+        <i class="split" aria-hidden="true"></i>
+        {{ ui.link(root ~ "privacy/", "Privacy", page == "privacy") }}
+        <i class="split" aria-hidden="true"></i>
+        {{ ui.link(root ~ "about/", "Developer", page == "about") }}
+    </nav>
+    <div class="header-end">
+        <button class="switch"
+                id="themeSwitch"
+                type="button"
+                aria-label="Theme: Aurora"
+                title="Switch theme">
+            <span class="knob"></span><span id="themeName">Aurora</span>
+        </button>
+        {{ ui.download("Download", " small") }}
+        <details class="burger" id="menu">
+            <summary aria-label="Menu">
+                <i></i><i></i><i></i>
+            </summary>
+            <nav>
+                {{ ui.section_links(root, page) }}
+                {{ ui.help_link(root, page) }}
+                {{ ui.link(root ~ "privacy/", "Privacy", page == "privacy") }}
+                {{ ui.link(root ~ "about/", "Developer", page == "about") }}
+            </nav>
+        </details>
+    </div>
+</header>

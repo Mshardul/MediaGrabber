@@ -1,0 +1,112 @@
+{% extends "layout.html" %}
+{% block title %}About the developer · MediaGrabber{% endblock %}
+{% block description %}Who makes MediaGrabber, and how to reach them.{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{{ root }}css/components/page.css" />
+    <link rel="stylesheet" href="{{ root }}css/sections/about.css" />
+{% endblock %}
+{% block content %}
+    <h1 class="page-title">Hey, thanks for stopping by.</h1>
+    <div class="about">
+        <aside>
+            <img class="photo"
+                 src="{{ root }}assets/developer.webp"
+                 width="640"
+                 height="643"
+                 alt="Shardul" />
+            <div class="icons">
+                <a class="btn-icon"
+                   aria-label="Email"
+                   title="Email"
+                   data-mail
+                   href="https://mshardul.github.io/">
+                    <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                        <path d="M4 7l8 6 8-6" />
+                    </svg>
+                </a>
+                <a class="btn-icon"
+                   aria-label="Portfolio (opens in a new tab)"
+                   title="Portfolio"
+                   href="https://mshardul.github.io/"
+                   target="_blank"
+                   rel="noopener">
+                    <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+                    </svg>
+                </a>
+                <a class="btn-icon"
+                   aria-label="LinkedIn (opens in a new tab)"
+                   title="LinkedIn"
+                   href="https://www.linkedin.com/in/mshardul/"
+                   target="_blank"
+                   rel="noopener">
+                    <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3" />
+                        <path d="M8 11v6M8 7.5v.01M12 17v-6M12 13.5c0-3.3 4.5-3.3 4.5 0V17" />
+                    </svg>
+                </a>
+                <a class="btn-icon"
+                   aria-label="GitHub (opens in a new tab)"
+                   title="GitHub"
+                   href="https://github.com/Mshardul"
+                   target="_blank"
+                   rel="noopener">
+                    <svg class="mark-icon" viewBox="0 0 16 16">
+                        <path d="M8 0C3.6 0 0 3.6 0 8c0 3.5 2.3 6.5 5.5 7.6.4.1.5-.2.5-.4v-1.4c-2.2.5-2.7-1.1-2.7-1.1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.5 7.5 0 014 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.7-3.7 3.9.3.3.6.8.6 1.5v2.3c0 .2.1.5.6.4A8 8 0 0016 8c0-4.4-3.6-8-8-8z" />
+                    </svg>
+                </a>
+                <a class="btn-icon"
+                   aria-label="Medium (opens in a new tab)"
+                   title="Medium"
+                   href="https://medium.com/@mshardul"
+                   target="_blank"
+                   rel="noopener">
+                    <svg class="medium-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <ellipse cx="7" cy="12" rx="5.5" ry="6" /><ellipse cx="16" cy="12" rx="2.8" ry="5.6" /><ellipse cx="21.5" cy="12" rx="1" ry="5" />
+                    </svg>
+                </a>
+            </div>
+            <dl class="box facts">
+                <div>
+                    <dt>Based in</dt>
+                    <dd>
+                        Dehradun, India (UTC+5:30)
+                    </dd>
+                </div>
+                <div>
+                    <dt>Day job</dt>
+                    <dd>
+                        Backend engineer
+                    </dd>
+                </div>
+                <div>
+                    <dt>Also building</dt>
+                    <dd>
+                        Web apps, Mac apps, Chrome extensions
+                    </dd>
+                </div>
+                <div>
+                    <dt>Off work</dt>
+                    <dd>
+                        Chess, badminton, sudoku, scooter rides, mountains
+                    </dd>
+                </div>
+                <div>
+                    <dt>Reads</dt>
+                    <dd>
+                        Books of all sorts, and poetry
+                    </dd>
+                </div>
+            </dl>
+        </aside>
+        <div class="letter">
+            <p>I'm Shardul. I live in Dehradun, in the north of India, close enough to the mountains to be easily distracted by them. I like the moment something I imagined starts working in front of me. MediaGrabber came out of chasing that moment: a hobby project I build in my own time, mostly because I enjoy it and partly because I wanted it to exist.</p>
+            <p>I've been a backend engineer for over seven years, in teams small and large. The work I enjoy most starts with a blank page and ends with something people use every day. I write down what it should do before building it, test it properly, and stay around to fix what I got wrong.</p>
+            <p>I've never quite stopped being a student. Engineering came first, then a master's at IIIT Bangalore, and now an executive MBA at IIM Kashipur alongside the day job. Code taught me how to make something. The MBA keeps asking harder questions: should it exist, who needs it, and what happens next?</p>
+            <p>My inbox is open for bug reports, ideas, book suggestions and chess challenges. If MediaGrabber misbehaved, tell me what happened and I'll take a look. If it worked nicely, I'd like to hear that too. Pick whichever icon suits you and drop me a line.</p>
+            <p class="sign">Shardul</p>
+        </div>
+    </div>
+{% endblock %}

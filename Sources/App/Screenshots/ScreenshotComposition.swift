@@ -64,7 +64,6 @@
                 bundleURL: bundleURL,
                 persistence: nil,
                 columnConfig: .default,
-                vpnDetector: DummyVPNDetector(),
                 makeCanaryProbe: { _ in DummyMetadataProbe(world: world) },
                 sharePresenter: DummySharePresenter(),
                 settingsLink: DummySettingsLink()

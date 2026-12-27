@@ -75,10 +75,8 @@ extension AppModel {
         )
         probeError = AppModelDialogs.probeErrorMessage(
             for: error,
-            vpnActive: vpnDetector.isVPNActive,
             shieldStatus: snapshot.shieldStatus,
             isYouTube: isYouTube,
-            advice: advice,
             hostRate: snapshot.hostRateSummary[host]?.state
         )
         probeCanRetry = error.canRetry

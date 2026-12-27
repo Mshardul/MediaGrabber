@@ -1,0 +1,87 @@
+.sprite {
+  display: none;
+}
+.ico {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.row {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) 44px auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 14px;
+}
+.t {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s {
+  font: 400 11px var(--mono);
+  color: var(--dim);
+  text-align: right;
+  white-space: nowrap;
+}
+.acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 48px;
+}
+.act {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--stroke);
+  border-radius: var(--r-focus);
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--dim);
+  flex: none;
+}
+.dot.run {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.dot.idle {
+  background: var(--dim);
+}
+.bar {
+  display: block;
+  height: 5px;
+  border-radius: var(--r-bar);
+  background: var(--hair);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--bar);
+  border-radius: var(--r-bar);
+}
+.bar.at-32 i {
+  width: 32%;
+}
+.bar.at-64 i {
+  width: 64%;
+}
+.bar.at-80 i {
+  width: 80%;
+}
+.bar.at-100 i {
+  width: 100%;
+}

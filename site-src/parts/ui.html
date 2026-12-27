@@ -1,0 +1,20 @@
+{% set download_url = "https://github.com/Mshardul/MediaGrabber/releases/latest/download/MediaGrabber.dmg" %}
+{% macro download(label="Download for Mac", extra="") -%}
+    <a class="btn{{ extra }} btn-desktop" href="{{ download_url }}">{{ label }}</a>
+{%- endmacro %}
+{% macro brand(root) -%}
+    <a class="brand" href="{{ root or './' }}">
+    <img class="logo" src="{{ root }}assets/icons/icon_128x128@2x.png" alt="" />MediaGrabber</a>
+{%- endmacro %}
+{% macro link(href, label, current=false, external=false) -%}
+    <a href="{{ href }}"{% if current %} aria-current="page"{% endif %}{% if external %} target="_blank" rel="noopener" aria-label="{{ label }} (opens in a new tab)"{% endif %}>{{ label }}</a>
+{%- endmacro %}
+{% macro section_links(root, page) -%}
+    {% set home = root %}
+    {{ link(home ~ "#features", "Features") }}
+    {{ link(home ~ "#install", "Install") }}
+    {{ link(home ~ "#faq", "FAQ") }}
+{%- endmacro %}
+{% macro help_link(root, page) -%}
+    {{ link(root ~ "help/", "Help", page == "help") }}
+{%- endmacro %}

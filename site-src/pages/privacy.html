@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block title %}Privacy · MediaGrabber{% endblock %}
+{% block description %}What MediaGrabber saves on your Mac and what it sends.{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{{ root }}css/components/page.css" />
+    <link rel="stylesheet" href="{{ root }}css/sections/privacy-page.css" />
+{% endblock %}
+{% block content %}
+    <h1 class="page-title">Privacy</h1>
+    <div class="notes">{{ privacy.intro }}</div>
+    <div class="summary-cards">
+        <div class="box"><b>No account</b>Nothing to sign up for.</div>
+        <div class="box"><b>No telemetry</b>No analytics, no tracking.</div>
+        <div class="box"><b>On your Mac</b>History and logs stay local.</div>
+    </div>
+    {% for section in privacy.sections %}
+        <section class="box notes" id="{{ section.id }}">
+            <h2>{{ section.title }}</h2>
+            {{ section.html }}
+        </section>
+    {% endfor %}
+{% endblock %}

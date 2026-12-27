@@ -38,6 +38,15 @@ public extension ErrorClass {
         FailurePresentation.for(self)
     }
 
+    // Only YouTube uses the check, so it is never blamed for another site's refusal.
+    func shown(isYouTube: Bool, shieldStatus: ShieldStatus) -> ErrorClass {
+        guard self == .botCheck, isYouTube else { return self }
+        return switch shieldStatus {
+        case .down, .missing: .potProviderDown
+        case .running, .restarting: self
+        }
+    }
+
     // The raw error line an unclassified failure carries, so the log can say what happened.
     var logDetail: String {
         guard case let .unknown(raw) = self else { return "" }

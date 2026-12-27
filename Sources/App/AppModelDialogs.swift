@@ -162,14 +162,6 @@ enum AppModelDialogs {
         )
     }
 
-    private static func signInMessage(for error: MetadataError, advice: SignInAdvice) -> String {
-        if error == .ageRestricted {
-            return SignInCopy.sentence(for: .ageRestricted, advice: advice)
-                ?? "This video is age-restricted and needs you to be signed in."
-        }
-        return SignInCopy.sentence(for: .private, advice: advice) ?? "This video is private."
-    }
-
     static func signInSiteConfirmation(siteName: String) -> ConfirmationRequest {
         ConfirmationRequest(
             title: "Use sign-in for this site?",
@@ -183,27 +175,18 @@ enum AppModelDialogs {
 
     static func probeErrorMessage(
         for error: MetadataError,
-        vpnActive: Bool = false,
         shieldStatus: ShieldStatus = .missing,
         isYouTube: Bool = false,
-        advice: SignInAdvice = .none,
         hostRate: RateState? = nil,
         now: Date = Date()
     ) -> String {
-        switch error {
-        case .botCheck:
-            BotCheckCopy.sentence(
-                vpnActive: vpnActive, shieldStatus: shieldStatus, isYouTube: isYouTube, advice: advice
-            )
-        case .ageRestricted, .private:
-            signInMessage(for: error, advice: advice)
-        case .hostBlocked:
-            hostBlockedMessage(state: hostRate, now: now)
-        case .clientRefused:
-            "YouTube isn't offering a downloadable video for this link. Try again later."
-        default:
-            plainProbeMessage(for: error)
+        if error == .hostBlocked {
+            return hostBlockedMessage(state: hostRate, now: now)
         }
+        if let errorClass = error.failureClass {
+            return errorClass.shown(isYouTube: isYouTube, shieldStatus: shieldStatus).presentation.sentence
+        }
+        return pasteOnlySentences[error] ?? ErrorClass.unknown(raw: "").presentation.sentence
     }
 
     private static func hostBlockedMessage(state: RateState?, now: Date) -> String {
@@ -214,26 +197,9 @@ enum AppModelDialogs {
         return "This site is paused. Choose Retry now to continue."
     }
 
-    private static func plainProbeMessage(for error: MetadataError) -> String {
-        plainProbeSentences[error]
-            ?? "Couldn't read the video details. Try again, or open the link in your browser."
-    }
-
-    private static let cantRun = "MediaGrabber's downloader can't run. Reinstall MediaGrabber."
-
-    private static let plainProbeSentences: [MetadataError: String] = [
+    private static let pasteOnlySentences: [MetadataError: String] = [
         .badURL: "That isn't a web link MediaGrabber can read. Copy the link again.",
         .unsupported: "MediaGrabber can't download from that site. Try a video from another site.",
-        .unavailable: "This video isn't available. Open the link in your browser to check.",
-        .geoBlocked: "This video isn't available in your region. Open it in your browser to check.",
-        .network: "No internet connection. Check it, then try again.",
-        .ytDlpMissing: cantRun,
-        .launchFailed: cantRun,
-        .cookieReadFailed: "Couldn't read your browser's sign-in. Close the browser, then try again.",
-        .passcodeRequired: "This recording needs a passcode. Choose Enter passcode.",
-        .passcodeRejected: "That passcode didn't work. Check it and enter it again.",
-        .rateLimited: "The site is limiting requests. Wait a few minutes, then try again.",
-        .forbidden: "The site refused this request. Try again, or open the link in your browser.",
         .cancelled: "The link check was stopped. Try again.",
         .noVideos: "This playlist has no videos that can be downloaded."
     ]

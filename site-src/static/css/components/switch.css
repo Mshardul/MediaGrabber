@@ -1,0 +1,24 @@
+.switch {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font: 500 14px var(--body);
+  color: var(--text);
+  background: var(--card);
+  border: var(--border-w) solid var(--border-c);
+  border-radius: var(--r-pill);
+  padding: 7px 14px 7px 8px;
+}
+.switch .knob {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--spin-fill);
+  border: var(--spin-edge);
+  transform: var(--knob-turn);
+  transition: transform 0.5s;
+}
+.switch.ready {
+  display: inline-flex;
+}

@@ -43,7 +43,7 @@ final class AppModelShieldPromptTests: XCTestCase {
     func test_youtubeBotCheck_shieldMissing_offersSetUp() async {
         let model = await failedProbe(url: youtube, shield: .missing)
         XCTAssertEqual(model.shieldSetup.probePrompt, .setUp)
-        XCTAssertTrue(model.probeError?.contains("isn't set up") ?? false)
+        XCTAssertEqual(model.probeError, ErrorClass.potProviderDown.presentation.sentence)
     }
 
     func test_youtubeBotCheck_shieldDown_offersRestart() async {
@@ -65,7 +65,7 @@ final class AppModelShieldPromptTests: XCTestCase {
     func test_youtubeFailureThatIsNotABotCheck_neverOffersShield() async {
         let model = await failedProbe(url: youtube, shield: .missing, error: .unavailable)
         XCTAssertNil(model.shieldSetup.probePrompt)
-        XCTAssertEqual(model.probeError, "This video isn't available. Open the link in your browser to check.")
+        XCTAssertEqual(model.probeError, "This video is no longer available. Open it in your browser to check.")
     }
 
     func test_newPasteClearsThePreviousPrompt() async {

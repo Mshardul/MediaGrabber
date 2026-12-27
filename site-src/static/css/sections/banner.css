@@ -1,0 +1,33 @@
+.marquee {
+  overflow: hidden;
+  padding: 20px 0;
+  border-block: 1px solid var(--hair);
+  position: relative;
+  z-index: 1;
+}
+.track {
+  display: flex;
+  width: max-content;
+}
+.marquee.in .track {
+  animation: marq 40s linear infinite;
+}
+.track span {
+  font: var(--h-weight) clamp(40px, 6vw, 84px) / 1 var(--display);
+  letter-spacing: var(--h-track);
+  color: var(--band-text);
+  -webkit-text-stroke: var(--band-stroke);
+  white-space: nowrap;
+  padding-right: 0.5em;
+}
+.track .stop {
+  width: 0.2em;
+  height: 0.2em;
+  margin: 0 0.5em;
+  -webkit-text-stroke: 0;
+}
+@keyframes marq {
+  to {
+    transform: translateX(-50%);
+  }
+}

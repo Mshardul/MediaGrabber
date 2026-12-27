@@ -96,6 +96,20 @@ extension MetadataError {
     }
 }
 
+public extension MetadataError {
+    // The failure a row would name for this one; nil for those only the paste field can have.
+    var failureClass: ErrorClass? {
+        switch self {
+        case .unavailable: .unavailable
+        case .network: .networkDown
+        case .ytDlpMissing, .launchFailed: .depMissing
+        case .malformedOutput: .unknown(raw: "")
+        case let .unknown(raw): .unknown(raw: raw)
+        default: matchingErrorClass
+        }
+    }
+}
+
 extension MetadataError {
     // Failures a different YouTube player client may get past; every other failure would repeat.
     var isClientFailure: Bool {

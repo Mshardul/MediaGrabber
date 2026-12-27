@@ -4,7 +4,7 @@ CONFIG ?= Debug
 APP := $(abspath $(DERIVED)/Build/Products/$(CONFIG)/$(APP_NAME).app)
 
 .DEFAULT_GOAL := run
-.PHONY: fix check fix-all check-all generate build install reinstall remove-copies replace-installed drop-build-app run screenshots plugin-test scripts-test test venv tools e2e release release-patch release-minor release-major release-dry-run release-overwrite site-deploy help dead-code mockups
+.PHONY: fix check fix-all check-all generate build install reinstall remove-copies replace-installed drop-build-app run screenshots plugin-test scripts-test test venv tools e2e release release-patch release-minor release-major release-dry-run release-overwrite site site-deploy help dead-code mockups
 
 TOOLS_CMD := scripts/fetch-tools.sh
 SCRIPT_TEST_CMD = scripts/run-script-tests.sh $(SCRIPT_TEST_ARGS)
@@ -142,6 +142,11 @@ release-dry-run:
 ## Replace an already published release [VERSION=X.Y.Z]
 release-overwrite:
 	@VERSION="$(VERSION)" scripts/make/release-dispatch.sh overwrite
+
+## Build the product site and serve it on this Mac
+site:
+	$(PY) scripts/site-build.py
+	$(PY) scripts/site-serve.py
 
 ## Deploy documentation site
 site-deploy:

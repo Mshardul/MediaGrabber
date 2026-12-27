@@ -368,7 +368,7 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 
 **Headers and filters:** header cells show a drag grip (not on Title), a filter button and resize dividers; resizing shows no width readout. A column with an active filter has the same bright name as a sorted one and its filter button filled with `--accent`; the two states differ only in which icon is on (sort arrow, filled filter button), and a column can show both. A filter popover opens against its own header, uses the theme, updates its checkmarks while open and has a clear action for that column, labelled **Clear filter**. The Title filter is a search box. The Destination filter matches the folder name it lists. Esc clears the selection. **Restart** is offered on every failed row.
 
-**Status and progress:** status labels and progress bars use the state colours; failure text is a plain sentence with a next step, shown on hover and keyboard focus, with the downloader's raw text only in the row's Log action; countdowns tick.
+**Status and progress:** status labels and progress bars use the state colours; failure text is a plain sentence with a next step, shown on hover and keyboard focus, with the downloader's raw text only in the row's Log action; countdowns tick. One problem has one sentence: the paste field, the row and its notification say the same words, whatever the site, VPN or sign-in setting. It names no site and ends "try again", not with a button's name. The sentences are listed in [copy-audit.md](copy-audit.md#failure-sentences).
 
 **Cell treatments:**
 

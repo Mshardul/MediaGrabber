@@ -22,6 +22,7 @@ class RuleTestCase(unittest.TestCase):
             Language.SHELL: "scripts/a.sh",
             Language.PYTHON: "scripts/a.py",
             Language.CONFIG: "a.yml",
+            Language.TEMPLATE: "site-src/pages/a.html",
             Language.OTHER: "a.txt",
         }
         source = lines(*rows) if text is None else text

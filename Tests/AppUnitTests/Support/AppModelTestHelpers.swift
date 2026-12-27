@@ -56,7 +56,7 @@ enum AppModelTestHelpers {
         JobSnapshot(
             id: id,
             url: url,
-            rateHost: RateHost(urlString: "https://example.com/v"),
+            rateHost: RateHost(urlString: url),
             title: "Clip",
             state: state,
             progress: nil,

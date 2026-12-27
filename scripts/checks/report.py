@@ -94,6 +94,7 @@ _LINT_FILES = frozenset(
         "ruff.toml",
         ".ruff.toml",
         ".shellcheckrc",
+        ".djlintrc",
         "shellcheckrc",
     }
 )

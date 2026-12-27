@@ -72,7 +72,7 @@ final class RowModelStatusTests: XCTestCase {
         let snap = snapshot(state: .failed(.rateLimited()), attempt: 5)
         XCTAssertEqual(
             RowModel.remark(for: snap, queuePosition: nil, rate: nil),
-            "The site is limiting downloads right now. Wait a while, then Restart."
+            "The site is limiting requests. Wait a while, then try again."
         )
     }
 

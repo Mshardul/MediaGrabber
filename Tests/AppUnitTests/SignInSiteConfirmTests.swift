@@ -134,7 +134,7 @@ final class SignInSiteConfirmTests: XCTestCase {
         try await pollUntil { model.pendingConfirmation != nil }
         XCTAssertEqual(
             model.probeError,
-            "This video is age-restricted. Signing in with your browser may let you download it."
+            "This video is age-restricted. It needs a browser sign-in that can watch it, then try again."
         )
         model.resolveConfirmation(true, suppressFutures: false)
         await action.value

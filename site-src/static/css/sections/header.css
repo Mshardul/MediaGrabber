@@ -1,0 +1,67 @@
+header {
+  display: flex;
+  position: sticky;
+  top: 12px;
+  z-index: 10;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 8px 8px 8px 18px;
+  background: var(--card);
+  border: var(--border-w) solid var(--border-c);
+  border-radius: var(--r-pill);
+  box-shadow: var(--card-shadow);
+}
+header .brand {
+  font-size: 17px;
+}
+.header-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* A fixed width, so neither the longer name nor the thicker border moves its neighbours. */
+header .switch {
+  width: 130px;
+  height: 36px;
+}
+@media (max-width: 1040px) {
+  header > nav {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  header .switch {
+    width: 38px;
+    justify-content: center;
+    padding: 7px;
+  }
+  header .switch #themeName {
+    display: none;
+  }
+}
+/* The download rule for touch screens must win over the button's own display. */
+@media (max-width: 720px) and (pointer: coarse) {
+  header .btn.btn-desktop {
+    display: none;
+  }
+}
+/* Keeps a jumped-to heading from landing under the bar. */
+html {
+  scroll-padding-top: 80px;
+}
+/* The footer comes later in the page, so the open menu has to be lifted over it. */
+body > .wrap {
+  z-index: 2;
+}
+@media (max-width: 420px) {
+  header .btn.btn-desktop {
+    display: none;
+  }
+}
+header nav .split {
+  width: 1px;
+  align-self: stretch;
+  background: var(--stroke);
+}

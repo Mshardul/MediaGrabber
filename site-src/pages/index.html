@@ -1,0 +1,385 @@
+{% extends "layout.html" %}
+{% import "parts/ui.html" as ui %}
+{% block title %}MediaGrabber: free Mac app{% endblock %}
+{% block description %}Save video or audio from a link. No account.{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{{ root }}css/sections/hero.css" />
+    <link rel="stylesheet" href="{{ root }}css/sections/banner.css" />
+    <link rel="stylesheet" href="{{ root }}css/sections/how.css" />
+    <link rel="stylesheet" href="{{ root }}css/sections/features.css" />
+    <link rel="stylesheet" href="{{ root }}css/sections/privacy.css" />
+    <link rel="stylesheet" href="{{ root }}css/sections/install.css" />
+    <link rel="stylesheet" href="{{ root }}css/sections/faq.css" />
+{% endblock %}
+{% block main_class %}home{% endblock %}
+{% block content %}
+    <div class="hero" id="hero" data-motion>
+        <div class="copy">
+            <h1>
+                Paste a link<i class="stop" aria-hidden="true"></i>
+                <br />
+                Grab the
+                <span class="nw">media<i class="stop" aria-hidden="true"></i></span>
+            </h1>
+            <p class="lede">
+                MediaGrabber is a free Mac app that turns a link into a video or an audio file. Paste it, pick a format,
+                press Grab.
+            </p>
+            <div class="cta-row">
+                {{ ui.download() }}
+                <button class="btn btn-mobile" id="sendToMac" type="button">Send to my Mac</button>
+                <p class="phone-note">Open this page on your Mac to download.</p>
+                <a class="btn ghost" href="#install">How to install</a>
+            </div>
+            <p class="share-status" id="shareStatus" role="status"></p>
+            <p class="first-time">
+                <a class="text-link" href="#first-launch">First time? macOS needs one extra step.</a>
+            </p>
+            <p class="fine">Free. Apple Silicon. macOS 14 or later.</p>
+        </div>
+        <div class="stage">
+            <div class="halo" aria-hidden="true"></div>
+            <img class="orb-big" src="assets/icons/icon_512x512@2x.png" alt="" />
+            <span class="sticker hot s1" aria-hidden="true">Free</span>
+            <span class="sticker s2" aria-hidden="true">No account</span>
+            <span class="sticker s3" aria-hidden="true">Playlists too</span>
+            <div class="win" id="win" aria-hidden="true">
+                <div class="win-top">
+                    <span class="brand"><span class="mark"></span>MediaGrabber</span>
+                </div>
+                <div class="card">
+                    <p class="card-title">
+                        <svg class="ico">
+                            <use href="#i-check" />
+                        </svg><span>Sunrise over the bay</span>
+                    </p>
+                    <p class="saves">Saves as <span>Sunrise over the bay - example.mp4</span></p>
+                    <p class="saves">4:12</p>
+                    <div class="runway">
+                        <span class="trigger">Video<svg class="ico">
+                            <use href="#i-chevron" />
+                            </svg>
+                        </span>
+                        <span class="picker"><span class="trigger">1080p<svg class="ico">
+                            <use href="#i-chevron" />
+                            </svg>
+                            </span>
+                            <div class="menu popover">
+                                <span class="menu-caption">Resolution</span><span class="option">2160p</span><span class="option">1440p</span><span class="option chosen">1080p</span><span class="option">720p</span>
+                            </div>
+                        </span>
+                        <span class="trigger">English<svg class="ico">
+                            <use href="#i-chevron" />
+                            </svg>
+                        </span>
+                        <span class="trigger">Downloads<svg class="ico">
+                            <use href="#i-chevron" />
+                            </svg>
+                        </span>
+                        <span class="grab">Grab</span>
+                    </div>
+                </div>
+                <div class="rows">
+                    <div class="row new">
+                        <i class="dot idle"></i><span class="t">Sunrise over the bay</span><span class="bar at-100"><i></i></span><span class="s">Saved</span><span class="acts"><span class="act"><svg class="ico">
+                            <use href="#i-reveal" />
+                            </svg>
+                        </span></span>
+                    </div>
+                    <div class="row">
+                        <i class="dot idle"></i><span class="t">Harbour at night</span><span class="bar at-100"><i></i></span><span class="s">Saved</span><span class="acts"><span class="act"><svg class="ico">
+                            <use href="#i-reveal" />
+                            </svg>
+                        </span></span>
+                    </div>
+                </div>
+            </div>
+            <button class="replay" id="replay" type="button" hidden>Replay</button>
+        </div>
+    </div>
+    <div class="marquee" aria-hidden="true" data-motion>
+        <div class="track">
+            {# Half the track must be wider than any screen, so the loop has no gap. #}
+            {% for copy in range(4) %}<span>Video<i class="stop"></i>Audio<i class="stop"></i>Playlists<i class="stop"></i>M4A<i class="stop"></i>MP3<i class="stop"></i></span>{% endfor %}
+        </div>
+    </div>
+    <section id="how">
+        <h2>Three steps, no setup.</h2>
+        <p class="sub">Everything it needs is built in. Nothing else to install.</p>
+        <div class="steps">
+            <div class="step">
+                <i class="dot"></i>
+                <h3>Paste a link</h3>
+                <p>Copy a link, paste it in. MediaGrabber finds the title and what is available.</p>
+            </div>
+            <div class="step">
+                <i class="dot"></i>
+                <h3>Pick a format</h3>
+                <p>Video or audio, the quality you want, and the folder it goes to. All pre-filled.</p>
+            </div>
+            <div class="step">
+                <i class="dot"></i>
+                <h3>Press Grab</h3>
+                <p>Watch it download. When it says Saved, reveal the file in Finder.</p>
+            </div>
+        </div>
+    </section>
+    <section id="features">
+        <div class="feat">
+            <div class="copy">
+                <h3>Several at once. Pause any of them.</h3>
+                <p>Queue as many as you like. Pause, resume or cancel each one on its own.</p>
+            </div>
+            <div class="pane" aria-hidden="true" data-motion>
+                <div class="row">
+                    <i class="dot run"></i><span class="t">Sunrise over the bay</span><span class="bar at-64"><i></i></span><span class="s">3.2 MB/s · 1:17</span><span class="acts"><span class="act"><svg class="ico">
+                        <use href="#i-pause" />
+                        </svg></span><span class="act"><svg class="ico">
+                        <use href="#i-cancel" />
+                        </svg>
+                    </span></span>
+                </div>
+                <div class="row">
+                    <i class="dot idle"></i><span class="t">Harbour at night</span><span class="bar at-32"><i></i></span><span class="s"></span><span class="acts"><span class="act"><svg class="ico">
+                        <use href="#i-resume" />
+                        </svg></span><span class="act"><svg class="ico">
+                        <use href="#i-cancel" />
+                        </svg>
+                    </span></span>
+                </div>
+                <div class="row">
+                    <i class="dot idle"></i><span class="t">Market morning</span><span class="bar at-100"><i></i></span><span class="s">Saved</span><span class="acts"><span class="act"><svg class="ico">
+                        <use href="#i-reveal" />
+                        </svg>
+                    </span></span>
+                </div>
+            </div>
+        </div>
+        <div class="feat">
+            <div class="copy">
+                <h3>Playlists, your pick.</h3>
+                <p>Paste a playlist and choose which videos to keep. They download as one tidy group.</p>
+            </div>
+            <div class="pane" aria-hidden="true" data-motion>
+                <div class="sheet">
+                    <p class="sheet-title">Choose videos to download</p>
+                    <div class="pick">
+                        <span class="box ticked">
+                            <svg class="ico">
+                                <use href="#i-check" />
+                            </svg></span><span class="t">Cliff path</span><span class="s">4:00</span>
+                    </div>
+                    <div class="pick">
+                        <span class="box ticked">
+                            <svg class="ico">
+                                <use href="#i-check" />
+                            </svg></span><span class="t">Lighthouse</span><span class="s">5:37</span>
+                    </div>
+                    <div class="pick">
+                        <span class="box"></span><span class="t">Old pier</span><span class="s">7:14</span>
+                    </div>
+                    <p class="sheet-foot"><span>2 of 3 selected</span><span class="grab">Add 2</span></p>
+                </div>
+                <div class="group">
+                    <p><b>Coastal walks</b><span class="s">2 items · 1 done</span></p>
+                    <span class="bar at-80"><i></i></span>
+                    <span class="group-action">Pause all</span>
+                </div>
+                <div class="spine">
+                    <div class="row">
+                        <i class="dot idle"></i><span class="t">Cliff path</span><span class="bar at-100"><i></i></span><span class="s">Saved</span><span class="acts"><span class="act"><svg class="ico">
+                            <use href="#i-reveal" />
+                            </svg>
+                        </span></span>
+                    </div>
+                    <div class="row">
+                        <i class="dot run"></i><span class="t">Lighthouse</span><span class="bar at-64"><i></i></span><span class="s">0:34</span><span class="acts"><span class="act"><svg class="ico">
+                            <use href="#i-pause" />
+                            </svg></span><span class="act"><svg class="ico">
+                            <use href="#i-cancel" />
+                            </svg>
+                        </span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="feat">
+            <div class="copy">
+                <h3>Just the audio, if that's all you want.</h3>
+                <p>Save as M4A or MP3 instead of video.</p>
+            </div>
+            <div class="pane" aria-hidden="true" data-motion>
+                <div class="card">
+                    <p class="card-title">
+                        <svg class="ico">
+                            <use href="#i-check" />
+                        </svg><span>Rain on a tin roof</span>
+                    </p>
+                    <p class="saves">Saves as <span>Rain on a tin roof - example.m4a</span></p>
+                    <div class="runway">
+                        <span class="trigger">Audio<svg class="ico">
+                            <use href="#i-chevron" />
+                        </svg></span><span class="trigger">M4A<svg class="ico">
+                            <use href="#i-chevron" />
+                        </svg></span><span class="trigger">English<svg class="ico">
+                            <use href="#i-chevron" />
+                        </svg></span><span class="trigger">Downloads<svg class="ico">
+                            <use href="#i-chevron" />
+                        </svg></span><span class="grab">Grab</span>
+                    </div>
+                </div>
+                <div class="menus">
+                    <div class="menu">
+                        <span class="menu-caption">Type</span><span class="option">Video</span><span class="option chosen">Audio</span>
+                    </div>
+                    <div class="menu">
+                        <span class="menu-caption">Format</span><span class="option chosen">M4A</span><span class="option">MP3</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="feat">
+            <div class="copy">
+                <h3>Sign-in, only when a video needs it.</h3>
+                <p>
+                    Downloads work without an account. If a video is age-restricted or private, MediaGrabber can use the
+                    sign-in from a browser you choose.
+                </p>
+            </div>
+            <div class="pane" aria-hidden="true" data-motion>
+                <p class="ask">This video is age-restricted. Signing in with your browser may let you download it.</p>
+            </div>
+        </div>
+    </section>
+    <section id="privacy">
+        <div class="privacy">
+            <div>
+                <h2>No account. No tracking.</h2>
+            </div>
+            <div>
+                <p>Your list, history and logs stay on your Mac.</p>
+                <p>MediaGrabber goes online to:</p>
+                <ul>
+                    <li>get what you ask for, from the site it's on</li>
+                    <li>check that downloading works, using a public test video</li>
+                    <li>
+                        ask GitHub for app updates (you can turn this off) and for a small list that keeps YouTube downloads
+                        working (always on)
+                    </li>
+                </ul>
+                <p>While the app is in front, it looks up links you copy. You can turn that off.</p>
+                <p>
+                    <a href="privacy/">See the full privacy notes</a>
+                </p>
+            </div>
+        </div>
+    </section>
+    <section id="install">
+        <div class="install-head">
+            <h2>Installing takes a minute.</h2>
+            {{ ui.download() }}
+        </div>
+        <div class="inst">
+            <div>
+                <img class="capture"
+                     src="assets/install/1-disk-image.png"
+                     width="1200"
+                     height="800"
+                     loading="lazy"
+                     alt="The disk image window with MediaGrabber beside the Applications folder" />
+                <p class="cap"><b>1.</b> Open the downloaded disk image.</p>
+            </div>
+            <div>
+                <img class="capture"
+                     src="assets/install/2-drag.png"
+                     width="1200"
+                     height="800"
+                     loading="lazy"
+                     alt="MediaGrabber being dragged onto the Applications folder" />
+                <p class="cap"><b>2.</b> Drag MediaGrabber onto Applications.</p>
+            </div>
+            <div>
+                <img class="capture"
+                     src="assets/install/3-first-launch.png"
+                     width="1200"
+                     height="800"
+                     loading="lazy"
+                     alt="MediaGrabber shown in the Applications folder" />
+                <p class="cap"><b>3.</b> Open it from Applications.</p>
+            </div>
+        </div>
+        <div class="once" id="first-launch">
+            <h3>One quick Mac step, the first time only.</h3>
+            <p class="sub">
+                MediaGrabber is free, and Apple hasn't reviewed it. So the first time you open it, your Mac will say it
+                was not opened because Apple could not verify it. That's expected, and you only do this once.
+            </p>
+            <div class="inst inst-four">
+                <div>
+                    <img class="capture"
+                         src="assets/install/4-cannot-check.png"
+                         width="522"
+                         height="529"
+                         loading="lazy"
+                         alt="A message titled MediaGrabber Not Opened, with the buttons Done and Move to Bin" />
+                    <p class="cap"><b>1.</b> When your Mac says "Not Opened", click Done. Don't click Move to Bin.</p>
+                </div>
+                <div>
+                    <img class="capture"
+                         src="assets/install/5-open-anyway.png"
+                         width="976"
+                         height="360"
+                         loading="lazy"
+                         alt="The Security settings saying MediaGrabber was blocked, with an Open Anyway button" />
+                    <p class="cap">
+                        <b>2.</b> Go to System Settings, Privacy &amp; Security, scroll to Security and click Open Anyway.
+                    </p>
+                </div>
+                <div>
+                    <img class="capture"
+                         src="assets/install/6-confirm.png"
+                         width="522"
+                         height="741"
+                         loading="lazy"
+                         alt="A message asking whether to open MediaGrabber, with the buttons Move to Bin, Open Anyway and Done" />
+                    <p class="cap"><b>3.</b> Click Open Anyway, not Move to Bin.</p>
+                </div>
+                <div>
+                    <img class="capture"
+                         src="assets/install/7-touch-id.png"
+                         width="520"
+                         height="690"
+                         loading="lazy"
+                         alt="A message asking for Touch ID or a password to open the app, with the buttons Use Password and Cancel" />
+                    <p class="cap"><b>4.</b> Confirm with Touch ID or your password. That was the last step.</p>
+                </div>
+            </div>
+            <a class="applelink"
+               href="https://support.apple.com/en-us/102445"
+               target="_blank"
+               rel="noopener"
+               aria-label="Apple's guide to opening apps from outside the App Store (opens in a new tab)">Apple's guide to opening apps from outside the App Store</a>
+        </div>
+    </section>
+    <section id="faq">
+        <h2>Good to know.</h2>
+        <div class="faq-list">
+            <details>
+                <summary>Is it really free?</summary>
+                <p>Yes. MediaGrabber is free, and the code is public.</p>
+            </details>
+            <details>
+                <summary>How does it update?</summary>
+                <p>It checks about once a day and asks before installing anything. You can turn that off in Preferences.</p>
+            </details>
+            <details>
+                <summary>How do I remove it?</summary>
+                <p>Preferences, Advanced, Uninstall. Videos you already downloaded stay where they are.</p>
+            </details>
+            <details>
+                <summary>Where do I get help?</summary>
+                <p>In Preferences, Diagnostics, press Run check. Share diagnostic bundle then sends a report through the Mac share sheet. <a href="help/">Help</a> explains each failure message.</p>
+            </details>
+        </div>
+    </section>
+{% endblock %}

@@ -33,12 +33,6 @@
         }
     }
 
-    struct DummyVPNDetector: VPNDetecting {
-        var isVPNActive: Bool {
-            false
-        }
-    }
-
     struct DummyNotificationRouter: NotificationRouting {
         func notifyJobFailed(title _: String, reason _: String) async {}
     }

@@ -1,2 +1,15 @@
 # Dev tooling. Install into the repo-root .venv with `make venv`.
 ruff==0.16.5
+jinja2==3.1.6
+markupsafe==3.0.4
+markdown-it-py==4.4.0
+mdurl==0.1.2
+djlint==1.54.20
+click==8.5.1
+cssbeautifier==2.0.3
+EditorConfig==0.17.1
+jsbeautifier==2.0.3
+json5==0.17.3
+pathspec==1.1.1
+PyYAML==6.0.5
+regex==2026.12.28

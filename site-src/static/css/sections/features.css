@@ -1,0 +1,131 @@
+.feat {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 5vw, 72px);
+  align-items: center;
+  margin-top: clamp(40px, 6vw, 80px);
+}
+.feat:nth-of-type(even) .copy {
+  order: 2;
+}
+.feat h3 {
+  font: var(--h-weight) clamp(26px, 3.2vw, 38px) / 1.05 var(--display);
+  letter-spacing: var(--h-track);
+  color: var(--head);
+}
+.feat .copy p {
+  margin-top: 12px;
+  color: var(--dim);
+  max-width: 26em;
+}
+.ask {
+  font: 600 16px var(--body);
+  color: var(--head);
+}
+.menus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.sheet {
+  padding: 12px 14px;
+  border: var(--inset-border);
+  border-radius: var(--r-card);
+}
+.sheet-title {
+  font: var(--h-weight) 15px var(--display);
+  color: var(--head);
+}
+.pick {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--hair);
+  font-size: 14px;
+}
+.box {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--dim);
+  border-radius: var(--r-bar);
+}
+.box.ticked {
+  background: var(--accent2);
+  border-color: var(--accent2);
+  color: var(--card);
+}
+.sheet-foot {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  font: 400 12px var(--body);
+  color: var(--dim);
+}
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px auto;
+  gap: 12px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 10px 12px;
+  background: var(--card-hi);
+  border-radius: var(--r-ctl);
+  font-size: 14px;
+}
+.group .s {
+  display: block;
+  text-align: left;
+}
+.group-action {
+  font: 600 12px var(--body);
+  color: var(--head);
+}
+.spine {
+  margin-left: 8px;
+  padding-left: 14px;
+  border-left: 2px solid var(--accent2);
+}
+
+.pane.in .row,
+.pane.in .pick,
+.pane.in .menu,
+.pane.in .ask {
+  animation: rise 0.6s ease-out backwards;
+}
+.pane.in .row:nth-child(2),
+.pane.in .pick:nth-of-type(3),
+.pane.in .menu:nth-child(2) {
+  animation-delay: 0.35s;
+}
+.pane.in .row:nth-child(3),
+.pane.in .pick:nth-of-type(4) {
+  animation-delay: 0.7s;
+}
+.pane.in .bar i {
+  animation: grow 4s ease-out;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: -12px 0;
+  }
+}
+
+@media (max-width: 860px) {
+  .feat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .copy,
+  .pane {
+    min-width: 0;
+  }
+  .feat:nth-of-type(even) .copy {
+    order: 0;
+  }
+}

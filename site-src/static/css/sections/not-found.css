@@ -1,0 +1,33 @@
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+.zero {
+  display: flex;
+  align-items: center;
+  gap: 0.08em;
+  font: 800 clamp(110px, 22vw, 220px) / 1 var(--display);
+  color: var(--head);
+}
+.zero i {
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 50%;
+  background: var(--spin-fill);
+  border: var(--spin-edge);
+  animation: spin 9s linear infinite;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+/* The column's own gap spaces this title. */
+.not-found .page-title {
+  margin-bottom: 0;
+}

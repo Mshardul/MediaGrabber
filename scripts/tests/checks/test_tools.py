@@ -19,6 +19,7 @@ PINS = {
     "shfmt": "3.14.1",
 }
 RUFF_PIN = "0.16.5"
+DJLINT_PIN = "1.54.20"
 LINTED_TWO = "Done linting! Found 0 violations, 0 serious in 2 files.\n"
 SOURCES = ["Sources/A B.swift", "scripts/tool.swift", "scripts/run.sh", "scripts/gh", "a.py"]
 
@@ -27,6 +28,8 @@ def tool_of(argv):
     name = Path(argv[0]).name
     if name == "ruff" and argv[1] == "format":
         return "ruff-format"
+    if name == "djlint" and ("--check" in argv or "--reformat" in argv):
+        return "djlint-format"
     return name
 
 
@@ -41,12 +44,15 @@ class FakeExec:
         self.actions = {}
         self.versions = dict(PINS)
         self.ruff_version = RUFF_PIN
+        self.djlint_version = DJLINT_PIN
         self.unavailable = set()
 
     def run(self, argv, cwd):
         self.calls.append(list(argv))
         if argv[0] == "mise":
             return self.mise(argv)
+        if argv[1:] == ["--version"] and Path(argv[0]).name == "djlint":
+            return done(stdout=f"djlint, version {self.djlint_version}\n")
         if argv[1:] == ["--version"]:
             return done(stdout=f"ruff {self.ruff_version}\n")
         files = [arg for arg in argv[1:] if (cwd / arg).is_file()]
@@ -78,6 +84,10 @@ class FakeExec:
             return "--fix" in argv
         if tool == "ruff-format":
             return "--check" not in argv
+        if tool == "djlint":
+            return False
+        if tool == "djlint-format":
+            return "--reformat" in argv
         return "--fix" in argv
 
     def clean(self, tool, argv, count):
@@ -92,6 +102,9 @@ class FakeExec:
             return done(stdout='{"comments":[]}\n')
         if tool == "ruff" or (tool == "ruff-format" and "--check" in argv):
             return done(stdout="[]")
+        if tool.startswith("djlint"):
+            verb = "Reformatting" if self.writes(argv) else "Checking"
+            return done(stderr=f"{verb} {count}/{count} files\n")
         return done()
 
     def tool_calls(self, tool=None):
@@ -110,7 +123,7 @@ class FakeTreeTestCase(unittest.TestCase):
         self.root = Path(directory.name).resolve()
         pins = "".join(f'{name} = "{version}"\n' for name, version in PINS.items())
         self.write(".mise.toml", f"[tools]\n{pins}")
-        self.write("requirements.txt", f"pytest==9.2.0\nruff=={RUFF_PIN}\n")
+        self.write("requirements.txt", f"pytest==9.2.0\nruff=={RUFF_PIN}\ndjlint=={DJLINT_PIN}\n")
         self.exec = FakeExec()
 
     def write(self, path, content="x\n"):
@@ -135,6 +148,35 @@ class FakeTreeTestCase(unittest.TestCase):
 
 
 class SelectionTests(FakeTreeTestCase):
+    def test_template_lint_findings_name_the_rule_and_line(self):
+        page = "site-src/pages/a.html"
+        line = f"{page}:3:5:H013 Img tag should have an alt attribute.\n"
+        self.exec.replies[("djlint", False)] = done(1, line, "Linting 1/1 files\n")
+        findings = self.run_on(page).findings
+        self.assertEqual(
+            [(found.check, found.rule, found.path, found.line) for found in findings],
+            [("djlint", "H013", page, 3)],
+        )
+
+    def test_formatting_templates_is_not_a_tool_problem(self):
+        page = "site-src/pages/a.html"
+        self.write(page)
+        self.exec.replies[("djlint-format", True)] = done(0, "", "Reformatting 1/1 files\n")
+        self.assertEqual(self.run_on(page, fix=True).broken, [])
+
+    def test_unformatted_template_is_a_finding(self):
+        page = "site-src/pages/a.html"
+        diff = f"\n{page}\n{chr(0x2500) * 20}\n@@ -1 +1 @@\n-a\n+b\n"
+        self.exec.replies[("djlint-format", False)] = done(1, diff, "Checking 1/1 files\n")
+        findings = self.run_on(page).findings
+        self.assertEqual([(found.rule, found.path) for found in findings], [("format", page)])
+
+    def test_templates_are_rewritten_only_by_a_fix_run(self):
+        self.run_on("site-src/pages/a.html")
+        self.assertFalse(any("--reformat" in argv for argv in self.exec.tool_calls()))
+        self.run_on("site-src/pages/a.html", fix=True)
+        self.assertTrue(any("--reformat" in argv for argv in self.exec.tool_calls()))
+
     def test_tool_with_empty_list_is_not_run(self):
         result = self.run_on("a.py", fix=True)
         self.assertEqual(result.broken, [])

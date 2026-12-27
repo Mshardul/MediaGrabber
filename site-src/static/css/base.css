@@ -1,0 +1,225 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-weight: 400;
+  src: url("../assets/fonts/BricolageGrotesque-Regular.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-weight: 700;
+  src: url("../assets/fonts/BricolageGrotesque-Bold.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-weight: 800;
+  src: url("../assets/fonts/BricolageGrotesque-ExtraBold.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 400;
+  src: url("../assets/fonts/DMSans-Regular.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 500;
+  src: url("../assets/fonts/DMSans-Medium.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  font-weight: 700;
+  src: url("../assets/fonts/DMSans-Bold.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  font-weight: 400;
+  src: url("../assets/fonts/DMMono-Regular.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Mono";
+  font-weight: 500;
+  src: url("../assets/fonts/DMMono-Medium.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sora";
+  font-weight: 100 800;
+  src: url("../assets/fonts/Sora.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-weight: 400;
+  src: url("../assets/fonts/IBMPlexSans-Regular.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-weight: 500;
+  src: url("../assets/fonts/IBMPlexSans-Medium.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-weight: 600;
+  src: url("../assets/fonts/IBMPlexSans-SemiBold.ttf");
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 100 800;
+  src: url("../assets/fonts/JetBrainsMono.ttf");
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 400 17px/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background 0.5s,
+    color 0.5s;
+  overflow-x: hidden;
+}
+:root[data-theme="aurora"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  z-index: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+:root[data-theme="aurora"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(520px circle at var(--mx, 72%) var(--my, 18%), var(--glow), transparent 62%);
+}
+a {
+  color: inherit;
+}
+.text-link {
+  white-space: nowrap;
+  text-underline-offset: 4px;
+}
+.text-link:hover {
+  color: var(--hover-text);
+}
+.skip {
+  position: absolute;
+  left: -100vw;
+  z-index: 20;
+  padding: 10px 18px;
+  background: var(--card);
+  color: var(--head);
+  border-radius: var(--r-pill);
+}
+.skip:focus {
+  left: 16px;
+  top: 16px;
+}
+:focus-visible {
+  outline: 3px solid var(--accent2);
+  outline-offset: 3px;
+  border-radius: var(--r-focus);
+}
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  position: relative;
+  z-index: 1;
+}
+section {
+  padding: clamp(40px, 6vw, 72px) 0;
+  position: relative;
+  z-index: 1;
+}
+h2 {
+  font: var(--h-weight) clamp(32px, 4.6vw, 56px) / 1.02 var(--display);
+  letter-spacing: var(--h-track);
+  color: var(--head);
+  max-width: 16em;
+}
+.sub {
+  margin-top: 14px;
+  max-width: 34em;
+  color: var(--dim);
+}
+.nw {
+  white-space: nowrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: var(--h-weight) 20px var(--display);
+  letter-spacing: -0.02em;
+  color: var(--head);
+  text-decoration: none;
+}
+.logo {
+  width: 32px;
+  height: 32px;
+  display: block;
+  flex: none;
+}
+.mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--mark-fill);
+  border: var(--mark-edge);
+  flex: none;
+}
+.stop {
+  display: inline-block;
+  width: 0.17em;
+  height: 0.17em;
+  margin-left: 0.07em;
+  border-radius: 50%;
+  background: var(--mark-fill);
+  border: var(--stop-edge);
+}
+.in .mark,
+.in .stop {
+  animation: spin 5s ease-out;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* Marks a text link that leaves the site; icon buttons stay plain. */
+a[target="_blank"]:not(.btn-icon)::after {
+  content: " ↗";
+}

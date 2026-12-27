@@ -87,7 +87,6 @@ final class AppModel {
     }
 
     let engine: DownloadEngineProtocol
-    let vpnDetector: any VPNDetecting
     let envProbe: EnvironmentProbing
     let ytDlpLocator: YtDlpLocator
     let log: LogWriter
@@ -122,7 +121,6 @@ final class AppModel {
         bundleURL: URL = Bundle.main.bundleURL,
         persistence: (any QueuePersisting)? = nil,
         columnConfig: ColumnConfig = .default,
-        vpnDetector: any VPNDetecting = InterfaceVPNDetector(),
         makeCanaryProbe: @escaping @MainActor (URL) -> any MetadataProbing = {
             CanaryProbe.liveProbe(ytDlpURL: $0)
         },
@@ -130,7 +128,6 @@ final class AppModel {
         settingsLink: any SettingsLinkOpening = WorkspaceSettingsLink()
     ) {
         self.engine = engine
-        self.vpnDetector = vpnDetector
         self.makeCanaryProbe = makeCanaryProbe
         self.sharePresenter = sharePresenter
         self.settingsLink = settingsLink
@@ -176,8 +173,7 @@ final class AppModel {
         let snapshot = await engine.currentSnapshot()
         rowStore.resync(
             snapshot,
-            maxAutoRetries: prefs.maxAutoRetries,
-            vpnActive: vpnDetector.isVPNActive
+            maxAutoRetries: prefs.maxAutoRetries
         )
         applySnapshot(snapshot)
         await engine.loadPlaylistGroupsFromPersistence()
@@ -236,8 +232,7 @@ final class AppModel {
                 )
                 rowStore.apply(
                     event,
-                    maxAutoRetries: prefs.maxAutoRetries,
-                    vpnActive: vpnDetector.isVPNActive
+                    maxAutoRetries: prefs.maxAutoRetries
                 )
                 if case let .snapshot(snapshot) = event {
                     handleJobTransitions(snapshot, previousStates: previousStates)
@@ -253,8 +248,7 @@ final class AppModel {
             let snapshot = await engine.currentSnapshot()
             await rowStore.resync(
                 snapshot,
-                maxAutoRetries: prefs.maxAutoRetries,
-                vpnActive: vpnDetector.isVPNActive
+                maxAutoRetries: prefs.maxAutoRetries
             )
             syncPlaylistGroups(from: snapshot)
         }

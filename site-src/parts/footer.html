@@ -1,0 +1,25 @@
+{% import "parts/ui.html" as ui %}
+<footer>
+    <div class="wrap">
+        <div class="stub">
+            <div>
+                {{ ui.brand(root) }}
+                <p>Paste a link. Grab the media.</p>
+                <nav>
+                    {{ ui.section_links(root, page) }}
+                    {{ ui.help_link(root, page) }}
+                    {{ ui.link(root ~ "privacy/", "Privacy", page == "privacy") }}
+                    {{ ui.link(root ~ "about/", "About the developer", page == "about") }}
+                    {{ ui.link("https://github.com/Mshardul/MediaGrabber", "Source code", external=true) }}
+                </nav>
+            </div>
+            <div class="stamp">
+                {{ ui.download() }}
+                <span>Apple Silicon · macOS 14+</span>
+            </div>
+        </div>
+    </div>
+    <div class="wrap legal">
+        <small>MediaGrabber is MIT licensed. It bundles tools under their own licences.</small>
+    </div>
+</footer>

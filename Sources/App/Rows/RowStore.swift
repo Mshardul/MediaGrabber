@@ -100,13 +100,11 @@ final class RowStore {
 
     // Live Preferences.maxAutoRetries forwarded to RowModel; defaulted so RowStore stays Preferences-free.
     private var maxAutoRetries = 5
-    private var vpnActive = false
 
     // MARK: - Event ingestion
 
-    func apply(_ event: QueueEvent, maxAutoRetries: Int = 5, vpnActive: Bool = false) {
+    func apply(_ event: QueueEvent, maxAutoRetries: Int = 5) {
         self.maxAutoRetries = maxAutoRetries
-        self.vpnActive = vpnActive
         switch event {
         case let .snapshot(snapshot):
             applySnapshot(snapshot)
@@ -122,9 +120,8 @@ final class RowStore {
         }
     }
 
-    func resync(_ snapshot: QueueSnapshot, maxAutoRetries: Int = 5, vpnActive: Bool = false) {
+    func resync(_ snapshot: QueueSnapshot, maxAutoRetries: Int = 5) {
         self.maxAutoRetries = maxAutoRetries
-        self.vpnActive = vpnActive
         modelsByID.removeAll()
         rows = []
         applySnapshot(snapshot)
@@ -196,7 +193,6 @@ final class RowStore {
                 queuePosition: position,
                 maxAutoRetries: maxAutoRetries,
                 rate: rate,
-                vpnActive: vpnActive,
                 shieldStatus: context.shieldStatus
             )
             structuralChange = structuralChange || changed
@@ -219,7 +215,6 @@ final class RowStore {
             queuePosition: position,
             maxAutoRetries: maxAutoRetries,
             rate: rate,
-            vpnActive: vpnActive,
             shieldStatus: shieldStatus
         )
         modelsByID[job.id] = model

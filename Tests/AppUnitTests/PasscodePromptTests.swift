@@ -55,7 +55,7 @@ final class PasscodePromptTests: XCTestCase {
         let (model, _) = makeModel(preview: .failure(.passcodeRejected))
         await model.resolvePasted(url)
         XCTAssertEqual(model.passcodeNeeded, PasscodePrompt(target: .link(url), wasRejected: true))
-        XCTAssertEqual(model.probeError, "That passcode didn't work. Check it and enter it again.")
+        XCTAssertEqual(model.probeError, "That passcode didn't work. Choose Enter passcode to try again.")
     }
 
     func test_submitPasscode_link_savesThenReprobes() async {

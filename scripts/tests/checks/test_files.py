@@ -237,6 +237,10 @@ class LanguageTests(unittest.TestCase):
             ("tool", "#!/opt/homebrew/bin/python3.15"),
         )
 
+    def test_only_the_site_templates_are_templates(self):
+        self.assert_language(Language.TEMPLATE, ("site-src/pages/a.html", ""))
+        self.assert_language(Language.OTHER, ("docs/mockups/a.html", ""), ("a.html", ""))
+
     def test_everything_else_is_other(self):
         self.assert_language(
             Language.OTHER,

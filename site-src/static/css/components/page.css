@@ -1,0 +1,21 @@
+main.page {
+  min-height: 520px;
+  padding-block: clamp(32px, 6vw, 72px);
+}
+.page-title {
+  margin-bottom: 32px;
+  font: var(--h-weight) clamp(36px, 6vw, 64px) / 1.02 var(--display);
+  letter-spacing: var(--h-track);
+  color: var(--head);
+}
+.lead {
+  margin-top: 14px;
+  color: var(--dim);
+}
+.box {
+  padding: 22px;
+  background: var(--card);
+  border: var(--border-w) solid var(--border-c);
+  border-radius: var(--r-card);
+  box-shadow: var(--card-shadow);
+}

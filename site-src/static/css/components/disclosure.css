@@ -1,0 +1,28 @@
+.faq-list details {
+  border-top: 1px solid var(--hair);
+  padding: 18px 0;
+}
+.faq-list details:last-of-type {
+  border-bottom: 1px solid var(--hair);
+}
+.faq-list summary {
+  cursor: pointer;
+  font: 600 18px var(--body);
+  color: var(--head);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+}
+.faq-list summary::after {
+  content: "+";
+  color: var(--accent);
+  transition: transform 0.2s;
+}
+.faq-list details[open] summary::after {
+  transform: rotate(45deg);
+}
+.faq-list details p {
+  margin-top: 10px;
+  color: var(--dim);
+  max-width: 38em;
+}

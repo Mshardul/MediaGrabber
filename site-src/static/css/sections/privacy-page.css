@@ -1,0 +1,44 @@
+.notes p {
+  margin-top: 12px;
+}
+.notes ul {
+  margin-top: 10px;
+  padding-left: 20px;
+}
+.notes li {
+  margin-top: 8px;
+}
+.notes h3 {
+  margin-top: 24px;
+  color: var(--head);
+}
+.notes code {
+  font: 14px var(--mono);
+  background: var(--card-hi);
+  border-radius: var(--r-bar);
+  padding: 1px 5px;
+  overflow-wrap: anywhere;
+}
+section.box {
+  margin-top: 18px;
+  padding: 22px;
+}
+section.box h2 {
+  font-size: 24px;
+}
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 28px;
+}
+.summary-cards b {
+  display: block;
+  font: 800 26px var(--display);
+  color: var(--head);
+}
+@media (max-width: 860px) {
+  .summary-cards {
+    grid-template-columns: 1fr;
+  }
+}

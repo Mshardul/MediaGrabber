@@ -51,7 +51,7 @@ final class YouTubeErrorClassificationTests: XCTestCase {
     func testPresentationSentencesAndActions() {
         XCTAssertEqual(
             ErrorClass.botCheck.presentation.sentence,
-            "Couldn't verify this request. Wait a moment, then Restart."
+            "The site didn't accept this request. Wait a while or turn off any VPN, then try again."
         )
         XCTAssertEqual(
             ErrorClass.botCheck.presentation.offeredActions,
@@ -59,7 +59,7 @@ final class YouTubeErrorClassificationTests: XCTestCase {
         )
         XCTAssertEqual(
             ErrorClass.sabrGated.presentation.sentence,
-            "YouTube isn't offering a downloadable video for this link. Restart it later."
+            "The site isn't offering a downloadable video for this link. Try again later."
         )
         XCTAssertEqual(ErrorClass.sabrGated.presentation.offeredActions, [.retry])
         XCTAssertEqual(
@@ -72,7 +72,7 @@ final class YouTubeErrorClassificationTests: XCTestCase {
         )
         XCTAssertEqual(
             ErrorClass.potProviderDown.presentation.sentence,
-            "The YouTube check is offline. Restart the check at the top of the window, then this download."
+            "This download couldn't be verified. Fix the check at the top of the window, then try again."
         )
         XCTAssertEqual(ErrorClass.potProviderDown.presentation.offeredActions, [.retry])
     }

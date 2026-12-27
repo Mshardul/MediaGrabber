@@ -1,0 +1,15 @@
+.steps {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+@media (max-width: 860px) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The banner brings its own lines, so only neighbouring sections get one. */
+main.home > section + section {
+  border-top: 1px solid var(--hair);
+}

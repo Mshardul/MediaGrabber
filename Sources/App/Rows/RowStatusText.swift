@@ -22,7 +22,6 @@ enum RowRemarkText {
         for snapshot: JobSnapshot,
         queuePosition: Int?,
         rate: HostRateDisplayState?,
-        vpnActive: Bool = false,
         shieldStatus: ShieldStatus = .missing,
         now: Date = .now
     ) -> String {
@@ -34,7 +33,9 @@ enum RowRemarkText {
         case let .cooldown(until):
             "Try again in " + CountdownFormat.mmss(until: until, now: now)
         case let .failed(errorClass):
-            sentence(for: errorClass, snapshot: snapshot, vpnActive: vpnActive, shieldStatus: shieldStatus)
+            errorClass
+                .shown(isYouTube: snapshot.rateHost.canonical == "youtube", shieldStatus: shieldStatus)
+                .presentation.sentence
         case .probing:
             if let until = snapshot.probeWaitUntil {
                 "Waiting to check the link · " + CountdownFormat.mmss(until: until, now: now)
@@ -85,23 +86,5 @@ enum RowRemarkText {
             return "#\(queuePosition)"
         }
         return ""
-    }
-
-    private static func sentence(
-        for errorClass: ErrorClass,
-        snapshot: JobSnapshot,
-        vpnActive: Bool,
-        shieldStatus: ShieldStatus
-    ) -> String {
-        if case .botCheck = errorClass {
-            return BotCheckCopy.sentence(
-                vpnActive: vpnActive,
-                shieldStatus: shieldStatus,
-                isYouTube: snapshot.rateHost.canonical == "youtube",
-                advice: snapshot.signInAdvice
-            )
-        }
-        return SignInCopy.sentence(for: errorClass, advice: snapshot.signInAdvice)
-            ?? errorClass.presentation.sentence
     }
 }

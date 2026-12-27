@@ -27,7 +27,7 @@
             )
             switch errorClass {
             case .botCheck:
-                // The wording names YouTube only for a real YouTube address; nothing dials it.
+                // Sign-in is offered for a refusal only on a YouTube address; nothing dials it.
                 job.url = "https://www.youtube.com/watch?v=example"
                 job.signInAdvice = .suggest
             case .ageRestricted:

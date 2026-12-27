@@ -12,7 +12,7 @@ extension AppModel {
             case .completed:
                 handleJobCompleted(job)
             case let .failed(errorClass):
-                handleJobFailed(job, errorClass: errorClass)
+                handleJobFailed(job, errorClass: errorClass, shieldStatus: snapshot.shieldStatus)
             default:
                 break
             }
@@ -31,13 +31,14 @@ extension AppModel {
         ))
     }
 
-    private func handleJobFailed(_ job: JobSnapshot, errorClass: ErrorClass) {
+    private func handleJobFailed(_ job: JobSnapshot, errorClass: ErrorClass, shieldStatus: ShieldStatus) {
         guard !isAppActive() else { return }
         let title = job.title ?? job.url
+        let shown = errorClass.shown(isYouTube: job.rateHost.canonical == "youtube", shieldStatus: shieldStatus)
         Task { [notificationRouter] in
             await notificationRouter.notifyJobFailed(
                 title: title,
-                reason: errorClass.presentation.sentence
+                reason: shown.presentation.sentence
             )
         }
     }

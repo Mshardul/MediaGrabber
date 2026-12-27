@@ -30,11 +30,46 @@ final class FailurePresentationTests: XCTestCase {
         }
     }
 
-    func test_unknownSentenceHidesTheRawText() {
-        XCTAssertEqual(
-            ErrorClass.unknown(raw: "ERROR: boom").presentation.sentence,
-            "This download failed for an unknown reason. Restart it, or open Log for the details."
-        )
+    func test_eachProblemHasItsOneAgreedSentence() {
+        let agreed: [String: String] = [
+            "bot_check": "The site didn't accept this request. Wait a while or turn off any VPN, then try again.",
+            "pot_provider_down": "This download couldn't be verified. Fix the check at the top of the window, "
+                + "then try again.",
+            "private": "This video is private. It needs a browser sign-in with access, then try again.",
+            "age_restricted": "This video is age-restricted. It needs a browser sign-in that can watch it, "
+                + "then try again.",
+            "unavailable": "This video is no longer available. Open it in your browser to check.",
+            "geo_blocked": "This video isn't available in your region. Open it in your browser to check.",
+            "rate_limited": "The site is limiting requests. Wait a while, then try again.",
+            "forbidden": "The site refused this request. Try again, or open the link in your browser.",
+            "sabr_gated": "The site isn't offering a downloadable video for this link. Try again later.",
+            "network_down": "No internet connection. Check it, then try again.",
+            "cookie_read_failed": "Couldn't read your browser's sign-in. Close the browser, then try again.",
+            "dep_missing": "MediaGrabber's downloader can't run. Reinstall MediaGrabber, then try again.",
+            "passcode_required": "This recording needs a passcode. Choose Enter passcode.",
+            "passcode_rejected": "That passcode didn't work. Choose Enter passcode to try again.",
+            "unknown": "Something went wrong for an unknown reason. Try again, or open the link in your browser.",
+            "formats_missing": "The quality you picked isn't available. Grab the link again with another quality.",
+            "disk_full": "The disk is full. Free some space, then try again.",
+            "permission_denied": "The download folder isn't writable. Allow writing to it, then try again.",
+            "access_denied": "macOS refused access to a file. Try again, or open Log for the details.",
+            "incomplete": "The download kept ending early. Check your connection, then try again."
+        ]
+        XCTAssertEqual(Set(cases.map(\.key)), Set(agreed.keys))
+        for errorClass in cases {
+            XCTAssertEqual(errorClass.presentation.sentence, agreed[errorClass.key], errorClass.key)
+        }
+    }
+
+    func test_onlyAStoppedOrMissingYouTubeCheckTurnsARefusalIntoACheckProblem() {
+        for status in [ShieldStatus.down, .missing] {
+            XCTAssertEqual(ErrorClass.botCheck.shown(isYouTube: true, shieldStatus: status), .potProviderDown)
+            XCTAssertEqual(ErrorClass.botCheck.shown(isYouTube: false, shieldStatus: status), .botCheck)
+            XCTAssertEqual(ErrorClass.private.shown(isYouTube: true, shieldStatus: status), .private)
+        }
+        for status in [ShieldStatus.running(port: 1), .restarting] {
+            XCTAssertEqual(ErrorClass.botCheck.shown(isYouTube: true, shieldStatus: status), .botCheck)
+        }
     }
 
     func test_refusalsAndAccessProblemsNameDifferentCauses() {

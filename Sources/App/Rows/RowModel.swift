@@ -30,7 +30,6 @@ final class RowModel: Identifiable {
 
     // Live Preferences.maxAutoRetries; AppModel threads it in on every apply.
     private var maxAutoRetries: Int
-    private var vpnActive: Bool
     private var shieldStatus: ShieldStatus
 
     // Empty unless the row failed.
@@ -53,7 +52,6 @@ final class RowModel: Identifiable {
             for: snapshot,
             queuePosition: queuePosition,
             rate: rateDisplay,
-            vpnActive: vpnActive,
             shieldStatus: shieldStatus,
             now: now
         )
@@ -71,13 +69,11 @@ final class RowModel: Identifiable {
         queuePosition: Int?,
         maxAutoRetries: Int = 5,
         rate: HostRateDisplayState? = nil,
-        vpnActive: Bool = false,
         shieldStatus: ShieldStatus = .missing
     ) {
         id = snapshot.id
         self.snapshot = snapshot
         self.maxAutoRetries = maxAutoRetries
-        self.vpnActive = vpnActive
         self.shieldStatus = shieldStatus
         rateDisplay = rate
         self.queuePosition = queuePosition
@@ -91,18 +87,15 @@ final class RowModel: Identifiable {
         queuePosition: Int?,
         maxAutoRetries: Int = 5,
         rate: HostRateDisplayState? = nil,
-        vpnActive: Bool = false,
         shieldStatus: ShieldStatus = .missing
     ) -> Bool {
         let changed = snapshot != next
             || self.queuePosition != queuePosition
             || self.maxAutoRetries != maxAutoRetries
-            || self.vpnActive != vpnActive
             || self.shieldStatus != shieldStatus
             || rateDisplay != rate
         snapshot = next
         self.maxAutoRetries = maxAutoRetries
-        self.vpnActive = vpnActive
         self.shieldStatus = shieldStatus
         rateDisplay = rate
         self.queuePosition = queuePosition
@@ -140,7 +133,6 @@ final class RowModel: Identifiable {
             for: snapshot,
             queuePosition: queuePosition,
             rate: rateDisplay,
-            vpnActive: vpnActive,
             shieldStatus: shieldStatus
         )
         speedText = Self.speed(for: snapshot)
@@ -166,7 +158,6 @@ extension RowModel {
         for snapshot: JobSnapshot,
         queuePosition: Int?,
         rate: HostRateDisplayState? = nil,
-        vpnActive: Bool = false,
         shieldStatus: ShieldStatus = .missing,
         now: Date = .now
     ) -> String {
@@ -174,7 +165,6 @@ extension RowModel {
             for: snapshot,
             queuePosition: queuePosition,
             rate: rate,
-            vpnActive: vpnActive,
             shieldStatus: shieldStatus,
             now: now
         )

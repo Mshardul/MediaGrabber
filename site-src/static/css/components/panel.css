@@ -1,0 +1,57 @@
+.win,
+.pane {
+  background: var(--card);
+  border: var(--border-w) solid var(--border-c);
+  border-radius: var(--r-win);
+  box-shadow: var(--win-shadow);
+}
+.win {
+  padding: 20px;
+}
+.pane {
+  padding: 18px;
+}
+.card {
+  padding: 14px;
+  background: var(--card-hi);
+  border: var(--inset-border);
+  border-radius: var(--r-card);
+}
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 15px var(--body);
+  color: var(--head);
+}
+.card-title .ico {
+  color: var(--accent);
+}
+.saves {
+  margin-top: 4px;
+  font: 400 12px var(--body);
+  color: var(--dim);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.saves span {
+  font-family: var(--mono);
+  color: var(--text);
+}
+.runway {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 12px;
+}
+.grab {
+  margin-left: auto;
+  padding: 6px 16px;
+  border-radius: var(--r-pill);
+  background: var(--go);
+  border: var(--grab-edge);
+  color: var(--on-accent);
+  font: 600 13px var(--body);
+}

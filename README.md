@@ -1,8 +1,33 @@
 # MediaGrabber
 
-MediaGrabber downloads a video from a link you paste. It shows the title, a progress bar, and **Saved** when the file is ready, with a button to reveal it in Finder.
+Paste a link, keep the video or just the sound. MediaGrabber is a Mac app: no browser extension, no web page full of ads, and your downloads stay on your Mac.
 
-You can keep several downloads going, pause or cancel one, and paste a playlist and pick which items to keep. Sign-in is only suggested when a site needs it.
+[**Download for Apple Silicon**](https://github.com/Mshardul/MediaGrabber/releases/latest)
+
+![A checked link with its quality, language and folder choices, above the list of downloads](docs/screenshots/home.png)
+
+## What you get
+
+- **See it before you grab it.** Title, length and the file name it will be saved as.
+- **Your choice of output.** Pick a video quality or take the audio as M4A or MP3, and choose the audio language when a video offers several.
+- **Several at once.** Pause, cancel or restart any download, or move one to the front.
+- **Playlists.** Paste one and pick which items to keep.
+- **Plain answers when something fails.** Each failure says what happened and what to do next.
+- **Sign-in only when a site needs it,** using the browser you are already signed in to.
+
+![The list of downloads, with progress, speed and time left](docs/screenshots/downloads.png)
+
+## Two looks
+
+Aurora is dark and quiet. Tape Deck is warm and tactile.
+
+![The list of downloads in the Tape Deck look](docs/screenshots/downloads-tape-deck.png)
+
+## Defaults that stay out of your way
+
+Keep the last choice, or fix a folder, quality, language and file name once.
+
+![Download preferences](docs/screenshots/preferences.png)
 
 ## Download
 
@@ -18,7 +43,7 @@ Apple Silicon Mac, macOS 14 or later.
 2. Drag **MediaGrabber** onto the **Applications** folder.
 3. Eject the disk image and open MediaGrabber from Applications.
 
-The first time you open a downloaded copy, macOS blocks it. Go to **System Settings → Privacy & Security**, choose **Open Anyway** next to the MediaGrabber notice, then open the app again and confirm.
+The first time you open a downloaded copy, macOS blocks it. Go to **System Settings → Privacy & Security**, choose **Open Anyway** next to the MediaGrabber notice, then confirm when your Mac asks, with your password or Touch ID.
 
 If you opened it from the disk image or from Downloads, the app offers to move itself into Applications. Updates stay off until it lives there.
 
@@ -43,6 +68,9 @@ If you would rather delete those files yourself, they are:
 - `~/Library/Caches/app.mediagrabber.mac/`
 - `~/Library/Saved Application State/app.mediagrabber.mac.savedState/`
 - `~/Library/Preferences/app.mediagrabber.mac.plist`
+- `~/Library/HTTPStorages/app.mediagrabber.mac/` and `app.mediagrabber.mac.binarycookies` beside it
+- `~/Library/Cookies/app.mediagrabber.mac.binarycookies`
+- `~/Library/Containers/app.mediagrabber.mac.share/`
 
 Then drag MediaGrabber from Applications to the Trash.
 

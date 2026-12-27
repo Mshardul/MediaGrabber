@@ -1,0 +1,62 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  cursor: pointer;
+  font: 600 17px var(--body);
+  padding: 15px 26px;
+  border-radius: var(--r-pill);
+  border: var(--border-w) solid var(--btn-edge);
+  color: var(--on-accent);
+  background: var(--go);
+  box-shadow: var(--btn-shadow);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--btn-shadow-hover);
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--text);
+  box-shadow: none;
+  border-color: var(--stroke);
+}
+.btn.ghost:hover {
+  background: var(--card-hi);
+}
+.btn-mobile,
+.phone-note {
+  display: none;
+}
+/* A narrow window on a Mac keeps the download button, so touch is required too. */
+@media (max-width: 720px) and (pointer: coarse) {
+  .btn-desktop {
+    display: none;
+  }
+  .btn-mobile.ready {
+    display: inline-flex;
+  }
+  .phone-note {
+    display: block;
+    width: 100%;
+  }
+  .btn-mobile.ready + .phone-note {
+    display: none;
+  }
+}
+.btn.small {
+  padding: 8px 18px;
+  font-size: 14px;
+}
+.btn-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: var(--border-w) solid var(--border-c);
+  border-radius: 50%;
+}

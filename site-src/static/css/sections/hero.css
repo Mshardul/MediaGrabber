@@ -1,0 +1,293 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: center;
+  padding: clamp(24px, 6vw, 72px) 0 clamp(56px, 9vw, 120px);
+}
+h1 {
+  font: var(--h-weight) clamp(40px, 4.8vw, 70px) / 0.98 var(--display);
+  letter-spacing: var(--h-track);
+  color: var(--head);
+}
+.lede {
+  margin-top: 24px;
+  max-width: 30em;
+  font-size: 19px;
+  color: var(--dim);
+}
+.cta-row {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+.share-status {
+  margin-top: 14px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.share-status:empty {
+  display: none;
+}
+.first-time {
+  margin-top: 14px;
+  font-size: 15px;
+}
+.fine {
+  margin-top: 14px;
+  font: 400 14px var(--mono);
+  color: var(--dim);
+}
+
+.stage {
+  position: relative;
+  perspective: 1200px;
+  margin-top: 90px;
+}
+.halo {
+  position: absolute;
+  width: 78%;
+  aspect-ratio: 1;
+  right: -8%;
+  top: -14%;
+  border-radius: 50%;
+  background: var(--orb);
+  filter: blur(60px);
+  opacity: 0.38;
+  z-index: 0;
+}
+:root[data-theme="tapedeck"] .halo {
+  display: none;
+}
+.win {
+  position: relative;
+  z-index: 1;
+  transform: rotateY(var(--ry, -6deg)) rotateX(var(--rx, 3deg));
+  transition: transform 0.2s ease-out;
+}
+.orb-big {
+  position: absolute;
+  z-index: 0;
+  width: min(46%, 340px);
+  aspect-ratio: 1;
+  right: -3%;
+  top: -38%;
+  filter: var(--orb-shadow);
+  transform: translate(calc(var(--px, 0) * -26px), calc(var(--py, 0) * -26px))
+    rotate(calc(9deg + var(--px, 0) * -14deg));
+}
+.sticker {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 14px var(--body);
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+  background: var(--sticker-bg);
+  color: var(--head);
+  border: var(--border-w) solid var(--border-c);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--btn-shadow);
+  rotate: var(--rot, 0deg);
+  translate: calc(var(--px, 0) * var(--d, 30px)) calc(var(--py, 0) * var(--d, 30px));
+}
+.sticker::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.sticker.hot {
+  background: var(--go);
+  color: var(--on-accent);
+  border-color: var(--btn-edge);
+}
+.sticker.hot::before {
+  background: var(--on-accent);
+}
+.s1 {
+  left: -7%;
+  top: -9%;
+  --rot: -8deg;
+  --d: 46px;
+}
+.s2 {
+  right: -2%;
+  bottom: 5%;
+  --rot: 5deg;
+  --d: -38px;
+}
+.s3 {
+  left: -5%;
+  bottom: 2%;
+  --rot: -3deg;
+  --d: 26px;
+}
+
+.win-top {
+  margin-bottom: 14px;
+}
+.win-top .brand {
+  font-size: 15px;
+}
+.win-top .mark {
+  width: 16px;
+  height: 16px;
+}
+.rows {
+  margin-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+.picker {
+  position: relative;
+  display: inline-flex;
+}
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 3;
+  display: none;
+}
+.replay {
+  display: block;
+  margin: 20px auto 0;
+  position: relative;
+  z-index: 3;
+  cursor: pointer;
+  padding: 6px 16px;
+  background: var(--card);
+  color: var(--text);
+  border: var(--border-w) solid var(--border-c);
+  border-radius: var(--r-pill);
+  font: 500 13px var(--body);
+}
+/* The button keeps its place while unseen, so the page does not jump when the story ends. */
+.replay[hidden] {
+  visibility: hidden;
+}
+
+[data-step="pick"] .popover {
+  display: flex;
+}
+[data-step="grab"] .runway .grab {
+  transform: scale(0.92);
+  filter: brightness(1.2);
+}
+[data-step="ready"] .row.new,
+[data-step="pick"] .row.new,
+[data-step="grab"] .row.new {
+  visibility: hidden;
+}
+[data-step="downloading"] .row.new .s,
+[data-step="downloading"] .row.new .acts {
+  visibility: hidden;
+}
+[data-step="downloading"] .row.new .dot {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+[data-step="downloading"] .row.new .bar i {
+  animation: grow 2s linear backwards;
+}
+
+.hero .copy > * {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: enter 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.hero .copy > :nth-child(2) {
+  animation-delay: 0.12s;
+}
+.hero .copy > :nth-child(3) {
+  animation-delay: 0.24s;
+}
+.hero .copy > :nth-child(4) {
+  animation-delay: 0.36s;
+}
+.hero .copy > :nth-child(5) {
+  animation-delay: 0.48s;
+}
+.hero .stage {
+  opacity: 0;
+  animation: enter 0.9s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+.hero.in .halo {
+  animation: turn 5s ease-out forwards;
+}
+.hero.in .orb-big {
+  animation: bob 5s ease-in-out;
+}
+.hero.in .sticker {
+  animation: wob 2.5s ease-in-out 2;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(90deg);
+  }
+}
+@keyframes grow {
+  from {
+    width: 0;
+  }
+}
+@keyframes bob {
+  50% {
+    translate: 0 -14px;
+  }
+}
+@keyframes wob {
+  50% {
+    rotate: calc(var(--rot, 0deg) + 2.5deg);
+  }
+}
+@keyframes enter {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage,
+  .copy {
+    min-width: 0;
+  }
+  .halo {
+    right: 0;
+    width: 70%;
+  }
+  .stage {
+    overflow-x: clip;
+  }
+  .win {
+    transform: none !important;
+  }
+  .sticker {
+    display: none;
+  }
+  .orb-big {
+    width: 44%;
+    right: 0;
+    top: -12%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .copy > *,
+  .hero .stage {
+    opacity: 1;
+    transform: none;
+  }
+}
