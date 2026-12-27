@@ -51,6 +51,21 @@ final class JobLogTests: XCTestCase {
         )
     }
 
+    func test_secondAttemptKeepsTheFirstTranscript() throws {
+        let id = UUID()
+        for line in ["first run", "second run"] {
+            let log = JobLog(id: id, request: request(), ytDlpVersion: "0", dir: dir)
+            try log.writeHeader()
+            log.append(.stdout(line))
+            log.close()
+        }
+
+        let text = try contents(id)
+        XCTAssertTrue(text.contains("first run"))
+        XCTAssertTrue(text.contains("==== next attempt ===="))
+        XCTAssertTrue(text.contains("second run"))
+    }
+
     func test_redactionApplied() throws {
         let id = UUID()
         let log = JobLog(id: id, request: request(), ytDlpVersion: "0", dir: dir)

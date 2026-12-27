@@ -83,11 +83,4 @@ final class PersistenceLoadTests: PersistenceTestCase {
         XCTAssertEqual(makePersistence().loadQueue().count, 0)
         XCTAssertNil(makePersistence().loadColumns())
     }
-
-    func test_debugResetState_noLoads() throws {
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        try JSONEncoder().encode(QueueFile(schemaVersion: 1, jobs: [job(1)]))
-            .write(to: dir.appendingPathComponent("queue.json"))
-        XCTAssertEqual(makePersistence(reset: true).loadQueue().count, 0)
-    }
 }

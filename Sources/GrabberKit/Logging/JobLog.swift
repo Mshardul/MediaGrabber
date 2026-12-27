@@ -7,6 +7,8 @@ final class JobLog: @unchecked Sendable {
     private let playerClient: String?
     private let fileURL: URL
     private var handle: FileHandle?
+    // The first write that failed; the launcher reports it once the transcript is closed.
+    private(set) var writeError: Error?
 
     init(
         id: UUID,
@@ -34,9 +36,12 @@ final class JobLog: @unchecked Sendable {
         player_client: \(playerClient ?? "-")
         ----
         """
-        try (header + "\n").data(using: .utf8)?.write(to: fileURL)
+        if !FileManager.default.fileExists(atPath: fileURL.path) {
+            try Data().write(to: fileURL)
+        }
         let handle = try FileHandle(forWritingTo: fileURL)
-        try handle.seekToEnd()
+        let marker = try handle.seekToEnd() > 0 ? "\n==== next attempt ====\n" : ""
+        try handle.write(contentsOf: Data((marker + header + "\n").utf8))
         self.handle = handle
     }
 
@@ -45,12 +50,19 @@ final class JobLog: @unchecked Sendable {
         case let .stdout(value): LogRedaction.redact(value)
         case let .stderr(value): "[stderr] " + LogRedaction.redact(value)
         }
-        guard let data = (text + "\n").data(using: .utf8) else { return }
-        try? handle?.write(contentsOf: data)
+        do {
+            try handle?.write(contentsOf: Data((text + "\n").utf8))
+        } catch {
+            writeError = writeError ?? error
+        }
     }
 
     func close() {
-        try? handle?.close()
+        do {
+            try handle?.close()
+        } catch {
+            writeError = writeError ?? error
+        }
         handle = nil
     }
 

@@ -18,12 +18,11 @@ class PersistenceTestCase: XCTestCase {
         super.tearDown()
     }
 
-    func makePersistence(reset: Bool = false) -> Persistence {
+    func makePersistence() -> Persistence {
         Persistence(
             dir: dir,
             clock: clock,
-            log: LogWriter(directory: dir.appendingPathComponent("logs")),
-            debug: PersistenceDebug(resetState: reset)
+            log: LogWriter(directory: dir.appendingPathComponent("logs"))
         )
     }
 

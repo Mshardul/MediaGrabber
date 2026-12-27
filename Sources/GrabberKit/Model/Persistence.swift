@@ -1,34 +1,5 @@
 import Foundation
 
-struct QueueFile: Codable, Sendable {
-    var schemaVersion: Int
-    var jobs: [PersistedJob]
-    var groups: [PersistedPlaylistGroup]
-
-    init(
-        schemaVersion: Int,
-        jobs: [PersistedJob],
-        groups: [PersistedPlaylistGroup] = []
-    ) {
-        self.schemaVersion = schemaVersion
-        self.jobs = jobs
-        self.groups = groups
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case schemaVersion
-        case jobs
-        case groups
-    }
-
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        schemaVersion = try container.decode(Int.self, forKey: .schemaVersion)
-        jobs = try container.decode([PersistedJob].self, forKey: .jobs)
-        groups = try container.decodeIfPresent([PersistedPlaylistGroup].self, forKey: .groups) ?? []
-    }
-}
-
 public struct PersistedPlaylistGroup: Codable, Sendable, Equatable {
     public var id: UUID
     public var title: String
@@ -43,30 +14,12 @@ public struct PersistedPlaylistGroup: Codable, Sendable, Equatable {
     }
 }
 
-struct HistoryFile: Codable, Sendable {
-    var schemaVersion: Int
-    var jobs: [PersistedJob]
-}
-
-struct ColumnsFile: Codable, Sendable {
-    var schemaVersion: Int
-    var config: ColumnConfig
-}
-
-public struct PersistenceDebug: Sendable {
-    public var resetState: Bool
-
-    public init(resetState: Bool = false) {
-        self.resetState = resetState
-    }
-}
-
 public protocol QueuePersisting: Sendable {
     func saveQueue(_ jobs: [PersistedJob])
     func saveHistory(_ jobs: [PersistedJob])
     func saveColumns(_ config: ColumnConfig)
     func savePlaylistGroups(_ groups: [PersistedPlaylistGroup])
-    func flushNow() async
+    func flushNow() async -> [String]
     func disableWrites()
     func loadQueue() -> [PersistedJob]
     func loadHistory() -> [PersistedJob]
@@ -77,21 +30,26 @@ public final class Persistence: QueuePersisting {
     static let schemaVersion = 1
     static let historyCap = 200
     static let debounce: TimeInterval = 0.5
+    static let retryDelay: TimeInterval = 30
 
-    private struct Pending {
+    private enum Store: CaseIterable {
+        case queue
+        case history
+        case columns
+    }
+
+    private struct Latest {
         var queue: [PersistedJob]?
         var history: [PersistedJob]?
         var columns: ColumnConfig?
         var groups: [PersistedPlaylistGroup]?
+        var unsaved: Set<Store> = []
     }
 
     private let dir: URL
     private let log: LogWriter
-    private let debug: PersistenceDebug
     private let clock: any Clock
-    private let pending = Locked(Pending())
-    private let lastQueueJobs = Locked<[PersistedJob]?>(nil)
-    private let lastPlaylistGroups = Locked<[PersistedPlaylistGroup]?>(nil)
+    private let latest = Locked(Latest())
     private let writesDisabled = Locked(false)
     private let writer: Writer
     private let saveFailed = Locked<(@Sendable (String) -> Void)?>(nil)
@@ -110,18 +68,16 @@ public final class Persistence: QueuePersisting {
     public init(
         dir: URL,
         clock: any Clock = SystemClock(),
-        log: LogWriter,
-        debug: PersistenceDebug = .init()
+        log: LogWriter
     ) {
         self.dir = dir
         self.log = log
-        self.debug = debug
         self.clock = clock
         writer = Writer(dir: dir, log: log, saveFailed: saveFailed)
     }
 
     var didFirstWriteFail: Bool {
-        get async { await writer.didFirstWriteFail }
+        get async { await !writer.failures.isEmpty }
     }
 
     // MARK: - Saves (synchronous stash + debounced write)
@@ -129,45 +85,45 @@ public final class Persistence: QueuePersisting {
     public func disableWrites() {
         writesDisabled.mutate { $0 = true }
         debounceTask.read { $0 }?.cancel()
-        pending.mutate { $0 = Pending() }
+        latest.mutate { $0.unsaved = [] }
     }
 
     public func saveQueue(_ jobs: [PersistedJob]) {
-        guard !writesDisabled.read({ $0 }) else { return }
-        pending.mutate { $0.queue = jobs }
-        lastQueueJobs.mutate { $0 = jobs }
-        armDebounce()
+        stash(.queue) { $0.queue = jobs }
     }
 
     public func saveHistory(_ jobs: [PersistedJob]) {
-        guard !writesDisabled.read({ $0 }) else { return }
-        pending.mutate { $0.history = Self.cappedHistory(jobs) }
-        armDebounce()
+        stash(.history) { $0.history = Self.cappedHistory(jobs) }
     }
 
     public func saveColumns(_ config: ColumnConfig) {
-        guard !writesDisabled.read({ $0 }) else { return }
-        pending.mutate { $0.columns = config }
-        armDebounce()
+        stash(.columns) { $0.columns = config }
     }
 
     public func savePlaylistGroups(_ groups: [PersistedPlaylistGroup]) {
-        guard !writesDisabled.read({ $0 }) else { return }
-        pending.mutate { $0.groups = groups }
-        lastPlaylistGroups.mutate { $0 = groups }
-        armDebounce()
+        stash(.queue) { $0.groups = groups }
     }
 
-    public func flushNow() async {
+    public func flushNow() async -> [String] {
         debounceTask.read { $0 }?.cancel()
         await writePending()
+        return await writer.failures.sorted { $0.key < $1.key }.map(\.value)
     }
 
     private let debounceTask = Locked<Task<Void, Never>?>(nil)
 
-    private func armDebounce() {
+    private func stash(_ store: Store, _ change: (inout Latest) -> Void) {
+        guard !writesDisabled.read({ $0 }) else { return }
+        latest.mutate { state in
+            change(&state)
+            state.unsaved.insert(store)
+        }
+        armDebounce(after: Self.debounce)
+    }
+
+    private func armDebounce(after delay: TimeInterval) {
         debounceTask.read { $0 }?.cancel()
-        let deadline = clock.now.addingTimeInterval(Self.debounce)
+        let deadline = clock.now.addingTimeInterval(delay)
         let clock = clock
         let task = Task { [weak self] in
             await clock.sleep(until: deadline)
@@ -177,46 +133,76 @@ public final class Persistence: QueuePersisting {
         debounceTask.mutate { $0 = task }
     }
 
+    private let inFlight = Locked<Task<Void, Never>?>(nil)
+
+    // Writes run one after another, so a flush cannot return ahead of one already under way.
     private func writePending() async {
+        let task = inFlight.mutate { current in
+            let previous = current
+            let next = Task {
+                await previous?.value
+                await self.writeUnsaved()
+            }
+            current = next
+            return next
+        }
+        await task.value
+    }
+
+    private func writeUnsaved() async {
         guard !writesDisabled.read({ $0 }) else { return }
-        let snapshot: Pending = pending.mutate { current in
-            let taken = current
-            current = Pending()
-            return taken
+        let stores = latest.mutate { state in
+            defer { state.unsaved = [] }
+            return state.unsaved
         }
-        if snapshot.queue != nil || snapshot.groups != nil {
-            let cachedJobs = lastQueueJobs.read { $0 }
-            let cachedGroups = lastPlaylistGroups.read { $0 }
-            let diskFile = loadQueueFileIfCacheCold(
-                snapshot: snapshot,
-                cachedJobs: cachedJobs,
-                cachedGroups: cachedGroups
-            )
-            let jobs = snapshot.queue ?? cachedJobs ?? diskFile?.jobs ?? []
-            let groups = snapshot.groups ?? cachedGroups ?? diskFile?.groups ?? []
-            await writeQueueFile(QueueFile(schemaVersion: Self.schemaVersion, jobs: jobs, groups: groups))
+        var failed: Set<Store> = []
+        for store in Store.allCases where stores.contains(store) {
+            if await !write(store) {
+                failed.insert(store)
+            }
         }
-        if let jobs = snapshot.history {
-            await writer.write(
-                HistoryFile(schemaVersion: Self.schemaVersion, jobs: jobs), to: "history.json"
-            )
+        guard !failed.isEmpty, !writesDisabled.read({ $0 }) else { return }
+        let newerPending = latest.mutate { state in
+            let pending = !state.unsaved.isEmpty
+            state.unsaved.formUnion(failed)
+            return pending
         }
-        if let config = snapshot.columns {
-            await writer.write(
-                ColumnsFile(schemaVersion: Self.schemaVersion, config: config), to: "columns.json"
-            )
+        // A newer change already has its own write coming, which takes these with it.
+        if !newerPending {
+            armDebounce(after: Self.retryDelay)
         }
     }
 
-    private func writeQueueFile(_ file: QueueFile) async {
-        guard !queueFileProtected.read({ $0 }) else { return }
-        await writer.write(file, to: "queue.json")
+    private func write(_ store: Store) async -> Bool {
+        switch store {
+        case .queue:
+            return await writeQueueFile()
+        case .history:
+            guard let jobs = latest.read({ $0.history }) else { return true }
+            let file = HistoryFile(schemaVersion: Self.schemaVersion, jobs: jobs)
+            return await writer.write(file, to: "history.json")
+        case .columns:
+            guard let config = latest.read({ $0.columns }) else { return true }
+            let file = ColumnsFile(schemaVersion: Self.schemaVersion, config: config)
+            return await writer.write(file, to: "columns.json")
+        }
+    }
+
+    private func writeQueueFile() async -> Bool {
+        fillQueueCacheIfCold()
+        guard !queueFileProtected.read({ $0 }) else { return true }
+        let state = latest.read { $0 }
+        let file = QueueFile(
+            schemaVersion: Self.schemaVersion,
+            jobs: state.queue ?? [],
+            groups: state.groups ?? []
+        )
+        return await writer.write(file, to: "queue.json")
     }
 
     // MARK: - Loads (direct, stateless)
 
     public func loadQueue() -> [PersistedJob] {
-        guard !debug.resetState else { return [] }
         guard let file = loadQueueFile() else { return [] }
         cacheQueueFile(file)
         emit(.persistenceLoaded(file: "queue.json", count: file.jobs.count))
@@ -224,12 +210,10 @@ public final class Persistence: QueuePersisting {
     }
 
     public func loadHistory() -> [PersistedJob] {
-        guard !debug.resetState else { return [] }
-        return loadJobs(name: "history.json", HistoryFile.self)
+        loadJobs(name: "history.json", HistoryFile.self)
     }
 
     public func loadColumns() -> ColumnConfig? {
-        guard !debug.resetState else { return nil }
         let url = dir.appendingPathComponent("columns.json")
         guard let data = try? Data(contentsOf: url) else { return nil }
         guard let file = try? JSONDecoder().decode(ColumnsFile.self, from: data) else {
@@ -245,7 +229,6 @@ public final class Persistence: QueuePersisting {
     }
 
     public func loadPlaylistGroups() -> [PersistedPlaylistGroup] {
-        guard !debug.resetState else { return [] }
         guard let file = loadQueueFile() else { return [] }
         cacheQueueFile(file)
         emit(.persistenceLoaded(file: "queue.json", count: file.groups.count))
@@ -286,26 +269,18 @@ public final class Persistence: QueuePersisting {
         loadFailed.read { $0 }?(QueueLoadNotice(cause: cause, copied: copy != nil, fileURL: copy ?? url))
     }
 
-    private func loadQueueFileIfCacheCold(
-        snapshot: Pending,
-        cachedJobs: [PersistedJob]?,
-        cachedGroups: [PersistedPlaylistGroup]?
-    ) -> QueueFile? {
-        let needsJobs = snapshot.queue == nil && cachedJobs == nil
-        let needsGroups = snapshot.groups == nil && cachedGroups == nil
-        guard needsJobs || needsGroups, let file = loadQueueFile() else { return nil }
-        if needsJobs {
-            lastQueueJobs.mutate { $0 = file.jobs }
-        }
-        if needsGroups {
-            lastPlaylistGroups.mutate { $0 = file.groups }
-        }
-        return file
+    // Jobs and groups share one file, so saving one must not drop the other.
+    private func fillQueueCacheIfCold() {
+        let cold = latest.read { $0.queue == nil || $0.groups == nil }
+        guard cold, let file = loadQueueFile() else { return }
+        cacheQueueFile(file)
     }
 
     private func cacheQueueFile(_ file: QueueFile) {
-        lastQueueJobs.mutate { $0 = file.jobs }
-        lastPlaylistGroups.mutate { $0 = file.groups }
+        latest.mutate { state in
+            state.queue = state.queue ?? file.jobs
+            state.groups = state.groups ?? file.groups
+        }
     }
 
     private func loadJobs<F: SchemaVersioned>(name: String, _: F.Type) -> [PersistedJob] {
@@ -344,7 +319,7 @@ protocol SchemaVersioned: Decodable {
 extension QueueFile: SchemaVersioned {}
 extension HistoryFile: SchemaVersioned {}
 
-// MARK: - The actor that owns file IO + the write-failure flag
+// MARK: - The actor that owns file IO and the per-file failures
 
 extension Persistence {
     actor Writer {
@@ -352,7 +327,7 @@ extension Persistence {
         private let log: LogWriter
         private let saveFailed: Locked<(@Sendable (String) -> Void)?>
         private var lastWritten: [String: Data] = [:]
-        private(set) var didFirstWriteFail = false
+        private(set) var failures: [String: String] = [:]
 
         init(dir: URL, log: LogWriter, saveFailed: Locked<(@Sendable (String) -> Void)?>) {
             self.dir = dir
@@ -360,25 +335,30 @@ extension Persistence {
             self.saveFailed = saveFailed
         }
 
-        func write(_ value: some Encodable, to name: String) async {
+        func write(_ value: some Encodable, to name: String) async -> Bool {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-            guard let data = try? encoder.encode(value) else { return }
-            guard data != lastWritten[name] else { return }
             do {
-                try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-                try data.write(to: dir.appendingPathComponent(name), options: .atomic)
-                lastWritten[name] = data
-                if didFirstWriteFail {
-                    didFirstWriteFail = false
-                    await log.log(.persistenceRecovered(file: name))
+                let data = try encoder.encode(value)
+                if data != lastWritten[name] || failures[name] != nil {
+                    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                    try data.write(to: dir.appendingPathComponent(name), options: .atomic)
+                    lastWritten[name] = data
                 }
             } catch {
-                didFirstWriteFail = true
-                await log.log(.persistenceWriteFailed(file: name, error: "\(error)"))
+                let isNew = failures[name] == nil
                 let sentence = SaveFailureNotice.sentence(file: name, error: error)
-                saveFailed.read { $0 }?(sentence)
+                failures[name] = sentence
+                await log.log(.persistenceWriteFailed(file: name, error: "\(error)"))
+                if isNew {
+                    saveFailed.read { $0 }?(sentence)
+                }
+                return false
             }
+            if failures.removeValue(forKey: name) != nil {
+                await log.log(.persistenceRecovered(file: name))
+            }
+            return true
         }
     }
 }

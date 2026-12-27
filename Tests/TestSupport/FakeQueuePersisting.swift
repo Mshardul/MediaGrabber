@@ -8,6 +8,7 @@ public final class FakeQueuePersisting: QueuePersisting, @unchecked Sendable {
         var columnSaves: [ColumnConfig] = []
         var playlistGroupSaves: [[PersistedPlaylistGroup]] = []
         var flushes = 0
+        var flushFailures: [String] = []
         var cannedPlaylistGroups: [PersistedPlaylistGroup] = []
     }
 
@@ -55,8 +56,15 @@ public final class FakeQueuePersisting: QueuePersisting, @unchecked Sendable {
         box.mutate { $0.playlistGroupSaves.append(groups) }
     }
 
-    public func flushNow() async {
-        box.mutate { $0.flushes += 1 }
+    public func stubFlushFailures(_ sentences: [String]) {
+        box.mutate { $0.flushFailures = sentences }
+    }
+
+    public func flushNow() async -> [String] {
+        box.mutate { state in
+            state.flushes += 1
+            return state.flushFailures
+        }
     }
 
     public func disableWrites() {}

@@ -7,10 +7,11 @@ enum SaveFailureNotice {
         case .diskFull:
             return "\(subject) couldn't be saved because the disk is full. Free some space, then try again."
         case .notPermitted:
-            return "\(subject) couldn't be saved because the save folder isn't writable. "
-                + "Make the folder writable, then try again."
+            return "\(subject) couldn't be saved because MediaGrabber isn't allowed to write to its app data. "
+                + "Open Preferences, Advanced, App data, and allow writing to that folder."
         case .unavailable:
-            return "\(subject) couldn't be saved. Check that the save folder is available, then try again."
+            return "\(subject) couldn't be saved to MediaGrabber's app data. "
+                + "Check your disk, then restart MediaGrabber."
         }
     }
 

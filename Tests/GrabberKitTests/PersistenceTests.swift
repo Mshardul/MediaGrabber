@@ -183,7 +183,10 @@ final class PersistenceTests: PersistenceTestCase {
         XCTAssertTrue(failed)
         XCTAssertEqual(
             notices.read { $0 },
-            ["The download list couldn't be saved. Check that the save folder is available, then try again."]
+            [
+                "The download list couldn't be saved to MediaGrabber's app data. "
+                    + "Check your disk, then restart MediaGrabber."
+            ]
         )
 
         try FileManager.default.removeItem(at: blocker)
@@ -191,5 +194,35 @@ final class PersistenceTests: PersistenceTestCase {
         await badPersistence.flushNow()
         let recovered = await badPersistence.didFirstWriteFail
         XCTAssertFalse(recovered)
+    }
+
+    func test_failedWrite_isKeptAndSavedByTheNextFlush() async throws {
+        let blocker = dir.appendingPathComponent("blocker")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: blocker)
+        let target = blocker.appendingPathComponent("sub")
+        let persistence = Persistence(
+            dir: target,
+            clock: clock,
+            log: LogWriter(directory: dir.appendingPathComponent("logs"))
+        )
+        let notices = Locked<[String]>([])
+        persistence.reportSaveFailure { sentence in
+            notices.mutate { $0.append(sentence) }
+        }
+        persistence.saveHistory([job(1, state: .completed)])
+        persistence.saveColumns(.default)
+        let first = await persistence.flushNow()
+        let second = await persistence.flushNow()
+        XCTAssertEqual(first.count, 2)
+        XCTAssertEqual(second.count, 2)
+        XCTAssertEqual(notices.read { $0.count }, 2)
+
+        try FileManager.default.removeItem(at: blocker)
+        let third = await persistence.flushNow()
+
+        XCTAssertEqual(third, [])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: target.appendingPathComponent("history.json").path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: target.appendingPathComponent("columns.json").path))
     }
 }
