@@ -31,7 +31,9 @@ extension AppModel {
             }
         }
         isProbing = true
+        isAwaitingProbeSlot = false
         probeError = nil
+        probeCanRetry = false
         shieldSetup.probePrompt = nil
         resetPasscodePrompt()
 
@@ -49,7 +51,9 @@ extension AppModel {
         probeSerial += 1
         probingURL = nil
         resolved = nil
+        isProbing = false
         probeError = nil
+        probeCanRetry = false
         shieldSetup.probePrompt = nil
         resetPasscodePrompt()
         isPlaylistPickerPresented = false
@@ -61,23 +65,25 @@ extension AppModel {
         await resolvePasted(text, supersede: true)
     }
 
-    func grab(overrides: RunwayOverrides = RunwayOverrides()) async {
-        guard let resolved else { return }
+    @discardableResult
+    func grab(overrides: RunwayOverrides = RunwayOverrides()) async -> Bool {
+        guard let resolved else { return false }
         guard case let .video(meta) = resolved else {
             isPlaylistPickerPresented = true
-            return
+            return false
         }
         let request = RequestBuilder.build(from: meta, prefs: prefs, overrides: overrides)
         rememberLastSelection(request, overrides: overrides)
-        await submitGrab(request, metadata: meta)
+        return await submitGrab(request, metadata: meta)
     }
 
+    @discardableResult
     func addPlaylistSelection(
         model picker: PlaylistPickerModel,
         overrides: RunwayOverrides
-    ) async {
+    ) async -> Bool {
         let entries = picker.dump.entries.filter { picker.checked.contains($0.playlistIndex) }
-        guard !entries.isEmpty else { return }
+        guard !entries.isEmpty else { return false }
 
         let existingGroupID = existingPlaylistGroupID(for: picker.dump)
         let isNewGroup = existingGroupID == nil
@@ -94,7 +100,7 @@ extension AppModel {
             rememberLastSelection(first.request, overrides: overrides)
         }
         let ids = await engine.submitPlaylistItems(items)
-        guard !ids.isEmpty else { return }
+        guard !ids.isEmpty else { return false }
         if isNewGroup {
             await registerPlaylistGroup(id: groupID, for: picker.dump)
         }
@@ -102,6 +108,7 @@ extension AppModel {
             setLastSubmittedJobID(firstID)
             scrollToRowID = firstID
         }
+        return true
     }
 
     private func rememberLastSelection(
@@ -131,29 +138,47 @@ extension AppModel {
         }
     }
 
-    private func submitGrab(_ request: DownloadRequest, metadata: MediaMetadata) async {
+    private func submitGrab(_ request: DownloadRequest, metadata: MediaMetadata) async -> Bool {
         let result = await engine.submit(request, force: false, prefetchedMetadata: metadata)
         switch result {
         case let .queued(id):
-            setLastSubmittedJobID(id)
-            scrollToRowID = id
+            showSubmitted(id)
+            return true
         case let .duplicateExists(existing, wasCompleted):
             await log.log(.jobDuplicateSubmitPrompted(existing: existing))
+            let state = await engine.currentSnapshot().jobs.first { $0.id == existing }?.state
+            let canRestart = Self.endedUnfinished(state)
             let confirmed = await confirm(AppModelDialogs
-                .duplicateConfirmation(wasCompleted: wasCompleted))
-            if confirmed {
-                await log.log(.jobDuplicateSubmitConfirmed)
-                let forced = await engine.submit(request, force: true, prefetchedMetadata: metadata)
-                if case let .queued(id) = forced {
-                    setLastSubmittedJobID(id)
-                    scrollToRowID = id
-                }
-            } else {
+                .duplicateConfirmation(wasCompleted: wasCompleted, canRestart: canRestart))
+            guard confirmed else {
                 await log.log(.jobDuplicateSubmitCancelled)
                 if wasCompleted {
                     scrollToRowID = existing
                 }
+                return false
             }
+            await log.log(.jobDuplicateSubmitConfirmed)
+            if canRestart {
+                await engine.retry(existing)
+                showSubmitted(existing)
+                return true
+            }
+            let forced = await engine.submit(request, force: true, prefetchedMetadata: metadata)
+            guard case let .queued(id) = forced else { return false }
+            showSubmitted(id)
+            return true
+        }
+    }
+
+    private func showSubmitted(_ id: UUID) {
+        setLastSubmittedJobID(id)
+        scrollToRowID = id
+    }
+
+    private static func endedUnfinished(_ state: JobState?) -> Bool {
+        switch state {
+        case .failed, .cancelled: true
+        default: false
         }
     }
 }

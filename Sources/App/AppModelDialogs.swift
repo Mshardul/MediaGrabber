@@ -4,8 +4,15 @@ import GrabberKit
 enum AppModelDialogs {
     static let unsupportedPlaylistLink = "This link isn't a video or a playlist."
 
-    static func duplicateConfirmation(wasCompleted: Bool) -> ConfirmationRequest {
-        if wasCompleted {
+    static func duplicateConfirmation(wasCompleted: Bool, canRestart: Bool = false) -> ConfirmationRequest {
+        if canRestart {
+            ConfirmationRequest(
+                title: "Didn't finish",
+                message: "This link is in your list but didn't finish.",
+                confirmTitle: "Restart",
+                cancelTitle: "Cancel"
+            )
+        } else if wasCompleted {
             ConfirmationRequest(
                 title: "Download again?",
                 message: "You've already downloaded this.",
@@ -14,8 +21,8 @@ enum AppModelDialogs {
             )
         } else {
             ConfirmationRequest(
-                title: "Already in your queue",
-                message: "This link is already waiting to download.",
+                title: "Already in your list",
+                message: "This link is in your list and hasn't finished.",
                 confirmTitle: "Download Again",
                 cancelTitle: "Cancel"
             )
@@ -69,14 +76,16 @@ enum AppModelDialogs {
         )
     }
 
-    static func removeConfirmation() -> ConfirmationRequest {
+    static func removeConfirmation(isBulk: Bool = false) -> ConfirmationRequest {
         ConfirmationRequest(
-            title: "Remove this download?",
-            message: "This deletes it from your list, along with any partial file and its log.",
+            title: isBulk ? "Remove these downloads?" : "Remove this download?",
+            message: isBulk
+                ? "This deletes them from your list, along with any partial files and logs."
+                : "This deletes it from your list, along with any partial file and its log.",
             confirmTitle: "Remove",
             cancelTitle: "Cancel",
             isDestructive: true,
-            suppressionKey: "remove-download"
+            suppressionKey: isBulk ? nil : "remove-download"
         )
     }
 
@@ -191,7 +200,7 @@ enum AppModelDialogs {
         case .hostBlocked:
             hostBlockedMessage(state: hostRate, now: now)
         case .clientRefused:
-            ErrorClass.sabrGated.presentation.sentence
+            "YouTube isn't offering a downloadable video for this link. Try again later."
         default:
             plainProbeMessage(for: error)
         }
@@ -206,18 +215,26 @@ enum AppModelDialogs {
     }
 
     private static func plainProbeMessage(for error: MetadataError) -> String {
-        switch error {
-        case .badURL: "That doesn't look like a valid link."
-        case .unsupported: "That site isn't supported."
-        case .unavailable: "This video isn't available."
-        case .network: "No internet connection."
-        case .ytDlpMissing, .launchFailed: "The downloader isn't installed. Open setup."
-        case .cookieReadFailed: "Couldn't read your browser's sign-in. Close the browser and try again."
-        case .hostBlocked: hostBlockedMessage(state: nil, now: Date())
-        case .passcodeRequired: "This recording needs a passcode."
-        case .passcodeRejected: "That passcode didn't work."
-        case .malformedOutput, .unknown, .botCheck, .clientRefused, .ageRestricted, .private:
-            "Couldn't read the video details."
-        }
+        plainProbeSentences[error]
+            ?? "Couldn't read the video details. Try again, or open the link in your browser."
     }
+
+    private static let cantRun = "MediaGrabber's downloader can't run. Reinstall MediaGrabber."
+
+    private static let plainProbeSentences: [MetadataError: String] = [
+        .badURL: "That isn't a web link MediaGrabber can read. Copy the link again.",
+        .unsupported: "MediaGrabber can't download from that site. Try a video from another site.",
+        .unavailable: "This video isn't available. Open the link in your browser to check.",
+        .geoBlocked: "This video isn't available in your region. Open it in your browser to check.",
+        .network: "No internet connection. Check it, then try again.",
+        .ytDlpMissing: cantRun,
+        .launchFailed: cantRun,
+        .cookieReadFailed: "Couldn't read your browser's sign-in. Close the browser, then try again.",
+        .passcodeRequired: "This recording needs a passcode. Choose Enter passcode.",
+        .passcodeRejected: "That passcode didn't work. Check it and enter it again.",
+        .rateLimited: "The site is limiting requests. Wait a few minutes, then try again.",
+        .forbidden: "The site refused this request. Try again, or open the link in your browser.",
+        .cancelled: "The link check was stopped. Try again.",
+        .noVideos: "This playlist has no videos that can be downloaded."
+    ]
 }

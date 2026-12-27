@@ -30,15 +30,18 @@ final class AppModel {
 
     var resolved: ResolvedLink?
     var probeError: String?
+    var probeCanRetry = false
     // Identifies the newest link check; a slower, older check must not overwrite the newer one's result.
     var probeSerial = 0
     var probingURL: String?
     var passcodeNeeded: PasscodePrompt?
     var isPasscodeSheetShown = false
     var isProbing = false
+    var isAwaitingProbeSlot = false
     var playlistGroups: [PersistedPlaylistGroup] = []
     var isPlaylistPickerPresented = false
     var pendingConfirmation: ConfirmationRequest?
+    @ObservationIgnored var askWithoutWindow: (@MainActor (ConfirmationRequest) -> Bool?)?
     var scrollToRowID: UUID?
     var bannerContent: BannerContent?
     let debugFlags: DebugFlags
@@ -60,6 +63,10 @@ final class AppModel {
     let shieldSetup: ShieldSetupController
     let notificationRouter: any NotificationRouting
     var isAppActive: @Sendable () -> Bool = { NSApp?.isActive ?? true }
+    var relaunchApp: @MainActor (_ bundlePath: String) throws -> Void = {
+        try AppRelauncher().relaunch(bundlePath: $0)
+    }
+
     let prefs: Preferences
     let quitCoordinator: QuitCoordinator
 
@@ -93,8 +100,8 @@ final class AppModel {
     let sharePresenter: any SharePresenting
     let settingsLink: any SettingsLinkOpening
     let locations: AppLocations
-    private let suppression: SuppressionStore
-    private var confirmationContinuation: CheckedContinuation<Bool, Never>?
+    let suppression: SuppressionStore
+    var confirmations: [(request: ConfirmationRequest, continuation: CheckedContinuation<Bool, Never>)] = []
     var consumerTask: Task<Void, Never>?
 
     init(
@@ -129,8 +136,8 @@ final class AppModel {
         self.settingsLink = settingsLink
         self.prefs = prefs
         self.log = log
-        self.envProbe = envProbe ?? EnvironmentProbe(tools: .live(locations: locations))
-        self.ytDlpLocator = ytDlpLocator ?? YtDlpLocator(tools: .live(locations: locations), runner: ProcessRunner())
+        self.envProbe = envProbe ?? EnvironmentProbe(tools: .live())
+        self.ytDlpLocator = ytDlpLocator ?? YtDlpLocator(tools: .live(), runner: ProcessRunner())
         self.debugFlags = debugFlags
         self.defaults = defaults
         self.notificationRouter = notificationRouter
@@ -138,7 +145,7 @@ final class AppModel {
         self.openURLSink = openURLSink
         self.appUpdating = appUpdating
         shieldSetup = ShieldSetupController(
-            installer: shieldInstaller ?? ShieldInstaller(tools: .live(locations: locations)),
+            installer: shieldInstaller ?? ShieldInstaller(tools: .live()),
             restart: { await engine.restartShield() }
         )
         self.bundleURL = bundleURL
@@ -162,7 +169,7 @@ final class AppModel {
 
     func performLaunchSetup() async {
         TempFileCleanup.removeLeftovers()
-        guard !debugFlags.resetState, let persistence else { return }
+        guard let persistence else { return }
         let active = persistence.loadQueue()
         let history = persistence.loadHistory()
         await engine.restore(active: active, history: history)
@@ -197,26 +204,6 @@ final class AppModel {
     // Tests set the report directly instead of running a probe.
     func setLatestEnvironmentReport(_ report: EnvironmentReport) {
         latestEnvironmentReport = report
-    }
-
-    func confirm(_ request: ConfirmationRequest) async -> Bool {
-        if let key = request.suppressionKey, suppression.isSuppressed(key) {
-            return true
-        }
-        pendingConfirmation = request
-        return await withCheckedContinuation { continuation in
-            confirmationContinuation = continuation
-        }
-    }
-
-    func resolveConfirmation(_ confirmed: Bool, suppressFutures: Bool) {
-        if confirmed, suppressFutures, let key = pendingConfirmation?.suppressionKey {
-            suppression.setSuppressed(key)
-        }
-        pendingConfirmation = nil
-        let continuation = confirmationContinuation
-        confirmationContinuation = nil
-        continuation?.resume(returning: confirmed)
     }
 
     func setPendingCookieRetry(_ id: UUID?) {
@@ -281,10 +268,6 @@ final class AppModel {
 }
 
 extension AppModel {
-    func navigateToPreferences(_ pane: PreferencesPane) {
-        page = .preferences(pane)
-    }
-
     func onAppear() async {
         guard !didRunLaunchSetup else { return }
         didRunLaunchSetup = true

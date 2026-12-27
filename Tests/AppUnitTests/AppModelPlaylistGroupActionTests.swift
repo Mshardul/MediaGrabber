@@ -40,20 +40,21 @@ final class AppModelPlaylistGroupActionTests: XCTestCase {
         XCTAssertEqual(engine.pausedIDs, [jobID(1)])
     }
 
-    func test_retryFailedRetriesOnlyFailedPlaylistChildren() async {
+    func test_retryFailedRestartsFailedAndCancelledPlaylistChildren() async {
         let engine = FakeEngine()
         let model = makeModel(engine: engine)
         model.playlistGroups = [group()]
         model.rowStore.apply(.snapshot(queueSnapshot([
             snap(1, state: .failed(.unavailable), playlistGroupID: groupID),
             snap(2, state: .queued, playlistGroupID: groupID),
-            snap(3, state: .failed(.private))
+            snap(3, state: .failed(.private)),
+            snap(4, state: .cancelled, playlistGroupID: groupID)
         ])))
         model.rowStore.applyGroups(model.playlistGroups)
 
         await model.handlePlaylistGroupAction(groupID, action: .retryFailed)
 
-        XCTAssertEqual(engine.retriedIDs, [jobID(1)])
+        XCTAssertEqual(engine.retriedIDs, [jobID(1), jobID(4)])
     }
 
     func test_cancelAllConfirmsThenCancelsCancellablePlaylistChildren() async throws {
@@ -210,19 +211,5 @@ final class AppModelPlaylistGroupActionTests: XCTestCase {
 
     private func jobID(_ index: Int) -> UUID {
         UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", index))!
-    }
-
-    private func pollUntil(
-        timeout: TimeInterval = 2,
-        _ condition: @MainActor () -> Bool
-    ) async throws {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() {
-                return
-            }
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        XCTFail("condition never became true")
     }
 }

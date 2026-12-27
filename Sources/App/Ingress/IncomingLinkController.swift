@@ -32,6 +32,11 @@ final class IncomingLinkController {
     }
 
     func handleOpenURL(_ url: URL) async {
+        // A link dropped on the Dock icon arrives as itself, not wrapped in the app's scheme.
+        if LinkExtractor.isWebLink(url) {
+            await ingest(url)
+            return
+        }
         switch IncomingLinkScheme.openURL(from: url) {
         case let .success(webURL):
             await ingest(webURL)

@@ -31,6 +31,13 @@ struct MediaGrabberApp: App {
                 return
             }
         #endif
+        if RunMode.isUnitTesting {
+            let unit = Self.unitTestApp()
+            _installer = State(initialValue: unit.installer)
+            _appModel = State(initialValue: unit.model)
+            _incomingLinks = State(initialValue: IncomingLinkController(home: unit.model))
+            return
+        }
         let live = Self.liveApp()
         _installer = State(initialValue: live.installer)
         _appModel = State(initialValue: live.model)
@@ -41,15 +48,14 @@ struct MediaGrabberApp: App {
         let debugFlags = DebugFlags.parse(CommandLine.arguments)
         let locations = AppLocations.live()
         let settings = locations.makeSettings()
+        if debugFlags.resetState {
+            resetState(locations: locations, settings: settings)
+        }
         let prefs = Preferences(defaults: settings, downloadsFolder: locations.downloads)
         let installer = OnboardingInstaller(locations: locations)
-        let ytDlpLocator = YtDlpLocator(tools: .live(locations: locations), runner: ProcessRunner())
+        let ytDlpLocator = YtDlpLocator(tools: .live(), runner: ProcessRunner())
         let log = LogWriter(directory: locations.logs)
-        let persistence = Persistence(
-            dir: locations.queueStore,
-            log: log,
-            debug: PersistenceDebug(resetState: debugFlags.resetState)
-        )
+        let persistence = Persistence(dir: locations.queueStore, log: log)
         let engineFlags = EngineDebugFlags(concurrencyCapOverride: debugFlags
             .concurrencyCapOverride)
         let engine = DownloadEngine(
@@ -63,10 +69,7 @@ struct MediaGrabberApp: App {
             preferences: prefs
         )
 
-        let columnConfig = Self.launchColumnConfig(
-            resetState: debugFlags.resetState,
-            loaded: persistence.loadColumns()
-        )
+        let columnConfig = Self.launchColumnConfig(loaded: persistence.loadColumns())
         let model = AppModel(
             engine: engine,
             prefs: prefs,
@@ -85,8 +88,49 @@ struct MediaGrabberApp: App {
         return (installer, model)
     }
 
-    static func launchColumnConfig(resetState: Bool, loaded: ColumnConfig?) -> ColumnConfig {
-        var config = resetState ? ColumnConfig.default : (loaded ?? .default)
+    // The test host gets a throwaway home and starts nothing live.
+    static func unitTestApp() -> (installer: OnboardingInstaller, model: AppModel) {
+        let home = FileManager.default.temporaryDirectory
+            .appendingPathComponent("MediaGrabberUnitTests-\(UUID().uuidString)", isDirectory: true)
+        let domain = "\(AppLocations.preferenceDomain).tests"
+        let locations = AppLocations(home: home, settingsDomain: domain)
+        let settings = locations.makeSettings()
+        settings.removePersistentDomain(forName: domain)
+        let prefs = Preferences(defaults: settings, downloadsFolder: locations.downloads)
+        let installer = OnboardingInstaller(locations: locations)
+        let ytDlpLocator = YtDlpLocator(tools: .live(), runner: ProcessRunner())
+        let log = LogWriter(directory: locations.logs)
+        let engine = DownloadEngine(
+            dependencies: .live(ytDlp: ytDlpLocator, log: log, locations: locations),
+            preferences: prefs
+        )
+        let model = AppModel(
+            engine: engine,
+            prefs: prefs,
+            log: log,
+            locations: locations,
+            defaults: settings,
+            suppression: UserDefaultsSuppressionStore(defaults: settings),
+            ytDlpLocator: ytDlpLocator,
+            appUpdating: IdleAppUpdating()
+        )
+        return (installer, model)
+    }
+
+    private static func resetState(locations: AppLocations, settings: UserDefaults) {
+        do {
+            try DebugStateReset.run(
+                queueStore: locations.queueStore,
+                settings: settings,
+                settingsDomain: locations.settingsDomain ?? AppLocations.preferenceDomain
+            )
+        } catch {
+            FileHandle.standardError.write(Data("Reset State failed: \(error)\n".utf8))
+        }
+    }
+
+    static func launchColumnConfig(loaded: ColumnConfig?) -> ColumnConfig {
+        var config = loaded ?? .default
         config.clearColumnFilters()
         return config
     }
@@ -117,29 +161,6 @@ struct MediaGrabberApp: App {
         }
     #endif
 
-    private static func showSaveFailures(of persistence: Persistence, in model: AppModel) {
-        persistence.reportSaveFailure { [weak model] sentence in
-            Task { @MainActor in
-                model?.toastCenter.enqueue(ToastItem(text: sentence, actionTitle: nil, action: nil))
-            }
-        }
-    }
-
-    private static func showLoadFailures(of persistence: Persistence, in model: AppModel) {
-        persistence.reportLoadFailure { [weak model] notice in
-            Task { @MainActor in
-                guard let model else { return }
-                model.toastCenter.enqueue(ToastItem(
-                    text: notice.sentence,
-                    actionTitle: notice.actionTitle,
-                    action: { [revealSink = model.revealSink] in
-                        await MainActor.run { revealSink.reveal([notice.fileURL]) }
-                    }
-                ))
-            }
-        }
-    }
-
     var body: some Scene {
         WindowGroup {
             rootContent
@@ -152,7 +173,7 @@ struct MediaGrabberApp: App {
                 .environment(incomingLinks)
                 .defaultAppStorage(appModel.defaults)
                 .background {
-                    if !RunMode.isScreenshotTour {
+                    if !RunMode.isIsolatedRun {
                         WindowFrameAutosave(name: "MediaGrabberMain")
                     }
                 }
@@ -161,14 +182,18 @@ struct MediaGrabberApp: App {
                     allowing: MainWindowPolicy.externalEvents
                 )
                 .onOpenURL { url in
-                    Task { await incomingLinks.handleOpenURL(url) }
+                    appDelegate.open(url)
                 }
                 .task {
+                    guard !RunMode.isUnitTesting else { return }
                     appDelegate.quitCoordinator = appModel.quitCoordinator
-                    appDelegate.incomingLinks = incomingLinks
+                    if !RunMode.isIsolatedRun {
+                        appModel.askWithoutWindow = WindowlessAlert.ask
+                    }
                     appModel.incomingLinkController = incomingLinks
                     await appModel.onAppear()
-                    if !RunMode.isScreenshotTour {
+                    await appDelegate.attach(incomingLinks)
+                    if !RunMode.isIsolatedRun {
                         await incomingLinks.applicationDidBecomeActive()
                     }
                     #if DEBUG
@@ -197,7 +222,9 @@ struct MediaGrabberApp: App {
                 }
                 .keyboardShortcut(",", modifiers: .command)
             }
-            DebugMenuCommands(appModel: appModel, relauncher: AppRelauncher())
+            #if DEBUG
+                DebugMenuCommands(relauncher: AppRelauncher())
+            #endif
         }
     }
 
@@ -220,8 +247,10 @@ struct MediaGrabberApp: App {
             OnboardingView(installer: installer) {
                 Task { await appModel.completeOnboarding() }
             }
+            .confirmationOverlay(appModel)
         } else {
             MainWindow()
+                .confirmationOverlay(appModel)
         }
     }
 }

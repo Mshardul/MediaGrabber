@@ -4,9 +4,44 @@ import GrabberKit
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var quitCoordinator: QuitCoordinator?
-    var incomingLinks: IncomingLinkController?
+    private(set) var incomingLinks: IncomingLinkController?
 
+    private enum IncomingLink {
+        case url(URL)
+        case text(String)
+    }
+
+    private var heldLinks: [IncomingLink] = []
     private var clipboardPollTimer: Timer?
+
+    // Links can arrive before the window has loaded the list; they wait here until it has.
+    func attach(_ controller: IncomingLinkController) async {
+        incomingLinks = controller
+        let waiting = heldLinks
+        heldLinks = []
+        for link in waiting {
+            await deliver(link, to: controller)
+        }
+    }
+
+    func open(_ url: URL) {
+        receive(.url(url))
+    }
+
+    private func receive(_ link: IncomingLink) {
+        guard let incomingLinks else {
+            heldLinks.append(link)
+            return
+        }
+        Task { await deliver(link, to: incomingLinks) }
+    }
+
+    private func deliver(_ link: IncomingLink, to controller: IncomingLinkController) async {
+        switch link {
+        case let .url(url): await controller.handleOpenURL(url)
+        case let .text(text): await controller.handlePlainText(text)
+        }
+    }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let quitCoordinator else {
@@ -20,13 +55,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_: Notification) {
-        // A screenshot run takes no links from outside: no Services entry and no clipboard checks.
-        guard !RunMode.isScreenshotTour else { return }
+        // Screenshot and test runs take no links from outside: no Services entry and no clipboard checks.
+        guard !RunMode.isIsolatedRun else { return }
         NSApp.servicesProvider = self
     }
 
     func applicationDidBecomeActive(_: Notification) {
-        guard !RunMode.isScreenshotTour else { return }
+        guard !RunMode.isIsolatedRun else { return }
         Task { await incomingLinks?.applicationDidBecomeActive() }
         startClipboardPolling()
     }
@@ -37,9 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func application(_: NSApplication, open urls: [URL]) {
         NSApp.activate(ignoringOtherApps: true)
-        for url in urls {
-            Task { await incomingLinks?.handleOpenURL(url) }
-        }
+        urls.forEach(open)
     }
 
     @objc
@@ -52,7 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         NSApp.activate(ignoringOtherApps: true)
-        Task { await incomingLinks?.handlePlainText(text) }
+        receive(.text(text))
     }
 
     private func startClipboardPolling() {

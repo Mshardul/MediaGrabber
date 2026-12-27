@@ -34,7 +34,7 @@ final class AppModelRowReorderTests: XCTestCase {
 
     func test_handleRowReorder_whenSorted_cancel_leavesSortAndOrder() async throws {
         let model = makeModel()
-        XCTAssertEqual(model.columnConfig.sortColumn, .addedAt)
+        chooseOldestFirst(model)
         seedThreeJobs(model)
         let before = model.rowStore.visibleRows.map(\.id)
 
@@ -51,6 +51,7 @@ final class AppModelRowReorderTests: XCTestCase {
 
     func test_handleRowReorder_whenSorted_proceed_clearsSortAndMoves() async throws {
         let model = makeModel()
+        chooseOldestFirst(model)
         seedThreeJobs(model)
         let ids = model.rowStore.rows.map(\.id)
 
@@ -62,6 +63,23 @@ final class AppModelRowReorderTests: XCTestCase {
         XCTAssertNil(model.columnConfig.sortColumn)
         XCTAssertNotNil(model.rowStore.manualOrder)
         XCTAssertEqual(model.rowStore.visibleRows.map(\.id), [ids[1], ids[0], ids[2]])
+    }
+
+    func test_keepingSortAsManualOrderLeavesTitleSortedRowsInPlace() {
+        let model = makeModel()
+        var config = model.columnConfig
+        config.sortColumn = .title
+        config.sortDirection = .descending
+        model.columnConfig = config
+        seedThreeJobs(model)
+        let shown = model.rowStore.visibleChildOrder()
+
+        model.rowStore.keepSortedOrderAsManual()
+        config.sortColumn = nil
+        config.sortDirection = nil
+        model.columnConfig = config
+
+        XCTAssertEqual(model.rowStore.visibleChildOrder(), shown)
     }
 
     func test_handleRowReorder_whenSortNil_movesWithoutConfirm() async {
@@ -76,7 +94,25 @@ final class AppModelRowReorderTests: XCTestCase {
         await model.handleRowReorder(from: 0, to: 2)
 
         XCTAssertNil(model.pendingConfirmation)
-        XCTAssertEqual(model.rowStore.visibleRows.map(\.id), [ids[1], ids[0], ids[2]])
+        XCTAssertEqual(model.rowStore.visibleRows.map(\.id), [ids[1], ids[2], ids[0]])
+    }
+
+    func test_handleRowReorder_startingSort_movesShownRowWithoutAsking() async {
+        let model = makeModel()
+        seedThreeJobs(model)
+        let shown = model.rowStore.visibleRows.map(\.id)
+
+        await model.handleRowReorder(from: 0, to: 2)
+
+        XCTAssertNil(model.pendingConfirmation)
+        XCTAssertNil(model.columnConfig.sortColumn)
+        XCTAssertEqual(model.rowStore.visibleRows.map(\.id), [shown[1], shown[0], shown[2]])
+    }
+
+    private func chooseOldestFirst(_ model: AppModel) {
+        var config = model.columnConfig
+        config.sortDirection = .ascending
+        model.columnConfig = config
     }
 
     private func snap(_ index: Int) -> JobSnapshot {
@@ -116,19 +152,5 @@ final class AppModelRowReorderTests: XCTestCase {
             hostRateSummary: [:],
             isOnline: true
         )
-    }
-
-    private func pollUntil(
-        timeout: TimeInterval = 2,
-        _ predicate: @escaping () -> Bool
-    ) async throws {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if predicate() {
-                return
-            }
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        XCTFail("timed out waiting for condition")
     }
 }

@@ -12,6 +12,7 @@ final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
     private struct State {
         var submitted: [(DownloadRequest, Bool)] = []
         var paused: [UUID] = []
+        var resumed: [UUID] = []
         var cancelled: [UUID] = []
         var removed: [UUID] = []
         var retried: [UUID] = []
@@ -54,6 +55,10 @@ final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
 
     var pausedIDs: [UUID] {
         box.read { $0.paused }
+    }
+
+    var resumedIDs: [UUID] {
+        box.read { $0.resumed }
     }
 
     var cancelledIDs: [UUID] {
@@ -181,7 +186,9 @@ final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
         box.mutate { $0.paused.append(jobID) }
     }
 
-    func resume(_: UUID) async {}
+    func resume(_ jobID: UUID) async {
+        box.mutate { $0.resumed.append(jobID) }
+    }
 
     func retry(_ jobID: UUID) async {
         box.mutate { $0.retried.append(jobID) }
@@ -237,14 +244,20 @@ final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
     func resetCircuit(_: RateHost) async {}
     func resetAllCircuits() async {}
 
-    func preview(_ url: String) async -> Result<MediaMetadata, MetadataError> {
+    func preview(
+        _ url: String,
+        onWait _: (@Sendable (Date?) -> Void)?
+    ) async -> Result<MediaMetadata, MetadataError> {
         box.mutate { state in
             state.previewed.append(url)
             return state.previewResult
         }
     }
 
-    func previewPlaylist(_ url: String) async -> Result<PlaylistDump, MetadataError> {
+    func previewPlaylist(
+        _ url: String,
+        onWait _: (@Sendable (Date?) -> Void)?
+    ) async -> Result<PlaylistDump, MetadataError> {
         box.mutate { state in
             state.previewedPlaylists.append(url)
             return state.previewPlaylistResult

@@ -8,6 +8,21 @@ final class HealthController {
     private(set) var chips: [HealthChip] = []
     // Nil until the first queue snapshot. A missing helper is a real status, not the startup value.
     private(set) var shieldStatus: ShieldStatus?
+    // Set once when the unreadable list could not be copied; nothing is saved until the app is reopened.
+    var listCannotBeSaved = false {
+        didSet {
+            if listCannotBeSaved, !chips.contains(where: { $0.id == Self.storageChip.id }) {
+                chips.append(Self.storageChip)
+            }
+        }
+    }
+
+    private static let storageChip = HealthChip(
+        id: "storage",
+        label: "Storage · list not being saved",
+        dot: .attention,
+        interaction: .none
+    )
 
     func update(snapshot: QueueSnapshot, now _: Date) {
         shieldStatus = snapshot.shieldStatus
@@ -17,6 +32,9 @@ final class HealthController {
         next.append(onlineChip(snapshot.isOnline))
         if let cooldown = hostRateChip(snapshot.hostRateSummary) {
             next.append(cooldown)
+        }
+        if listCannotBeSaved {
+            next.append(Self.storageChip)
         }
         chips = next
     }

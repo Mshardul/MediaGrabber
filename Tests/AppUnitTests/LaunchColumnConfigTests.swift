@@ -11,7 +11,7 @@ final class LaunchColumnConfigTests: XCTestCase {
         loaded.setColumnWidth(.title, 320)
         loaded.setColumnVisible(.status, visible: true)
 
-        let config = MediaGrabberApp.launchColumnConfig(resetState: false, loaded: loaded)
+        let config = MediaGrabberApp.launchColumnConfig(loaded: loaded)
 
         XCTAssertTrue(config.columnFilters.isEmpty)
         XCTAssertEqual(config.columnOrder, loaded.columnOrder)
@@ -19,14 +19,5 @@ final class LaunchColumnConfigTests: XCTestCase {
         XCTAssertEqual(config.sortColumn, .size)
         XCTAssertEqual(config.sortDirection, .ascending)
         XCTAssertEqual(config.columnWidths[.title], 320)
-    }
-
-    func test_resetStateStartsFromDefaultWithNoFilters() {
-        var loaded = ColumnConfig.default
-        loaded.columnFilters = [.type: ["Video"]]
-
-        let config = MediaGrabberApp.launchColumnConfig(resetState: true, loaded: loaded)
-
-        XCTAssertEqual(config, ColumnConfig.default)
     }
 }

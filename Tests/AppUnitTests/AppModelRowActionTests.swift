@@ -26,12 +26,14 @@ final class AppModelRowActionTests: XCTestCase {
     private func makeModel(
         engine: FakeEngine = FakeEngine(),
         openURLSink: FakeOpenURLSink = FakeOpenURLSink(),
+        revealSink: FakeRevealSink = FakeRevealSink(),
         locations: AppLocations = TestLocations.make()
     ) -> AppModel {
         AppModelTestHelpers.makeModel(
             defaults: defaults,
             logDirectory: logDirectory,
             engine: engine,
+            revealSink: revealSink,
             openURLSink: openURLSink,
             locations: locations
         )
@@ -54,6 +56,32 @@ final class AppModelRowActionTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(50))
         XCTAssertEqual(model.rowStore.rows.count, 1)
         XCTAssertEqual(model.rowStore.rows.first?.id, job.id)
+    }
+
+    func test_handleRowAction_eachActionReachesItsOwnCall() async throws {
+        let engine = FakeEngine()
+        let opened = FakeOpenURLSink()
+        let revealed = FakeRevealSink()
+        let model = makeModel(engine: engine, openURLSink: opened, revealSink: revealed)
+        let file = logDirectory.appendingPathComponent("Clip.mp4")
+        FileManager.default.createFile(atPath: file.path, contents: Data("x".utf8))
+        // Cancelled, so Remove needs no confirmation.
+        let job = AppModelTestHelpers.jobSnapshot(outputFiles: [file], state: .cancelled)
+        model.rowStore.apply(.snapshot(QueueSnapshot(
+            jobs: [job], revision: 1, queueHalt: nil, hostRateSummary: [:], isOnline: true
+        )))
+
+        for action in [RowAction.pause, .resume, .cancel, .forceStart, .reveal, .openInBrowser, .remove] {
+            await model.handleRowAction(job.id, action: action)
+        }
+
+        XCTAssertEqual(engine.pausedIDs, [job.id])
+        XCTAssertEqual(engine.resumedIDs, [job.id])
+        XCTAssertEqual(engine.cancelledIDs, [job.id])
+        XCTAssertEqual(engine.forceStartedIDs, [job.id])
+        XCTAssertEqual(revealed.revealed, [file])
+        XCTAssertEqual(opened.opened, try [XCTUnwrap(URL(string: job.url))])
+        XCTAssertEqual(engine.removedIDs, [job.id])
     }
 
     func test_handleRowAction_retryCallsEngineRetry() async {
@@ -92,19 +120,5 @@ final class AppModelRowActionTests: XCTestCase {
         XCTAssertTrue(
             try AppModelTestHelpers.logContainsEvent("show_log.target_missing", in: logDirectory)
         )
-    }
-
-    private func pollUntil(
-        timeout: TimeInterval = 2,
-        _ condition: @MainActor () -> Bool
-    ) async throws {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() {
-                return
-            }
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        XCTFail("condition never became true")
     }
 }

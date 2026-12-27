@@ -19,6 +19,14 @@ var appInfoPlist: [String: Plist.Value] = [
             "CFBundleURLSchemes": ["mediagrabber"]
         ]
     ],
+    "CFBundleDocumentTypes": [
+        [
+            "CFBundleTypeName": "Web link",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": ["public.url"]
+        ]
+    ],
     "SUFeedURL": "https://github.com/Mshardul/MediaGrabber/releases/latest/download/appcast.xml",
     "SUEnableAutomaticChecks": true,
     "SUAutomaticallyUpdate": false,

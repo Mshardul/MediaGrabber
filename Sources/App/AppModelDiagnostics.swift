@@ -33,6 +33,7 @@ extension AppModel {
 
     func resetAllSettings() {
         prefs.resetToDefaults()
+        suppression.reset()
         appUpdating.setAutomaticChecks(prefs.autoCheckAppUpdates)
     }
 }

@@ -6,13 +6,16 @@ struct ToastItem: Identifiable, Sendable {
     let text: String
     let actionTitle: String?
     let action: (@Sendable () async -> Void)?
+    let staysUntilClosed: Bool
 
     init(
         id: UUID = UUID(),
         text: String,
         actionTitle: String?,
-        action: (@Sendable () async -> Void)?
+        action: (@Sendable () async -> Void)?,
+        staysUntilClosed: Bool = false
     ) {
+        self.staysUntilClosed = staysUntilClosed
         self.id = id
         self.text = text
         self.actionTitle = actionTitle
@@ -33,6 +36,7 @@ final class ToastCenter {
 
     func enqueue(_ item: ToastItem) {
         items.append(item)
+        guard !item.staysUntilClosed else { return }
         let id = item.id
         dismissTasks[id] = Task { [weak self, autoDismissDelay] in
             try? await Task.sleep(for: autoDismissDelay)

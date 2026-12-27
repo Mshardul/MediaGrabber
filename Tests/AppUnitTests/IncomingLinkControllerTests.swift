@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 @testable import GrabberKit
 @testable import MediaGrabber
 import XCTest
@@ -144,6 +144,31 @@ final class IncomingLinkControllerTests: XCTestCase {
         XCTAssertEqual(home.confirmRequests.count, 1)
         XCTAssertEqual(home.confirmRequests.first?.title, "Grab this link?")
         XCTAssertEqual(home.appliedURLs.map(\.absoluteString), ["https://example.com/e"])
+    }
+
+    func test_openURL_webLink_applies() async throws {
+        let home = FakeIncomingLinkHome()
+        let controller = makeController(home: home)
+        try await controller.handleOpenURL(XCTUnwrap(URL(string: "https://example.com/dock")))
+        XCTAssertEqual(home.appliedURLs.map(\.absoluteString), ["https://example.com/dock"])
+        XCTAssertTrue(home.confirmRequests.isEmpty)
+    }
+
+    func test_linksBeforeTheWindowIsReady_areHandledOnceItIs() async throws {
+        let home = FakeIncomingLinkHome()
+        let delegate = AppDelegate()
+        try delegate.application(NSApplication.shared, open: [
+            XCTUnwrap(URL(string: "mediagrabber://open?url=https%3A%2F%2Fexample.com%2Fearly"))
+        ])
+        await delegate.attach(makeController(home: home))
+        XCTAssertEqual(home.appliedURLs.map(\.absoluteString), ["https://example.com/early"])
+    }
+
+    func test_appDeclaresThatItOpensLinks() {
+        let types = Bundle(for: AppDelegate.self)
+            .object(forInfoDictionaryKey: "CFBundleDocumentTypes") as? [[String: Any]]
+        let declared = types?.flatMap { $0["LSItemContentTypes"] as? [String] ?? [] }
+        XCTAssertEqual(declared, ["public.url"])
     }
 
     // MARK: - Clipboard

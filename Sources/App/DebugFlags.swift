@@ -15,7 +15,16 @@ struct DebugFlags: Equatable {
         self.resetState = resetState
     }
 
+    // Release builds ignore every launch flag.
     static func parse(_ argv: [String]) -> DebugFlags {
+        #if DEBUG
+            return read(argv)
+        #else
+            return DebugFlags()
+        #endif
+    }
+
+    private static func read(_ argv: [String]) -> DebugFlags {
         var flags = DebugFlags()
         var index = argv.startIndex
         while index < argv.endIndex {

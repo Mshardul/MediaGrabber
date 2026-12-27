@@ -58,6 +58,12 @@ struct ToastHost: View {
                 .font(theme.bodyFont(13, .semibold))
                 .foregroundStyle(theme.palette.accent)
             }
+            if item.staysUntilClosed {
+                Button("Close") { onDismiss(item.id) }
+                    .buttonStyle(.plain)
+                    .font(theme.bodyFont(13, .regular))
+                    .foregroundStyle(theme.palette.dim)
+            }
         }
         .padding(.horizontal, Spacing.s4)
         .padding(.vertical, Spacing.s3)

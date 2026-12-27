@@ -60,7 +60,7 @@ extension AppModel {
             _ = await notice(title: "Couldn't move MediaGrabber", message: InstallLocation.moveFailedMessage)
             return
         }
-        AppRelauncher().relaunch(bundlePath: destination.path)
+        await relaunch(bundlePath: destination.path)
     }
 
     func uninstall() async {
@@ -85,8 +85,23 @@ extension AppModel {
         case .needsManualRemoval:
             revealSink.reveal([bundleURL])
             _ = await notice(title: UninstallCopy.manualTitle, message: UninstallCopy.manualMessage)
+            quitCoordinator.abandonWithoutSaving()
+            AppTermination.request()
         case .failed:
             _ = await notice(title: UninstallCopy.failedTitle, message: UninstallCopy.failedMessage)
+            // The engine and saving are already stopped, so only a fresh launch works again.
+            quitCoordinator.abandonWithoutSaving()
+            await relaunch(bundlePath: bundleURL.path)
+        }
+    }
+
+    // Without the helper a quit would never come back, so the app stays open and says what to do.
+    private func relaunch(bundlePath: String) async {
+        do {
+            try relaunchApp(bundlePath)
+        } catch {
+            await log.log(.relaunchFailed(error: error.localizedDescription))
+            _ = await notice(title: InstallLocation.relaunchFailedTitle, message: InstallLocation.relaunchFailedMessage)
         }
     }
 

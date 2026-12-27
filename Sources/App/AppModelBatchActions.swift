@@ -38,7 +38,7 @@ extension AppModel {
     private func batchRemove(ids: [UUID], snapshots: [JobSnapshot]) async {
         let targets = snapshots.filter { ids.contains($0.id) }
         if targets.contains(where: needsRemoveConfirm) {
-            let confirmed = await confirm(AppModelDialogs.removeConfirmation())
+            let confirmed = await confirm(AppModelDialogs.removeConfirmation(isBulk: ids.count > 1))
             guard confirmed else { return }
         }
         for id in ids {

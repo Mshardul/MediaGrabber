@@ -83,9 +83,16 @@ extension AppModel {
     }
 
     func handleRowReorder(from fromIndex: Int, to toIndex: Int) async {
+        if let refusal = rowStore.moveRefusal(from: fromIndex, to: toIndex) {
+            toastCenter.enqueue(ToastItem(text: refusal, actionTitle: nil, action: nil))
+            return
+        }
         if columnConfig.sortColumn != nil {
-            let ok = await confirm(AppModelDialogs.sortOverwriteConfirmation())
-            guard ok else { return }
+            if columnConfig.hasChosenSort {
+                let ok = await confirm(AppModelDialogs.sortOverwriteConfirmation())
+                guard ok else { return }
+            }
+            rowStore.keepSortedOrderAsManual()
             var config = columnConfig
             config.sortColumn = nil
             config.sortDirection = nil
@@ -211,15 +218,6 @@ extension AppModel {
 }
 
 private extension JobState {
-    var isFailedOrCancelled: Bool {
-        switch self {
-        case .failed, .cancelled:
-            true
-        default:
-            false
-        }
-    }
-
     var isPlaylistCancellable: Bool {
         switch self {
         case .queued, .paused, .probing, .running, .cooldown, .waitingForNetwork:

@@ -6,7 +6,7 @@ import XCTest
 @MainActor
 final class ShieldSetupControllerTests: XCTestCase {
     private func installer(alreadyBuilt: Bool = true) -> ShieldInstaller {
-        ShieldInstaller(tools: ManagedTools.live(locations: TestLocations.make()), fileExists: { _ in alreadyBuilt })
+        ShieldInstaller(tools: ManagedTools.live(), fileExists: { _ in alreadyBuilt })
     }
 
     private func controller(installer: ShieldInstaller? = nil, restartResult: Bool = true) -> ShieldSetupController {

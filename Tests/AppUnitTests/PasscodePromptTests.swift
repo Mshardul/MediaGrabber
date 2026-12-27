@@ -48,14 +48,14 @@ final class PasscodePromptTests: XCTestCase {
         await model.resolvePasted(url)
         XCTAssertTrue(model.isPasscodeSheetShown)
         XCTAssertEqual(model.passcodeNeeded, PasscodePrompt(target: .link(url), wasRejected: false))
-        XCTAssertEqual(model.probeError, "This recording needs a passcode.")
+        XCTAssertEqual(model.probeError, "This recording needs a passcode. Choose Enter passcode.")
     }
 
     func test_probePasscodeRejected_setsWasRejected() async {
         let (model, _) = makeModel(preview: .failure(.passcodeRejected))
         await model.resolvePasted(url)
         XCTAssertEqual(model.passcodeNeeded, PasscodePrompt(target: .link(url), wasRejected: true))
-        XCTAssertEqual(model.probeError, "That passcode didn't work.")
+        XCTAssertEqual(model.probeError, "That passcode didn't work. Check it and enter it again.")
     }
 
     func test_submitPasscode_link_savesThenReprobes() async {

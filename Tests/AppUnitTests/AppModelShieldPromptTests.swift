@@ -65,7 +65,7 @@ final class AppModelShieldPromptTests: XCTestCase {
     func test_youtubeFailureThatIsNotABotCheck_neverOffersShield() async {
         let model = await failedProbe(url: youtube, shield: .missing, error: .unavailable)
         XCTAssertNil(model.shieldSetup.probePrompt)
-        XCTAssertEqual(model.probeError, "This video isn't available.")
+        XCTAssertEqual(model.probeError, "This video isn't available. Open the link in your browser to check.")
     }
 
     func test_newPasteClearsThePreviousPrompt() async {

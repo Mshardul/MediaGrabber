@@ -36,7 +36,7 @@ extension AppModel {
 
     func resolvePlaylist(_ url: String, serial: Int? = nil) async {
         let serial = serial ?? probeSerial
-        let result = await engine.previewPlaylist(url)
+        let result = await engine.previewPlaylist(url, onWait: probeSlotWait(serial: serial))
         guard serial == probeSerial else { return }
         isProbing = false
         switch result {
@@ -49,6 +49,15 @@ extension AppModel {
             isPlaylistPickerPresented = false
             await showProbeFailure(error, url: url)
             await log.log(.probeCompleted(url: url, title: nil, ok: false, reason: error.logReason))
+        }
+    }
+
+    private func probeSlotWait(serial: Int) -> @Sendable (Date?) -> Void {
+        { [weak self] next in
+            Task { @MainActor [weak self] in
+                guard let self, serial == probeSerial else { return }
+                isAwaitingProbeSlot = next != nil
+            }
         }
     }
 
@@ -72,6 +81,7 @@ extension AppModel {
             advice: advice,
             hostRate: snapshot.hostRateSummary[host]?.state
         )
+        probeCanRetry = error.canRetry
         shieldSetup.probePrompt = error == .botCheck && isYouTube
             ? Self.shieldPrompt(for: snapshot.shieldStatus) : nil
         if error == .passcodeRequired || error == .passcodeRejected {
@@ -93,7 +103,7 @@ extension AppModel {
 
     func resolveVideo(_ url: String, serial: Int? = nil) async {
         let serial = serial ?? probeSerial
-        let result = await engine.preview(url)
+        let result = await engine.preview(url, onWait: probeSlotWait(serial: serial))
         guard serial == probeSerial else { return }
         isProbing = false
         isPlaylistPickerPresented = false

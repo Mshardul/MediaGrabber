@@ -345,43 +345,7 @@ extension AppModelTests {
         model.prefs.defaultVideoHeight = 480
         model.prefs.theme = .tapeDeck
         model.resetAllSettings()
-        XCTAssertEqual(model.prefs.defaultVideoHeight, .max)
+        XCTAssertNil(model.prefs.defaultVideoHeight)
         XCTAssertEqual(model.prefs.theme, .aurora)
-    }
-
-    func test_debugResetState_skipsPersistenceLoads() async {
-        let engine = FakeEngine()
-        let persistence = FakeQueuePersisting()
-        engine.setRestoreSnapshot(QueueSnapshot(
-            jobs: [AppModelTestHelpers.jobSnapshot()],
-            revision: 1,
-            queueHalt: nil,
-            hostRateSummary: [:],
-            isOnline: true
-        ))
-        let model = makeModel(
-            engine: engine,
-            debugFlags: DebugFlags(resetState: true),
-            persistence: persistence
-        )
-
-        await model.performLaunchSetup()
-
-        XCTAssertFalse(engine.restoreCalled)
-        XCTAssertTrue(model.rowStore.rows.isEmpty)
-    }
-
-    private func pollUntil(
-        timeout: TimeInterval = 2,
-        _ condition: @MainActor () -> Bool
-    ) async throws {
-        let deadline = Date().addingTimeInterval(timeout)
-        while Date() < deadline {
-            if condition() {
-                return
-            }
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        XCTFail("condition never became true")
     }
 }

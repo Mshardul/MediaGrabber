@@ -5,6 +5,7 @@ import SwiftUI
 protocol SuppressionStore {
     func isSuppressed(_ key: String) -> Bool
     func setSuppressed(_ key: String)
+    func reset()
 }
 
 struct UserDefaultsSuppressionStore: SuppressionStore {
@@ -15,11 +16,32 @@ struct UserDefaultsSuppressionStore: SuppressionStore {
     }
 
     func isSuppressed(_ key: String) -> Bool {
-        defaults.bool(forKey: "mg.confirm.suppress.\(key)")
+        defaults.bool(forKey: Self.prefix + key)
     }
 
     func setSuppressed(_ key: String) {
-        defaults.set(true, forKey: "mg.confirm.suppress.\(key)")
+        defaults.set(true, forKey: Self.prefix + key)
+    }
+
+    private static let prefix = "mg.confirm.suppress."
+
+    func reset() {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(Self.prefix) {
+            defaults.removeObject(forKey: key)
+        }
+    }
+}
+
+extension View {
+    func confirmationOverlay(_ appModel: AppModel) -> some View {
+        overlay {
+            if let request = appModel.pendingConfirmation {
+                ConfirmationDialog(request: request) { confirmed, suppress in
+                    appModel.resolveConfirmation(confirmed, suppressFutures: suppress)
+                }
+                .id(request.title + request.message)
+            }
+        }
     }
 }
 

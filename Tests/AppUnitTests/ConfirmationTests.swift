@@ -15,6 +15,10 @@ final class ConfirmationTests: XCTestCase {
         func setSuppressed(_ key: String) {
             keys.insert(key)
         }
+
+        func reset() {
+            keys.removeAll()
+        }
     }
 
     private func makeModel(suppression: SuppressionStore) -> AppModel {

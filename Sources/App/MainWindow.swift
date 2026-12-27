@@ -14,7 +14,7 @@ struct MainWindow: View {
             VStack(spacing: 0) {
                 brandRow
                 Rectangle()
-                    .fill(theme.kind == .tapeDeck ? theme.palette.stroke : theme.palette.hair)
+                    .fill(theme.palette.stroke)
                     .frame(height: theme.hairlineWidth)
                 HealthStrip(chips: appModel.healthChips) { chip in
                     if chip.id == "shield", chip.interaction == .setUp {
@@ -27,11 +27,13 @@ struct MainWindow: View {
                         }
                     }
                 }
-                Divider().overlay(theme.palette.hair)
+                Divider().overlay(theme.palette.stroke)
                 HStack(alignment: .top, spacing: 0) {
-                    rail
-                        .frame(width: ColumnMetrics.homeRailWidth)
-                    Divider().overlay(theme.palette.hair)
+                    if showsRail {
+                        rail
+                            .frame(width: ColumnMetrics.homeRailWidth)
+                        Divider().overlay(theme.palette.stroke)
+                    }
                     page
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -67,13 +69,6 @@ struct MainWindow: View {
             set: { appModel.isPasscodeSheetShown = $0 }
         )) {
             PasscodeSheet(appModel: appModel)
-        }
-        .overlay {
-            if let request = appModel.pendingConfirmation {
-                ConfirmationDialog(request: request) { confirmed, suppress in
-                    appModel.resolveConfirmation(confirmed, suppressFutures: suppress)
-                }
-            }
         }
     }
 
@@ -179,13 +174,15 @@ struct MainWindow: View {
         }
     }
 
+    private var showsRail: Bool {
+        appModel.page != .home || appModel.showsTable
+    }
+
     @ViewBuilder
     private var rail: some View {
         switch appModel.page {
         case .home:
-            if appModel.showsTable {
-                HomeRail(store: appModel.rowStore)
-            }
+            HomeRail(store: appModel.rowStore)
         case let .preferences(pane):
             preferencesRail(selected: pane)
         case let .about(tab):

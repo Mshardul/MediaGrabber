@@ -10,3 +10,31 @@ final class AppModelConfirmer: Confirming, @unchecked Sendable {
         return await model.confirm(request)
     }
 }
+
+extension AppModel {
+    func confirm(_ request: ConfirmationRequest) async -> Bool {
+        if let key = request.suppressionKey, suppression.isSuppressed(key) {
+            return true
+        }
+        if let answer = askWithoutWindow?(request) {
+            return answer
+        }
+        return await withCheckedContinuation { continuation in
+            confirmations.append((request, continuation))
+            pendingConfirmation = confirmations.first?.request
+        }
+    }
+
+    func resolveConfirmation(_ confirmed: Bool, suppressFutures: Bool) {
+        if confirmed, suppressFutures, let key = pendingConfirmation?.suppressionKey {
+            suppression.setSuppressed(key)
+        }
+        guard !confirmations.isEmpty else {
+            pendingConfirmation = nil
+            return
+        }
+        let answered = confirmations.removeFirst()
+        pendingConfirmation = confirmations.first?.request
+        answered.continuation.resume(returning: confirmed)
+    }
+}
