@@ -16,6 +16,8 @@ public extension ErrorClass {
         case .networkDown: "network_down"
         case .diskFull: "disk_full"
         case .permissionDenied: "permission_denied"
+        case .accessDenied: "access_denied"
+        case .forbidden: "forbidden"
         case .incomplete: "incomplete"
         case .depMissing: "dep_missing"
         case .potProviderDown: "pot_provider_down"
@@ -45,14 +47,14 @@ public extension ErrorClass {
     // Failures another YouTube player client may avoid, so the next attempt should not reuse the one that failed.
     var burnsPlayerClient: Bool {
         switch self {
-        case .botCheck, .sabrGated, .formatsMissing: true
+        case .botCheck, .forbidden, .sabrGated, .formatsMissing: true
         default: false
         }
     }
 
     var isAutoRetryable: Bool {
         switch self {
-        case .rateLimited, .networkDown, .incomplete, .unknown, .botCheck, .sabrGated, .formatsMissing: true
+        case .rateLimited, .networkDown, .incomplete, .unknown, .botCheck, .forbidden, .sabrGated, .formatsMissing: true
         default: false
         }
     }

@@ -30,7 +30,7 @@ enum ProbeFailureClassifier {
             return .launchFailed
         }
         if stderr.isEmpty {
-            return .ytDlpMissing
+            return exitCode == 127 ? .ytDlpMissing : .unknown(raw: "exit code \(exitCode)")
         }
         if stderr.contains("is not a valid URL") {
             return .badURL
@@ -52,16 +52,20 @@ enum ProbeFailureClassifier {
     private static func signatureFailure(in text: String) -> MetadataError? {
         switch ErrorSignatures.firstMatch(in: text) {
         case .ageRestricted: .ageRestricted
+        case .geoBlocked: .geoBlocked
         case .private: .private
         case .passcodeRequired: .passcodeRequired
         case .passcodeRejected: .passcodeRejected
+        case .rateLimited: .rateLimited
         default: nil
         }
     }
 
     private static func youTubeRefusal(in text: String) -> MetadataError? {
-        if case .botCheck = ErrorSignatures.firstMatch(in: text) {
-            return .botCheck
+        switch ErrorSignatures.firstMatch(in: text) {
+        case .botCheck: return .botCheck
+        case .forbidden: return .forbidden
+        default: break
         }
         return text.contains("[youtube") && isNoFormats(text) ? .clientRefused : nil
     }
@@ -96,7 +100,7 @@ enum ProbeFailureClassifier {
     private static let sharedUnavailableSignatures: [String] = ErrorSignatures.table
         .filter { entry in
             switch entry.errorClass {
-            case .unavailable, .geoBlocked: true
+            case .unavailable: true
             default: false
             }
         }

@@ -23,26 +23,26 @@ final class VideoQualityOptionsTests: XCTestCase {
         )
     }
 
-    func test_seed_prefersLastWhenOffered() {
+    func test_seed_takesThePreferredHeightWhenOffered() {
         let offered = [1080, 720, 480, Int.max]
         XCTAssertEqual(
-            VideoQualityOptions.seed(last: 720, defaultHeight: 1080, offered: offered),
+            VideoQualityOptions.seed(preferred: 720, offered: offered),
             720
         )
     }
 
-    func test_seed_fallsBackToDefaultThenMaxNumeric() {
+    func test_seed_fallsBackToTheTallestOffered() {
         let withDefault = [1080, 720, 480, Int.max]
         XCTAssertEqual(
-            VideoQualityOptions.seed(last: 2160, defaultHeight: 1080, offered: withDefault),
+            VideoQualityOptions.seed(preferred: 1080, offered: withDefault),
             1080
         )
         XCTAssertEqual(
-            VideoQualityOptions.seed(last: 2160, defaultHeight: 1440, offered: [720, 480, .max]),
+            VideoQualityOptions.seed(preferred: 1440, offered: [720, 480, .max]),
             720
         )
         XCTAssertEqual(
-            VideoQualityOptions.seed(last: nil, defaultHeight: 1080, offered: [.max]),
+            VideoQualityOptions.seed(preferred: 1080, offered: [.max]),
             .max
         )
     }

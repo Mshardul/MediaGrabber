@@ -49,7 +49,7 @@ final class YtDlpArgumentsTests: XCTestCase {
             "--newline", "--progress", "--progress-template", progressTemplate,
             "--no-playlist",
             "--no-warnings"
-        ] + resilienceFlags + ["--concurrent-fragments", "4"] + [url])
+        ] + resilienceFlags + ["--concurrent-fragments", "4", "--", url])
     }
 
     // Some sites report no height, so a height rule would reject every format they offer.
@@ -135,7 +135,7 @@ final class YtDlpArgumentsTests: XCTestCase {
 
     func test_urlIsLast() {
         let argv = YtDlpArguments.build(for: request(kind: .audio(format: .mp3)), concurrentFragments: 4)
-        XCTAssertEqual(argv.last, url)
+        XCTAssertEqual(Array(argv.suffix(2)), ["--", url])
     }
 
     func test_progressTemplateIsExact() throws {

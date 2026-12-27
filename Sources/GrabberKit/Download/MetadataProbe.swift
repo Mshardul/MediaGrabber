@@ -12,6 +12,9 @@ public struct MediaMetadata: Sendable, Equatable {
     public let audioTracks: [AudioTrack]
     public let formatInfos: [FormatCatalog.FormatInfo]
     public let prepared: PreparedInfo?
+    public let uploader: String?
+    // As yt-dlp gives it: eight digits, year first.
+    public let uploadDate: String?
 
     public init(
         title: String,
@@ -24,7 +27,9 @@ public struct MediaMetadata: Sendable, Equatable {
         videoHeights: [Int] = [],
         audioTracks: [AudioTrack] = [],
         formatInfos: [FormatCatalog.FormatInfo] = [],
-        prepared: PreparedInfo? = nil
+        prepared: PreparedInfo? = nil,
+        uploader: String? = nil,
+        uploadDate: String? = nil
     ) {
         self.title = title
         self.durationSeconds = durationSeconds
@@ -37,20 +42,16 @@ public struct MediaMetadata: Sendable, Equatable {
         self.audioTracks = audioTracks
         self.formatInfos = formatInfos
         self.prepared = prepared
-    }
-
-    public var formatSizes: [String: Int64] {
-        Dictionary(uniqueKeysWithValues: formatInfos.compactMap { info in
-            guard let size = info.filesize else { return nil }
-            return (info.formatId, size)
-        })
+        self.uploader = uploader
+        self.uploadDate = uploadDate
     }
 }
 
-public enum MetadataError: Error, Sendable, Equatable {
+public enum MetadataError: Error, Sendable, Hashable {
     case badURL
     case unsupported
     case unavailable
+    case geoBlocked
     case network
     case ytDlpMissing
     case launchFailed
@@ -63,6 +64,10 @@ public enum MetadataError: Error, Sendable, Equatable {
     case hostBlocked
     case passcodeRequired
     case passcodeRejected
+    case rateLimited
+    case forbidden
+    case cancelled
+    case noVideos
     case unknown(raw: String)
 
     // One capped line: enough to diagnose from the log without asking the site again.
@@ -77,7 +82,10 @@ extension MetadataError {
     var matchingErrorClass: ErrorClass? {
         switch self {
         case .botCheck: .botCheck
+        case .geoBlocked: .geoBlocked
         case .clientRefused: .sabrGated
+        case .forbidden: .forbidden
+        case .rateLimited: .rateLimited()
         case .ageRestricted: .ageRestricted
         case .private: .private
         case .cookieReadFailed: .cookieReadFailed
@@ -92,7 +100,16 @@ extension MetadataError {
     // Failures a different YouTube player client may get past; every other failure would repeat.
     var isClientFailure: Bool {
         switch self {
-        case .botCheck, .clientRefused: true
+        case .botCheck, .clientRefused, .forbidden: true
+        default: false
+        }
+    }
+
+    // Whether checking the same link again could give a different answer.
+    public var canRetry: Bool {
+        switch self {
+        case .network, .rateLimited, .cancelled, .cookieReadFailed, .botCheck, .clientRefused, .forbidden,
+             .malformedOutput, .unknown: true
         default: false
         }
     }
@@ -104,7 +121,11 @@ public protocol MetadataProbing: Sendable {
         context: ExtractorContext,
         onWait: (@Sendable (Date?) -> Void)?
     ) async -> Result<MediaMetadata, MetadataError>
-    func probePlaylist(_ url: String, context: ExtractorContext) async -> Result<PlaylistDump, MetadataError>
+    func probePlaylist(
+        _ url: String,
+        context: ExtractorContext,
+        onWait: (@Sendable (Date?) -> Void)?
+    ) async -> Result<PlaylistDump, MetadataError>
 }
 
 public extension MetadataProbing {
@@ -114,6 +135,10 @@ public extension MetadataProbing {
 
     func probe(_ url: String) async -> Result<MediaMetadata, MetadataError> {
         await probe(url, context: .none, onWait: nil)
+    }
+
+    func probePlaylist(_ url: String, context: ExtractorContext = .none) async -> Result<PlaylistDump, MetadataError> {
+        await probePlaylist(url, context: context, onWait: nil)
     }
 }
 
@@ -159,9 +184,10 @@ actor MetadataProbe: MetadataProbing {
 
     func probePlaylist(
         _ url: String,
-        context: ExtractorContext = .none
+        context: ExtractorContext = .none,
+        onWait: (@Sendable (Date?) -> Void)? = nil
     ) async -> Result<PlaylistDump, MetadataError> {
-        await enqueue(onWait: nil) {
+        await enqueue(onWait: onWait) {
             await self.runPlaylistProbe(url, context: context)
         }
     }
@@ -175,7 +201,7 @@ actor MetadataProbe: MetadataProbing {
             await predecessor.value
             await bucket.acquire(onWait: onWait)
             if Task.isCancelled {
-                return .failure(.malformedOutput)
+                return .failure(.cancelled)
             }
             return await operation()
         }
@@ -192,11 +218,12 @@ actor MetadataProbe: MetadataProbing {
         context: ExtractorContext
     ) async -> Result<MediaMetadata, MetadataError> {
         let base = ["-J", "--no-playlist", "--no-update"]
-        let output = await runYtDlp(arguments: base + YtDlpArguments.extractorFlags(context: context) + [url])
-        let redacted = base + YtDlpArguments.extractorFlags(context: context, redact: true) + [url]
+        let output = await runYtDlp(arguments: base + YtDlpArguments.extractorFlags(context: context) + YtDlpArguments
+            .target(url))
+        let redacted = base + YtDlpArguments.extractorFlags(context: context, redact: true) + YtDlpArguments.target(url)
 
         if output.result.wasCancelled || Task.isCancelled {
-            return .failure(.malformedOutput)
+            return .failure(.cancelled)
         }
         let result: Result<MediaMetadata, MetadataError> = if output.result.exitCode == 0 {
             Self.decode(output.stdout, sourceURL: url)
@@ -212,11 +239,12 @@ actor MetadataProbe: MetadataProbing {
         context: ExtractorContext
     ) async -> Result<PlaylistDump, MetadataError> {
         let base = ["-J", "--flat-playlist", "--no-update"]
-        let output = await runYtDlp(arguments: base + YtDlpArguments.extractorFlags(context: context) + [url])
-        let redacted = base + YtDlpArguments.extractorFlags(context: context, redact: true) + [url]
+        let output = await runYtDlp(arguments: base + YtDlpArguments.extractorFlags(context: context) + YtDlpArguments
+            .target(url))
+        let redacted = base + YtDlpArguments.extractorFlags(context: context, redact: true) + YtDlpArguments.target(url)
 
         if output.result.wasCancelled || Task.isCancelled {
-            return .failure(.malformedOutput)
+            return .failure(.cancelled)
         }
         let result: Result<PlaylistDump, MetadataError> = if output.result.exitCode == 0 {
             PlaylistDump.decode(output.stdout, pasteURL: url)
@@ -311,7 +339,9 @@ actor MetadataProbe: MetadataProbing {
             videoHeights: parsed.videoHeights,
             audioTracks: parsed.audioTracks,
             formatInfos: parsed.formatInfos,
-            prepared: reusable ? PreparedInfo(json: stdout, capturedAt: .now) : nil
+            prepared: reusable ? PreparedInfo(json: stdout, capturedAt: .now) : nil,
+            uploader: object["uploader"] as? String,
+            uploadDate: object["upload_date"] as? String
         ))
     }
 

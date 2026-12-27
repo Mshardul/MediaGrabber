@@ -19,43 +19,37 @@ public struct FailurePresentation: Sendable, Equatable {
     }
 
     private static func sentence(for errorClass: ErrorClass) -> String {
-        if case let .unknown(raw) = errorClass {
-            return raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        return fixedSentences[errorClass.key] ?? "This download failed."
+        fixedSentences[errorClass.key]
+            ?? "This download failed for an unknown reason. Restart it, or open Log for the details."
     }
 
     private static let fixedSentences: [String: String] = [
-        "rate_limited": "The site is limiting how fast we can download right now.",
-        "geo_blocked": "This video isn't available in your region.",
-        "private": "This video is private.",
-        "unavailable": "This video is no longer available.",
-        "age_restricted": "This video is age-restricted and needs you to be signed in.",
-        "network_down": "No internet connection.",
-        "cookie_read_failed": "Couldn't read your browser's sign-in.",
-        "disk_full": "The disk is full.",
-        "permission_denied": "The download folder isn't writable.",
-        "incomplete": "The download kept ending early.",
-        "dep_missing": "The downloader needs reinstalling.",
-        "bot_check": "Couldn't verify this request. Try again in a moment.",
-        "sabr_gated": "YouTube isn't offering a downloadable video for this link.",
-        "formats_missing": "The quality you picked isn't available for this video.",
-        "pot_provider_down": "The YouTube check is offline.",
-        "passcode_required": "This recording needs a passcode.",
-        "passcode_rejected": "That passcode didn't work."
-    ]
-
-    private static let noRetryKeys: Set<String> = [
-        "geo_blocked", "private", "unavailable", "age_restricted", "dep_missing",
-        "passcode_required", "passcode_rejected"
+        "rate_limited": "The site is limiting downloads right now. Wait a while, then Restart.",
+        "geo_blocked": "This video isn't available in your region. Open it in your browser to check.",
+        "private": "This video is private. Open it in your browser to check your access.",
+        "unavailable": "This video is no longer available. Open it in your browser to check.",
+        "age_restricted": "This video is age-restricted. Sign in with your browser in Preferences, then Restart.",
+        "network_down": "No internet connection. Check it, then Restart.",
+        "cookie_read_failed": "Couldn't read your browser's sign-in. Close the browser, then Restart.",
+        "disk_full": "The disk is full. Free some space, then Restart.",
+        "permission_denied": "The download folder isn't writable. Allow writing to it, then Restart.",
+        "access_denied": "macOS refused access to a file. Restart, or open Log for the details.",
+        "forbidden": "The site refused this download. Restart it, or open the link in your browser.",
+        "incomplete": "The download kept ending early. Check your connection, then Restart.",
+        "dep_missing": "MediaGrabber's downloader can't run. Reinstall MediaGrabber, then Restart.",
+        "bot_check": "Couldn't verify this request. Wait a moment, then Restart.",
+        "sabr_gated": "YouTube isn't offering a downloadable video for this link. Restart it later.",
+        "formats_missing": "The quality you picked isn't available. Grab the link again with another quality.",
+        "pot_provider_down": "The YouTube check is offline. Restart the check at the top of the window, "
+            + "then this download.",
+        "passcode_required": "This recording needs a passcode. Choose Enter passcode.",
+        "passcode_rejected": "That passcode didn't work. Choose Enter passcode to try again."
     ]
 
     private static let passcodeKeys: Set<String> = ["passcode_required", "passcode_rejected"]
 
+    // Every failure can be restarted: the cause may be fixed since, and the sentence stays on the row.
     private static func actions(for errorClass: ErrorClass) -> Set<RowAction> {
-        if passcodeKeys.contains(errorClass.key) {
-            return [.enterPasscode]
-        }
-        return noRetryKeys.contains(errorClass.key) ? [] : [.retry]
+        passcodeKeys.contains(errorClass.key) ? [.enterPasscode, .retry] : [.retry]
     }
 }

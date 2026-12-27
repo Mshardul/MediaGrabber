@@ -88,7 +88,7 @@ final class ErrorSignaturesTests: XCTestCase {
 
     func test_diskFullAndUnwritableFolderAreNotRetriedAutomatically() {
         let full = classify("ERROR: unable to write data: No space left on device")
-        let denied = classify("ERROR: [Errno 13] Permission denied: '/Users/me/Downloads/clip.mp4'")
+        let denied = classify("ERROR: unable to open for writing: [Errno 13] Permission denied: 'clip.mp4'")
         XCTAssertEqual(full, .diskFull)
         XCTAssertEqual(denied, .permissionDenied)
         for errorClass in [full, denied].compactMap(\.self) {

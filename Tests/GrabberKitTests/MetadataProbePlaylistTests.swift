@@ -17,7 +17,7 @@ final class MetadataProbePlaylistTests: XCTestCase {
         XCTAssertTrue(launch.arguments.contains("--flat-playlist"))
         XCTAssertFalse(launch.arguments.contains("--no-warnings"))
         XCTAssertTrue(launch.arguments.contains("--no-update"))
-        XCTAssertTrue(launch.arguments.contains("https://example.com/playlist"))
+        XCTAssertEqual(Array(launch.arguments.suffix(2)), ["--", "https://example.com/playlist"])
         XCTAssertFalse(launch.arguments.contains("--no-playlist"))
     }
 

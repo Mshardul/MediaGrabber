@@ -5,6 +5,7 @@ public enum AudioLanguage: Sendable, Equatable, Codable {
 }
 
 public enum AudioLanguagePolicy: String, Codable, Sendable, CaseIterable, Hashable {
+    case lastUsed
     case youtubeDefault
     case original
 }

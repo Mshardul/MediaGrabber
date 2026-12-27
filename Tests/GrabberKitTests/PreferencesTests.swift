@@ -20,8 +20,10 @@ final class PreferencesTests: XCTestCase {
 
     func test_defaults() {
         let prefs = Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads)
-        XCTAssertEqual(prefs.defaultVideoHeight, .max)
-        XCTAssertEqual(prefs.defaultAudioFormat, .m4a)
+        XCTAssertNil(prefs.defaultVideoHeight)
+        XCTAssertNil(prefs.defaultAudioFormat)
+        XCTAssertEqual(prefs.startingVideoHeight, .max)
+        XCTAssertEqual(prefs.startingAudioFormat, .m4a)
         XCTAssertEqual(prefs.filenameTemplate, "%(title)s.%(ext)s")
         XCTAssertEqual(prefs.maxAutoRetries, 5)
         XCTAssertFalse(prefs.verboseLogging)
@@ -53,7 +55,7 @@ final class PreferencesTests: XCTestCase {
     func test_renamedKeys_oldKeysIgnored() {
         defaults.set(480, forKey: "mg.defaultMaxHeight")
         XCTAssertEqual(
-            Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads).defaultVideoHeight,
+            Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads).startingVideoHeight,
             .max
         )
     }
@@ -67,7 +69,7 @@ final class PreferencesTests: XCTestCase {
         XCTAssertNil(prefs.lastVideoHeight)
         XCTAssertNil(prefs.lastMediaType)
         XCTAssertNil(prefs.lastAudioFormat)
-        XCTAssertEqual(prefs.defaultAudioLanguagePolicy, .youtubeDefault)
+        XCTAssertEqual(prefs.defaultAudioLanguagePolicy, .lastUsed)
         XCTAssertNil(prefs.lastAudioLanguage)
     }
 
@@ -164,7 +166,7 @@ final class PreferencesTests: XCTestCase {
         prefs.filenameTemplate = "%(id)s.%(ext)s"
         prefs.lastMediaType = .audio
         prefs.resetToDefaults()
-        XCTAssertEqual(prefs.defaultVideoHeight, .max)
+        XCTAssertNil(prefs.defaultVideoHeight)
         XCTAssertEqual(prefs.theme, .aurora)
         XCTAssertEqual(prefs.palette, .auroraMintIris)
         XCTAssertFalse(prefs.forceIPv4)
@@ -189,7 +191,7 @@ final class PreferencesTests: XCTestCase {
             .original
         )
         prefs.resetToDefaults()
-        XCTAssertEqual(prefs.defaultAudioLanguagePolicy, .youtubeDefault)
+        XCTAssertEqual(prefs.defaultAudioLanguagePolicy, .lastUsed)
         XCTAssertNil(prefs.lastAudioLanguage)
     }
 }

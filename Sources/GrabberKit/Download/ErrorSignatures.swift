@@ -8,6 +8,11 @@ enum ErrorSignatures {
             "no space left on device"
         ]),
         (.permissionDenied, [
+            "unable to open for writing",
+            "unable to create directory",
+            "unable to rename file"
+        ]),
+        (.accessDenied, [
             "permission denied",
             "operation not permitted"
         ]),
@@ -50,8 +55,10 @@ enum ErrorSignatures {
             "confirm you're not a bot",
             "page needs to be reloaded",
             "unable to extract uploader id",
-            "HTTP Error 403",
             "This content isn't available, try again later"
+        ]),
+        (.forbidden, [
+            "HTTP Error 403"
         ])
     ]
 

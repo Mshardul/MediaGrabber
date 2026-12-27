@@ -120,7 +120,8 @@ private final class CancellationObservingMetadataProbe: MetadataProbing, @unchec
 
     func probePlaylist(
         _: String,
-        context _: ExtractorContext
+        context _: ExtractorContext,
+        onWait _: (@Sendable (Date?) -> Void)?
     ) async -> Result<PlaylistDump, MetadataError> {
         .failure(.malformedOutput)
     }

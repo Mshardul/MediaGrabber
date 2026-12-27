@@ -34,7 +34,7 @@ public extension PlaylistDump {
         let extractor = object["extractor"] as? String
         let entries = decodeEntries(rawEntries, playlistExtractor: extractor)
         guard !entries.isEmpty else {
-            return .failure(.malformedOutput)
+            return .failure(.noVideos)
         }
 
         return .success(PlaylistDump(
@@ -43,13 +43,6 @@ public extension PlaylistDump {
             sourceURL: (object["webpage_url"] as? String) ?? pasteURL,
             entries: entries
         ))
-    }
-
-    static func decodeForTest(
-        _ stdout: String,
-        pasteURL: String
-    ) -> Result<PlaylistDump, MetadataError> {
-        decode(stdout, pasteURL: pasteURL)
     }
 
     private static func decodeEntries(

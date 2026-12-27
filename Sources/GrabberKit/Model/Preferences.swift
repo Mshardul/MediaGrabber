@@ -43,32 +43,44 @@ public final class Preferences: @unchecked Sendable {
 
     // MARK: - Format
 
-    public var defaultKind: DownloadKind {
-        switch defaultMediaType {
-        case .video: .video(maxHeight: defaultVideoHeight)
-        case .audio: .audio(format: defaultAudioFormat)
+    // What the next download starts with: a fixed default wins, otherwise the last choice.
+    public var startingKind: DownloadKind {
+        switch startingMediaType {
+        case .video: .video(maxHeight: startingVideoHeight)
+        case .audio: .audio(format: startingAudioFormat)
         }
     }
 
-    public var defaultMediaType: MediaType {
+    public var startingMediaType: MediaType {
+        defaultMediaType ?? lastMediaType ?? .video
+    }
+
+    public var startingVideoHeight: Int {
+        defaultVideoHeight ?? lastVideoHeight ?? .max
+    }
+
+    public var startingAudioFormat: AudioFormat {
+        defaultAudioFormat ?? lastAudioFormat ?? .m4a
+    }
+
+    // Nil means "Last used".
+    public var defaultMediaType: MediaType? {
+        get { saved.string(forKey: "mg.defaultMediaType").flatMap(MediaType.init) }
+        set { store(newValue?.rawValue, forKey: "mg.defaultMediaType") }
+    }
+
+    public var defaultVideoHeight: Int? {
         get {
-            (saved.string(forKey: "mg.defaultMediaType"))
-                .flatMap(MediaType.init) ?? .video
+            saved.object(forKey: "mg.defaultVideoHeight") == nil
+                ? nil
+                : saved.integer(forKey: "mg.defaultVideoHeight")
         }
-        set { store(newValue.rawValue, forKey: "mg.defaultMediaType") }
-    }
-
-    public var defaultVideoHeight: Int {
-        get { intValue(forKey: "defaultVideoHeight", default: .max) }
         set { store(newValue, forKey: "mg.defaultVideoHeight") }
     }
 
-    public var defaultAudioFormat: AudioFormat {
-        get {
-            (saved.string(forKey: "mg.defaultAudioFormat"))
-                .flatMap(AudioFormat.init) ?? .m4a
-        }
-        set { store(newValue.rawValue, forKey: "mg.defaultAudioFormat") }
+    public var defaultAudioFormat: AudioFormat? {
+        get { saved.string(forKey: "mg.defaultAudioFormat").flatMap(AudioFormat.init) }
+        set { store(newValue?.rawValue, forKey: "mg.defaultAudioFormat") }
     }
 
     public var filenameTemplate: String {
@@ -229,7 +241,7 @@ public final class Preferences: @unchecked Sendable {
     public var defaultAudioLanguagePolicy: AudioLanguagePolicy {
         get {
             (saved.string(forKey: "mg.defaultAudioLanguagePolicy"))
-                .flatMap(AudioLanguagePolicy.init) ?? .youtubeDefault
+                .flatMap(AudioLanguagePolicy.init) ?? .lastUsed
         }
         set { store(newValue.rawValue, forKey: "mg.defaultAudioLanguagePolicy") }
     }

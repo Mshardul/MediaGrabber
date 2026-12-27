@@ -15,7 +15,7 @@ final class YouTubeErrorClassificationTests: XCTestCase {
             classify("ERROR: The page needs to be reloaded"),
             .botCheck
         )
-        XCTAssertEqual(classify("ERROR: HTTP Error 403"), .botCheck)
+        XCTAssertEqual(classify("ERROR: HTTP Error 403"), .forbidden)
     }
 
     func testAgeRestrictedStillWinsOverBotCheckPrefix() {
@@ -51,7 +51,7 @@ final class YouTubeErrorClassificationTests: XCTestCase {
     func testPresentationSentencesAndActions() {
         XCTAssertEqual(
             ErrorClass.botCheck.presentation.sentence,
-            "Couldn't verify this request. Try again in a moment."
+            "Couldn't verify this request. Wait a moment, then Restart."
         )
         XCTAssertEqual(
             ErrorClass.botCheck.presentation.offeredActions,
@@ -59,12 +59,12 @@ final class YouTubeErrorClassificationTests: XCTestCase {
         )
         XCTAssertEqual(
             ErrorClass.sabrGated.presentation.sentence,
-            "YouTube isn't offering a downloadable video for this link."
+            "YouTube isn't offering a downloadable video for this link. Restart it later."
         )
         XCTAssertEqual(ErrorClass.sabrGated.presentation.offeredActions, [.retry])
         XCTAssertEqual(
             ErrorClass.formatsMissing.presentation.sentence,
-            "The quality you picked isn't available for this video."
+            "The quality you picked isn't available. Grab the link again with another quality."
         )
         XCTAssertEqual(
             ErrorClass.formatsMissing.presentation.offeredActions,
@@ -72,7 +72,7 @@ final class YouTubeErrorClassificationTests: XCTestCase {
         )
         XCTAssertEqual(
             ErrorClass.potProviderDown.presentation.sentence,
-            "The YouTube check is offline."
+            "The YouTube check is offline. Restart the check at the top of the window, then this download."
         )
         XCTAssertEqual(ErrorClass.potProviderDown.presentation.offeredActions, [.retry])
     }

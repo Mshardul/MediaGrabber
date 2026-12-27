@@ -10,8 +10,7 @@
       "vcodec": "none",
       "acodec": "opus",
       "language": "en",
-      "language_preference": 10,
-      "audio_track": { "display_name": "English" }
+      "language_preference": 10
     }
   ]
 }

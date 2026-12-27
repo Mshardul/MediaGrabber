@@ -54,7 +54,7 @@ enum YtDlpArguments {
 
     // yt-dlp falls back from saved data to its page only when a download error is allowed to abort.
     private static func source(url: String, preparedInfoPath: String?) -> [String] {
-        guard let path = preparedInfoPath else { return [url] }
+        guard let path = preparedInfoPath else { return target(url) }
         return ["--abort-on-error", "--load-info-json", path]
     }
 
@@ -72,7 +72,12 @@ enum YtDlpArguments {
             + cookieFlags(cookieArgument, redact: true)
             + extractorFlags(context: context, redact: true)
             + globalFlags(options, proxyURL: options.proxyURL.map(maskUserinfo(in:)))
-            + [request.url]
+            + target(request.url)
+    }
+
+    // After "--" a link that starts with a dash is still a link, not an option.
+    static func target(_ url: String) -> [String] {
+        ["--", url]
     }
 
     private static func cookieFlags(_ argument: String?, redact: Bool) -> [String] {

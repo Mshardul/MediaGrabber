@@ -155,14 +155,14 @@ final class MetadataProbeTests: XCTestCase {
         XCTAssertEqual(result, .failure(.private))
     }
 
-    func test_geoBlocked_staysUnavailable() async {
+    func test_geoBlocked_saysRegion() async {
         let runner = FakeProcessRunner()
         runner.script(
             .stderr("ERROR: This video is not available in your country", exitCode: 1),
             forPathEndingIn: "yt-dlp"
         )
         let result = await probe(runner).probe("https://www.youtube.com/watch?v=x")
-        XCTAssertEqual(result, .failure(.unavailable))
+        XCTAssertEqual(result, .failure(.geoBlocked))
     }
 
     func test_networkFailure_mapsToNetwork() async {

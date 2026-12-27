@@ -63,18 +63,15 @@ public enum FormatCatalog {
         var availability: FormatAvailability
         var videoHeights: [Int]
         var audioTracks: [AudioTrack]
-        var formatSizes: [String: Int64]
         var formatInfos: [FormatInfo]
     }
 
     static func parseJSONObject(_ object: [String: Any]) -> ParsedFormats {
-        let original = object["original_language"] as? String
         guard let raw = object["formats"] else {
             return ParsedFormats(
                 availability: .unknown,
                 videoHeights: [],
                 audioTracks: [],
-                formatSizes: [:],
                 formatInfos: []
             )
         }
@@ -83,28 +80,24 @@ public enum FormatCatalog {
                 availability: .unknown,
                 videoHeights: [],
                 audioTracks: [],
-                formatSizes: [:],
                 formatInfos: []
             )
         }
-        return parse(formats: formats, originalLanguage: original)
+        return parse(formats: formats)
     }
 
-    static func parse(formats: [[String: Any]], originalLanguage: String?) -> ParsedFormats {
+    // yt-dlp's marks for a YouTube audio track: the original one, and an audio-described one.
+    private static let originalPreference = 10
+    private static let descriptiveSuffix = "-desc"
+
+    static func parse(formats: [[String: Any]]) -> ParsedFormats {
         let heights = Set(formats.compactMap(videoHeight)).sorted(by: >)
-        var formatSizes: [String: Int64] = [:]
         var formatInfos: [FormatInfo] = []
-        let collected = collectAudio(
-            formats: formats,
-            originalLanguage: originalLanguage,
-            formatSizes: &formatSizes,
-            formatInfos: &formatInfos
-        )
+        let collected = collectAudio(formats: formats, formatInfos: &formatInfos)
         return ParsedFormats(
             availability: .listed,
             videoHeights: heights,
             audioTracks: finalizeTracks(collected),
-            formatSizes: formatSizes,
             formatInfos: formatInfos
         )
     }
@@ -116,8 +109,6 @@ public enum FormatCatalog {
 
     private static func collectAudio(
         formats: [[String: Any]],
-        originalLanguage: String?,
-        formatSizes: inout [String: Int64],
         formatInfos: inout [FormatInfo]
     ) -> [(track: AudioTrack, preference: Int)] {
         var seen: Set<String> = []
@@ -125,9 +116,6 @@ public enum FormatCatalog {
         for row in formats {
             let formatId = row["format_id"] as? String ?? ""
             let size = int64Value(row["filesize"]) ?? int64Value(row["filesize_approx"])
-            if !formatId.isEmpty, let size {
-                formatSizes[formatId] = size
-            }
             formatInfos.append(FormatInfo(
                 formatId: formatId,
                 height: intValue(row["height"]),
@@ -138,36 +126,40 @@ public enum FormatCatalog {
                 language: row["language"] as? String,
                 formatNote: row["format_note"] as? String
             ))
-            guard let track = audioTrack(from: row, originalLanguage: originalLanguage) else {
+            guard let track = audioTrack(from: row) else {
                 continue
             }
             if seen.contains(track.id) {
                 continue
             }
             seen.insert(track.id)
-            result.append((track, intValue(row["language_preference"]) ?? Int.min))
+            result.append((track, defaultRank(row)))
         }
         return result
     }
 
-    private static func audioTrack(
-        from row: [String: Any],
-        originalLanguage: String?
-    ) -> AudioTrack? {
+    private static func audioTrack(from row: [String: Any]) -> AudioTrack? {
         guard let codec = row["acodec"] as? String, codec != "none" else { return nil }
-        let language = row["language"] as? String
+        let code = row["language"] as? String
         let note = row["format_note"] as? String ?? ""
         let isOriginal = note.localizedCaseInsensitiveContains("original")
-            || (language != nil && language == originalLanguage)
-        let code = language
-        let id = "\(code ?? "und")|\(isOriginal ? "orig" : "dub")"
+            || intValue(row["language_preference"]) == originalPreference
         return AudioTrack(
-            id: id,
+            id: "\(code ?? "und")|\(isOriginal ? "orig" : "dub")",
             languageCode: code,
-            label: label(row: row, isOriginal: isOriginal),
+            label: label(code: code, isOriginal: isOriginal),
             isOriginal: isOriginal,
             isDefault: false
         )
+    }
+
+    // The site's own default wins; without that mark, yt-dlp's preference decides.
+    private static func defaultRank(_ row: [String: Any]) -> Int {
+        let note = row["format_note"] as? String ?? ""
+        if note.contains("(default)") {
+            return Int.max
+        }
+        return intValue(row["language_preference"]) ?? Int.min
     }
 
     private static func finalizeTracks(
@@ -208,35 +200,18 @@ public enum FormatCatalog {
         }
     }
 
-    private static func label(row: [String: Any], isOriginal: Bool) -> String {
-        if let name = displayName(row), !name.isEmpty {
-            return annotateOriginal(name, isOriginal)
+    private static func label(code: String?, isOriginal: Bool) -> String {
+        guard let code, !code.isEmpty else {
+            return isOriginal ? "Default (original)" : "Default"
         }
-        if let note = row["format_note"] as? String, !note.isEmpty, !isTechnical(note) {
-            return annotateOriginal(note, isOriginal)
+        let isDescriptive = code.hasSuffix(descriptiveSuffix)
+        let language = isDescriptive ? String(code.dropLast(descriptiveSuffix.count)) : code
+        // The app is in English, so names do not follow the Mac's language.
+        let name = Locale(identifier: "en_US").localizedString(forIdentifier: language) ?? language
+        if isDescriptive {
+            return name + " (audio description)"
         }
-        if let language = row["language"] as? String, !language.isEmpty {
-            return annotateOriginal(language, isOriginal)
-        }
-        return annotateOriginal("Default", isOriginal)
-    }
-
-    private static func displayName(_ row: [String: Any]) -> String? {
-        guard let track = row["audio_track"] as? [String: Any] else { return nil }
-        return track["display_name"] as? String
-    }
-
-    private static func isTechnical(_ note: String) -> Bool {
-        let lowered = note.lowercased()
-        return lowered.contains(",") || lowered.hasPrefix("default")
-    }
-
-    private static func annotateOriginal(_ label: String, _ isOriginal: Bool) -> String {
-        guard isOriginal else { return label }
-        if label.localizedCaseInsensitiveContains("original") {
-            return label
-        }
-        return label + " (original)"
+        return isOriginal ? name + " (original)" : name
     }
 
     private static func intValue(_ any: Any?) -> Int? {
@@ -278,12 +253,9 @@ public enum VideoQualityOptions {
         }
     }
 
-    public static func seed(last: Int?, defaultHeight: Int, offered: [Int]) -> Int {
-        if let last, offered.contains(last) {
-            return last
-        }
-        if offered.contains(defaultHeight) {
-            return defaultHeight
+    public static func seed(preferred: Int, offered: [Int]) -> Int {
+        if offered.contains(preferred) {
+            return preferred
         }
         return offered.filter { $0 != .max }.max() ?? .max
     }
@@ -302,14 +274,20 @@ public enum AudioLanguageSeed {
         last: LastAudioLanguage?,
         policy: AudioLanguagePolicy
     ) -> AudioTrack {
-        if case .original = last, let track = tracks.first(where: \.isOriginal) {
-            return track
-        }
-        if case let .code(code) = last, let track = track(forCode: code, in: tracks) {
-            return track
-        }
-        if policy == .original, let track = tracks.first(where: \.isOriginal) {
-            return track
+        switch policy {
+        case .lastUsed:
+            if case .original = last, let track = tracks.first(where: \.isOriginal) {
+                return track
+            }
+            if case let .code(code) = last, let track = track(forCode: code, in: tracks) {
+                return track
+            }
+        case .original:
+            if let track = tracks.first(where: \.isOriginal) {
+                return track
+            }
+        case .youtubeDefault:
+            break
         }
         if let track = tracks.first(where: \.isDefault) {
             return track
@@ -321,6 +299,15 @@ public enum AudioLanguageSeed {
             isOriginal: false,
             isDefault: true
         )
+    }
+
+    /// The language to ask for when the link lists no tracks, as a playlist does.
+    public static func withoutTracks(last: LastAudioLanguage?, policy: AudioLanguagePolicy) -> AudioLanguage {
+        switch (policy, last) {
+        case (.original, _), (.lastUsed, .original): .original
+        case let (.lastUsed, .code(code)): .code(code)
+        default: .unspecified
+        }
     }
 
     private static func track(forCode code: String, in tracks: [AudioTrack]) -> AudioTrack? {

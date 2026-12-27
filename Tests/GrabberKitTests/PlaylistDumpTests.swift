@@ -32,11 +32,11 @@ final class PlaylistDumpTests: XCTestCase {
         )
     }
 
-    func testEmptyEntriesIsMalformed() {
+    func testEmptyEntriesSaysThereAreNoVideos() {
         let json = #"{"title":"Empty","_type":"playlist","entries":[]}"#
         XCTAssertEqual(
             PlaylistDump.decode(json, pasteURL: "https://x"),
-            .failure(.malformedOutput)
+            .failure(.noVideos)
         )
     }
 }

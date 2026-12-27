@@ -4,7 +4,6 @@
   "duration": 120,
   "_type": "video",
   "extractor": "youtube",
-  "original_language": "ja",
   "formats": [
     {
       "format_id": "137",
@@ -23,18 +22,16 @@
       "vcodec": "none",
       "acodec": "mp4a.40.2",
       "language": "ja",
-      "format_note": "original",
-      "language_preference": 0,
-      "audio_track": { "display_name": "Japanese" }
+      "format_note": "Japanese original, medium",
+      "language_preference": 10
     },
     {
       "format_id": "140-en",
       "vcodec": "none",
       "acodec": "mp4a.40.2",
       "language": "en",
-      "format_note": "Default, high",
-      "language_preference": 10,
-      "audio_track": { "display_name": "English" }
+      "format_note": "English (default), medium",
+      "language_preference": 5
     }
   ]
 }

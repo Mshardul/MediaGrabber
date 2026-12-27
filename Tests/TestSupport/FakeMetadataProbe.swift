@@ -90,7 +90,11 @@ public final class FakeMetadataProbe: MetadataProbing, @unchecked Sendable {
         return result
     }
 
-    public func probePlaylist(_: String, context: ExtractorContext) async -> PlaylistOutcome {
+    public func probePlaylist(
+        _: String,
+        context: ExtractorContext,
+        onWait _: (@Sendable (Date?) -> Void)?
+    ) async -> PlaylistOutcome {
         let (result, delay) = box.mutate { state -> (PlaylistOutcome, Duration) in
             state.playlistContexts.append(context)
             let next = state.playlistQueued.isEmpty ? state.playlistFallback : state.playlistQueued.removeFirst()

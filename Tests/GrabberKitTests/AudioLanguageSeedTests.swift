@@ -2,6 +2,12 @@
 import XCTest
 
 final class AudioLanguageSeedTests: XCTestCase {
+    func test_linkWithoutTracksStillHonoursTheLanguageDefault() {
+        XCTAssertEqual(AudioLanguageSeed.withoutTracks(last: .code("fr"), policy: .original), .original)
+        XCTAssertEqual(AudioLanguageSeed.withoutTracks(last: .code("fr"), policy: .lastUsed), .code("fr"))
+        XCTAssertEqual(AudioLanguageSeed.withoutTracks(last: .code("fr"), policy: .youtubeDefault), .unspecified)
+    }
+
     private let originalJA = AudioTrack(
         id: "ja|orig",
         languageCode: "ja",
@@ -28,7 +34,7 @@ final class AudioLanguageSeedTests: XCTestCase {
         let picked = AudioLanguageSeed.pick(
             tracks: [originalJA, dubEN],
             last: .original,
-            policy: .youtubeDefault
+            policy: .lastUsed
         )
         XCTAssertEqual(picked.id, originalJA.id)
     }
@@ -37,7 +43,7 @@ final class AudioLanguageSeedTests: XCTestCase {
         let picked = AudioLanguageSeed.pick(
             tracks: [origEN, dubEN],
             last: .code("en"),
-            policy: .original
+            policy: .lastUsed
         )
         XCTAssertEqual(picked.id, dubEN.id)
     }

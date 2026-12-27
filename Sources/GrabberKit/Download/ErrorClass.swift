@@ -11,6 +11,8 @@ public enum ErrorClass: Sendable, Equatable, Codable {
     case networkDown
     case diskFull
     case permissionDenied
+    case accessDenied
+    case forbidden
     case incomplete
     case depMissing
     case potProviderDown
@@ -37,6 +39,8 @@ public enum ErrorClass: Sendable, Equatable, Codable {
         "networkDown": { @Sendable _ in .networkDown },
         "diskFull": { @Sendable _ in .diskFull },
         "permissionDenied": { @Sendable _ in .permissionDenied },
+        "accessDenied": { @Sendable _ in .accessDenied },
+        "forbidden": { @Sendable _ in .forbidden },
         "incomplete": { @Sendable _ in .incomplete },
         "depMissing": { @Sendable _ in .depMissing },
         "potProviderDown": { @Sendable _ in .potProviderDown },
@@ -59,6 +63,8 @@ public enum ErrorClass: Sendable, Equatable, Codable {
         case .networkDown: "networkDown"
         case .diskFull: "diskFull"
         case .permissionDenied: "permissionDenied"
+        case .accessDenied: "accessDenied"
+        case .forbidden: "forbidden"
         case .incomplete: "incomplete"
         case .depMissing: "depMissing"
         case .potProviderDown: "potProviderDown"

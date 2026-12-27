@@ -12,9 +12,13 @@ public enum FilenameTemplate {
         result = result.replacingOccurrences(of: "%(title)s", with: sanitize(metadata.title))
         result = result.replacingOccurrences(of: "%(id)s", with: extractID(from: metadata.sourceURL))
         result = result.replacingOccurrences(of: "%(ext)s", with: extensionForKind(kind))
-        result = result.replacingOccurrences(of: "%(extractor)s", with: metadata.extractor ?? "unknown")
-        result = result.replacingOccurrences(of: "%(uploader)s", with: metadata.extractor ?? "unknown")
-        result = result.replacingOccurrences(of: "%(upload_date)s", with: dateString())
+        result = result.replacingOccurrences(of: "%(extractor)s", with: metadata.extractor ?? missing)
+        result = result.replacingOccurrences(of: "%(uploader)s", with: metadata.uploader.map(sanitize) ?? missing)
+        result = result.replacingOccurrences(
+            of: "%(upload_date>%Y-%m-%d)s",
+            with: dashed(metadata.uploadDate) ?? missing
+        )
+        result = result.replacingOccurrences(of: "%(upload_date)s", with: metadata.uploadDate ?? missing)
         result = result.replacingOccurrences(of: "%(height)s", with: heightString(for: kind))
         result = result.replacingOccurrences(of: "%(format)s", with: formatString(for: kind))
         result = result.replacingOccurrences(of: "%(language)s", with: languageString(for: audioLanguage))
@@ -22,10 +26,30 @@ public enum FilenameTemplate {
         return result
     }
 
-    private static func sanitize(_ title: String) -> String {
-        title.unicodeScalars.filter { scalar in
-            scalar != "/" && !CharacterSet.controlCharacters.contains(scalar)
-        }.map(String.init).joined()
+    // What yt-dlp writes for a field the site did not give.
+    private static let missing = "NA"
+
+    // The stand-ins yt-dlp uses for symbols a file name should not hold.
+    private static let standIns: [Character: String] = [
+        "/": "\u{29F8}", "\\": "\u{29F9}", "\"": "\u{FF02}", "*": "\u{FF0A}", ":": "\u{FF1A}",
+        "<": "\u{FF1C}", ">": "\u{FF1E}", "?": "\u{FF1F}", "|": "\u{FF5C}", "\n": " "
+    ]
+
+    private static func sanitize(_ value: String) -> String {
+        // yt-dlp first turns the colons of a time such as 1:23 into underscores.
+        let timed = value.replacing(/[0-9]+(?::[0-9]+)+/) { $0.output.replacingOccurrences(of: ":", with: "_") }
+        return timed.map { character in
+            if let standIn = standIns[character] {
+                return standIn
+            }
+            let isControl = character.unicodeScalars.allSatisfy(CharacterSet.controlCharacters.contains)
+            return isControl ? "" : String(character)
+        }.joined()
+    }
+
+    private static func dashed(_ date: String?) -> String? {
+        guard let date, date.count == 8 else { return nil }
+        return "\(date.prefix(4))-\(date.dropFirst(4).prefix(2))-\(date.suffix(2))"
     }
 
     private static func extractID(from url: String) -> String {
@@ -89,12 +113,5 @@ public enum FilenameTemplate {
         case let .code(code):
             code
         }
-    }
-
-    private static func dateString() -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "YYYYMMDD"
-        formatter.timeZone = TimeZone(secondsFromGMT: 0)
-        return formatter.string(from: Date())
     }
 }
