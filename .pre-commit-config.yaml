@@ -26,3 +26,10 @@ repos:
         additional_dependencies: ["prettier@3.9.10"]
         entry: prettier --write --ignore-unknown
         types: [markdown]
+
+      - id: prettier-site
+        name: prettier (site)
+        language: node
+        additional_dependencies: ["prettier@3.9.10"]
+        entry: prettier --write --ignore-unknown
+        files: ^site-src/.*\.(css|js)$
