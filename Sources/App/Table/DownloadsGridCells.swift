@@ -71,10 +71,8 @@ extension DownloadsGridController {
         ) as? GridFocusButton ?? makeIconButton(identifier: "disclosure")
         let disclosure = group.isCollapsed ? "Expand \(group.title)" : "Collapse \(group.title)"
         let kind: IconKind = group.isCollapsed ? .disclosureClosed : .disclosureOpen
-        button.image = kind.nsImage(pointSize: tokens.cell.pointSize)
-        button.image?.accessibilityDescription = disclosure
+        button.image = IconImage.make(kind, theme: tokens.iconTheme, size: .extraSmall)
         button.setAccessibilityLabel(disclosure)
-        button.contentTintColor = tokens.dim
         button.target = self
         button.action = #selector(toggleGroupCollapsed(_:))
         button.tag = items.firstIndex { item in

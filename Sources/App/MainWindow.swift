@@ -198,7 +198,7 @@ struct MainWindow: View {
                         .padding(.horizontal, Spacing.s3)
                         .padding(.bottom, 2)
                     ForEach(group.panes, id: \.self) { pane in
-                        railButton(pane.title, active: pane == selected) {
+                        railButton(pane.title, icon: pane.icon, active: pane == selected) {
                             appModel.page = .preferences(pane)
                         }
                     }
@@ -213,7 +213,7 @@ struct MainWindow: View {
     private func aboutRail(selected: AboutTab) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s1) {
             ForEach(AboutTab.allCases, id: \.self) { tab in
-                railButton(tab.title, active: tab == selected) {
+                railButton(tab.title, icon: tab.icon, active: tab == selected) {
                     appModel.page = .about(tab)
                 }
             }
@@ -223,9 +223,14 @@ struct MainWindow: View {
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
-    private func railButton(_ label: String, active: Bool, action: @escaping () -> Void) -> some View {
+    private func railButton(
+        _ label: String,
+        icon: IconKind,
+        active: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
-            Text(label)
+            RailLabel(title: label, icon: icon)
                 .textRole(active ? .bodyStrong : .body)
                 .foregroundStyle(active ? theme.palette.text : theme.palette.dim)
                 .frame(maxWidth: .infinity, alignment: .leading)

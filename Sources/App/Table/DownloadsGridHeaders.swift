@@ -52,19 +52,11 @@ final class GridHeaderCell: NSTableHeaderCell {
 
         var iconX = titleRect.maxX + 4
         if showsSort {
-            drawSymbol(
-                sortKind,
-                at: NSPoint(x: iconX, y: cellFrame.midY - 6),
-                tint: sortActive ? tokens.accentInk : tokens.faint
-            )
+            drawIcon(sortKind, at: NSPoint(x: iconX, y: cellFrame.midY - 6), active: sortActive)
             iconX += Self.iconWidth
         }
         if showsFilter {
-            drawSymbol(
-                .filter,
-                at: NSPoint(x: iconX, y: cellFrame.midY - 6),
-                tint: filterActive ? tokens.accentInk : tokens.faint
-            )
+            drawIcon(.filter, at: NSPoint(x: iconX, y: cellFrame.midY - 6), active: filterActive)
         }
 
         drawBottomBorder(in: cellFrame)
@@ -119,24 +111,20 @@ final class GridHeaderCell: NSTableHeaderCell {
         (showsSort ? Self.iconWidth : 0) + (showsFilter ? Self.iconWidth : 0) + 8
     }
 
-    private func drawSymbol(_ kind: IconKind, at origin: NSPoint, tint: NSColor) {
-        guard let sized = kind.nsImage(pointSize: 11) else { return }
-        sized.tinted(with: tint).draw(
-            in: NSRect(origin: origin, size: NSSize(width: 12, height: 12))
-        )
+    private func drawIcon(_ kind: IconKind, at origin: NSPoint, active: Bool) {
+        let palette = tokens.iconTheme.palette
+        IconImage.make(kind, theme: tokens.iconTheme, size: .extraSmall, tint: active ? palette.text : palette.dim)?
+            .drawUpright(in: NSRect(origin: origin, size: NSSize(width: 11, height: 11)))
     }
 }
 
 extension NSImage {
-    func tinted(with color: NSColor) -> NSImage {
-        let image = NSImage(size: size)
-        image.lockFocus()
-        let rect = NSRect(origin: .zero, size: size)
-        draw(in: rect)
-        color.set()
-        rect.fill(using: .sourceAtop)
-        image.unlockFocus()
-        return image
+    // The rect is where the alignment square goes; any margin around it spills outside.
+    func drawUpright(in rect: NSRect) {
+        let scale = rect.width / alignmentRect.width
+        let spill = -alignmentRect.minX * scale
+        let rect = rect.insetBy(dx: spill, dy: spill)
+        draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
     }
 }
 
@@ -271,6 +259,7 @@ final class DownloadsGridHeaderView: NSTableHeaderView {
     }
 }
 
+@MainActor
 enum GridCheckboxDrawing {
     static func draw(in rect: NSRect, on: Bool, tokens: DownloadsGridTokens) {
         let box = NSRect(x: rect.midX - 8, y: rect.midY - 8, width: 16, height: 16)
@@ -279,11 +268,13 @@ enum GridCheckboxDrawing {
             tokens.accent2.setFill()
             path.fill()
         }
-        (on ? tokens.accent2 : tokens.stroke).setStroke()
+        (on ? tokens.accent2 : tokens.faint).setStroke()
         path.lineWidth = 1
         path.stroke()
-        guard on, let sized = IconKind.check.nsImage(pointSize: 9) else { return }
-        sized.tinted(with: tokens.ground).draw(in: NSRect(x: box.midX - 5, y: box.midY - 5, width: 10, height: 10))
+        guard on else { return }
+        let tick = tokens.iconTheme.palette.panelSolid
+        IconImage.make(.check, theme: tokens.iconTheme, size: .check, tint: tick)?
+            .drawUpright(in: NSRect(x: box.midX - 6, y: box.midY - 6, width: 12, height: 12))
     }
 }
 

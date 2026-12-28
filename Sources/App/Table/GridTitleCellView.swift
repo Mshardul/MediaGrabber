@@ -1,94 +1,14 @@
 import AppKit
 import GrabberKit
 
-final class OrbSpinnerView: NSView {
-    private let gradientLayer = CAGradientLayer()
-    private var rotationAnimation: CABasicAnimation?
-    private var isAnimating = false
-    private let spinnerSize: CGFloat = 14
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        setup()
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        setup()
-    }
-
-    private func setup() {
-        wantsLayer = true
-        layer?.masksToBounds = true
-
-        gradientLayer.type = .conic
-        gradientLayer.colors = MotifView.stops.map { NSColor.palette($0).cgColor }
-        gradientLayer.startPoint = CGPoint(x: 0.5, y: 0.5)
-        gradientLayer.endPoint = CGPoint(x: 0.5, y: 0.5)
-        gradientLayer.frame = CGRect(x: 0, y: 0, width: spinnerSize, height: spinnerSize)
-        layer?.addSublayer(gradientLayer)
-
-        let maskLayer = CAShapeLayer()
-        maskLayer.path = CGPath(ellipseIn: CGRect(x: 0, y: 0, width: spinnerSize, height: spinnerSize), transform: nil)
-        gradientLayer.mask = maskLayer
-
-        checkReducedMotion()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(checkReducedMotion),
-            name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
-            object: nil
-        )
-    }
-
-    @objc fileprivate func checkReducedMotion() {
-        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        if reduceMotion || RunMode.isScreenshotTour {
-            stopAnimating()
-        } else if !isAnimating {
-            startAnimating()
-        }
-    }
-
-    private func startAnimating() {
-        guard rotationAnimation == nil else { return }
-        let animation = CABasicAnimation(keyPath: "transform.rotation.z")
-        animation.fromValue = 0
-        animation.toValue = 2 * Double.pi
-        animation.duration = 2.0
-        animation.repeatCount = .infinity
-        animation.isRemovedOnCompletion = false
-        gradientLayer.add(animation, forKey: "rotation")
-        rotationAnimation = animation
-        isAnimating = true
-    }
-
-    private func stopAnimating() {
-        gradientLayer.removeAnimation(forKey: "rotation")
-        rotationAnimation = nil
-        isAnimating = false
-    }
-
-    override func layout() {
-        super.layout()
-        gradientLayer.frame = CGRect(x: 0, y: 0, width: spinnerSize, height: spinnerSize)
-        if let maskLayer = gradientLayer.mask as? CAShapeLayer {
-            maskLayer.path = CGPath(ellipseIn: gradientLayer.frame, transform: nil)
-        }
-    }
-
-    deinit {
-        NotificationCenter.default.removeObserver(self)
-    }
-}
-
 final class GridTitleCellView: NSTableCellView {
-    private let dot = NSView()
+    private let stateIcon = NSImageView()
+    private(set) var cueIcon: IconKind?
     private let thumbnail = GridThumbnailView()
     private let label = NSTextField(labelWithString: "")
     private let spinner = OrbSpinnerView()
     private var labelLeadingToThumbnail: NSLayoutConstraint!
-    private var labelLeadingToDot: NSLayoutConstraint!
+    private var labelLeadingToIcon: NSLayoutConstraint!
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -112,31 +32,31 @@ final class GridTitleCellView: NSTableCellView {
         label.font = tokens.cell
         label.textColor = tokens.text
         label.toolTip = detail.isEmpty ? title : title + "\n" + detail
-        dot.layer?.backgroundColor = tokens.statusDotColor(for: state).cgColor
+        cueIcon = state.iconKind
+        stateIcon.image = IconImage.make(state.iconKind, theme: tokens.iconTheme, size: .mark)
+        stateIcon.setAccessibilityLabel(state.iconLabel)
+        spinner.setAccessibilityLabel(state.iconLabel)
 
         let isRunning = state == .running || state == .probing
         spinner.isHidden = !isRunning
-        dot.isHidden = isRunning
+        stateIcon.isHidden = isRunning
         if isRunning {
             spinner.checkReducedMotion()
         }
 
         thumbnail.isHidden = !showThumbnail
         labelLeadingToThumbnail.isActive = showThumbnail
-        labelLeadingToDot.isActive = !showThumbnail
+        labelLeadingToIcon.isActive = !showThumbnail
         if showThumbnail {
             thumbnail.apply(url: thumbnailURL, tokens: tokens)
         }
     }
 
-    var cueColor: NSColor? {
-        guard let color = dot.layer?.backgroundColor else { return nil }
-        return NSColor(cgColor: color)
-    }
-
     private func setup() {
-        dot.wantsLayer = true
-        dot.layer?.cornerRadius = 3
+        stateIcon.setAccessibilityElement(true)
+        stateIcon.setAccessibilityRole(.image)
+        spinner.setAccessibilityElement(true)
+        spinner.setAccessibilityRole(.image)
         label.drawsBackground = false
         label.isBordered = false
         label.lineBreakMode = .byTruncatingTail
@@ -144,11 +64,11 @@ final class GridTitleCellView: NSTableCellView {
         spinner.isHidden = true
         thumbnail.isHidden = true
 
-        addSubview(dot)
+        addSubview(stateIcon)
         addSubview(thumbnail)
         addSubview(label)
         addSubview(spinner)
-        dot.translatesAutoresizingMaskIntoConstraints = false
+        stateIcon.translatesAutoresizingMaskIntoConstraints = false
         thumbnail.translatesAutoresizingMaskIntoConstraints = false
         label.translatesAutoresizingMaskIntoConstraints = false
         spinner.translatesAutoresizingMaskIntoConstraints = false
@@ -156,24 +76,23 @@ final class GridTitleCellView: NSTableCellView {
         labelLeadingToThumbnail = label.leadingAnchor.constraint(
             equalTo: thumbnail.trailingAnchor, constant: 6
         )
-        labelLeadingToDot = label.leadingAnchor.constraint(
-            equalTo: dot.trailingAnchor, constant: 6
+        labelLeadingToIcon = label.leadingAnchor.constraint(
+            equalTo: stateIcon.trailingAnchor, constant: 6
         )
-        labelLeadingToDot.isActive = true
+        labelLeadingToIcon.isActive = true
 
         NSLayoutConstraint.activate([
-            dot.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
-            dot.centerYAnchor.constraint(equalTo: centerYAnchor),
-            dot.widthAnchor.constraint(equalToConstant: 6),
-            dot.heightAnchor.constraint(equalToConstant: 6),
+            stateIcon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            stateIcon.centerYAnchor.constraint(equalTo: centerYAnchor),
+            stateIcon.widthAnchor.constraint(equalToConstant: 16),
+            stateIcon.heightAnchor.constraint(equalToConstant: 16),
 
-            // Clear of the spinner, which is wider than the dot it replaces.
-            thumbnail.leadingAnchor.constraint(equalTo: dot.trailingAnchor, constant: 10),
+            thumbnail.leadingAnchor.constraint(equalTo: stateIcon.trailingAnchor, constant: 6),
             thumbnail.centerYAnchor.constraint(equalTo: centerYAnchor),
             thumbnail.widthAnchor.constraint(equalToConstant: 52),
             thumbnail.heightAnchor.constraint(equalToConstant: 30),
 
-            spinner.centerXAnchor.constraint(equalTo: dot.centerXAnchor),
+            spinner.centerXAnchor.constraint(equalTo: stateIcon.centerXAnchor),
             spinner.centerYAnchor.constraint(equalTo: centerYAnchor),
             spinner.widthAnchor.constraint(equalToConstant: 14),
             spinner.heightAnchor.constraint(equalToConstant: 14),

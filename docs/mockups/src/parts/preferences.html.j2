@@ -53,7 +53,7 @@
 {%- endmacro %}
 
 {% macro stepper(value, label) -%}
-<span class="stepper" role="group" aria-label="{{ label }}"><button type="button" aria-label="Fewer">−</button><b>{{ value }}</b><button type="button" aria-label="More">+</button></span>
+<span class="stepper" role="group" aria-label="{{ label }}"><button type="button" aria-label="Fewer">{{ icon("minus") }}</button><b>{{ value }}</b><button type="button" aria-label="More">{{ icon("plus") }}</button></span>
 {%- endmacro %}
 
 {% macro field(value="", placeholder="", suffix=none, invalid=false, disabled=false) -%}
@@ -141,7 +141,7 @@
 {% call row("Full Disk Access", "lock") %}<span class="prefs-state">Granted</span>{% endcall %}
 {% endif %}
 {% call row("Test sign-in", "signin") %}{{ button("Test sign-in") }}{% endcall %}
-{% call row("Cookie access for Safari", "question") %}{{ button("Learn more ↗") }}{% endcall %}
+{% call row("Cookie access for Safari", "question") %}{{ button("Learn more", trail="open") }}{% endcall %}
 {% endcall %}
 {% endif %}
 {%- endmacro %}

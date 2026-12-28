@@ -92,8 +92,8 @@ extension DownloadsGridController {
         header.sortActive = columnConfig.sortColumn == columnID
         if columnConfig.sortColumn == columnID {
             switch columnConfig.sortDirection {
-            case .ascending: header.sortKind = .sortAsc
-            case .descending: header.sortKind = .sortDesc
+            case .ascending: header.sortKind = .sortUp
+            case .descending: header.sortKind = .sortDown
             case nil: header.sortKind = .sortNeutral
             }
         } else {

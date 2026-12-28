@@ -12,7 +12,7 @@ struct UpdatesPane: View {
                     ? "Looks for a newer MediaGrabber release once a day."
                     : InstallLocation.updateBlockedMessage
             ) {
-                PrefRow("Check for app updates automatically") {
+                PrefRow("Check for app updates automatically", icon: .restart) {
                     OnOffSegment("Check for app updates automatically", isOn: $prefs.autoCheckAppUpdates)
                         .disabled(!appModel.canReplaceItself)
                         .onChange(of: prefs.autoCheckAppUpdates) { _, enabled in

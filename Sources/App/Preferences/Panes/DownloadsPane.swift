@@ -40,16 +40,16 @@ struct DownloadsPane: View {
     private func downloadingGroup(_ prefs: Preferences) -> some View {
         @Bindable var prefs = prefs
         return PrefGroup("Downloading", line: Self.downloadingLine) {
-            PrefRow("Downloads folder") {
+            PrefRow("Downloads folder", icon: .folder) {
                 folderButton(prefs)
             }
-            PrefRow("Simultaneous downloads") {
+            PrefRow("Simultaneous downloads", icon: .lanes) {
                 SkinnedStepper(value: $prefs.maxConcurrentDownloads, in: 1 ... 6)
             }
-            PrefRow("Automatic retries") {
+            PrefRow("Automatic retries", icon: .restart) {
                 SkinnedStepper(value: $prefs.maxAutoRetries, in: 1 ... 5)
             }
-            PrefRow("Clipboard detection") {
+            PrefRow("Clipboard detection", icon: .clipboard) {
                 OnOffSegment("Clipboard detection", isOn: $prefs.detectClipboardLinks)
                     .onChange(of: prefs.detectClipboardLinks) { _, enabled in
                         Task { await appModel.setClipboardDetection(enabled) }
@@ -66,11 +66,11 @@ struct DownloadsPane: View {
         @Bindable var prefs = prefs
         return PrefGroup("Format", line: Self.formatLine) {
             startingChoiceRows(prefs)
-            PrefRow("Filename format") {
+            PrefRow("Filename format", icon: .log) {
                 filenamePicker(prefs)
             }
             if namingPreset == .custom {
-                PrefRow("Custom format") {
+                PrefRow("Custom format", icon: .log) {
                     customTemplateField(prefs)
                 }
             }
@@ -80,7 +80,7 @@ struct DownloadsPane: View {
     @ViewBuilder
     private func startingChoiceRows(_ prefs: Preferences) -> some View {
         @Bindable var prefs = prefs
-        PrefRow("Media type") {
+        PrefRow("Media type", icon: .video) {
             SkinnedSegment(
                 "Default type",
                 options: [MediaType?.none, .video, .audio],
@@ -93,7 +93,7 @@ struct DownloadsPane: View {
                 }
             }
         }
-        PrefRow("Video quality") {
+        PrefRow("Video quality", icon: .quality) {
             SkinnedPicker(
                 caption: "Resolution",
                 rows: [SkinnedPickerRow(id: Int?.none, title: Self.lastUsed, subtitle: nil)]
@@ -106,7 +106,7 @@ struct DownloadsPane: View {
                 screen: "prefs"
             )
         }
-        PrefRow("Audio language") {
+        PrefRow("Audio language", icon: .language) {
             SkinnedPicker(
                 caption: "Language",
                 rows: [AudioLanguagePolicy.lastUsed, .youtubeDefault, .original].map {
@@ -117,7 +117,7 @@ struct DownloadsPane: View {
                 fillsWidth: true
             )
         }
-        PrefRow("Audio format") {
+        PrefRow("Audio format", icon: .audio) {
             SkinnedSegment(
                 "Default audio format",
                 options: [AudioFormat?.none, .m4a, .mp3],

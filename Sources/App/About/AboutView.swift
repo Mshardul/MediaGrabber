@@ -27,6 +27,13 @@ enum AboutTab: String, CaseIterable, Hashable {
         case .developer: "Developer"
         }
     }
+
+    var icon: IconKind {
+        switch self {
+        case .about: .info
+        case .developer: .person
+        }
+    }
 }
 
 struct AboutView: View {

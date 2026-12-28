@@ -25,6 +25,20 @@ enum PreferencesPane: String, CaseIterable, Hashable {
         }
     }
 
+    var icon: IconKind {
+        switch self {
+        case .downloads: .folder
+        case .appearance: .picture
+        case .network: .connection
+        case .cookies: .signIn
+        case .updates: .restart
+        case .logs, .licenses: .log
+        case .privacy: .lock
+        case .advanced: .tools
+        case .diagnostics: .pulse
+        }
+    }
+
     var subtitle: String {
         switch self {
         case .downloads:

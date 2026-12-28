@@ -74,12 +74,22 @@ enum ColumnMetrics {
     }
 
     // One-shot measure for double-click divider autofit; padding covers cell insets.
-    static func autoFitWidth(sampleStrings: [String], min minWidth: CGFloat, font: NSFont) -> CGFloat {
+    static func cellChrome(for column: ColumnID, showsThumbnail: Bool) -> CGFloat {
+        switch column {
+        case .title: showsThumbnail ? 92 : 34
+        case .status: 42
+        default: 16
+        }
+    }
+
+    static func autoFitWidth(
+        sampleStrings: [String], min minWidth: CGFloat, font: NSFont, chrome: CGFloat = 16
+    ) -> CGFloat {
         let attributes: [NSAttributedString.Key: Any] = [.font: font]
         let widest = sampleStrings
             .map { ($0 as NSString).size(withAttributes: attributes).width }
             .max() ?? 0
-        return max(minWidth, ceil(widest) + 16)
+        return max(minWidth, ceil(widest) + chrome)
     }
 
     static func totalWidth(for columns: [ColumnID], config: ColumnConfig) -> CGFloat {

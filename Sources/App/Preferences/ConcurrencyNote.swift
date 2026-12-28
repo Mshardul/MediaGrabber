@@ -10,8 +10,7 @@ struct ConcurrencyNote: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s1) {
-            Icon(kind: .warning, size: 12)
-                .foregroundStyle(theme.palette.warn)
+            Icon(.levelWarning, size: .mark)
             Text("\(runningCount) still running \u{2014} the new limit applies as they finish.")
                 .textRole(.small)
                 .foregroundStyle(theme.palette.dim)

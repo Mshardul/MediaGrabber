@@ -23,9 +23,7 @@ struct ColumnsMenu: View {
         Button {
             isPresented.toggle()
         } label: {
-            Icon(kind: .columnsMenu, size: 14)
-                .textRole(.smallStrong)
-                .foregroundStyle(theme.palette.dim)
+            Icon(.columns)
                 .padding(.horizontal, Spacing.s3)
                 .padding(.vertical, Spacing.s1)
                 .background(
@@ -34,6 +32,8 @@ struct ColumnsMenu: View {
                 )
         }
         .chipButton()
+        .accessibilityLabel("Columns")
+        .help("Columns")
         .popover(isPresented: $isPresented, arrowEdge: .bottom) {
             ColumnsPopover(
                 columnConfig: $columnConfig,
@@ -109,8 +109,7 @@ private struct ColumnsPopover: View {
                             .foregroundStyle(theme.palette.text)
                         Spacer()
                         if visible {
-                            Icon(kind: .check, size: 10)
-                                .foregroundStyle(theme.palette.accentInk)
+                            Icon(.check, size: .field)
                         }
                     }
                     .padding(.horizontal, Spacing.s3)

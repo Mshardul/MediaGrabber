@@ -55,8 +55,7 @@ struct SkinnedPicker<Option: Hashable>: View {
                         maxWidth: fillsWidth ? .infinity : nil,
                         alignment: .leading
                     )
-                Icon(kind: .disclosureOpen, size: 9)
-                    .foregroundStyle(theme.palette.dim)
+                Icon(.disclosureOpen, size: .extraSmall)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, Spacing.s2)
@@ -133,10 +132,8 @@ struct SkinnedPicker<Option: Hashable>: View {
         let isSelected = row.id == selection
         let isHighlighted = row.id == highlighted
         return HStack(alignment: .firstTextBaseline, spacing: Spacing.s2) {
-            Icon(kind: .check, size: 10)
-                .foregroundStyle(theme.palette.accentInk)
+            Icon(.check, size: .field)
                 .opacity(isSelected ? 1 : 0)
-                .frame(width: 12)
             VStack(alignment: .leading, spacing: 1) {
                 Text(row.title)
                     .textRole(.small)

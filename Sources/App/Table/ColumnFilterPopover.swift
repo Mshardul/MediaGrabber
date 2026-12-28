@@ -42,8 +42,7 @@ struct ColumnFilterPopover: View {
                                 .truncationMode(.tail)
                             Spacer()
                             if isSelected {
-                                Icon(kind: .check, size: 10)
-                                    .foregroundStyle(theme.palette.accentInk)
+                                Icon(.check, size: .field)
                             }
                         }
                         .padding(.horizontal, Spacing.s3)

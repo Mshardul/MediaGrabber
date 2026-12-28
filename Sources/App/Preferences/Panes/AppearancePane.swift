@@ -11,14 +11,14 @@ struct AppearancePane: View {
         @Bindable var prefs = appModel.prefs
         return PrefPane(.appearance) {
             PrefGroup {
-                PrefRow("Theme") {
+                PrefRow("Theme", icon: .theme) {
                     SkinnedSegment(
                         "Theme",
                         options: [ThemeKind.aurora, .tapeDeck],
                         selection: $prefs.theme
                     ) { $0 == .aurora ? "Aurora" : "Tape Deck" }
                 }
-                PrefRow("Palette") {
+                PrefRow("Palette", icon: .palette) {
                     HStack(spacing: Spacing.s3) {
                         ForEach(palettes(for: prefs.theme), id: \.self) { kind in
                             swatch(kind, selected: kind == prefs.palette) {

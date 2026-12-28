@@ -80,8 +80,7 @@ struct ConfirmationDialog: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: Spacing.s4) {
             if request.isDestructive {
-                Icon(kind: .warning, size: 20)
-                    .foregroundStyle(theme.palette.dangerInk)
+                Icon(.dialogError, size: .head)
             }
             Text(request.title)
                 .textRole(.dialogTitle)

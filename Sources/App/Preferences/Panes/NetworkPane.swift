@@ -15,7 +15,7 @@ struct NetworkPane: View {
         @Bindable var prefs = appModel.prefs
         return PrefPane(.network) {
             PrefGroup {
-                PrefRow("Proxy server") {
+                PrefRow("Proxy server", icon: .proxy) {
                     PrefTextField(text: $proxyText, placeholder: "Blank for none", role: .small)
                         .focused($proxyFocused)
                         .onSubmit { commitProxy(prefs) }
@@ -24,10 +24,10 @@ struct NetworkPane: View {
                             commitProxy(prefs)
                         }
                 }
-                PrefRow("Force IPv4") {
+                PrefRow("Force IPv4", icon: .connection) {
                     OnOffSegment("Force IPv4", isOn: $prefs.forceIPv4)
                 }
-                PrefRow("Speed limit") {
+                PrefRow("Speed limit", icon: .pulse) {
                     speedStepper(prefs)
                 }
             }

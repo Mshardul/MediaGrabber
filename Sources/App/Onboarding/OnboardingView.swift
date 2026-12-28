@@ -99,16 +99,14 @@ struct OnboardingView: View {
         case .done, .skipped:
             Circle().fill(theme.palette.accent)
                 .overlay(
-                    Icon(kind: .check, size: 12)
-                        .foregroundStyle(theme.palette.onAccent)
+                    Icon(.check, size: .check, tint: theme.palette.onAccent)
                 )
         case .running:
             ProgressView().controlSize(.small).tint(theme.palette.accent)
         case .failed:
             Circle().stroke(theme.palette.dangerInk, lineWidth: 1.5)
                 .overlay(
-                    Icon(kind: .alert, size: 12)
-                        .foregroundStyle(theme.palette.dangerInk)
+                    Icon(.levelProblem, size: .check, tint: theme.palette.dangerInk)
                 )
         case .pending:
             Circle().stroke(theme.palette.stroke, lineWidth: 1.5)

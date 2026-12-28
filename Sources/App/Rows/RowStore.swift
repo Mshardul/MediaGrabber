@@ -4,6 +4,15 @@ import Observation
 
 enum FilterChip: String, CaseIterable {
     case all, downloading, done, inactive
+
+    var icon: IconKind {
+        switch self {
+        case .all: .railAll
+        case .downloading: .railDownloading
+        case .done: .railDone
+        case .inactive: .railInactive
+        }
+    }
 }
 
 struct ChipCounts: Equatable {

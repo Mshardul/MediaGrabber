@@ -32,7 +32,7 @@ struct HomeRail: View {
             store.activeChip = value
         } label: {
             HStack(spacing: Spacing.s1) {
-                Text(label)
+                RailLabel(title: label, icon: value.icon)
                 Spacer()
                 if showBadge {
                     Text(CountText.capped(count))

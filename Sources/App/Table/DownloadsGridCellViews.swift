@@ -1,70 +1,6 @@
 import AppKit
 import GrabberKit
 
-final class GridStatusCellView: NSTableCellView {
-    private let dot = NSView()
-    private let label = NSTextField(labelWithString: "")
-    private let capsule = NSView()
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        setup()
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        setup()
-    }
-
-    func apply(text: String, state: JobState, remark: String, tokens: DownloadsGridTokens) {
-        label.stringValue = text
-        label.font = tokens.data
-        label.textColor = tokens.statusTextColor(for: state)
-        toolTip = remark.isEmpty ? nil : remark
-        let spoken = GridStatusAccessibility.label(status: text, remark: remark)
-        label.setAccessibilityLabel(spoken)
-        setAccessibilityLabel(spoken)
-        capsule.layer?.backgroundColor = tokens.panel.cgColor
-        capsule.layer?.cornerRadius = 10
-        dot.layer?.backgroundColor = tokens.statusDotColor(for: state).cgColor
-    }
-
-    private func setup() {
-        wantsLayer = true
-        capsule.wantsLayer = true
-        dot.wantsLayer = true
-        dot.setAccessibilityElement(false)
-        capsule.setAccessibilityElement(false)
-        dot.layer?.cornerRadius = 3
-        label.drawsBackground = false
-        label.isBordered = false
-        label.lineBreakMode = .byTruncatingTail
-
-        addSubview(capsule)
-        capsule.addSubview(dot)
-        capsule.addSubview(label)
-        capsule.translatesAutoresizingMaskIntoConstraints = false
-        dot.translatesAutoresizingMaskIntoConstraints = false
-        label.translatesAutoresizingMaskIntoConstraints = false
-
-        NSLayoutConstraint.activate([
-            capsule.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
-            capsule.centerYAnchor.constraint(equalTo: centerYAnchor),
-            capsule.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -4),
-            capsule.heightAnchor.constraint(equalToConstant: 22),
-
-            dot.leadingAnchor.constraint(equalTo: capsule.leadingAnchor, constant: 8),
-            dot.centerYAnchor.constraint(equalTo: capsule.centerYAnchor),
-            dot.widthAnchor.constraint(equalToConstant: 6),
-            dot.heightAnchor.constraint(equalToConstant: 6),
-
-            label.leadingAnchor.constraint(equalTo: dot.trailingAnchor, constant: 4),
-            label.trailingAnchor.constraint(equalTo: capsule.trailingAnchor, constant: -8),
-            label.centerYAnchor.constraint(equalTo: capsule.centerYAnchor)
-        ])
-    }
-}
-
 final class GridProgressCellView: NSTableCellView {
     private let track = NSView()
     private let fill = NSView()
@@ -136,6 +72,11 @@ final class GridProgressCellView: NSTableCellView {
 final class GridFocusButton: NSButton {
     var onTab: ((Bool) -> Void)?
 
+    // An icon's glow margin must not grow the button past its own size.
+    override var alignmentRectInsets: NSEdgeInsets {
+        NSEdgeInsetsZero
+    }
+
     override func keyDown(with event: NSEvent) {
         guard event.keyCode == GridKeyboard.tab else {
             super.keyDown(with: event)
@@ -150,7 +91,6 @@ final class GridFocusButton: NSButton {
 }
 
 final class GridActionsCellView: NSTableCellView {
-    private static let glyphSize: CGFloat = 15
     private var buttons: [NSButton] = []
     private var onAction: ((RowAction) -> Void)?
 
@@ -222,10 +162,7 @@ final class GridActionsCellView: NSTableCellView {
     }
 
     private static func glyph(for action: RowAction, theme: Theme) -> NSImage? {
-        let kind = action.iconKind
-        guard let name = kind.drawnName else { return nil }
-        let palette = IconPalette(theme: theme, variant: kind.iconVariant)
-        return IconImage.make(name, palette: palette, theme: theme, size: glyphSize)
+        IconImage.make(action.iconKind, theme: theme, size: .standard)
     }
 
     @objc

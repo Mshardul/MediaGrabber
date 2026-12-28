@@ -63,7 +63,7 @@ struct DeveloperView: View {
                 .foregroundStyle(theme.palette.dim)
             Spacer()
             HStack(spacing: Spacing.s2) {
-                iconLink(title: "GitHub", glyph: "GH") {
+                iconLink(title: "GitHub", icon: .github) {
                     appModel.openURLSink.open(DeveloperLinks.githubProfile)
                 }
             }
@@ -74,11 +74,9 @@ struct DeveloperView: View {
         }
     }
 
-    private func iconLink(title: String, glyph: String, action: @escaping () -> Void) -> some View {
+    private func iconLink(title: String, icon: IconKind, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(glyph)
-                .textRole(.smallStrong)
-                .foregroundStyle(theme.palette.text)
+            Icon(icon)
                 .frame(width: 28, height: 28)
                 .background(theme.palette.panel, in: Circle())
                 .overlay(Circle().stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth))

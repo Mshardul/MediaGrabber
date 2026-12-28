@@ -5,6 +5,7 @@ struct DrawnIconView: View {
     let palette: IconPalette
     let size: CGFloat
 
+    static let glowMargin: CGFloat = glowRadius * 2
     private static let glowRadius: CGFloat = 3
 
     var body: some View {

@@ -85,9 +85,7 @@ struct HealthStrip: View {
         } label: {
             chipBody(
                 chip,
-                trailing: Text("↻")
-                    .textRole(.data)
-                    .foregroundStyle(theme.palette.dim)
+                trailing: Icon(.restart, size: .extraSmall)
                     .rotationEffect(isSpinning(isBusy, reduceMotion: reduceMotion) ? .degrees(360) : .degrees(0))
                     .animation(
                         isSpinning(isBusy, reduceMotion: reduceMotion)

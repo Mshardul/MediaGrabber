@@ -1,38 +1,34 @@
 import GrabberKit
 import SwiftUI
 
-enum IconKind: String, CaseIterable {
-    case pause, resume, cancel, forceStart, retry, retryWithCookies, enterPasscode
-    case reveal, openInBrowser, remove, showLog
-    case sortNeutral, sortAsc, sortDesc, filter, columnsMenu
-    case warning
-    case check, close, dragLink, shareExtension, checkboxOn, checkboxOff, success, alert
-    case disclosureOpen, disclosureClosed
-}
-
-private extension Font.Weight {
-    init(_ weight: NSFont.Weight) {
-        switch weight {
-        case .bold: self = .bold
-        case .semibold: self = .semibold
-        default: self = .medium
-        }
-    }
-}
-
 struct Icon: View {
-    let kind: IconKind
-    var size: CGFloat = 16
+    private let kind: IconKind
+    private let size: IconSize
+    private let tint: Color?
 
     @Environment(\.theme) private var theme
 
+    init(_ kind: IconKind, size: IconSize = .standard, tint: Color? = nil) {
+        self.kind = kind
+        self.size = size
+        self.tint = tint
+    }
+
     var body: some View {
-        if let name = kind.drawnName, let drawing = IconLibrary.drawing(name, theme: theme.kind) {
-            DrawnIconView(drawing: drawing, palette: IconPalette(theme: theme, variant: kind.iconVariant), size: size)
+        drawn.alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + size.rawValue * 0.35 }
+    }
+
+    @ViewBuilder private var drawn: some View {
+        if let drawing = IconLibrary.drawing(kind, theme: theme.kind) {
+            DrawnIconView(
+                drawing: drawing,
+                palette: IconPalette(theme: theme, variant: tint.map(IconPalette.Variant.tint) ?? kind.variant),
+                size: size.rawValue
+            )
         } else {
-            Image(systemName: kind.systemSymbolName)
-                .font(.system(size: size, weight: Font.Weight(kind.symbolWeight)))
-                .frame(width: size, height: size)
+            // A drawing that fails to load is logged; the control keeps its size and label.
+            Color.clear
+                .frame(width: size.rawValue, height: size.rawValue)
                 .accessibilityHidden(true)
         }
     }
@@ -43,15 +39,15 @@ extension RowAction {
         switch self {
         case .pause: .pause
         case .resume: .resume
-        case .cancel: .cancel
+        case .cancel: .stop
         case .forceStart: .forceStart
-        case .retry: .retry
-        case .retryWithCookies: .retryWithCookies
-        case .enterPasscode: .enterPasscode
+        case .retry: .restart
+        case .retryWithCookies: .signIn
+        case .enterPasscode: .lock
         case .reveal: .reveal
-        case .openInBrowser: .openInBrowser
-        case .remove: .remove
-        case .showLog: .showLog
+        case .openInBrowser: .open
+        case .remove: .trash
+        case .showLog: .log
         }
     }
 

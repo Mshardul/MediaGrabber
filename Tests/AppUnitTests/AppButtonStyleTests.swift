@@ -22,7 +22,7 @@ final class AppButtonStyleTests: XCTestCase {
     @MainActor
     func test_buttonInPreferencesRowFillsControlColumn() {
         var measured: CGFloat = 0
-        let row = PrefRow("Sites") {
+        let row = PrefRow("Sites", icon: .folder) {
             Button("Remove") {}
                 .appButton(.standard)
                 .background(GeometryReader { proxy -> Color in

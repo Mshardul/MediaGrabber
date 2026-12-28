@@ -11,13 +11,13 @@ struct LogsPane: View {
         @Bindable var prefs = appModel.prefs
         return PrefPane(.logs) {
             PrefGroup(line: "More detail for troubleshooting.") {
-                PrefRow("Log files") {
+                PrefRow("Log files", icon: .folder) {
                     Button("Show in Finder") {
                         appModel.revealSink.reveal([logFolderURL])
                     }
                     .appButton(.standard)
                 }
-                PrefRow("Verbose logging") {
+                PrefRow("Verbose logging", icon: .log) {
                     OnOffSegment("Verbose logging", isOn: $prefs.verboseLogging)
                 }
             }

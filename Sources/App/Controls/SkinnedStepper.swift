@@ -34,12 +34,12 @@ struct SkinnedStepper: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            stepperButton("−", canDecrement, action: decrement)
+            stepperButton(.minus, "Fewer", canDecrement, action: decrement)
             Text(text)
                 .textRole(.data)
                 .foregroundStyle(theme.palette.text)
                 .frame(maxWidth: .infinity)
-            stepperButton("+", canIncrement, action: increment)
+            stepperButton(.plus, "More", canIncrement, action: increment)
         }
         .padding(.horizontal, 2)
         .frame(height: ControlSize.standardHeight)
@@ -51,17 +51,18 @@ struct SkinnedStepper: View {
     }
 
     private func stepperButton(
-        _ title: String,
+        _ icon: IconKind,
+        _ label: String,
         _ enabled: Bool,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Text(title)
-                .textRole(.bodyStrong)
-                .foregroundStyle(theme.palette.text)
+            Icon(icon, size: .field)
                 .frame(width: ControlSize.compactHeight, height: ControlSize.compactHeight)
         }
         .controlButton()
         .disabled(!enabled)
+        .accessibilityLabel(label)
+        .help(label)
     }
 }

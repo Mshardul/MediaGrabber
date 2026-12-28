@@ -13,10 +13,7 @@ struct DownloadsGridTokens {
     let dim: NSColor
     let faint: NSColor
     let accent: NSColor
-    let accentInk: NSColor
     let accent2: NSColor
-    let warn: NSColor
-    let danger: NSColor
     let dangerInk: NSColor
     let barFillStart: NSColor
     let barFillEnd: NSColor
@@ -45,10 +42,7 @@ struct DownloadsGridTokens {
             dim: NSColor.palette(palette.dim),
             faint: NSColor.palette(palette.faint),
             accent: NSColor.palette(palette.accent),
-            accentInk: NSColor.palette(palette.accentInk),
             accent2: NSColor.palette(palette.accent2),
-            warn: NSColor.palette(palette.warn),
-            danger: NSColor.palette(palette.danger),
             dangerInk: NSColor.palette(palette.dangerInk),
             barFillStart: NSColor.palette(palette.barFillStart),
             barFillEnd: NSColor.palette(palette.barFillEnd),
@@ -61,17 +55,6 @@ struct DownloadsGridTokens {
             header: theme.nsFont(.tableHeader),
             data: theme.nsFont(.data)
         )
-    }
-
-    func statusDotColor(for state: JobState) -> NSColor {
-        switch state {
-        case .queued: accent2
-        case .probing, .running: accent
-        case .paused, .waitingForNetwork: dim
-        case .cooldown: warn
-        case .failed: danger
-        case .completed, .cancelled: dim
-        }
     }
 
     func statusTextColor(for state: JobState) -> NSColor {

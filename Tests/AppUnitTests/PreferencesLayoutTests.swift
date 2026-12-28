@@ -27,9 +27,13 @@ final class PreferencesLayoutTests: XCTestCase {
     }
 
     func test_rows_shareOneHeightWhateverTheControl() {
-        XCTAssertEqual(height(of: PrefRow("A") { self.segment }), 52, "segment row")
-        XCTAssertEqual(height(of: PrefRow("B") { self.stepper }), 52, "stepper row")
-        XCTAssertEqual(height(of: PrefRow("C") { self.picker }), 52, "picker row")
-        XCTAssertEqual(height(of: PrefRow("D") { Text("fact") }), 52, "fact row")
+        XCTAssertEqual(height(of: PrefRow("A", icon: .folder) { self.segment }), 52, "segment row")
+        XCTAssertEqual(height(of: PrefRow("B", icon: .folder) { self.stepper }), 52, "stepper row")
+        XCTAssertEqual(height(of: PrefRow("C", icon: .folder) { self.picker }), 52, "picker row")
+        XCTAssertEqual(height(of: PrefRow("D", icon: .folder) { Text("fact") }), 52, "fact row")
+    }
+
+    func test_rowTile_is30Points() {
+        XCTAssertEqual(PrefLayout.tileSize, 30)
     }
 }

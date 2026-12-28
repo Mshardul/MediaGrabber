@@ -8,13 +8,13 @@ struct LicensesPane: View {
     var body: some View {
         PrefPane(.licenses) {
             PrefGroup(line: LicenseCatalog.appLicenseLine) {
-                PrefRow("MediaGrabber") {
+                PrefRow("MediaGrabber", icon: .log) {
                     Text("MIT")
                         .textRole(.small)
                         .foregroundStyle(theme.palette.dim)
                 }
                 ForEach(LicenseCatalog.entries, id: \.id) { entry in
-                    PrefRow(entry.name) {
+                    PrefRow(entry.name, icon: .log) {
                         Button("Read \(entry.licenseName)") {
                             appModel.openLicenseText(id: entry.id)
                         }

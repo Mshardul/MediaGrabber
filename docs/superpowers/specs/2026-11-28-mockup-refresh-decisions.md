@@ -397,3 +397,5 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Icons, 13 Dec 2026 (334, 335): the last six are network and gauges (branch, two people, work tiles, @, gauge, ID badge). Official GitHub and LinkedIn marks are not used.
 - Icons, 13 Dec 2026 (336-338): the empty placeholder sprite files are removed. Preferences rows show their own subject, reusing locked drawings; seven are new (two-way arrows, clipboard, pointer, theme disc, palette, relay, copy).
 - Failure wording, 28 Dec 2026 (339): one problem has one sentence under the paste field, on the row and in the notification; it names no site and ends "try again". The mockups show the listed sentences.
+- Icons, 28 Dec 2026 (340): no system symbol or text glyph stands in for an icon. Added: a chain link with a pointer for the drag-a-link hint, two facing wedges for an unsorted column, and solid minus and plus for steppers. The hand drawings are rejected, as a hand does not read at 13px.
+- Learn more button, 28 Dec 2026 (341): the text arrow becomes the drawn open icon, after the words.

@@ -57,7 +57,7 @@ struct SignInCookiesPane: View {
 
     private func browserRow(_ model: CookiePaneModel) -> some View {
         @Bindable var model = model
-        return PrefRow("Browser") {
+        return PrefRow("Browser", icon: .open) {
             SkinnedPicker(
                 caption: "Browser",
                 rows: Self.browserRows,
@@ -72,7 +72,7 @@ struct SignInCookiesPane: View {
     }
 
     private func signInScopeRow(_ model: CookiePaneModel) -> some View {
-        PrefRow("Use sign-in for") {
+        PrefRow("Use sign-in for", icon: .person) {
             SkinnedSegment(
                 "Use sign-in for", options: [SignInScope.allSites, .listedSites],
                 selection: Binding(
@@ -87,7 +87,7 @@ struct SignInCookiesPane: View {
     private func firefoxProfileRow(_ model: CookiePaneModel) -> some View {
         @Bindable var model = model
         if model.showsFirefoxProfilePicker {
-            PrefRow("Firefox profile") {
+            PrefRow("Firefox profile", icon: .person) {
                 SkinnedPicker(
                     caption: "Profile",
                     rows: model.firefoxProfiles.map {
@@ -119,7 +119,7 @@ struct SignInCookiesPane: View {
     private func sitesGroup(_ model: CookiePaneModel) -> some View {
         PrefGroup("Sites", line: "Sign-in is used only for these sites.") {
             ForEach(model.signInSites, id: \.self) { site in
-                PrefRow(SiteNames.display(site)) {
+                PrefRow(SiteNames.display(site), icon: .open) {
                     Button("Remove") { model.removeSignInSite(site) }
                         .appButton(.standard)
                 }
@@ -145,9 +145,14 @@ struct SignInCookiesPane: View {
                 testSignInRow(model)
             }
             if model.showsLearnMore {
-                PrefRow("Cookie access for \(Self.displayName(for: model.source))") {
-                    Button("Learn more \u{2197}") { model.openHelp() }
-                        .appButton(.standard)
+                PrefRow("Cookie access for \(Self.displayName(for: model.source))", icon: .question) {
+                    Button { model.openHelp() } label: {
+                        HStack(spacing: Spacing.s1) {
+                            Text("Learn more")
+                            Icon(.open, size: .field)
+                        }
+                    }
+                    .appButton(.standard)
                 }
             }
         } notice: {
@@ -159,7 +164,7 @@ struct SignInCookiesPane: View {
     }
 
     private func testSignInRow(_ model: CookiePaneModel) -> some View {
-        PrefRow("Test sign-in") {
+        PrefRow("Test sign-in", icon: .signIn) {
             Button(model.signInTest == .running ? "Testing…" : "Test sign-in") {
                 Task { await model.testSignIn() }
             }
@@ -173,7 +178,7 @@ struct SignInCookiesPane: View {
     private func fullDiskAccessRow(_ model: CookiePaneModel) -> some View {
         switch model.safariAccess {
         case .granted:
-            PrefRow("Full Disk Access") {
+            PrefRow("Full Disk Access", icon: .lock) {
                 Text("Granted")
                     .textRole(.small)
                     .foregroundStyle(theme.palette.dim)
@@ -185,7 +190,7 @@ struct SignInCookiesPane: View {
                     )
             }
         case .denied:
-            PrefRow("Full Disk Access") {
+            PrefRow("Full Disk Access", icon: .lock) {
                 Button("Open System Settings") { model.openFullDiskAccessSettings() }
                     .appButton(.standard)
             }

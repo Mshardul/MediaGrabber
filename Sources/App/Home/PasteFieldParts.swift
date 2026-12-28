@@ -7,8 +7,7 @@ struct ResolvedLinkTitle: View {
 
     var body: some View {
         HStack(spacing: Spacing.s2) {
-            Icon(kind: .check, size: 12)
-                .foregroundStyle(theme.palette.accentInk)
+            Icon(.check, size: .field)
                 .accessibilityHidden(true)
             Text(appModel.resolved?.title ?? "")
                 .textRole(.bodyStrong)
@@ -160,12 +159,12 @@ struct ClearLinkButton: View {
             appModel.homeFieldText = ""
             appModel.clearResolved()
         } label: {
-            Icon(kind: .close, size: 11)
-                .foregroundStyle(theme.palette.faint)
+            Icon(.close, size: .field)
                 .frame(width: 22, height: 22)
                 .contentShape(Rectangle())
         }
         .chipButton()
         .accessibilityLabel("Clear link")
+        .help("Clear link")
     }
 }

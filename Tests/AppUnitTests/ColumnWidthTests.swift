@@ -50,7 +50,8 @@ final class ColumnWidthTests: XCTestCase {
         failed.apply(title: "Clip", state: .failed(.unknown(raw: "")), tokens: tokens)
         let saved = GridTitleCellView()
         saved.apply(title: "Clip", state: .completed, tokens: tokens)
-        XCTAssertNotEqual(failed.cueColor, saved.cueColor)
+        XCTAssertEqual(failed.cueIcon, .stateFailed)
+        XCTAssertEqual(saved.cueIcon, .stateCompleted)
     }
 
     @MainActor
@@ -64,7 +65,7 @@ final class ColumnWidthTests: XCTestCase {
             thumbnailURL: nil,
             showThumbnail: true
         )
-        XCTAssertNotNil(cell.cueColor)
+        XCTAssertEqual(cell.cueIcon, .stateCompleted)
     }
 
     func test_thumbnailIsNotSortableOrResizable() {
@@ -89,5 +90,22 @@ final class ColumnWidthTests: XCTestCase {
         let shortOnly = ColumnMetrics.autoFitWidth(sampleStrings: ["a"], min: min, font: font)
         XCTAssertEqual(shortOnly, min)
         XCTAssertGreaterThan(fitted, shortOnly)
+    }
+
+    func test_autoFitLeavesRoomForTheCellsIcons() {
+        let font = Theme(.aurora).nsFont(.body)
+        let text = String(repeating: "W", count: 20)
+        let width = (text as NSString).size(withAttributes: [.font: font]).width
+        for (column, thumbnail, around) in [
+            (ColumnID.title, false, CGFloat(34)), (.title, true, 92), (.status, false, 42), (.site, false, 16)
+        ] {
+            let fitted = ColumnMetrics.autoFitWidth(
+                sampleStrings: [text],
+                min: 0,
+                font: font,
+                chrome: ColumnMetrics.cellChrome(for: column, showsThumbnail: thumbnail)
+            )
+            XCTAssertEqual(fitted, ceil(width) + around, "\(column)")
+        }
     }
 }

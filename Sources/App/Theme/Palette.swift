@@ -25,6 +25,10 @@ struct PaletteTokens {
     let dangerInk: Color
     let dangerFill: Color
     let onDanger: Color
+    let healthy: Color
+    let warning: Color
+    let problem: Color
+    let blocked: Color
     let ringA: Color
     let bannerShade: Color
 
@@ -73,6 +77,10 @@ extension PaletteTokens {
         dangerInk: Color(hex: "#FF7A6B"),
         dangerFill: Color(hex: "#FF7A6B"),
         onDanger: Color(hex: "#07080B"),
+        healthy: Color(hex: "#5EE08A"),
+        warning: Color(hex: "#FFD84B"),
+        problem: Color(hex: "#FF9142"),
+        blocked: Color(hex: "#FF6B6B"),
         ringA: Color(hex: "#5EF2C8"),
         bannerShade: Color.black.opacity(0.16),
         goFillStart: Color(hex: "#5EF2C8"),
@@ -210,6 +218,10 @@ extension PaletteTokens {
             dangerInk: Color(hex: danger),
             dangerFill: Color(hex: danger),
             onDanger: Color(hex: "#07080B"),
+            healthy: Color(hex: "#5EE08A"),
+            warning: Color(hex: "#FFD84B"),
+            problem: Color(hex: "#FF9142"),
+            blocked: Color(hex: "#FF6B6B"),
             ringA: Color(hex: accent),
             bannerShade: Color.black.opacity(0.16),
             goFillStart: Color(hex: accent),
@@ -264,6 +276,10 @@ extension PaletteTokens {
             dangerInk: Color(hex: dangerInk),
             dangerFill: Color(hex: dangerInk),
             onDanger: Color(hex: "#FFFFFF"),
+            healthy: Color(hex: "#2E7D32"),
+            warning: Color(hex: "#F2C200"),
+            problem: Color(hex: "#E8710A"),
+            blocked: Color(hex: "#B3261E"),
             ringA: Color(hex: ring),
             bannerShade: Color.black.opacity(0.16),
             goFillStart: Color(hex: go),

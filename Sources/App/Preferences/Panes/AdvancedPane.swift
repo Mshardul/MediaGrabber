@@ -11,7 +11,7 @@ struct AdvancedPane: View {
     var body: some View {
         PrefPane(.advanced) {
             PrefGroup("App data") {
-                PrefRow("App data") {
+                PrefRow("App data", icon: .folder) {
                     Button("Show in Finder") {
                         appModel.revealSink.reveal([appDataURL])
                     }
@@ -19,13 +19,13 @@ struct AdvancedPane: View {
                 }
             }
             PrefGroup("Reset", line: "These don't touch your downloaded files.") {
-                PrefRow("Reset columns") {
+                PrefRow("Reset columns", icon: .columns) {
                     Button("Reset columns") {
                         appModel.columnConfig = .default
                     }
                     .appButton(.standard)
                 }
-                PrefRow("Reset settings") {
+                PrefRow("Reset settings", icon: .restart) {
                     Button("Reset settings\u{2026}") {
                         confirmReset()
                     }
@@ -36,7 +36,7 @@ struct AdvancedPane: View {
                 "Remove",
                 line: "Removes MediaGrabber and everything it saved. Your downloaded files stay where they are."
             ) {
-                PrefRow("Uninstall MediaGrabber") {
+                PrefRow("Uninstall MediaGrabber", icon: .trash) {
                     Button("Uninstall\u{2026}") {
                         Task { await appModel.uninstall() }
                     }

@@ -7,7 +7,7 @@ enum IconLibrary {
     private static var cache: [String: IconDrawing] = [:]
     static let log = Logger(subsystem: "app.mediagrabber.mac", category: "icons")
 
-    static func drawing(_ name: DrawnIconName, theme: ThemeKind, bundle: Bundle = .main) -> IconDrawing? {
+    static func drawing(_ name: IconKind, theme: ThemeKind, bundle: Bundle = .main) -> IconDrawing? {
         let key = "\(theme.iconFolder)/\(name.rawValue)"
         if let cached = cache[key] {
             return cached
@@ -25,7 +25,7 @@ enum IconLibrary {
         }
     }
 
-    private static func load(_ name: DrawnIconName, theme: ThemeKind, bundle: Bundle) throws -> IconDrawing {
+    private static func load(_ name: IconKind, theme: ThemeKind, bundle: Bundle) throws -> IconDrawing {
         guard let url = bundle.url(
             forResource: name.rawValue,
             withExtension: "svg",

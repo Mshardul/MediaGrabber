@@ -183,8 +183,7 @@ private struct PlaylistPickerRow: View {
     var body: some View {
         Button(action: toggle) {
             HStack(spacing: Spacing.s3) {
-                Icon(kind: isChecked ? .checkboxOn : .checkboxOff, size: 16)
-                    .foregroundStyle(isChecked ? theme.palette.accent2 : theme.palette.faint)
+                CheckboxMark(isOn: isChecked)
                 thumbnail
                 Text(entry.title)
                     .textRole(.bodyStrong)

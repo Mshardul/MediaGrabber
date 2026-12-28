@@ -9,7 +9,7 @@ final class DrawnIconFilesTests: XCTestCase {
         .appendingPathComponent("Resources/Icons")
 
     func test_everyIconName_hasAFileInEveryTheme_andNoFileIsLeftOver() throws {
-        let expected = Set(DrawnIconName.allCases.map { "\($0.rawValue).svg" })
+        let expected = Set(IconKind.allCases.map { "\($0.rawValue).svg" })
         for theme in ThemeKind.allCases {
             let folder = sourceFolder.appendingPathComponent(theme.iconFolder)
             let found = try Set(FileManager.default.contentsOfDirectory(atPath: folder.path))
@@ -19,7 +19,7 @@ final class DrawnIconFilesTests: XCTestCase {
 
     func test_everyIconFile_parsesIntoShapes() throws {
         for theme in ThemeKind.allCases {
-            for name in DrawnIconName.allCases {
+            for name in IconKind.allCases {
                 let url = sourceFolder.appendingPathComponent("\(theme.iconFolder)/\(name.rawValue).svg")
                 let drawing = try IconFileParser.parse(Data(contentsOf: url))
                 XCTAssertFalse(drawing.layers.isEmpty, url.lastPathComponent)
@@ -29,7 +29,7 @@ final class DrawnIconFilesTests: XCTestCase {
 
     func test_everyIcon_isBundledInTheApp() {
         for theme in ThemeKind.allCases {
-            for name in DrawnIconName.allCases {
+            for name in IconKind.allCases {
                 XCTAssertNotNil(IconLibrary.drawing(name, theme: theme), "\(theme.iconFolder)/\(name.rawValue)")
             }
         }
@@ -49,10 +49,14 @@ final class DrawnIconFilesTests: XCTestCase {
         XCTAssertThrowsError(try IconFileParser.parse(Data(#"<svg viewBox="0 0 24 24"></svg>"#.utf8)))
     }
 
-    func test_rowActionKinds_mapToTheLockedHomeSet() {
-        let drawn = RowAction.allCases.compactMap(\.iconKind.drawnName)
-        XCTAssertEqual(drawn.count, RowAction.allCases.count)
-        XCTAssertEqual(IconKind.cancel.drawnName, .stop)
-        XCTAssertEqual(IconKind.retryWithCookies.drawnName, .signIn)
+    func test_rowActions_takeTheHomeSetDrawings() {
+        XCTAssertEqual(RowAction.cancel.iconKind, .stop)
+        XCTAssertEqual(RowAction.retryWithCookies.iconKind, .signIn)
+        XCTAssertEqual(RowAction.remove.iconKind, .trash)
+    }
+
+    func test_eachSizeStep_hasItsValue() {
+        let steps: [IconSize] = [.extraSmall, .check, .field, .standard, .mark, .grab, .head]
+        XCTAssertEqual(steps.map(\.rawValue), [11, 12, 13, 15, 16, 18, 19])
     }
 }

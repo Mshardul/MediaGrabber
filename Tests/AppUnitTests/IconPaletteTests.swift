@@ -28,19 +28,41 @@ final class IconPaletteTests: XCTestCase {
         XCTAssertEqual(palette.secondary, theme.palette.dangerInk)
     }
 
-    func test_onlyRemove_usesTheDangerVariant() {
-        XCTAssertEqual(IconKind.remove.iconVariant, .danger)
-        XCTAssertEqual(IconKind.pause.iconVariant, .standard)
+    func test_kinds_takeTheirVariant() {
+        for kind in [IconKind.trash, .stateFailed, .dialogError] {
+            XCTAssertEqual(kind.variant, .danger)
+        }
+        XCTAssertEqual(IconKind.dialogWarning.variant, .warn)
+        XCTAssertEqual(IconKind.levelHealthy.variant, .healthy)
+        XCTAssertEqual(IconKind.levelWarning.variant, .warning)
+        XCTAssertEqual(IconKind.levelProblem.variant, .problem)
+        XCTAssertEqual(IconKind.levelBlocked.variant, .blocked)
+        XCTAssertEqual(IconKind.pause.variant, .standard)
     }
 
-    func test_everyPalette_rendersEveryRowActionGlyph() throws {
+    func test_tintVariant_putsBothTonesInTheTint() {
+        let theme = Theme(.aurora)
+        let palette = IconPalette(theme: theme, variant: .tint(theme.palette.dim))
+        XCTAssertEqual(palette.primary, theme.palette.dim)
+        XCTAssertEqual(palette.secondary, theme.palette.dim)
+    }
+
+    func test_levelVariant_usesTheLevelColour() {
+        let theme = Theme(.tapeDeck, palette: .tapeDeckTealRust)
+        XCTAssertEqual(IconPalette(theme: theme, variant: .problem).primary, theme.palette.problem)
+    }
+
+    func test_everyPalette_rendersEveryIcon() throws {
         for kind in PaletteKind.allCases {
             let theme = Theme(themeKind: kind.rawValue.hasPrefix("aurora") ? .aurora : .tapeDeck, paletteKind: kind)
-            for action in RowAction.allCases {
-                let name = try XCTUnwrap(action.iconKind.drawnName)
-                let palette = IconPalette(theme: theme, variant: action.iconKind.iconVariant)
-                let image = IconImage.make(name, palette: palette, theme: theme, size: 15)
-                XCTAssertEqual(try XCTUnwrap(image).size, CGSize(width: 15, height: 15), "\(kind) \(action)")
+            for icon in IconKind.allCases {
+                let palette = IconPalette(theme: theme, variant: icon.variant)
+                let image = IconImage.make(icon, palette: palette, theme: theme, size: 15)
+                XCTAssertEqual(
+                    try XCTUnwrap(image).alignmentRect.size,
+                    CGSize(width: 15, height: 15),
+                    "\(kind) \(icon)"
+                )
             }
         }
     }
