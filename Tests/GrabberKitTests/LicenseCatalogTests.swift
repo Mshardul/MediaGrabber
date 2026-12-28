@@ -2,12 +2,18 @@
 import XCTest
 
 final class LicenseCatalogTests: XCTestCase {
-    private let expectedIDs = ["yt-dlp", "ffmpeg", "lame", "node", "shield", "sparkle"]
+    private let expectedIDs = ["mediagrabber", "yt-dlp", "ffmpeg", "lame", "node", "shield", "sparkle"]
 
     func test_idsAreUniqueAndExactlyTheBundledComponents() {
         let ids = LicenseCatalog.entries.map(\.id)
         XCTAssertEqual(Set(ids).count, ids.count)
         XCTAssertEqual(Set(ids), Set(expectedIDs))
+    }
+
+    func test_everyEntryHasASecureProjectPage() {
+        for entry in LicenseCatalog.entries {
+            XCTAssertEqual(entry.projectURL.scheme, "https", entry.id)
+        }
     }
 
     func test_textFileMatchesID() {

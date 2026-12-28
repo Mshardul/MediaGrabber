@@ -19,13 +19,16 @@ public final class OnboardingInstaller {
 
     private let probe: EnvironmentProbing
     private let makeCanaryProbe: @Sendable (URL) -> any MetadataProbing
+    private let onCheckFinished: (@MainActor (Bool) -> Void)?
 
     public init(
         log: LogWriter,
         probe: EnvironmentProbing? = nil,
         runner: ProcessRunning = ProcessRunner(),
-        makeCanaryProbe: (@Sendable (URL) -> any MetadataProbing)? = nil
+        makeCanaryProbe: (@Sendable (URL) -> any MetadataProbing)? = nil,
+        onCheckFinished: (@MainActor (Bool) -> Void)? = nil
     ) {
+        self.onCheckFinished = onCheckFinished
         self.probe = probe ?? EnvironmentProbe(tools: .live())
         self.makeCanaryProbe = makeCanaryProbe ?? { CanaryProbe.makeProbe(ytDlpURL: $0, runner: runner, log: log) }
         steps = Dictionary(
@@ -48,8 +51,10 @@ public final class OnboardingInstaller {
         }
         switch await makeCanaryProbe(ytDlpPath).probe(CanaryProbe.url) {
         case .success:
+            onCheckFinished?(true)
             return .done
         case .failure:
+            onCheckFinished?(false)
             return .failed
         }
     }

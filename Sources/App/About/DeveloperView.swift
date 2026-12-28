@@ -6,6 +6,9 @@ enum DeveloperLinks {
     static let githubProfile = URL(string: "https://github.com/\(repoOwner)")!
     static let sourceCode = URL(string: "https://github.com/\(repoOwner)/\(repoName)")!
     static let issues = URL(string: "https://github.com/\(repoOwner)/\(repoName)/issues")!
+    static let problemReport = URL(
+        string: "https://github.com/\(repoOwner)/\(repoName)/issues/new?template=problem-report.yml"
+    )!
     static let license = URL(string: "https://github.com/\(repoOwner)/\(repoName)/blob/main/LICENSE")!
 }
 

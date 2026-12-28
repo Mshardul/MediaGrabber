@@ -30,6 +30,22 @@ enum AppModelDialogs {
         }
     }
 
+    static func shareDiagnosticsConfirmation(_ entries: [BundleEntry]) -> ConfirmationRequest {
+        ConfirmationRequest(
+            title: "Share these files?",
+            message: "Zipped into one file.",
+            confirmTitle: "Share",
+            cancelTitle: "Cancel",
+            items: entries.map { entry in
+                "\(entry.name), \(max(1, (entry.contents.utf8.count + 999) / 1000)) KB"
+            }
+        )
+    }
+
+    static func licenseMissingNotice() -> ConfirmationRequest {
+        notice("Couldn\u{2019}t open the license", "Its text is missing from this copy of MediaGrabber.")
+    }
+
     static func revealMissingConfirmation() -> ConfirmationRequest {
         notice("File moved", "The file is no longer at that location.")
     }

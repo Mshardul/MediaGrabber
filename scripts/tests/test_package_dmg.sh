@@ -18,6 +18,8 @@ root="$work/root"
 mkdir -p "$root/scripts/release" "$work/bin" "$work/src" "$work/App.app"
 cp "$repo/scripts/fetch-tools.sh" "$repo/scripts/release-assets.sh" "$repo/scripts/tool-cache.sh" "$repo/scripts/tool-stamp.sh" "$root/scripts/"
 cp "$repo/scripts/release/package-dmg.sh" "$root/scripts/release/"
+# The fetch step bundles the app's own license along with the tools'.
+printf 'license of mediagrabber\n' >"$root/LICENSE"
 cat >"$root/scripts/create-dmg" <<'FAKE'
 #!/usr/bin/env bash
 printf '%s\n' "$@" >"$(dirname "$0")/create-dmg.args"

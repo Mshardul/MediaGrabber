@@ -1,0 +1,16 @@
+{% from "parts/preferences.html.j2" import prefs_window, diagnostics_pane %}
+{% from "parts/dialog.html.j2" import dialog %}
+{% set screen_id = "prefs-diagnostics-share" %}
+{% set title = "Diagnostics, sharing the bundle" %}
+{% set caption = "The files and their sizes are listed before anything is shared." %}
+{% set tickets = ["mg-323"] %}
+{% set confirm %}
+{% call dialog("info", "Share these files?", "Zipped into one file.", [("Cancel", "standard", false), ("Share", "main", false)]) %}
+<p class="dialog-longtext">app-log-tail.txt, 18 KB
+report.txt, 1 KB
+job-log.txt, 6 KB</p>
+{% endcall %}
+{% endset %}
+{% call prefs_window("Diagnostics", "Diagnostics", "Check that everything works, and copy the details for a report.", action="Run check", overlay=confirm) %}
+{{ diagnostics_pane() }}
+{% endcall %}

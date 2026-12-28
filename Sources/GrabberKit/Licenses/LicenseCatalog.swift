@@ -7,57 +7,71 @@ public struct LicenseEntry: Sendable, Equatable {
     public let licenseName: String
     public let summary: String
     public let textFile: String
+    public let projectURL: URL
 
-    public init(id: String, name: String, licenseName: String, summary: String) {
+    public init(id: String, name: String, licenseName: String, summary: String, project: String) {
         self.id = id
         self.name = name
         self.licenseName = licenseName
         self.summary = summary
         textFile = "\(id).txt"
+        // Every project address is a literal below, so a bad one is a programming error.
+        guard let url = URL(string: project) else { preconditionFailure("Bad project address for \(id)") }
+        projectURL = url
     }
 }
 
 /// Every name in `scripts/tools.lock` maps through `componentID(forLockName:)`, or a unit test fails.
 public enum LicenseCatalog {
-    public static let appLicenseLine = "MediaGrabber is MIT-licensed. Each bundled tool keeps "
-        + "its own license; FFmpeg build steps are in the public repository."
-
     public static let entries: [LicenseEntry] = [
+        LicenseEntry(
+            id: "mediagrabber",
+            name: "MediaGrabber",
+            licenseName: "MIT-licensed",
+            summary: "This app.",
+            project: "https://github.com/Mshardul/MediaGrabber"
+        ),
         LicenseEntry(
             id: "yt-dlp",
             name: "yt-dlp",
             licenseName: "Unlicense",
-            summary: "Downloads the video or audio you asked for, directly from the site."
+            summary: "Downloads the video or audio you asked for, directly from the site.",
+            project: "https://github.com/yt-dlp/yt-dlp"
         ),
         LicenseEntry(
             id: "ffmpeg",
             name: "FFmpeg",
             licenseName: "LGPL 2.1 or later",
-            summary: "Converts a download into the format you chose."
+            summary: "Converts a download into the format you chose.",
+            project: "https://ffmpeg.org"
         ),
         LicenseEntry(
             id: "lame",
             name: "LAME",
             licenseName: "LGPL 2.1 or later",
-            summary: "Encodes mp3 audio inside FFmpeg."
+            summary: "Encodes mp3 audio inside FFmpeg.",
+            project: "https://lame.sourceforge.io"
         ),
         LicenseEntry(
             id: "node",
             name: "Node",
             licenseName: "MIT",
-            summary: "Runs the YouTube check helper that ships inside the app."
+            summary: "Runs the YouTube check helper that ships inside the app.",
+            project: "https://nodejs.org"
         ),
         LicenseEntry(
             id: "shield",
             name: "YouTube check helper",
             licenseName: "GPL 3.0 only",
-            summary: "Answers a site's bot check on your Mac."
+            summary: "Answers a site's bot check on your Mac.",
+            project: "https://github.com/Brainicism/bgutil-ytdlp-pot-provider"
         ),
         LicenseEntry(
             id: "sparkle",
             name: "Sparkle",
             licenseName: "MIT",
-            summary: "Checks for and installs app updates."
+            summary: "Checks for and installs app updates.",
+            project: "https://sparkle-project.org"
         )
     ]
 

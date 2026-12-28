@@ -94,6 +94,21 @@ extension DownloadEngine {
     }
 }
 
+public extension DownloadEngine {
+    func diagnostics() async -> EngineDiagnostics {
+        let port: Int? = if case let .running(port) = await dependencies.potProvider.status {
+            port
+        } else {
+            nil
+        }
+        return await EngineDiagnostics(
+            helperPort: port,
+            clientOrder: dependencies.playerClientOrder.order(),
+            lastClient: lastProbeClient
+        )
+    }
+}
+
 extension DownloadEngine {
     // The helper can crash and restart on its own, so it reports its changes rather than waiting to be asked.
     func startShieldMonitoring(_ changes: AsyncStream<ShieldStatus>) {

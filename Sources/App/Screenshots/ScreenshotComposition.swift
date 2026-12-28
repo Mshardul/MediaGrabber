@@ -59,6 +59,7 @@
                 notificationRouter: DummyNotificationRouter(),
                 revealSink: DummyRevealSink(),
                 openURLSink: DummyOpenURLSink(),
+                mediaOpener: DummyMediaOpener(),
                 appUpdating: IdleAppUpdating(),
                 bundleURL: bundleURL,
                 persistence: nil,

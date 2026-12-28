@@ -17,9 +17,10 @@ extension AppModel {
         await engine.cancel(id)
     }
 
-    func resetAllSettings() {
+    func resetAllSettings() async {
         prefs.resetToDefaults()
         suppression.reset()
         appUpdating.setAutomaticChecks(prefs.autoCheckAppUpdates)
+        await applyDownloadLimit()
     }
 }

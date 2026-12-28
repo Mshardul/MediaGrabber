@@ -49,7 +49,7 @@ If you opened it from the disk image or from Downloads, the app offers to move i
 
 ## Updating
 
-With the app in Applications, it can look for a newer version about once a day. Nothing is installed until you accept it.
+With the app in Applications, it can look for a newer version when it opens and about once a day. Nothing is installed until you accept it.
 
 - **MediaGrabber → Check for Updates…**
 - **About → Check for updates**

@@ -66,6 +66,9 @@ struct ConfirmationDialog: View {
     var body: some View {
         DialogCard(title: request.title, mark: request.kind.mark, onClose: nil) {
             message
+            if !request.items.isEmpty {
+                itemList
+            }
             if let details = request.details {
                 disclosure(details)
             }
@@ -83,7 +86,9 @@ struct ConfirmationDialog: View {
                     .accessibilityHidden(true)
             }
         }
-        .accessibilityLabel("\(request.kind.name). \(request.title). \(request.message)")
+        .accessibilityLabel(
+            ([request.kind.name, request.title, request.message] + request.items).joined(separator: ". ")
+        )
         .onExitCommand { onResolve(false, false) }
     }
 
@@ -94,6 +99,16 @@ struct ConfirmationDialog: View {
             .lineLimit(1)
             // A message without spaces is a link, which keeps both ends.
             .truncationMode(request.message.contains(" ") ? .tail : .middle)
+    }
+
+    private var itemList: some View {
+        VStack(alignment: .leading, spacing: Spacing.s1) {
+            ForEach(request.items, id: \.self) { item in
+                Text(item)
+                    .textRole(.data)
+                    .foregroundStyle(theme.palette.dim)
+            }
+        }
     }
 
     private func disclosure(_ details: String) -> some View {

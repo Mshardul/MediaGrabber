@@ -19,7 +19,8 @@ enum AppModelTestHelpers {
         onboardingCompleted: Bool = true,
         bundleURL: URL = Bundle.main.bundleURL,
         locations: AppLocations = TestLocations.make(),
-        pasteboard: FakePasteboard = FakePasteboard()
+        pasteboard: FakePasteboard = FakePasteboard(),
+        mediaOpener: (any MediaOpening)? = nil
     ) -> AppModel {
         defaults.set(onboardingCompleted, forKey: "mg.hasCompletedOnboarding")
         if let persistence {
@@ -37,6 +38,7 @@ enum AppModelTestHelpers {
             notificationRouter: notificationRouter ?? FakeNotificationRouter(),
             revealSink: revealSink,
             openURLSink: openURLSink,
+            mediaOpener: mediaOpener ?? FakeMediaOpening(),
             appUpdating: appUpdating ?? IdleAppUpdating(),
             bundleURL: bundleURL,
             persistence: persistence,
@@ -53,7 +55,8 @@ enum AppModelTestHelpers {
         url: String = "https://example.com/v",
         outputFiles: [URL] = [],
         state: JobState = .completed,
-        playlistGroupID: UUID? = nil
+        playlistGroupID: UUID? = nil,
+        kind: DownloadKind = .video(maxHeight: 1080)
     ) -> JobSnapshot {
         JobSnapshot(
             id: id,
@@ -62,7 +65,7 @@ enum AppModelTestHelpers {
             title: "Clip",
             state: state,
             progress: nil,
-            kind: .video(maxHeight: 1080),
+            kind: kind,
             durationSeconds: 10,
             extractor: "youtube",
             addedAt: Date(),

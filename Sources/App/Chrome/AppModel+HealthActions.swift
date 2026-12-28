@@ -37,29 +37,12 @@ extension AppModel {
     }
 
     private func openLatestRelease() async {
-        guard let latestReleasePage, openURLSink.open(latestReleasePage) else {
-            await log.log(.downloadPageOpenFailed)
-            offerReleaseLink()
-            return
-        }
-    }
-
-    // Stays on screen, or the button would be gone before it could be used.
-    private func offerReleaseLink() {
-        alertCenter.enqueue(AlertItem(
-            level: .problem,
-            text: "Couldn't open the download page.",
-            actionTitle: "Copy link",
-            action: { [weak self] in await self?.copyReleaseLink() },
-            staysUntilClosed: true
-        ))
-    }
-
-    private func copyReleaseLink() {
-        guard let link = latestReleasePage?.absoluteString else { return }
-        pasteboard.writeString(link)
-        // Without this the app would offer to download its own release page.
-        incomingLinkController?.markAppPasteboardWrite(link)
+        guard let latestReleasePage else { return }
+        await openWebPage(
+            latestReleasePage,
+            failureText: "Couldn't open the download page.",
+            failureEvent: .downloadPageOpenFailed
+        )
     }
 
     private func show(_ file: URL) async {

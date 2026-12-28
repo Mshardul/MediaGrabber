@@ -17,6 +17,7 @@ public actor DownloadEngine: DownloadEngineProtocol {
     var isOnline = true
     var networkTask: Task<Void, Never>?
     var shieldStatus: ShieldStatus = .missing
+    var lastProbeClient: String?
     var shieldTask: Task<Void, Never>?
     var loggedStates: [UUID: String] = [:]
     // Passcodes typed for a link before its job exists; a submitted job takes its link's entry for itself.

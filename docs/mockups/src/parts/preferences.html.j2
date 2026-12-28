@@ -12,7 +12,7 @@
 </ul>
 {%- endmacro %}
 
-{% macro prefs_window(pane, title, sub, action=none, toast=none) -%}
+{% macro prefs_window(pane, title, sub, action=none, toast=none, overlay=none) -%}
 {% set rows = caller() %}
 {% call window(active="Preferences") %}
 <div class="window-body">
@@ -26,6 +26,7 @@
 </div>
 </div>
 {% if toast %}{{ toasts([toast]) }}{% endif %}
+{% if overlay %}{{ overlay }}{% endif %}
 {% endcall %}
 {%- endmacro %}
 

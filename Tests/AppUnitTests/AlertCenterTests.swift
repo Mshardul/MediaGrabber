@@ -9,6 +9,13 @@ final class AlertCenterTests: XCTestCase {
         AlertItem(level: .healthy, text: text, staysUntilClosed: stays)
     }
 
+    func test_sameKeyReplacesTheOlderAlert() {
+        let center = AlertCenter()
+        center.enqueue(AlertItem(level: .warning, text: "old", replaceKey: "k"))
+        center.enqueue(AlertItem(level: .warning, text: "new", replaceKey: "k"))
+        XCTAssertEqual(center.items.map(\.text), ["new"])
+    }
+
     func test_onlyATimedAlertIsCutToOneLine() {
         XCTAssertEqual(AlertItem(level: .healthy, text: "a").lineLimit, 1)
         XCTAssertNil(AlertItem(level: .problem, text: "b", staysUntilClosed: true).lineLimit)

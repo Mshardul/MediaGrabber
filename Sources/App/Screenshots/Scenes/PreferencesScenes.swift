@@ -3,7 +3,7 @@
 
     @MainActor
     enum PreferencesScenes {
-        static let all: [SceneSpec] = panes + downloads + cookies + diagnostics
+        static let all: [SceneSpec] = panes + downloads + network + updates + cookies + diagnostics
 
         private static var panes: [SceneSpec] {
             PreferencesPane.allCases.map { scene("prefs-\($0.rawValue)", $0) }
@@ -14,6 +14,19 @@
                 scene("prefs-downloads-custom-naming", .downloads) {
                     $0.model.prefs.filenameTemplate = "%(uploader)s/%(upload_date)s %(title)s [%(id)s].%(ext)s"
                 }
+            ]
+        }
+
+        private static var network: [SceneSpec] {
+            [
+                scene("prefs-network-bad-proxy", .network, hooks: ["network.badProxy"]),
+                scene("prefs-network-limit-off", .network) { $0.model.prefs.isSpeedLimitOn = false }
+            ]
+        }
+
+        private static var updates: [SceneSpec] {
+            [
+                scene("prefs-updates-found", .updates) { $0.model.noteAvailableUpdate("1.4") }
             ]
         }
 
@@ -56,7 +69,12 @@
                 scene("prefs-diagnostics-failed", .diagnostics, hooks: ["diagnostics.run"]) { stage in
                     stage.world.testRunPasses = false
                     stage.world.environment = DummyWorld.degradedEnvironment
-                }
+                },
+                scene(
+                    "prefs-diagnostics-technical",
+                    .diagnostics,
+                    hooks: ["diagnostics.run", "diagnostics.technical"]
+                )
             ]
         }
 

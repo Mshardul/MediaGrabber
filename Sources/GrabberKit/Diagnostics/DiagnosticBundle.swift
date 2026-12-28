@@ -1,21 +1,21 @@
 import Foundation
 
-public struct DiagnosticBundle: Sendable {
-    public static func build(appLogTail: String, jobLog: String?, report: String) throws -> Data {
-        var entries: [ZipEntry] = [
-            ZipEntry(name: "app-log-tail.txt", contents: LogRedaction.redact(appLogTail)),
-            ZipEntry(name: "report.txt", contents: LogRedaction.redact(report))
-        ]
-        if let jobLog {
-            entries.append(ZipEntry(name: "job-log.txt", contents: LogRedaction.redact(jobLog)))
-        }
-        return StoreOnlyZipWriter.write(entries: entries)
-    }
+public struct BundleEntry: Sendable, Equatable {
+    public let name: String
+    public let contents: String
 }
 
-private struct ZipEntry {
-    let name: String
-    let contents: String
+public struct DiagnosticBundle: Sendable {
+    /// The redacted files a bundle would hold; a log with nothing in it is left out.
+    public static func entries(appLogTail: String, jobLog: String?, report: String) -> [BundleEntry] {
+        [("app-log-tail.txt", appLogTail), ("report.txt", report), ("job-log.txt", jobLog ?? "")]
+            .filter { !$0.1.isEmpty }
+            .map { BundleEntry(name: $0.0, contents: LogRedaction.redact($0.1)) }
+    }
+
+    public static func archive(_ entries: [BundleEntry], date: Date) -> Data {
+        StoreOnlyZipWriter.write(entries: entries, date: date)
+    }
 }
 
 // Minimal store-only (uncompressed) zip writer: no external zip dependency is linked in this project.
@@ -27,9 +27,9 @@ private enum StoreOnlyZipWriter {
     private static let versionMadeBy: UInt16 = 20
     private static let generalPurposeFlags: UInt16 = 0
     private static let storedCompressionMethod: UInt16 = 0
-    private static let dosModTimeAndDate: [UInt8] = [0, 0, 0, 0]
 
-    static func write(entries: [ZipEntry]) -> Data {
+    static func write(entries: [BundleEntry], date: Date) -> Data {
+        let stamp = dosStamp(date)
         var fileData = Data()
         var centralDirectory = Data()
         var localHeaderOffset = UInt32(0)
@@ -39,14 +39,20 @@ private enum StoreOnlyZipWriter {
             let contentBytes = Data(entry.contents.utf8)
             let checksum = crc32(contentBytes)
 
-            fileData.append(localFileHeader(nameBytes: nameBytes, contentBytes: contentBytes, checksum: checksum))
+            fileData.append(localFileHeader(
+                nameBytes: nameBytes,
+                contentBytes: contentBytes,
+                checksum: checksum,
+                stamp: stamp
+            ))
             fileData.append(contentBytes)
 
             centralDirectory.append(centralDirectoryEntry(
                 nameBytes: nameBytes,
                 contentBytes: contentBytes,
                 checksum: checksum,
-                localHeaderOffset: localHeaderOffset
+                localHeaderOffset: localHeaderOffset,
+                stamp: stamp
             ))
 
             localHeaderOffset += UInt32(localFileHeaderSize + nameBytes.count) + UInt32(contentBytes.count)
@@ -63,13 +69,30 @@ private enum StoreOnlyZipWriter {
 
     private static let localFileHeaderSize = 30
 
-    private static func localFileHeader(nameBytes: Data, contentBytes: Data, checksum: UInt32) -> Data {
+    // Zip keeps local time in two 16-bit words, to the nearest two seconds, counting years from 1980.
+    private static func dosStamp(_ date: Date) -> Data {
+        let parts = Calendar(identifier: .gregorian)
+            .dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        let time = (parts.hour ?? 0) << 11 | (parts.minute ?? 0) << 5 | (parts.second ?? 0) / 2
+        let day = max(0, (parts.year ?? 1980) - 1980) << 9 | (parts.month ?? 1) << 5 | (parts.day ?? 1)
+        var stamp = Data()
+        stamp.append(littleEndian: UInt16(truncatingIfNeeded: time))
+        stamp.append(littleEndian: UInt16(truncatingIfNeeded: day))
+        return stamp
+    }
+
+    private static func localFileHeader(
+        nameBytes: Data,
+        contentBytes: Data,
+        checksum: UInt32,
+        stamp: Data
+    ) -> Data {
         var header = Data()
         header.append(contentsOf: localFileHeaderSignature)
         header.append(littleEndian: versionNeededToExtract)
         header.append(littleEndian: generalPurposeFlags)
         header.append(littleEndian: storedCompressionMethod)
-        header.append(contentsOf: dosModTimeAndDate)
+        header.append(stamp)
         header.append(littleEndian: checksum)
         header.append(littleEndian: UInt32(contentBytes.count))
         header.append(littleEndian: UInt32(contentBytes.count))
@@ -83,7 +106,8 @@ private enum StoreOnlyZipWriter {
         nameBytes: Data,
         contentBytes: Data,
         checksum: UInt32,
-        localHeaderOffset: UInt32
+        localHeaderOffset: UInt32,
+        stamp: Data
     ) -> Data {
         var entry = Data()
         entry.append(contentsOf: centralDirectorySignature)
@@ -91,7 +115,7 @@ private enum StoreOnlyZipWriter {
         entry.append(littleEndian: versionNeededToExtract)
         entry.append(littleEndian: generalPurposeFlags)
         entry.append(littleEndian: storedCompressionMethod)
-        entry.append(contentsOf: dosModTimeAndDate)
+        entry.append(stamp)
         entry.append(littleEndian: checksum)
         entry.append(littleEndian: UInt32(contentBytes.count))
         entry.append(littleEndian: UInt32(contentBytes.count))

@@ -54,7 +54,9 @@ struct MediaGrabberApp: App {
         let prefs = Preferences(defaults: settings, downloadsFolder: locations.downloads)
         let ytDlpLocator = YtDlpLocator(tools: .live(), runner: ProcessRunner())
         let log = LogWriter(directory: locations.logs)
-        let installer = OnboardingInstaller(log: log)
+        let installer = OnboardingInstaller(log: log, onCheckFinished: { passed in
+            LastCheckStore(defaults: settings, log: log).save(LastCheck(passed: passed, date: Date()))
+        })
         let persistence = Persistence(dir: locations.queueStore, log: log)
         let engineFlags = EngineDebugFlags(concurrencyCapOverride: debugFlags
             .concurrencyCapOverride)
@@ -79,7 +81,7 @@ struct MediaGrabberApp: App {
             suppression: UserDefaultsSuppressionStore(defaults: settings),
             ytDlpLocator: ytDlpLocator,
             debugFlags: debugFlags,
-            appUpdating: SparkleAppUpdating(),
+            appUpdating: SparkleAppUpdating(defaults: settings),
             persistence: persistence,
             columnConfig: columnConfig
         )
@@ -254,6 +256,7 @@ struct MediaGrabberApp: App {
         } else {
             MainWindow()
                 .issuesOverlay(appModel)
+                .licenseOverlay(appModel)
                 .confirmationOverlay(appModel)
                 .alertLayer(appModel.alertCenter, showsBanner: appModel.bannerContent != nil)
         }

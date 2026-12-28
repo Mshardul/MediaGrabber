@@ -2,6 +2,7 @@ import AppKit
 
 final class GridTableView: NSTableView {
     var onRowClick: ((Int, Int, NSEvent.ModifierFlags) -> Void)?
+    var onRowDoubleClick: ((Int, Int, NSEvent.ModifierFlags) -> Void)?
     var onKeyboardCommand: ((GridKeyboard.Command) -> Void)?
     var onBecameFirstResponder: (() -> Void)?
 
@@ -34,6 +35,9 @@ final class GridTableView: NSTableView {
             return
         }
         onRowClick?(row, column, event.modifierFlags)
+        if event.clickCount == 2 {
+            onRowDoubleClick?(row, column, event.modifierFlags)
+        }
         let pressedRow = rowView(atRow: row, makeIfNecessary: false) as? GridRowView
         pressedRow?.isPressed = true
         // AppKit starts a row drag only from its own mouse-down handling, which returns on release.

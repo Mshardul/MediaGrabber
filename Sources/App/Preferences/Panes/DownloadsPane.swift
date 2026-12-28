@@ -30,6 +30,7 @@ struct DownloadsPane: View {
         return PrefPane(.downloads) {
             downloadingGroup(prefs)
             formatGroup(prefs)
+            AfterDownloadingGroup()
         }
         .onAppear {
             namingPreset = FileNamingPreset.matching(appModel.prefs.filenameTemplate)
@@ -44,7 +45,13 @@ struct DownloadsPane: View {
                 folderButton(prefs)
             }
             PrefRow("Simultaneous downloads", icon: .lanes) {
-                SkinnedStepper(value: $prefs.maxConcurrentDownloads, in: 1 ... 6)
+                SkinnedStepper(
+                    value: Binding(
+                        get: { prefs.maxConcurrentDownloads },
+                        set: { value in Task { await appModel.setMaxConcurrentDownloads(value) } }
+                    ),
+                    in: 1 ... 6
+                )
             }
             PrefRow("Automatic retries", icon: .restart) {
                 SkinnedStepper(value: $prefs.maxAutoRetries, in: 1 ... 5)
@@ -54,10 +61,6 @@ struct DownloadsPane: View {
                     .onChange(of: prefs.detectClipboardLinks) { _, enabled in
                         Task { await appModel.setClipboardDetection(enabled) }
                     }
-            }
-        } notice: {
-            if shouldShowConcurrencyNote(newValue: prefs.maxConcurrentDownloads, runningCount: runningCount) {
-                ConcurrencyNote(runningCount: runningCount)
             }
         }
     }
@@ -124,10 +127,6 @@ struct DownloadsPane: View {
                 selection: $prefs.defaultAudioFormat
             ) { $0?.rawValue.uppercased() ?? Self.lastUsed }
         }
-    }
-
-    private var runningCount: Int {
-        appModel.rowStore.rows.filter { $0.snapshot.state == .running }.count
     }
 
     private func languageLabel(_ policy: AudioLanguagePolicy) -> String {

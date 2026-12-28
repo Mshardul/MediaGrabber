@@ -15,7 +15,7 @@ final class PreferencesPaneTests: XCTestCase {
         XCTAssertEqual(PreferencesRailGroup.networkAndSignIn.caption, "Network & sign-in")
         XCTAssertEqual(
             PreferencesRailGroup.system.panes,
-            [.updates, .logs, .privacy, .licenses, .advanced, .diagnostics]
+            [.updates, .privacy, .licenses, .advanced, .diagnostics]
         )
     }
 
@@ -25,7 +25,6 @@ final class PreferencesPaneTests: XCTestCase {
 
     func test_titles() {
         XCTAssertEqual(PreferencesPane.cookies.title, "Sign-in & cookies")
-        XCTAssertEqual(PreferencesPane.logs.title, "Logs")
         XCTAssertEqual(PreferencesPane.privacy.title, "Privacy")
     }
 

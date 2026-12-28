@@ -271,6 +271,11 @@ private final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
 
     func resetCircuit(_: RateHost) async {}
     func resetAllCircuits() async {}
+    func applyConcurrencyLimit() async {}
+    func diagnostics() async -> EngineDiagnostics {
+        EngineDiagnostics()
+    }
+
     func recheckNetwork() async -> Bool {
         true
     }

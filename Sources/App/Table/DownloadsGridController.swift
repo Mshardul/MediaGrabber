@@ -45,6 +45,7 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
     var onCycleSort: ((ColumnID) -> Void)?
     var onToggleFilter: ((ColumnID, String) -> Void)?
     var onRowReorder: ((Int, Int) -> Void)?
+    var onOpenRow: ((UUID) -> Void)?
 
     var keyboardFocusRow = -1
     var countdownTask: Task<Void, Never>?
@@ -150,6 +151,9 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
         tableView.onRowClick = { [weak self] row, column, flags in
             self?.handleRowClick(row: row, column: column, flags: flags)
         }
+        tableView.onRowDoubleClick = { [weak self] row, column, flags in
+            self?.handleRowDoubleClick(row: row, column: column, flags: flags)
+        }
         tableView.onKeyboardCommand = { [weak self] command in
             self?.handleKeyboard(command)
         }
@@ -208,6 +212,13 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
             }
             return false
         }
+    }
+
+    private func handleRowDoubleClick(row: Int, column: Int, flags: NSEvent.ModifierFlags) {
+        guard let id = childJobID(at: row), !isSelectionColumn(column),
+              flags.isDisjoint(with: [.command, .shift])
+        else { return }
+        onOpenRow?(id)
     }
 
     func handleRowClick(row: Int, column: Int, flags: NSEvent.ModifierFlags) {

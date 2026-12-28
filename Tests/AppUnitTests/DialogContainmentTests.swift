@@ -33,7 +33,8 @@ final class DialogContainmentTests: XCTestCase {
                     onAction: { _, _ in },
                     onPlaylistGroupAction: { _, _ in },
                     onTogglePlaylistGroupCollapsed: { _, _ in },
-                    onRowReorder: { _, _ in }
+                    onRowReorder: { _, _ in },
+                    onOpenRow: { _ in }
                 )
             }
             .dialogLayer(isPresented: probe.isPresented) {

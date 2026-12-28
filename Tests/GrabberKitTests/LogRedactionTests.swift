@@ -2,6 +2,11 @@
 import XCTest
 
 final class LogRedactionTests: XCTestCase {
+    func testMasksProxyCredentialsContainingAnAtSign() {
+        XCTAssertEqual(LogRedaction.redact("--proxy http://u:p@ss@host:8080"), "--proxy http://host:8080")
+        XCTAssertEqual(LogRedaction.redact("http://host/a@b"), "http://host/a@b")
+    }
+
     func test_cookieHeader_valueIsRedacted() {
         XCTAssertEqual(LogRedaction.redact("Cookie: SID=abc; HSID=def"), "Cookie: <redacted>")
     }

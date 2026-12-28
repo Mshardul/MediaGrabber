@@ -83,7 +83,7 @@ flowchart TB
 | component | shape | responsibility |
 | --- | --- | --- |
 | `IncomingLinkController` | `@MainActor @Observable` | Owns every external URL ingress (clipboard, drag, Services, `mediagrabber://`) for the app's life. `App/Ingress/`. |
-| `AppModel` | `@MainActor @Observable` | The app's view-model. Split across `AppModel.swift` (core, consumer loop), `AppModelPlaylist.swift`, `AppModelRowActions.swift`, `AppModelDialogs.swift`, `AppModel+Banner.swift`, `AppModelIncomingLink.swift`. |
+| `AppModel` | `@MainActor @Observable` | The app's view-model. Split across `AppModel.swift` (core, consumer loop), `AppModelPlaylist.swift`, `AppModelRowActions.swift`, `AppModelDialogs.swift`, `AppModel+Banner.swift`, `AppModelIncomingLink.swift`, `AppModelDownloadLimit.swift`, `AppModelFieldAlerts.swift`, `AppModelOpenFinished.swift`, `AppModelWebLinks.swift`. |
 | `RowStore` / `RowModel` | `@MainActor @Observable` | Converts `QueueEvent` into filtered, sorted, diffed UI rows. `App/Rows/`. |
 | `AppUpdating` | protocol | Wraps Sparkle: automatic-check toggle, Check for Updates…, disabled with an explanation when the app runs from a place it cannot replace itself (`InstallLocation`). `App/About/`. |
 | `HealthController` | `@MainActor @Observable` | Holds `HealthInputs` (online, host rates, YouTube check, tool report, install location, unsaved list), rebuilds the issue list and the four chips, and marks an issue busy while its fix runs. `AppModel.run(_:for:)` runs the fixes the chip dialog (`IssuesDialog`) offers. `App/Chrome/`. |

@@ -55,6 +55,18 @@
         func share(data _: Data, filename _: String, onFailure _: @MainActor (any Error) -> Void) {}
     }
 
+    struct DummyMediaOpener: MediaOpening {
+        func players(for _: MediaType) -> [PlayerApp] {
+            [PlayerApp(bundleID: "com.example.player", name: "Example Player")]
+        }
+
+        func applicationURL(bundleID _: String) -> URL? {
+            nil
+        }
+
+        func open(_: URL, with _: URL?) async throws {}
+    }
+
     // Stands where the real clipboard would, so a run never reads what the developer copied.
     final class DummyPasteboard: PasteboardReading, PasteboardWriting {
         private let reads = OSAllocatedUnfairLock(initialState: 0)

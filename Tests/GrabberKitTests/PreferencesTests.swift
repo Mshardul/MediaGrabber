@@ -84,6 +84,22 @@ final class PreferencesTests: XCTestCase {
         )
     }
 
+    func test_turningLimitOnWithNoNumber_writes2000() {
+        let prefs = Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads)
+        XCTAssertFalse(prefs.isSpeedLimitOn)
+        prefs.isSpeedLimitOn = true
+        XCTAssertEqual(prefs.effectiveSpeedLimitKBps, 2000)
+    }
+
+    func test_turningLimitOff_keepsNumber_andEffectiveIsZero() {
+        let prefs = Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads)
+        prefs.speedLimitKBps = 500
+        XCTAssertTrue(prefs.isSpeedLimitOn)
+        prefs.isSpeedLimitOn = false
+        XCTAssertEqual(prefs.speedLimitKBps, 500)
+        XCTAssertEqual(prefs.effectiveSpeedLimitKBps, 0)
+    }
+
     func test_speedLimitKBps_clamp() {
         let prefs = Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads)
         prefs.speedLimitKBps = -5

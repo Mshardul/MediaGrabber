@@ -8,6 +8,13 @@ final class AppModelUpdatingTests: XCTestCase {
     private final class FakeAppUpdating: AppUpdating {
         private(set) var checks = 0
         private(set) var automaticChecks: [Bool] = []
+        private(set) var silentChecks = 0
+        var onVersionFound: (@MainActor (String?) -> Void)?
+        var onCheckFailed: (@MainActor (String) -> Void)?
+
+        func checkSilently() {
+            silentChecks += 1
+        }
 
         func start(automaticChecks _: Bool) {}
 
@@ -69,42 +76,56 @@ final class AppModelUpdatingTests: XCTestCase {
         XCTAssertEqual(updater.automaticChecks, [false, true])
     }
 
-    func test_resetAllSettings_reachesTheUpdater() {
+    func test_resetAllSettings_reachesTheUpdater() async {
         let updater = FakeAppUpdating()
         let model = makeModel(bundlePath: "/Applications/MediaGrabber.app", updater: updater)
         model.prefs.autoCheckAppUpdates = false
-        model.resetAllSettings()
+        await model.resetAllSettings()
         XCTAssertEqual(updater.automaticChecks, [true])
+    }
+
+    func test_foundVersion_reachesTheModel_andNoUpdateClearsIt() {
+        let updater = FakeAppUpdating()
+        let model = makeModel(bundlePath: "/Applications/MediaGrabber.app", updater: updater)
+        model.startUpdater()
+        updater.onVersionFound?("1.4")
+        XCTAssertEqual(model.availableUpdateVersion, "1.4")
+        updater.onVersionFound?(nil)
+        XCTAssertNil(model.availableUpdateVersion)
+    }
+
+    func test_start_checksSilentlyOnlyWithAutomaticChecksOn() {
+        let updater = FakeAppUpdating()
+        let model = makeModel(bundlePath: "/Applications/MediaGrabber.app", updater: updater)
+        model.checkForNewVersionAtLaunch()
+        XCTAssertEqual(updater.silentChecks, 1)
+        model.prefs.autoCheckAppUpdates = false
+        model.checkForNewVersionAtLaunch()
+        XCTAssertEqual(updater.silentChecks, 1)
+    }
+
+    func test_manualCheck_neverChecksSilentlyFirst() {
+        let updater = FakeAppUpdating()
+        let model = makeModel(bundlePath: "/Applications/MediaGrabber.app", updater: updater)
+        model.checkForUpdates()
+        XCTAssertEqual(updater.checks, 1)
+        XCTAssertEqual(updater.silentChecks, 0)
+    }
+
+    func test_updateWindow_isAskedForAtMostOnceADay() {
+        let now = Date()
+        XCTAssertTrue(UpdatePromptGate.isDue(last: nil, now: now))
+        XCTAssertFalse(UpdatePromptGate.isDue(last: now.addingTimeInterval(-3600), now: now))
+        XCTAssertTrue(UpdatePromptGate.isDue(last: now.addingTimeInterval(-UpdatePromptGate.interval), now: now))
+    }
+
+    func test_cannotReplaceItself_neverChecksSilently() {
+        let updater = FakeAppUpdating()
+        makeModel(bundlePath: "/Users/ada/Downloads/MediaGrabber.app", updater: updater).checkForNewVersionAtLaunch()
+        XCTAssertEqual(updater.silentChecks, 0)
     }
 
     func test_blockedMessage_tellsThePersonToMoveTheApp() {
         XCTAssertTrue(InstallLocation.updateBlockedMessage.contains("Applications"))
-    }
-
-    func test_openLicenseText_opensTheBundledTextFile() throws {
-        let folder = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mg-licenses-\(UUID().uuidString)")
-        let licenses = folder.appendingPathComponent("Contents/Resources/Licenses")
-        try FileManager.default.createDirectory(at: licenses, withIntermediateDirectories: true)
-        try Data("lgpl".utf8).write(to: licenses.appendingPathComponent("ffmpeg.txt"))
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let opener = FakeOpenURLSink()
-        let model = AppModelTestHelpers.makeModel(defaults: defaults, logDirectory: logDirectory, openURLSink: opener)
-        let bundle = try XCTUnwrap(Bundle(url: folder))
-        model.openLicenseText(id: "ffmpeg", in: bundle)
-        XCTAssertEqual(opener.opened.map(\.lastPathComponent), ["ffmpeg.txt"])
-    }
-
-    func test_openLicenseText_missingFile_opensNothing() throws {
-        let folder = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mg-licenses-\(UUID().uuidString)")
-        let licenses = folder.appendingPathComponent("Contents/Resources/Licenses")
-        try FileManager.default.createDirectory(at: licenses, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let opener = FakeOpenURLSink()
-        let model = AppModelTestHelpers.makeModel(defaults: defaults, logDirectory: logDirectory, openURLSink: opener)
-        let bundle = try XCTUnwrap(Bundle(url: folder))
-        model.openLicenseText(id: "ffmpeg", in: bundle)
-        XCTAssertTrue(opener.opened.isEmpty)
     }
 }

@@ -61,11 +61,13 @@ extension LogEvent {
             [:]
         case let .revealTargetMissing(jobID):
             ["job_id": jobID.uuidString]
+        case let .fileOpenFailed(jobID, error):
+            ["job_id": jobID.uuidString, "error": error]
         case let .showLogTargetMissing(jobID):
             ["job_id": jobID.uuidString]
         case let .revealFileMissing(file):
             ["file": file]
-        case .downloadPageOpenFailed:
+        case .downloadPageOpenFailed, .webPageOpenFailed:
             [:]
         case let .jobLogWriteFailed(_, error):
             ["error": error]
@@ -96,8 +98,13 @@ extension LogEvent {
         case .shieldNoFreePort:
             [:]
         case let .playerClientFetchFailed(error), let .pluginCopyFailed(error), let .relaunchFailed(error),
-             let .diagnosticsShareFailed(error):
+             let .diagnosticsShareFailed(error), let .updateCheckFailed(error),
+             let .lastCheckUnreadable(error):
             ["error": error]
+        case let .licenseTextMissing(id):
+            ["id": id]
+        case let .licenseTextUnreadable(id, error):
+            ["id": id, "error": error]
         }
     }
 

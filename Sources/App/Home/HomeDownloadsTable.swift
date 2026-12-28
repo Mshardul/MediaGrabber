@@ -27,6 +27,9 @@ struct HomeDownloadsTable: View {
             onRowReorder: { from, to in
                 Task { await appModel.handleRowReorder(from: from, to: to) }
             },
+            onOpenRow: { id in
+                Task { await appModel.openFinishedRow(id) }
+            },
             onGrabLink: {
                 appModel.showGrabView()
             }

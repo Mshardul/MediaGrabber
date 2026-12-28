@@ -25,6 +25,8 @@ public protocol DownloadEngineProtocol: Sendable {
     func willForceStartEvict(_ id: UUID) async -> Bool
     func resetCircuit(_ host: RateHost) async
     func resetAllCircuits() async
+    /// Starts whatever a changed parallel-download limit now allows; running downloads carry on.
+    func applyConcurrencyLimit() async
     /// Applies the network path as it is now and returns whether it is online.
     func recheckNetwork() async -> Bool
 
@@ -38,6 +40,7 @@ public protocol DownloadEngineProtocol: Sendable {
     func submitPlaylistItems(_ items: [PlaylistSubmitItem]) async -> [UUID]
     func ensureShield() async
     func restartShield() async -> Bool
+    func diagnostics() async -> EngineDiagnostics
 
     func shutdown() async
 }

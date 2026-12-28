@@ -129,12 +129,10 @@ enum YtDlpArguments {
         return flags
     }
 
-    private static func maskUserinfo(in url: String) -> String {
-        guard let at = url.firstIndex(of: "@"),
-              let scheme = url.range(of: "://"),
-              scheme.upperBound < at
-        else { return url }
-        return String(url[..<scheme.upperBound]) + "***@" + String(url[url.index(after: at)...])
+    private static func maskUserinfo(in proxy: String) -> String {
+        let start = proxy.range(of: "://")?.upperBound ?? proxy.startIndex
+        guard let at = proxy[start...].lastIndex(of: "@") else { return proxy }
+        return String(proxy[..<start]) + "***@" + String(proxy[proxy.index(after: at)...])
     }
 
     private static func formatSelector(for request: DownloadRequest) -> [String] {

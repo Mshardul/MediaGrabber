@@ -8,27 +8,70 @@ extension AppModel {
         consumerTask = nil
     }
 
+    var appVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
+    }
+
     var canReplaceItself: Bool {
         InstallLocation.canReplaceItself(bundleURL: bundleURL, userApplications: locations.userApplications)
     }
 
     func startUpdaterIfNeeded() {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        startUpdater()
+    }
+
+    func startUpdater() {
         guard canReplaceItself else { return }
+        appUpdating.onVersionFound = { [weak self] version in self?.noteAvailableUpdate(version) }
+        appUpdating.onCheckFailed = { [log] reason in
+            Task { await log.log(.updateCheckFailed(error: reason), level: .warn) }
+        }
         appUpdating.start(automaticChecks: prefs.autoCheckAppUpdates)
+    }
+
+    func startUpdaterAtLaunch() {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        checkForNewVersionAtLaunch()
+    }
+
+    func checkForNewVersionAtLaunch() {
+        startUpdater()
+        guard canReplaceItself, prefs.autoCheckAppUpdates else { return }
+        appUpdating.checkSilently()
     }
 
     func showLicenses() {
         page = .preferences(.licenses)
     }
 
-    func openLicenseText(id: String, in bundle: Bundle = .main) {
-        guard let text = bundle.url(
-            forResource: id,
-            withExtension: "txt",
-            subdirectory: "Licenses"
-        ) else { return }
-        openURLSink.open(text)
+    func openLicense(id: String, in bundle: Bundle = .main) async {
+        guard let entry = LicenseCatalog.entries.first(where: { $0.id == id }),
+              let file = bundle.url(forResource: id, withExtension: "txt", subdirectory: "Licenses")
+        else {
+            await log.log(.licenseTextMissing(id: id), level: .error)
+            _ = await confirm(AppModelDialogs.licenseMissingNotice())
+            return
+        }
+        let text: String
+        do {
+            text = try String(contentsOf: file, encoding: .utf8)
+        } catch {
+            await log.log(.licenseTextUnreadable(id: id, error: error.localizedDescription), level: .error)
+            _ = await confirm(AppModelDialogs.licenseMissingNotice())
+            return
+        }
+        guard !text.isEmpty else {
+            await log.log(.licenseTextMissing(id: id), level: .error)
+            _ = await confirm(AppModelDialogs.licenseMissingNotice())
+            return
+        }
+        presentedLicense = LicenseDocument(
+            title: entry.name,
+            licenseName: entry.licenseName,
+            text: text,
+            projectURL: entry.projectURL
+        )
     }
 
     func setAutomaticUpdateChecks(_ enabled: Bool) {

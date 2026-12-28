@@ -5,160 +5,174 @@ import TestSupport
 import XCTest
 
 @MainActor
-private final class FakeIncomingLinkHomeForDiagnostics: IncomingLinkHome {
-    var isHomeBusy = false
-    var detectClipboardLinks = true
-    var appliedURLs: [URL] = []
+private final class SpySharePresenter: SharePresenting {
+    var sharedData: Data?
+    var sharedFilename: String?
+    var fails = false
 
-    func applyIncomingURL(_ url: URL) async {
-        appliedURLs.append(url)
+    func share(data: Data, filename: String, onFailure: @MainActor (any Error) -> Void) {
+        sharedData = data
+        sharedFilename = filename
+        if fails {
+            onFailure(CocoaError(.fileWriteUnknown))
+        }
+    }
+}
+
+private struct EmptyLogReader: LogReading {
+    func appLogTail() -> String {
+        ""
     }
 
-    func confirm(_: ConfirmationRequest) async -> Bool {
-        false
+    func mostRecentJobLog() -> String? {
+        nil
     }
 }
 
 @MainActor
 final class DiagnosticsPaneTests: XCTestCase {
-    final class SpySharePresenter: SharePresenting {
-        var sharedData: Data?
-        var sharedFilename: String?
-        var fails = false
-        func share(data: Data, filename: String, onFailure: @MainActor (any Error) -> Void) {
-            sharedData = data
-            sharedFilename = filename
-            if fails {
-                onFailure(CocoaError(.fileWriteUnknown))
-            }
+    private let pasteboard = FakePasteboard()
+    private let spy = SpySharePresenter()
+    private let suite = "DiagnosticsPaneTests-\(UUID().uuidString)"
+
+    private func makeApp(probe: Result<MediaMetadata, MetadataError>) throws -> AppModel {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let locations = TestLocations.make()
+        let fake = FakeMetadataProbe(default: probe)
+        return AppModel(
+            engine: FakeEngine(),
+            prefs: Preferences(defaults: defaults, downloadsFolder: locations.downloads),
+            log: LogWriter(directory: locations.logs),
+            locations: locations,
+            defaults: defaults,
+            suppression: UserDefaultsSuppressionStore(defaults: defaults),
+            envProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true, ffprobe: true)),
+            appUpdating: IdleAppUpdating(),
+            makeCanaryProbe: { _ in fake },
+            sharePresenter: spy,
+            pasteboard: pasteboard
+        )
+    }
+
+    private func passing() -> Result<MediaMetadata, MetadataError> {
+        FakeMetadataProbe.success(title: "Big Buck Bunny")
+    }
+
+    private func makeModel(_ app: AppModel) -> DiagnosticsPaneModel {
+        DiagnosticsPaneModel(appModel: app, logReader: EmptyLogReader())
+    }
+
+    private func value(_ label: String, in model: DiagnosticsPaneModel) -> String? {
+        (model.facts.health + model.facts.technical).first { $0.label == label }?.value
+    }
+
+    func test_beforeCheck_saysNotCheckedYet() async throws {
+        let model = try makeModel(makeApp(probe: passing()))
+        await model.load()
+        XCTAssertEqual(value("Last check", in: model), "Not checked yet")
+        XCTAssertEqual(value("Downloader", in: model), "Not checked yet")
+    }
+
+    func test_afterCheck_reportUsesPlainWordingAndHoldsEveryRow() async throws {
+        let model = try makeModel(makeApp(probe: passing()))
+        await model.runCheck()
+        XCTAssertEqual(value("Last check", in: model), "Passed, just now")
+        XCTAssertEqual(value("Downloader", in: model), "Working")
+        XCTAssertEqual(value("Helper port", in: model), "127.0.0.1:8421")
+        for row in model.facts.health + model.facts.technical {
+            XCTAssertTrue(model.facts.reportText.contains("\(row.label): \(row.value)"))
         }
+        XCTAssertFalse(model.facts.reportText.contains("yt-dlp"))
+        XCTAssertFalse(model.facts.reportText.contains("ffmpeg"))
+        XCTAssertFalse(model.facts.reportText.contains("Canary"))
     }
 
-    func test_beforeCheck_isNeutralAndHidesReportActions() {
-        let model = DiagnosticsPaneModel(
-            metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
-            environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            sharePresenter: SpySharePresenter(),
-            logReader: AppLogReader(locations: TestLocations.make())
-        )
-        XCTAssertFalse(model.hasReport)
-        XCTAssertTrue(model.presentedRows.isEmpty)
-        XCTAssertEqual(DiagnosticsPaneModel.emptyPlaceholder, "Not checked yet.")
+    func test_failedCheck_isKeptForTheNextVisit() async throws {
+        let app = try makeApp(probe: .failure(.network))
+        await makeModel(app).runCheck()
+        let next = makeModel(app)
+        await next.load()
+        XCTAssertEqual(next.lastCheck?.passed, false)
     }
 
-    func test_afterCheck_usesPlainWording() async {
-        let model = DiagnosticsPaneModel(
-            metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
-            environmentProbe: FakeEnvironmentProbe(EnvironmentReport(
-                ytDlp: ToolInfo(path: URL(fileURLWithPath: "/opt/homebrew/bin/yt-dlp"), version: "2000.01.01"),
-                ffmpeg: ToolInfo(path: URL(fileURLWithPath: "/opt/homebrew/bin/ffmpeg"), version: "8.0")
-            )),
-            sharePresenter: SpySharePresenter(),
-            logReader: AppLogReader(locations: TestLocations.make())
-        )
+    func test_offline_isReported() throws {
+        let app = try makeApp(probe: passing())
+        app.healthController.update(snapshot: QueueSnapshot(
+            jobs: [],
+            revision: 1,
+            queueHalt: nil,
+            hostRateSummary: [:],
+            isOnline: false
+        ), now: .now)
+        XCTAssertEqual(value("Connection", in: makeModel(app)), "Offline")
+    }
+
+    func test_damagedLastCheck_readsAsNotChecked() async throws {
+        let app = try makeApp(probe: passing())
+        app.defaults.set(Data("junk".utf8), forKey: LastCheckStore.key)
+        let model = makeModel(app)
+        await model.load()
+        XCTAssertEqual(value("Last check", in: model), "Not checked yet")
+    }
+
+    func test_resetSettings_keepsTheLastCheck() async throws {
+        let app = try makeApp(probe: passing())
+        await makeModel(app).runCheck()
+        await app.resetAllSettings()
+        let next = makeModel(app)
+        await next.load()
+        XCTAssertEqual(next.lastCheck?.passed, true)
+    }
+
+    func test_missingFileChecker_marksMediaToolsMissing() throws {
+        let app = try makeApp(probe: passing())
+        app.applyToolReport(.with(ytDlp: true, ffmpeg: true))
+        XCTAssertEqual(value("Media tools", in: makeModel(app)), "Not found")
+    }
+
+    func test_pausedSite_takesTheLevelOfItsChip() throws {
+        let app = try makeApp(probe: passing())
+        app.healthController.inputs.hostRates = [
+            RateHost(urlString: "https://www.youtube.com/watch"): HostRateDisplayState(
+                state: .circuitOpen(since: .now, strikes: 3),
+                lastErrorKey: nil,
+                concurrencyReducedToOne: false
+            )
+        ]
+        let row = makeModel(app).facts.health.first { $0.label == "Slowdowns" }
+        XCTAssertEqual(row?.level, .blocked)
+    }
+
+    func test_copyReport_writesTheRowsAndSaysSo() async throws {
+        let app = try makeApp(probe: passing())
+        let model = makeModel(app)
         await model.runCheck()
-        XCTAssertTrue(model.hasReport)
-        XCTAssertEqual(model.presentedRows.map(\.label), ["Test run", "Downloader", "Media tools"])
-        let combined = model.presentedRows.map(\.value).joined(separator: "\n") + "\n" + model.reportText
-        XCTAssertFalse(combined.contains("yt-dlp"))
-        XCTAssertFalse(combined.contains("ffmpeg"))
-        XCTAssertFalse(combined.contains("Canary"))
-        XCTAssertFalse(combined.contains("min "))
+        await model.copyReport()
+        XCTAssertEqual(pasteboard.readString(), model.facts.reportText)
+        XCTAssertTrue(app.alertCenter.items.contains { $0.text == "Report copied." })
     }
 
-    func test_runCheck_updatesReportWithCanaryResult() async {
-        let fakeMetadataProbe = FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny"))
-        let model = DiagnosticsPaneModel(
-            metadataProbe: fakeMetadataProbe,
-            environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            sharePresenter: SpySharePresenter(),
-            logReader: AppLogReader(locations: TestLocations.make())
-        )
-        await model.runCheck()
-        XCTAssertEqual(model.canaryResult, .passed)
-    }
-
-    func test_runCheck_failedProbe_marksFailed() async {
-        let model = DiagnosticsPaneModel(
-            metadataProbe: FakeMetadataProbe(default: .failure(.network)),
-            environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            sharePresenter: SpySharePresenter(),
-            logReader: AppLogReader(locations: TestLocations.make())
-        )
-        await model.runCheck()
-        XCTAssertEqual(model.canaryResult, .failed)
-    }
-
-    func test_runCheck_setsLastRunAt() async {
-        let model = DiagnosticsPaneModel(
-            metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
-            environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            sharePresenter: SpySharePresenter(),
-            logReader: AppLogReader(locations: TestLocations.make())
-        )
-        XCTAssertNil(model.lastRunAt)
-        await model.runCheck()
-        XCTAssertNotNil(model.lastRunAt)
-    }
-
-    func test_shareBundle_callsSharePresenterWithZipData() async {
-        let spy = SpySharePresenter()
-        let model = DiagnosticsPaneModel(
-            metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
-            environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            sharePresenter: spy,
-            logReader: AppLogReader(locations: TestLocations.make())
-        )
-        await model.runCheck()
-        model.shareDiagnosticBundle { _ in }
-        XCTAssertNotNil(spy.sharedData)
+    func test_share_listsFilesThenSharesAfterConfirming() async throws {
+        let app = try makeApp(probe: passing())
+        let model = makeModel(app)
+        let share = Task { await model.shareDiagnosticBundle() }
+        try await pollUntil { app.pendingConfirmation != nil }
+        let request = try XCTUnwrap(app.pendingConfirmation)
+        XCTAssertEqual(request.items.count, 1, "empty logs are not listed")
+        XCTAssertTrue(request.items[0].hasPrefix("report.txt, "))
+        XCTAssertNil(spy.sharedData)
+        app.resolveConfirmation(true, suppressFutures: false)
+        await share.value
         XCTAssertEqual(spy.sharedFilename, "MediaGrabber-Diagnostics.zip")
+        XCTAssertNotNil(spy.sharedData)
     }
 
-    func test_shareBundle_reportsAFailedShare() {
-        let spy = SpySharePresenter()
-        spy.fails = true
-        let model = DiagnosticsPaneModel(
-            metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
-            environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            sharePresenter: spy,
-            logReader: AppLogReader(locations: TestLocations.make())
-        )
-        var failures = 0
-        model.shareDiagnosticBundle { _ in failures += 1 }
-        XCTAssertEqual(failures, 1)
-    }
-
-    func test_copyReport_marksAppPasteboardWrite() async {
-        var markedStrings: [String] = []
-        let model = DiagnosticsPaneModel(
-            metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
-            environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            sharePresenter: SpySharePresenter(),
-            logReader: AppLogReader(locations: TestLocations.make()),
-            pasteboardMarker: { markedStrings.append($0) }
-        )
-        await model.runCheck()
-        model.copyReport()
-        XCTAssertEqual(markedStrings, [model.reportText])
-    }
-
-    func test_copyReport_wiredToRealIncomingLinkController_ignoresSelfWrite() async {
-        // Proves the real call site marks the copy as ours, so the same text is not taken in again as a link.
-        let home = FakeIncomingLinkHomeForDiagnostics()
-        let pasteboard = FakePasteboard()
-        let controller = IncomingLinkController(home: home, pasteboard: pasteboard)
-        let model = DiagnosticsPaneModel(
-            metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
-            environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            sharePresenter: SpySharePresenter(),
-            logReader: AppLogReader(locations: TestLocations.make()),
-            pasteboardMarker: controller.markAppPasteboardWrite
-        )
-        await model.runCheck()
-        model.copyReport()
-        pasteboard.writeString(model.reportText)
-        await controller.pollPasteboard()
-        XCTAssertTrue(home.appliedURLs.isEmpty)
+    func test_share_cancelledSharesNothing() async throws {
+        let app = try makeApp(probe: passing())
+        let share = Task { await self.makeModel(app).shareDiagnosticBundle() }
+        try await pollUntil { app.pendingConfirmation != nil }
+        app.resolveConfirmation(false, suppressFutures: false)
+        await share.value
+        XCTAssertNil(spy.sharedData)
     }
 }

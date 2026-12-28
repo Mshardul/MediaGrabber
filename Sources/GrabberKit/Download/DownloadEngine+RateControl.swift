@@ -60,6 +60,13 @@ extension DownloadEngine {
             : dependencies.tuning.concurrentFragmentsThrottled
     }
 
+    public func applyConcurrencyLimit() {
+        rateLimiter.setPreferencesCap(cap)
+        bump()
+        emitSnapshot()
+        evaluateSchedule()
+    }
+
     // Test seam: drive cap deterministically without a Preferences round-trip.
     func setCap(_ value: Int?) {
         capOverrideForTests = value

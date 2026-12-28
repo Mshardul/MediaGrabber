@@ -71,7 +71,7 @@ struct AboutView: View {
 
     private func makeModel() -> AboutViewModel {
         AboutViewModel(
-            currentAppVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0",
+            currentAppVersion: appModel.appVersion,
             environmentReport: appModel.latestEnvironmentReport ?? .init(ytDlp: nil, ffmpeg: nil)
         )
     }
@@ -171,10 +171,10 @@ private struct AboutTabView: View {
 
     private var diagnosticsRow: some View {
         aboutRow(
-            title: "Diagnostics",
-            subtitle: "Run a health check or copy a report for support.",
+            title: "Report a problem",
+            subtitle: "Opens Diagnostics, where you can send a report.",
             trailing: AnyView(
-                textButton("Open Diagnostics") {
+                textButton("Report a problem") {
                     appModel.page = .preferences(.diagnostics)
                 }
             ),

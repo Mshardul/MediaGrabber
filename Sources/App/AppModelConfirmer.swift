@@ -30,7 +30,7 @@ extension AppModel {
     }
 
     var isDialogPresented: Bool {
-        isQuestionPresented || openHealthCategory != nil
+        isQuestionPresented || openHealthCategory != nil || presentedLicense != nil
     }
 
     // A question waits while the passcode dialog is open, and one already showing stays.

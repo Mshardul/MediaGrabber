@@ -128,28 +128,22 @@ public final class Preferences: @unchecked Sendable {
         set { store(newValue, forKey: "mg.autoCheckAppUpdates") }
     }
 
-    // MARK: - Network
+    // MARK: - After downloading
 
-    public var proxyURL: String? {
-        get { saved.string(forKey: "mg.proxyURL") }
-        set {
-            let trimmed = newValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            if trimmed.isEmpty {
-                store(nil, forKey: "mg.proxyURL")
-            } else {
-                store(trimmed, forKey: "mg.proxyURL")
-            }
-        }
+    public var opensOnDoubleClick: Bool {
+        get { saved.bool(forKey: "mg.opensOnDoubleClick") }
+        set { store(newValue, forKey: "mg.opensOnDoubleClick") }
     }
 
-    public var forceIPv4: Bool {
-        get { saved.bool(forKey: "mg.forceIPv4") }
-        set { store(newValue, forKey: "mg.forceIPv4") }
+    /// The bundle identifier of the chosen app; nil leaves the choice to macOS.
+    public var videoPlayerID: String? {
+        get { saved.string(forKey: "mg.videoPlayerID") }
+        set { store(newValue, forKey: "mg.videoPlayerID") }
     }
 
-    public var speedLimitKBps: Int {
-        get { intValue(forKey: "speedLimitKBps", default: 0) }
-        set { store(min(100_000, max(0, newValue)), forKey: "mg.speedLimitKBps") }
+    public var audioPlayerID: String? {
+        get { saved.string(forKey: "mg.audioPlayerID") }
+        set { store(newValue, forKey: "mg.audioPlayerID") }
     }
 
     // MARK: - Cookies
@@ -296,12 +290,60 @@ public final class Preferences: @unchecked Sendable {
         "mg.defaultVideoHeight", "mg.defaultAudioFormat", "mg.filenameTemplate",
         "mg.maxAutoRetries", "mg.maxConcurrentDownloads", "mg.verboseLogging",
         "mg.theme", "mg.palette", "mg.detectClipboardLinks", "mg.proxyURL",
-        "mg.forceIPv4", "mg.speedLimitKBps", "mg.lastVideoHeight",
+        "mg.forceIPv4", "mg.speedLimitKBps", "mg.lastVideoHeight", "mg.isSpeedLimitOn",
+        "mg.opensOnDoubleClick", "mg.videoPlayerID", "mg.audioPlayerID",
         "mg.lastMediaType", "mg.lastAudioFormat", "mg.cookiesFromBrowser",
         "mg.signInScope", "mg.signInSites",
         "mg.defaultAudioLanguagePolicy", "mg.lastAudioLanguage",
         "mg.autoCheckAppUpdates"
     ]
+}
+
+public extension Preferences {
+    // MARK: - Network
+
+    var proxyURL: String? {
+        get { saved.string(forKey: "mg.proxyURL") }
+        set {
+            let trimmed = newValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if trimmed.isEmpty {
+                store(nil, forKey: "mg.proxyURL")
+            } else {
+                store(trimmed, forKey: "mg.proxyURL")
+            }
+        }
+    }
+
+    var forceIPv4: Bool {
+        get { saved.bool(forKey: "mg.forceIPv4") }
+        set { store(newValue, forKey: "mg.forceIPv4") }
+    }
+
+    var speedLimitKBps: Int {
+        get { intValue(forKey: "speedLimitKBps", default: 0) }
+        set { store(min(100_000, max(0, newValue)), forKey: "mg.speedLimitKBps") }
+    }
+
+    static let defaultSpeedLimitKBps = 2000
+
+    // Kept apart from the number, so turning the limit off keeps what was typed.
+    var isSpeedLimitOn: Bool {
+        get {
+            saved.object(forKey: "mg.isSpeedLimitOn") == nil
+                ? speedLimitKBps > 0
+                : saved.bool(forKey: "mg.isSpeedLimitOn")
+        }
+        set {
+            if newValue, speedLimitKBps == 0 {
+                speedLimitKBps = Self.defaultSpeedLimitKBps
+            }
+            store(newValue, forKey: "mg.isSpeedLimitOn")
+        }
+    }
+
+    var effectiveSpeedLimitKBps: Int {
+        isSpeedLimitOn ? speedLimitKBps : 0
+    }
 }
 
 // MARK: - Storage

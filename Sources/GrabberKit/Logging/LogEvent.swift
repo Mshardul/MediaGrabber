@@ -42,10 +42,16 @@ public enum LogEvent: Sendable {
     case consumerStreamEnded
     case relaunchFailed(error: String)
     case diagnosticsShareFailed(error: String)
+    case updateCheckFailed(error: String)
+    case licenseTextMissing(id: String)
+    case licenseTextUnreadable(id: String, error: String)
     case revealTargetMissing(jobID: UUID)
     case showLogTargetMissing(jobID: UUID)
     case revealFileMissing(file: String)
     case downloadPageOpenFailed
+    case webPageOpenFailed
+    case fileOpenFailed(jobID: UUID, error: String)
+    case lastCheckUnreadable(error: String)
     case jobLogWriteFailed(jobID: UUID, error: String)
     case jobDuplicateSubmitPrompted(existing: UUID)
     case jobDuplicateSubmitConfirmed
@@ -92,10 +98,16 @@ public enum LogEvent: Sendable {
         case .consumerStreamEnded: "consumer.stream_ended"
         case .relaunchFailed: "app.relaunch_failed"
         case .diagnosticsShareFailed: "diagnostics.share_failed"
+        case .updateCheckFailed: "app_update.check_failed"
+        case .licenseTextMissing: "license.text_missing"
+        case .licenseTextUnreadable: "license.text_unreadable"
         case .revealTargetMissing: "reveal.target_missing"
         case .showLogTargetMissing: "show_log.target_missing"
         case .revealFileMissing: "reveal.file_missing"
         case .downloadPageOpenFailed: "download_page.open_failed"
+        case .webPageOpenFailed: "web_page.open_failed"
+        case .fileOpenFailed: "file.open_failed"
+        case .lastCheckUnreadable: "diagnostics.last_check_unreadable"
         case .jobLogWriteFailed: "job.log_write_failed"
         case .jobDuplicateSubmitPrompted: "job.duplicate_submit_prompted"
         case .jobDuplicateSubmitConfirmed: "job.duplicate_submit_confirmed"
@@ -127,8 +139,11 @@ public enum LogEvent: Sendable {
         case .jobForceStarted, .jobDeferred: .scheduler
         case .persistenceLoaded, .persistenceCorrupt, .persistenceSchemaAhead,
              .persistenceWriteFailed, .persistenceRecovered: .persistence
-        case .consumerStreamEnded, .relaunchFailed, .diagnosticsShareFailed: .ui
-        case .revealTargetMissing, .showLogTargetMissing, .revealFileMissing, .downloadPageOpenFailed: .ui
+        case .consumerStreamEnded, .relaunchFailed, .diagnosticsShareFailed, .updateCheckFailed,
+             .licenseTextMissing, .licenseTextUnreadable: .ui
+        case .revealTargetMissing, .showLogTargetMissing, .revealFileMissing, .downloadPageOpenFailed,
+             .webPageOpenFailed,
+             .fileOpenFailed, .lastCheckUnreadable: .ui
         case .jobLogWriteFailed: .persistence
         case .jobDuplicateSubmitPrompted, .jobDuplicateSubmitConfirmed,
              .jobDuplicateSubmitCancelled: .ui
@@ -234,10 +249,9 @@ enum LogRedaction {
         guard let schemeRange = value.range(of: "://") else { return value }
         let head = value[..<schemeRange.upperBound]
         let rest = value[schemeRange.upperBound...]
-        guard let at = rest.firstIndex(of: "@") else { return value }
-        let authority = rest[..<at]
-        // Only strip when the userinfo looks like credentials (contains ':' or no '/').
-        guard !authority.contains("/") else { return value }
+        // Only the part before the first path or space can hold credentials, and a password may contain "@".
+        let authority = rest.prefix { $0 != "/" && !$0.isWhitespace }
+        guard let at = authority.lastIndex(of: "@") else { return value }
         return String(head) + String(rest[rest.index(after: at)...])
     }
 }

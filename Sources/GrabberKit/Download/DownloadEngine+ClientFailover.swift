@@ -13,6 +13,9 @@ extension DownloadEngine {
         var context = await makeContext(url: url, attempt: 0, burnedClients: burned, passcode: passcode)
         var attempt = 1
         while true {
+            if let client = context.playerClient {
+                lastProbeClient = client
+            }
             let result = await run(context)
             guard case let .failure(error) = result, error.isClientFailure, let client = context.playerClient else {
                 await logProbeAttempt(url, attempt, context.playerClient, result, retrying: false)

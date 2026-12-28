@@ -201,7 +201,7 @@ extension DownloadEngine {
         GlobalDownloadOptions(
             proxyURL: preferences.proxyURL,
             forceIPv4: preferences.forceIPv4,
-            speedLimitKBps: preferences.speedLimitKBps
+            speedLimitKBps: preferences.effectiveSpeedLimitKBps
         )
     }
 

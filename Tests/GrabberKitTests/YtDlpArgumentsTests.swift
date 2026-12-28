@@ -217,6 +217,19 @@ final class YtDlpArgumentsTests: XCTestCase {
         XCTAssertTrue(argv[index + 1].contains("host:8080"))
     }
 
+    func test_redacted_masksProxyUserinfoWithoutAScheme() throws {
+        for proxy in ["user:secret@host:8080", "http://user:se@cret@host:8080"] {
+            let options = GlobalDownloadOptions(proxyURL: proxy, forceIPv4: false, speedLimitKBps: 0)
+            let argv = YtDlpArguments.redacted(
+                for: request(kind: .audio(format: .m4a)),
+                options: options, concurrentFragments: 4
+            )
+            let index = try XCTUnwrap(argv.firstIndex(of: "--proxy"))
+            XCTAssertFalse(argv[index + 1].contains("cret"), proxy)
+            XCTAssertTrue(argv[index + 1].hasSuffix("***@host:8080"), proxy)
+        }
+    }
+
     func test_redacted_identicalWhenNoProxyCreds() {
         let options = GlobalDownloadOptions(
             proxyURL: "http://host:8080",

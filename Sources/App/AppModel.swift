@@ -33,6 +33,8 @@ final class AppModel {
     var openHealthCategory: HealthCategory?
     private(set) var latestEnvironmentReport: EnvironmentReport?
     private(set) var lastSubmittedJobID: UUID?
+    private(set) var availableUpdateVersion: String?
+    var presentedLicense: LicenseDocument?
     var homeFieldText = ""
     var isGrabViewRequested = false
     var filledProbeURL: String?
@@ -106,6 +108,7 @@ final class AppModel {
     let persistence: (any QueuePersisting)?
     let revealSink: RevealSink
     let openURLSink: OpenURLSink
+    let mediaOpener: any MediaOpening
     let pasteboard: any PasteboardWriting
     let appUpdating: any AppUpdating
     let bundleURL: URL
@@ -130,19 +133,21 @@ final class AppModel {
         notificationRouter: any NotificationRouting = NotificationRouter(),
         revealSink: RevealSink = WorkspaceRevealSink(),
         openURLSink: OpenURLSink = WorkspaceOpenURLSink(),
+        mediaOpener: any MediaOpening = WorkspaceMediaOpening(),
         appUpdating: any AppUpdating = IdleAppUpdating(),
         bundleURL: URL = Bundle.main.bundleURL,
         persistence: (any QueuePersisting)? = nil,
         columnConfig: ColumnConfig = .default,
-        makeCanaryProbe: @escaping @MainActor (URL) -> any MetadataProbing = {
-            CanaryProbe.liveProbe(ytDlpURL: $0)
-        },
+        makeCanaryProbe: (@MainActor (URL) -> any MetadataProbing)? = nil,
         sharePresenter: any SharePresenting = SharePresenter(),
         settingsLink: any SettingsLinkOpening = WorkspaceSettingsLink(),
         pasteboard: any PasteboardWriting = SystemPasteboard()
     ) {
         self.engine = engine
-        self.makeCanaryProbe = makeCanaryProbe
+        // The app log goes along, so a failed test run is recorded like any other link check.
+        self.makeCanaryProbe = makeCanaryProbe ?? {
+            CanaryProbe.makeProbe(ytDlpURL: $0, runner: ProcessRunner(), log: log)
+        }
         self.sharePresenter = sharePresenter
         self.settingsLink = settingsLink
         self.prefs = prefs
@@ -154,6 +159,7 @@ final class AppModel {
         self.notificationRouter = notificationRouter
         self.revealSink = revealSink
         self.openURLSink = openURLSink
+        self.mediaOpener = mediaOpener
         self.pasteboard = pasteboard
         self.appUpdating = appUpdating
         self.bundleURL = bundleURL
@@ -196,8 +202,7 @@ final class AppModel {
             return
         }
         let report = await envProbe.probe()
-        latestEnvironmentReport = report
-        healthController.update(tools: report, canReplaceItself: canReplaceItself, now: .now)
+        applyToolReport(report)
         needsOnboarding = !report.isReadyForDownloads || !hasCompletedOnboarding
     }
 
@@ -210,6 +215,15 @@ final class AppModel {
     // Tests set the report directly instead of running a probe.
     func setLatestEnvironmentReport(_ report: EnvironmentReport) {
         latestEnvironmentReport = report
+    }
+
+    func noteAvailableUpdate(_ version: String?) {
+        availableUpdateVersion = version
+    }
+
+    func applyToolReport(_ report: EnvironmentReport) {
+        latestEnvironmentReport = report
+        healthController.update(tools: report, canReplaceItself: canReplaceItself, now: .now)
     }
 
     func setPendingCookieRetry(_ id: UUID?) {
@@ -289,6 +303,6 @@ extension AppModel {
         }
         startConsumerIfNeeded()
         await offerToMoveIntoApplicationsIfNeeded()
-        startUpdaterIfNeeded()
+        startUpdaterAtLaunch()
     }
 }

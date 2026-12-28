@@ -341,11 +341,11 @@ extension AppModelTests {
         XCTAssertEqual(model.alertCenter.items.count, 0)
     }
 
-    func test_resetAllSettings_restoresDefaults() {
+    func test_resetAllSettings_restoresDefaults() async {
         let model = makeModel()
         model.prefs.defaultVideoHeight = 480
         model.prefs.theme = .tapeDeck
-        model.resetAllSettings()
+        await model.resetAllSettings()
         XCTAssertNil(model.prefs.defaultVideoHeight)
         XCTAssertEqual(model.prefs.theme, .aurora)
     }

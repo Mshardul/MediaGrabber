@@ -32,6 +32,10 @@
             prefs.lastAudioFormat = .mp3
             prefs.defaultAudioLanguagePolicy = .original
             prefs.lastAudioLanguage = .code("es")
+            prefs.isSpeedLimitOn = true
+            prefs.opensOnDoubleClick = true
+            prefs.videoPlayerID = "com.example.player"
+            prefs.audioPlayerID = "com.example.player"
         }
 
         // Logs and browser folders the panes read, written only under the temporary home.

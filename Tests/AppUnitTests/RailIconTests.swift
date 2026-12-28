@@ -6,7 +6,7 @@ final class RailIconTests: XCTestCase {
         XCTAssertEqual(FilterChip.allCases.map(\.icon), [.railAll, .railDownloading, .railDone, .railInactive])
         XCTAssertEqual(PreferencesPane.allCases.map(\.icon), [
             .folder, .picture, .connection, .signIn, .restart,
-            .log, .lock, .log, .tools, .pulse
+            .lock, .log, .tools, .pulse
         ])
         XCTAssertEqual(AboutTab.allCases.map(\.icon), [.info, .person])
     }

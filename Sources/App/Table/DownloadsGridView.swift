@@ -11,6 +11,7 @@ struct DownloadsGridView: NSViewRepresentable {
     let onPlaylistGroupAction: (UUID, PlaylistGroupAction) -> Void
     let onTogglePlaylistGroupCollapsed: (UUID, Bool) -> Void
     let onRowReorder: (Int, Int) -> Void
+    let onOpenRow: (UUID) -> Void
 
     @Environment(\.theme) private var theme
 
@@ -99,6 +100,7 @@ struct DownloadsGridView: NSViewRepresentable {
             store.setColumnConfig(config)
         }
         controller.onRowReorder = onRowReorder
+        controller.onOpenRow = onOpenRow
     }
 
     #if DEBUG

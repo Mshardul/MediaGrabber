@@ -16,11 +16,12 @@ or the clipboard, the downloader asks that site for the title and available
 formats.
 - Setup check. The first-run check and Diagnostics → Run check read a public
 test video on archive.org to confirm downloading works.
-- App update check. If "Check for app updates automatically" is on, the app
-reads the latest release from GitHub about once a day. MediaGrabber → Check
-for Updates… does the same when you choose it. A new version is downloaded
-from GitHub only after you accept it. GitHub sees your network address like
-any web request. Turn the automatic check off in Preferences → Updates.
+- App update check. If "Check for updates automatically" is on, the app reads
+the latest release from GitHub when it opens and about once a day.
+MediaGrabber → Check for Updates… does the same when you choose it. A new
+version is downloaded from GitHub only after you accept it. GitHub sees your
+network address like any web request. Turn the automatic check off in
+Preferences → Updates.
 - Player-client list. Once a day the app fetches player-clients.json from
 GitHub. A blocked YouTube player client can be reordered without a new
 release; the built-in list is the fallback. This fetch cannot be turned off.
@@ -51,6 +52,7 @@ link up as described above. The clipboard text itself is not stored.
 What is stored on your Mac
 
 - Your preferences.
+- The result and time of the last Diagnostics check.
 - The download list and history (queue.json, history.json) in
 ~/Library/Application Support/MediaGrabber/: links, titles and folders.
 - Logs in ~/Library/Logs/MediaGrabber/:

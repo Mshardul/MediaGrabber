@@ -1,0 +1,16 @@
+{% from "parts/preferences.html.j2" import prefs_window, licenses_pane %}
+{% from "parts/dialog.html.j2" import dialog %}
+{% set screen_id = "prefs-licenses-reader" %}
+{% set title = "Licenses, a licence open" %}
+{% set caption = "Read opens the bundled text in a dialog with a scrolling body; Project page opens the project in the browser." %}
+{% set tickets = ["mg-325"] %}
+{% set reader %}
+{% call dialog("info", "Sparkle", "MIT license", [("Project page", "standard", false), ("Close", "main", false)]) %}
+<p class="dialog-longtext">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction.
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
+{% endcall %}
+{% endset %}
+{% call prefs_window("Licenses", "Licenses", "What MediaGrabber is made of.", overlay=reader) %}
+{{ licenses_pane() }}
+{% endcall %}

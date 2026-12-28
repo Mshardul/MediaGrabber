@@ -3,32 +3,40 @@ import Foundation
 import XCTest
 
 final class DiagnosticBundleTests: XCTestCase {
-    func testBuildsAZipContainingAllThreeSections() throws {
-        let data = try DiagnosticBundle.build(
-            appLogTail: "app log line 1\napp log line 2",
-            jobLog: "job log contents",
-            report: "Canary probe: passed"
-        )
-        XCTAssertFalse(data.isEmpty)
-        let signature = data.prefix(4)
-        XCTAssertEqual(signature, Data([0x50, 0x4B, 0x03, 0x04]))
+    private func bytes(_ needle: String, in data: Data) -> Bool {
+        data.range(of: Data(needle.utf8)) != nil
     }
 
-    func testBuildsAZipWithNoJobLog() throws {
-        let data = try DiagnosticBundle.build(appLogTail: "app log", jobLog: nil, report: "report text")
-        XCTAssertFalse(data.isEmpty)
+    func testBuildsAZipNamingEveryEntry() {
+        let entries = DiagnosticBundle.entries(appLogTail: "app", jobLog: "job", report: "report")
+        let data = DiagnosticBundle.archive(entries, date: Date())
+        XCTAssertEqual(data.prefix(4), Data([0x50, 0x4B, 0x03, 0x04]))
+        XCTAssertEqual(entries.map(\.name), ["app-log-tail.txt", "report.txt", "job-log.txt"])
+        XCTAssertTrue(entries.allSatisfy { bytes($0.name, in: data) })
     }
 
-    func testRedactsBeforeZipping() throws {
-        let data = try DiagnosticBundle.build(
+    func testLeavesOutEmptyLogs() {
+        let entries = DiagnosticBundle.entries(appLogTail: "", jobLog: nil, report: "report")
+        XCTAssertEqual(entries.map(\.name), ["report.txt"])
+    }
+
+    func testRedactsBeforeZipping() {
+        let entries = DiagnosticBundle.entries(
             appLogTail: "saved to /Users/alice/Downloads/video.mp4",
             jobLog: nil,
             report: "report"
         )
-        let needle = [UInt8]("/Users/alice".utf8)
-        let haystack = [UInt8](data)
-        let containsRawPath = haystack.count >= needle.count && (0 ... (haystack.count - needle.count))
-            .contains { start in Array(haystack[start ..< start + needle.count]) == needle }
-        XCTAssertFalse(containsRawPath)
+        XCTAssertFalse(bytes("/Users/alice", in: DiagnosticBundle.archive(entries, date: Date())))
+    }
+
+    func testStampsFilesWithTheGivenTime() throws {
+        let parts = DateComponents(year: 2026, month: 12, day: 29, hour: 13, minute: 30, second: 10)
+        let date = try XCTUnwrap(Calendar(identifier: .gregorian).date(from: parts))
+        let data = DiagnosticBundle.archive(
+            DiagnosticBundle.entries(appLogTail: "", jobLog: nil, report: "r"),
+            date: date
+        )
+        // Time then date, little-endian, at offset 10 of the first file header.
+        XCTAssertEqual(Array(data[10 ..< 14]), [0xC5, 0x6B, 0x9D, 0x5D])
     }
 }

@@ -587,6 +587,8 @@ The versions of the downloader and media tools are not shown in the app; the app
 | Reset | Reset settings | button **Reset settings…** (`--danger`), confirmation dialog | `Preferences.resetToDefaults()` |
 | Remove (line: _"Removes MediaGrabber and everything it saved. Your downloaded files stay where they are."_) | Uninstall MediaGrabber | button **Uninstall…** (`--danger`), confirmation dialog (§4.9) | `AppModel.uninstall()` |
 
+**Read** opens the bundled licence text in a dialog (§4.9): an info icon and the part's name as title, the licence name, the text in a scrolling body, then **Project page** (opens the project in the browser) and a filled **Close**. The same long-text dialog serves the Privacy statement (§4.8).
+
 New `Preferences` fields this section introduces: `detectClipboardLinks: Bool` (default true), `proxyURL: String?`, `forceIPv4: Bool` (default false), `speedLimitKBps: Int` (default 0, clamped 0…100000), `lastVideoHeight: Int?`, `lastMediaType: MediaType?`, `lastAudioFormat: AudioFormat?`, `notifyInBackground: Bool` (default true).
 
 ### 4.7 Diagnostics
@@ -596,9 +598,9 @@ New `Preferences` fields this section introduces: `detectClipboardLinks: Bool` (
 - **Technical details** is a closed section with the line _"Always included in the copied report."_ Its rows keep the exact terms: the helper port, the client order and the detected client. Each fact appears once, so the browser is named only in the Health row.
 - **Report** (line _"Copy the details, or send them."_) holds three rows, each a standard button repeating its row label: **Copy report**, **Share diagnostic bundle** and **Report a problem**, which opens the online report form. They carry equal visual weight.
 - **Logs** (line _"More detail for troubleshooting."_) holds **Log files** with **Show in Finder** (`~/Library/Logs/MediaGrabber`) and **Verbose logging** (`verboseLogging`) as On/Off.
-- Every row is filled from live state when the pane opens. Last check shows the result and time of the most recent check in plain words, such as "Passed, 2 minutes ago"; it is saved across launches, and the check onboarding runs counts. Before any check has run it reads "Not checked yet". **Run check** refreshes every row, and it stays the user's choice, because it reads a public test video over the network.
+- Connection reads Online or Offline; VPN use is not detected. Every row is filled from live state when the pane opens. Last check shows the result and time of the most recent check in plain words, such as "Passed, 2 minutes ago"; it is saved across launches, and the check onboarding runs counts. Before any check has run it reads "Not checked yet". **Run check** refreshes every row, and it stays the user's choice, because it reads a public test video over the network.
 - **Copy report** confirms the copy and puts a redacted plain-text block on the clipboard (redaction per spec §8.5).
-- **Share diagnostic bundle** hands the `DiagnosticBundle` zip (app-log tail, the most-recent job's log and this report) to the system share sheet (`NSSharingServicePicker`): Mail, AirDrop, Save to Files, and so on. These are the only places either action lives, not Preferences → Updates or About.
+- **Share diagnostic bundle** first asks _Share these files?_, listing each file's name and size (§4.9), then hands the `DiagnosticBundle` zip (app-log tail, the most-recent job's log and this report) to the system share sheet (`NSSharingServicePicker`): Mail, AirDrop, Save to Files, and so on. These are the only places either action lives, not Preferences → Updates or About.
 
 ---
 
@@ -669,6 +671,8 @@ In a question, the title asks and the message gives only the consequence. A mess
 | Remove | error | Remove this download? / Remove _N_ downloads? | Saved files stay. Partial files and logs are deleted. | Cancel · Remove |
 | Cancel playlist | error | Cancel this playlist? | Unfinished videos stop. Saved files stay. | Keep downloading · Cancel downloads |
 | Cancel selected | error | Cancel selected downloads? | Unfinished downloads stop. Saved files stay. | Keep downloading · Cancel downloads |
+| Share diagnostics | info | Share these files? | Zipped into one file. (then each name and size) | Cancel · Share |
+| License missing | warning | Couldn't open the license | Its text is missing from this copy of MediaGrabber. | OK |
 | Reset settings | error | Reset settings? | Preferences reset. Downloads and columns stay. | Cancel · Reset |
 | Quit | error | Quit MediaGrabber? | Unfinished downloads stay in your list for next time. | Cancel · Quit anyway |
 | Save failed before quit | warning | Couldn't save before quitting | Quitting now loses your latest changes. | Cancel · Quit anyway |

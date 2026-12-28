@@ -1209,7 +1209,7 @@ DIAGNOSTIC_ROWS = (
     ("Media tools", "Working", "ok"),
     ("YouTube check", "Running", "ok"),
     ("Browser sign-in", "Safari, readable", "ok"),
-    ("Connection", "Online, no VPN", "ok"),
+    ("Connection", "Online", "ok"),
     ("Slowdowns", "None", "ok"),
 )
 DIAGNOSTIC_ICONS = {

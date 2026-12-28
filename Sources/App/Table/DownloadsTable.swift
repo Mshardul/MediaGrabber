@@ -11,6 +11,7 @@ struct DownloadsTable: View {
     let onPlaylistGroupAction: (UUID, PlaylistGroupAction) -> Void
     let onTogglePlaylistGroupCollapsed: (UUID, Bool) -> Void
     let onRowReorder: (Int, Int) -> Void
+    let onOpenRow: (UUID) -> Void
     let onGrabLink: () -> Void
 
     @Environment(\.theme) private var theme
@@ -66,7 +67,8 @@ struct DownloadsTable: View {
                     onAction: onAction,
                     onPlaylistGroupAction: onPlaylistGroupAction,
                     onTogglePlaylistGroupCollapsed: onTogglePlaylistGroupCollapsed,
-                    onRowReorder: onRowReorder
+                    onRowReorder: onRowReorder,
+                    onOpenRow: onOpenRow
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }

@@ -115,6 +115,11 @@
 
         func resetCircuit(_: RateHost) async {}
         func resetAllCircuits() async {}
+        func applyConcurrencyLimit() async {}
+        func diagnostics() async -> EngineDiagnostics {
+            EngineDiagnostics(helperPort: 8421, clientOrder: ["web", "ios", "tv"], lastClient: "web")
+        }
+
         func recheckNetwork() async -> Bool {
             latest.withLock { $0.isOnline }
         }

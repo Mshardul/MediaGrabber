@@ -58,6 +58,9 @@
         private func resetOverlays() {
             model.resetPasscodePrompt()
             model.openHealthCategory = nil
+            model.presentedLicense = nil
+            model.noteAvailableUpdate(nil)
+            model.defaults.removeObject(forKey: LastCheckStore.key)
             // Health keeps what a scene set, and nothing else would clear it.
             model.healthController.setBusy(false, for: .checkStopped)
             model.healthController.inputs = HealthInputs()

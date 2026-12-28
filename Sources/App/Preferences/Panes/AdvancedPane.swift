@@ -50,7 +50,7 @@ struct AdvancedPane: View {
         Task {
             let confirmed = await appModel.confirm(AppModelDialogs.resetSettingsConfirmation())
             if confirmed {
-                appModel.resetAllSettings()
+                await appModel.resetAllSettings()
             }
         }
     }

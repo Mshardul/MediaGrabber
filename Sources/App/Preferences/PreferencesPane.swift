@@ -4,7 +4,6 @@ enum PreferencesPane: String, CaseIterable, Hashable {
     case network
     case cookies
     case updates
-    case logs
     case privacy
     case licenses
     case advanced
@@ -17,7 +16,6 @@ enum PreferencesPane: String, CaseIterable, Hashable {
         case .network: "Network"
         case .cookies: "Sign-in & cookies"
         case .updates: "Updates"
-        case .logs: "Logs"
         case .privacy: "Privacy"
         case .advanced: "Advanced"
         case .diagnostics: "Diagnostics"
@@ -32,7 +30,7 @@ enum PreferencesPane: String, CaseIterable, Hashable {
         case .network: .connection
         case .cookies: .signIn
         case .updates: .restart
-        case .logs, .licenses: .log
+        case .licenses: .log
         case .privacy: .lock
         case .advanced: .tools
         case .diagnostics: .pulse
@@ -51,14 +49,12 @@ enum PreferencesPane: String, CaseIterable, Hashable {
             "Sign in to reach private or age-restricted videos on sites that need it."
         case .updates:
             "Check for a newer version of MediaGrabber."
-        case .logs:
-            "What the app records, and where to find it."
         case .privacy:
             "What MediaGrabber collects and why."
         case .advanced:
             "Reset options or remove MediaGrabber. Your downloaded files stay."
         case .diagnostics:
-            "Check the app's health when something looks wrong."
+            "Check that everything works, and copy the details for a report."
         case .licenses:
             "What MediaGrabber is made of."
         }
@@ -68,7 +64,7 @@ enum PreferencesPane: String, CaseIterable, Hashable {
         switch self {
         case .downloads, .appearance: .general
         case .network, .cookies: .networkAndSignIn
-        case .updates, .logs, .privacy, .advanced, .diagnostics, .licenses: .system
+        case .updates, .privacy, .advanced, .diagnostics, .licenses: .system
         }
     }
 }

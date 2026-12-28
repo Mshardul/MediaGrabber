@@ -20,6 +20,11 @@ final class AlertCenter {
     }
 
     func enqueue(_ item: AlertItem) {
+        if let key = item.replaceKey {
+            for id in items.filter({ $0.replaceKey == key }).map(\.id) {
+                dismiss(id)
+            }
+        }
         items.insert(item, at: 0)
         updateClocks()
     }

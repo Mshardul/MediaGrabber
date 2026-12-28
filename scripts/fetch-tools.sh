@@ -156,6 +156,13 @@ if has sparkle-license; then
     cp -f "$cache/sparkle-license" "$licenses/sparkle.txt"
 fi
 
+[ -s "$root/LICENSE" ] || {
+    echo "missing license text: mediagrabber.txt" >&2
+    exit 1
+}
+rm -f "$licenses/mediagrabber.txt"
+cp "$root/LICENSE" "$licenses/mediagrabber.txt"
+
 for id in yt-dlp ffmpeg lame node shield sparkle; do
     case "$id" in
     yt-dlp) source="yt-dlp-license" ;;

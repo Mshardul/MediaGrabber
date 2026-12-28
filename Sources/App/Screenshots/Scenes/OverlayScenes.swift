@@ -27,12 +27,14 @@
             "uninstallIncompleteNotice": ["dialog-uninstall-incomplete"],
             "shareFailedNotice": ["dialog-share-failed"],
             "uninstallConfirmation": ["dialog-uninstall"],
-            "resetSettingsConfirmation": ["dialog-reset-settings"]
+            "resetSettingsConfirmation": ["dialog-reset-settings"],
+            "shareDiagnosticsConfirmation": ["dialog-share-diagnostics"],
+            "licenseMissingNotice": ["dialog-license-missing"]
         ]
 
         // The picker is a window of its own; banners, alerts and dialogs are drawn inside.
         static let all: [SceneSpec] = playlistPicker.map { shownAsSheet($0) } + banners + alerts
-            + IssueScenes.all + dialogs + [passcode]
+            + IssueScenes.all + dialogs + [license, passcode]
 
         private static func shownAsSheet(_ scene: SceneSpec) -> SceneSpec {
             var sheet = scene
@@ -136,6 +138,23 @@
             )
         }
 
+        private static var license: SceneSpec {
+            SceneSpec(
+                name: "dialog-license",
+                prepare: { stage in stage.model.page = .preferences(.licenses) },
+                interact: { stage in
+                    let entry = LicenseCatalog.entries[0]
+                    stage.model.presentedLicense = LicenseDocument(
+                        title: entry.name,
+                        licenseName: entry.licenseName,
+                        text: String(repeating: "Sample license text for this screen.\n\n", count: 40),
+                        projectURL: entry.projectURL
+                    )
+                },
+                expect: { $0.presentedLicense != nil }
+            )
+        }
+
         private static var dialogs: [SceneSpec] {
             requests.map { name, request in
                 SceneSpec(
@@ -180,6 +199,15 @@
                 ("dialog-share-failed", AppModelDialogs.shareFailedNotice()),
                 ("dialog-uninstall", AppModelDialogs.uninstallConfirmation(unfinished: 3)),
                 ("dialog-reset-settings", AppModelDialogs.resetSettingsConfirmation()),
+                (
+                    "dialog-share-diagnostics",
+                    AppModelDialogs.shareDiagnosticsConfirmation(DiagnosticBundle.entries(
+                        appLogTail: String(repeating: "x", count: 41000),
+                        jobLog: String(repeating: "x", count: 12000),
+                        report: "MediaGrabber: 1.0.0"
+                    ))
+                ),
+                ("dialog-license-missing", AppModelDialogs.licenseMissingNotice()),
                 ("dialog-quit", QuitCoordinator.quitConfirmation()),
                 (
                     "dialog-save-failed",

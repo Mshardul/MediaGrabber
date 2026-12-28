@@ -12,10 +12,11 @@ Sentences changed for plain language, plus the sign-in and probe sentences that 
 | Alert | Lowered download limit still settling | N still running; the new limit applies as they finish | yes | yes | yes | none |
 | Alert | Test sign-in works | Your browser's sign-in can be read. | yes | yes | yes | none |
 | Alert | Test sign-in fails | Couldn't read your browser's sign-in. Close the browser and try again. | yes | yes | yes | Close the browser |
-| Alert | Proxy address refused | That proxy address isn't valid. The last good one is kept. | yes | yes | yes | Fix the address |
+| Alert | Proxy address refused | That proxy address isn't valid. | yes | yes | yes | Fix the address |
+| Alert | Speed limit refused | Speed limit must be a whole number from 1 to 100000. | yes | yes | yes | Fix the number |
 | Alert | Sign-in retry needs a browser | Pick a browser to retry <title> with your sign-in. | yes | yes | yes | none |
 | Alert | macOS blocks notifications | macOS is blocking MediaGrabber's notifications. | yes | yes | yes | Open System Settings |
-| Alert | Report copied | Report copied | yes | yes | yes | none |
+| Alert | Report copied | Report copied. | yes | yes | yes | none |
 | Notifications pane | Empty | No notifications | yes | yes | yes | none |
 | Alert | YouTube check restart failed | Couldn't restart the YouTube check. | yes | yes | yes | The health chip stays |
 | Alert | Check again finds no connection | Still offline. | yes | yes | yes | Check again |
@@ -24,6 +25,18 @@ Sentences changed for plain language, plus the sign-in and probe sentences that 
 | Banner | Helper down | The YouTube check stopped working. Some YouTube downloads may fail or be lower quality. | yes | yes | yes | Restart |
 | Diagnostics | Downloader row | Downloader | yes | yes | yes | none |
 | Diagnostics | Media tools row | Media tools | yes | yes | yes | none |
+| Alert | Chosen player removed | The chosen player is gone, so the file opened in the default app. | yes | yes | yes | Choose a player in Preferences |
+| Alert | File won't open | Couldn't open that file. | yes | yes | yes | none |
+| Alert | Web page won't open | Couldn't open that page. | yes | yes | yes | none |
+| Preferences | Chosen player missing | App not found | yes | yes | yes | Choose another player |
+| Preferences | Automatic updates | Looks for a newer MediaGrabber release when it opens and once a day. | yes | yes | yes | none |
+| Dialog | Share the bundle | Share these files? Zipped into one file. | yes | yes | yes | Share |
+| Dialog | Licence text missing | Its text is missing from this copy of MediaGrabber. | yes | yes | yes | none |
+| Diagnostics | Before any check | Not checked yet | yes | yes | yes | Run check |
+| Diagnostics | Pane subtitle | Check that everything works, and copy the details for a report. | yes | yes | yes | none |
+| Diagnostics | Technical details | Always included in the copied report. | yes | yes | yes | none |
+| Diagnostics | Logs group | More detail for troubleshooting. | yes | yes | yes | none |
+| About | Report a problem | Opens Diagnostics, where you can send a report. | yes | yes | yes | Report a problem |
 | Probe | Bad link | That doesn't look like a valid link. | kept | yes | yes | none |
 | Probe | Unsupported | That site isn't supported. | kept | yes | yes | none |
 | Probe | Cooling | This site is cooling down. Try again in m:ss. | kept | yes | yes | Wait |
@@ -36,7 +49,7 @@ Sentences changed for plain language, plus the sign-in and probe sentences that 
 | Preferences | Uninstall | App data is deleted; downloads stay. N unfinished downloads stop. (one: download stops) | yes | yes | yes | Uninstall |
 | Preferences | Uninstall, Trash refused | App data is gone. Move the app to the Trash. | yes | yes | yes | Reveal in Finder |
 
-Dialogs cover download again, already queued, file moved, log unavailable, grab this link, couldn't open that link, start this now, remove, cancel playlist, clear sorting, an update is available, and cancel selected. Onboarding steps are Paste a link, Pick a format, and Press Grab. Diagnostics lists the Downloader and Media tools versions as plain facts, and says Not checked yet and Run a health check or copy a report for support.
+Dialogs cover download again, already queued, file moved, log unavailable, grab this link, couldn't open that link, start this now, remove, cancel playlist, clear sorting, an update is available, and cancel selected. Onboarding steps are Paste a link, Pick a format, and Press Grab. Diagnostics lists its facts in plain words.
 
 ## Failure sentences
 
