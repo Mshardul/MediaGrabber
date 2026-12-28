@@ -36,7 +36,7 @@ struct OnboardingView: View {
         HStack(spacing: Spacing.s3) {
             MotifView(isActive: true, size: 20)
             Text("MediaGrabber")
-                .font(theme.displayFont(17, .semibold))
+                .textRole(.brand)
                 .foregroundStyle(theme.palette.text)
             Spacer()
         }
@@ -47,13 +47,13 @@ struct OnboardingView: View {
     private var intro: some View {
         VStack(alignment: .leading, spacing: Spacing.s2) {
             Text("FIRST RUN")
-                .font(theme.monoFont(11, .medium))
-                .foregroundStyle(theme.palette.accent)
+                .textRole(.kicker)
+                .foregroundStyle(theme.palette.accentInk)
             Text("Let\u{2019}s get you set up.")
-                .font(theme.displayFont(30, .semibold))
+                .textRole(.onboardingHeadline)
                 .foregroundStyle(theme.palette.headline)
             Text("The downloader is included. One short check confirms it can reach a known video.")
-                .font(theme.bodyFont(14, .regular))
+                .textRole(.body)
                 .foregroundStyle(theme.palette.dim)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -64,7 +64,7 @@ struct OnboardingView: View {
             primaryButton("Continue", enabled: installer.canProceedToHome, action: onContinue)
             if !installer.canProceedToHome {
                 Text("Continue unlocks once the check passes.")
-                    .font(theme.bodyFont(12, .regular))
+                    .textRole(.small)
                     .foregroundStyle(theme.palette.faint)
             }
         }
@@ -79,11 +79,11 @@ struct OnboardingView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.s2) {
                 Text(title(for: step))
-                    .font(theme.bodyFont(15, .semibold))
+                    .textRole(.bodyStrong)
                     .foregroundStyle(theme.palette.text)
                     .accessibilityLabel("\(title(for: step)), \(spokenState(state))")
                 Text(summary(for: step, state: state))
-                    .font(theme.bodyFont(13, .regular))
+                    .textRole(.body)
                     .foregroundStyle(theme.palette.dim)
                     .fixedSize(horizontal: false, vertical: true)
                 actions(for: step, state: state)
@@ -99,24 +99,22 @@ struct OnboardingView: View {
         case .done, .skipped:
             Circle().fill(theme.palette.accent)
                 .overlay(
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 12, weight: .bold))
+                    Icon(kind: .check, size: 12)
                         .foregroundStyle(theme.palette.onAccent)
                 )
         case .running:
             ProgressView().controlSize(.small).tint(theme.palette.accent)
         case .failed:
-            Circle().stroke(theme.palette.danger, lineWidth: 1.5)
+            Circle().stroke(theme.palette.dangerInk, lineWidth: 1.5)
                 .overlay(
-                    Image(systemName: "exclamationmark")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(theme.palette.danger)
+                    Icon(kind: .alert, size: 12)
+                        .foregroundStyle(theme.palette.dangerInk)
                 )
         case .pending:
             Circle().stroke(theme.palette.stroke, lineWidth: 1.5)
                 .overlay(
                     Text("\(index + 1)")
-                        .font(theme.monoFont(12, .medium))
+                        .textRole(.data)
                         .foregroundStyle(theme.palette.dim)
                 )
         }
@@ -132,9 +130,7 @@ struct OnboardingView: View {
             .screenshotHook("onboarding.setUpShield") { await installer.installShieldOnly() }
         case (_, .failed):
             Button("Try again") { Task { await retry(step) } }
-                .buttonStyle(.plain)
-                .font(theme.bodyFont(12, .semibold))
-                .foregroundStyle(theme.palette.accent)
+                .appButton(.text, height: .compact)
         default:
             EmptyView()
         }
@@ -150,7 +146,9 @@ struct OnboardingView: View {
     }
 
     private func primaryButton(_ title: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        SkinnedPrimaryButton(title, enabled: enabled, action: action)
+        Button(title, action: action)
+            .appButton(.main, height: .large)
+            .disabled(!enabled)
     }
 
     private func spokenState(_ state: OnboardingStepState) -> String {

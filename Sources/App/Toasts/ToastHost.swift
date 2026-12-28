@@ -47,22 +47,18 @@ struct ToastHost: View {
     private func toastRow(_ item: ToastItem) -> some View {
         HStack(spacing: Spacing.s3) {
             Text(item.text)
-                .font(theme.bodyFont(13, .regular))
+                .textRole(.body)
                 .foregroundStyle(theme.palette.text)
             if let title = item.actionTitle, let action = item.action {
                 Button(title) {
                     Task { await action() }
                     onDismiss(item.id)
                 }
-                .buttonStyle(.plain)
-                .font(theme.bodyFont(13, .semibold))
-                .foregroundStyle(theme.palette.accent)
+                .appButton(.text, height: .compact)
             }
             if item.staysUntilClosed {
                 Button("Close") { onDismiss(item.id) }
-                    .buttonStyle(.plain)
-                    .font(theme.bodyFont(13, .regular))
-                    .foregroundStyle(theme.palette.dim)
+                    .appButton(.text, height: .compact)
             }
         }
         .padding(.horizontal, Spacing.s4)
@@ -71,7 +67,7 @@ struct ToastHost: View {
             ToastChrome.fill(theme.palette),
             in: RoundedRectangle(cornerRadius: theme.cardRadius)
         )
-        .shadow(color: .black.opacity(0.4), radius: ToastChrome.shadowRadius, y: ToastChrome.shadowY)
+        .shadow(color: Theme.floatingShadow, radius: ToastChrome.shadowRadius, y: ToastChrome.shadowY)
         .overlay(
             RoundedRectangle(cornerRadius: theme.cardRadius)
                 .stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth)

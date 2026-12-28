@@ -145,9 +145,11 @@ struct DownloadsPane: View {
 
     private func folderButton(_ prefs: Preferences) -> some View {
         let shown = (prefs.defaultDownloadFolder.path as NSString).abbreviatingWithTildeInPath
-        return SkinnedRowButton(shown) {
+        return Button(shown) {
             chooseDefaultFolder(prefs)
         }
+        .appButton(.standard)
+        .help(shown)
     }
 
     private func filenamePicker(_ prefs: Preferences) -> some View {
@@ -166,7 +168,7 @@ struct DownloadsPane: View {
     }
 
     private func customTemplateField(_ prefs: Preferences) -> some View {
-        PrefTextField(text: $customTemplate, font: theme.monoFont(12, .regular))
+        PrefTextField(text: $customTemplate, role: .data)
             .focused($filenameFocused)
             .onSubmit { commitCustom(prefs) }
             .onChange(of: filenameFocused) { _, focused in

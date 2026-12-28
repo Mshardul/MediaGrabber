@@ -23,6 +23,10 @@ struct PaletteTokens {
     let warn: Color
     let danger: Color
     let dangerInk: Color
+    let dangerFill: Color
+    let onDanger: Color
+    let ringA: Color
+    let bannerShade: Color
 
     let goFillStart: Color
     let goFillEnd: Color
@@ -58,7 +62,7 @@ extension PaletteTokens {
         hair: Color(white: 1, opacity: 0.06),
         text: Color(hex: "#EDF0F5"),
         dim: Color(hex: "#9AA3B2"),
-        faint: Color(hex: "#7E8792"),
+        faint: Color(hex: "#858D97"),
         headline: Color(hex: "#F4F6FA"),
         onAccent: Color(hex: "#07080B"),
         accent: Color(hex: "#5EF2C8"),
@@ -67,6 +71,10 @@ extension PaletteTokens {
         warn: Color(hex: "#FFC24B"),
         danger: Color(hex: "#FF7A6B"),
         dangerInk: Color(hex: "#FF7A6B"),
+        dangerFill: Color(hex: "#FF7A6B"),
+        onDanger: Color(hex: "#07080B"),
+        ringA: Color(hex: "#5EF2C8"),
+        bannerShade: Color.black.opacity(0.16),
         goFillStart: Color(hex: "#5EF2C8"),
         goFillEnd: Color(hex: "#8B7BFF"),
         barFillStart: Color(hex: "#5EF2C8"),
@@ -84,7 +92,7 @@ extension PaletteTokens {
         stroke: Color(red: 190 / 255, green: 255 / 255, blue: 210 / 255, opacity: 0.13),
         text: "#E9F2EC",
         dim: "#93A99C",
-        faint: "#7A887E",
+        faint: "#809188",
         headline: "#F2F8F3",
         accent: "#B6F04A",
         accent2: "#4ED6A0",
@@ -102,7 +110,7 @@ extension PaletteTokens {
         stroke: Color(red: 230 / 255, green: 190 / 255, blue: 255 / 255, opacity: 0.14),
         text: "#F1EAF5",
         dim: "#A996B5",
-        faint: "#8E8798",
+        faint: "#94879E",
         headline: "#F7F2FA",
         accent: "#F25C9E",
         accent2: "#9B6BFF",
@@ -118,45 +126,48 @@ extension PaletteTokens {
         ground: "#F3E9D8",
         surface: "#FBF4E6",
         ink: "#2B2118",
-        dim: "#8A7A60",
-        faint: "#6E6452",
+        muted: "#6E604B",
         accent: "#D2601A",
         accent2: "#0E5C57",
         accentInk: "#9D4C19",
-        warn: "#9C5A00",
+        warn: "#915402",
         danger: "#B4472A",
         dangerInk: "#A64328",
-        go: "#E4A11B"
+        go: "#DE7126",
+        ring: "#E4A11B",
+        bar: "#9D4C19"
     )
 
     static let tapeDeckPlumBlush = tapeDeck(
         ground: "#EFE9E9",
         surface: "#FBF5F5",
         ink: "#281E26",
-        dim: "#8B8088",
-        faint: "#6A626C",
+        muted: "#6A6068",
         accent: "#E98C89",
         accent2: "#5A2E52",
         accentInk: "#875457",
-        warn: "#9A6410",
+        warn: "#885914",
         danger: "#C25B57",
         dangerInk: "#9A4B4A",
-        go: "#E8B24A"
+        go: "#E98C89",
+        ring: "#E8B24A",
+        bar: "#875457"
     )
 
     static let tapeDeckNavyAqua = tapeDeck(
         ground: "#E7E9E7",
         surface: "#F5F6F3",
         ink: "#1B222A",
-        dim: "#7C838A",
-        faint: "#5E6872",
+        muted: "#5B6269",
         accent: "#2FA69A",
         accent2: "#1F3350",
         accentInk: "#266C69",
-        warn: "#8E6318",
+        warn: "#7F5B1A",
         danger: "#D9694C",
         dangerInk: "#934F3F",
-        go: "#F2B12E"
+        go: "#2FA69A",
+        ring: "#F2B12E",
+        bar: "#266C69"
     )
 
     // swiftlint:disable:next function_parameter_count
@@ -197,6 +208,10 @@ extension PaletteTokens {
             warn: Color(hex: warn),
             danger: Color(hex: danger),
             dangerInk: Color(hex: danger),
+            dangerFill: Color(hex: danger),
+            onDanger: Color(hex: "#07080B"),
+            ringA: Color(hex: accent),
+            bannerShade: Color.black.opacity(0.16),
             goFillStart: Color(hex: accent),
             goFillEnd: Color(hex: goEnd),
             barFillStart: Color(hex: accent),
@@ -214,15 +229,16 @@ extension PaletteTokens {
         ground: String,
         surface: String,
         ink: String,
-        dim: String,
-        faint: String,
+        muted: String,
         accent: String,
         accent2: String,
         accentInk: String,
         warn: String,
         danger: String,
         dangerInk: String,
-        go: String
+        go: String,
+        ring: String,
+        bar: String
     ) -> PaletteTokens {
         let inkColor = Color(hex: ink)
         let accentColor = Color(hex: accent)
@@ -232,12 +248,12 @@ extension PaletteTokens {
             panel: Color(hex: ground),
             panelHi: Color.black.opacity(0.04),
             toggleOffTrack: Color(hex: ground),
-            toggleOffKnob: Color(hex: faint),
+            toggleOffKnob: Color(hex: muted),
             stroke: inkColor,
             hair: inkColor.opacity(0.18),
             text: inkColor,
-            dim: Color(hex: dim),
-            faint: Color(hex: faint),
+            dim: Color(hex: muted),
+            faint: Color(hex: muted),
             headline: inkColor,
             onAccent: inkColor,
             accent: accentColor,
@@ -246,10 +262,14 @@ extension PaletteTokens {
             warn: Color(hex: warn),
             danger: Color(hex: danger),
             dangerInk: Color(hex: dangerInk),
+            dangerFill: Color(hex: dangerInk),
+            onDanger: Color(hex: "#FFFFFF"),
+            ringA: Color(hex: ring),
+            bannerShade: Color.black.opacity(0.16),
             goFillStart: Color(hex: go),
             goFillEnd: Color(hex: go),
-            barFillStart: accentColor,
-            barFillEnd: accentColor,
+            barFillStart: Color(hex: bar),
+            barFillEnd: Color(hex: bar),
             bannerFillStart: accentColor,
             bannerFillEnd: accentColor,
             glowA: .clear,

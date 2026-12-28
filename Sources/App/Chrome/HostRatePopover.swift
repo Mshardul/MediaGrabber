@@ -16,6 +16,7 @@ struct HostRatePopover: View {
                 Button("Retry all") {
                     Task { await appModel.resetAllCircuits() }
                 }
+                .appButton(.standard, height: .compact, width: .compact)
             }
         }
         .padding(Spacing.s3)
@@ -28,12 +29,13 @@ struct HostRatePopover: View {
 
     private func row(_ host: RateHost, _ display: HostRateDisplayState) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s1) {
-            Text(SiteNames.display(host.canonical)).font(.headline)
+            Text(SiteNames.display(host.canonical)).textRole(.dialogTitle)
             detailText(display)
             if isCircuitOpen(display) {
                 Button("Retry now") {
                     Task { await appModel.resetCircuit(host: host) }
                 }
+                .appButton(.standard, height: .compact, width: .compact)
             }
         }
     }

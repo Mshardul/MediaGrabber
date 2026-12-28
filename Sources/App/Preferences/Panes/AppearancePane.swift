@@ -76,12 +76,12 @@ struct AppearancePane: View {
             .overlay {
                 if selected {
                     RoundedRectangle(cornerRadius: theme.chipRadius)
-                        .stroke(theme.palette.accent, lineWidth: 2)
+                        .stroke(theme.palette.accentInk, lineWidth: 2)
                         .padding(-3)
                 }
             }
         }
-        .buttonStyle(.plain)
+        .chipButton()
         .help(displayName(kind))
         .accessibilityLabel(displayName(kind))
         .accessibilityAddTraits(selected ? .isSelected : [])

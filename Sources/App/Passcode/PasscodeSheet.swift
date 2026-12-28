@@ -19,7 +19,7 @@ struct PasscodeSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s3) {
             Text("Enter passcode")
-                .font(.headline)
+                .textRole(.dialogTitle)
             Text(message)
                 .fixedSize(horizontal: false, vertical: true)
             TextField("Passcode", text: $text)
@@ -31,8 +31,10 @@ struct PasscodeSheet: View {
                     appModel.cancelPasscodePrompt()
                 }
                 .keyboardShortcut(.cancelAction)
+                .appButton(.standard, width: .compact)
                 Button("Continue", action: submit)
                     .keyboardShortcut(.defaultAction)
+                    .appButton(.main, width: .compact)
                     .disabled(trimmed.isEmpty)
             }
         }

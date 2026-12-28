@@ -12,8 +12,7 @@ struct ColumnFilterPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(ColumnMetrics.title(for: column))
-                .font(theme.monoFont(10, .semibold))
-                .textCase(.uppercase)
+                .textRole(.tableHeader)
                 .foregroundStyle(theme.palette.faint)
                 .padding(.horizontal, Spacing.s3)
                 .padding(.top, Spacing.s3)
@@ -24,7 +23,7 @@ struct ColumnFilterPopover: View {
 
             if choices.isEmpty {
                 Text("(none)")
-                    .font(theme.bodyFont(12, .regular))
+                    .textRole(.small)
                     .foregroundStyle(theme.palette.faint)
                     .padding(.horizontal, Spacing.s3)
                     .padding(.vertical, Spacing.s2)
@@ -37,22 +36,22 @@ struct ColumnFilterPopover: View {
                     } label: {
                         HStack {
                             Text(choice.label)
-                                .font(theme.bodyFont(12, .regular))
+                                .textRole(.small)
                                 .foregroundStyle(theme.palette.text)
                                 .lineLimit(1)
                                 .truncationMode(.tail)
                             Spacer()
                             if isSelected {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 10, weight: .semibold))
-                                    .foregroundStyle(theme.palette.accent)
+                                Icon(kind: .check, size: 10)
+                                    .foregroundStyle(theme.palette.accentInk)
                             }
                         }
                         .padding(.horizontal, Spacing.s3)
                         .padding(.vertical, Spacing.s1)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .rowButton(selected: false)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
 
                     if choice != choices.last {
                         Divider().overlay(theme.palette.hair)

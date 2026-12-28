@@ -10,14 +10,15 @@ struct LicensesPane: View {
             PrefGroup(line: LicenseCatalog.appLicenseLine) {
                 PrefRow("MediaGrabber") {
                     Text("MIT")
-                        .font(theme.bodyFont(12, .regular))
+                        .textRole(.small)
                         .foregroundStyle(theme.palette.dim)
                 }
                 ForEach(LicenseCatalog.entries, id: \.id) { entry in
                     PrefRow(entry.name) {
-                        SkinnedRowButton("Read \(entry.licenseName)") {
+                        Button("Read \(entry.licenseName)") {
                             appModel.openLicenseText(id: entry.id)
                         }
+                        .appButton(.standard)
                     }
                     .help(entry.summary)
                 }

@@ -62,14 +62,6 @@ final class DiagnosticsPaneTests: XCTestCase {
         XCTAssertFalse(combined.contains("min "))
     }
 
-    func test_runCheckUsesTheGoGradient() {
-        let palette = palette(for: .auroraMintIris)
-        XCTAssertEqual(
-            DiagnosticsPrimaryButton.colors(palette).map(\.description),
-            [palette.goFillStart, palette.goFillEnd].map(\.description)
-        )
-    }
-
     func test_runCheck_updatesReportWithCanaryResult() async {
         let fakeMetadataProbe = FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny"))
         let model = DiagnosticsPaneModel(

@@ -13,9 +13,7 @@ struct ColumnsMenu: View {
             Spacer()
             if showsClearFilters {
                 Button("Clear filters", action: clearFilters)
-                    .buttonStyle(.plain)
-                    .font(theme.bodyFont(12, .regular))
-                    .foregroundStyle(theme.palette.accent)
+                    .appButton(.text, height: .compact)
             }
             columnsButton
         }
@@ -26,7 +24,7 @@ struct ColumnsMenu: View {
             isPresented.toggle()
         } label: {
             Icon(kind: .columnsMenu, size: 14)
-                .font(theme.bodyFont(12, .medium))
+                .textRole(.smallStrong)
                 .foregroundStyle(theme.palette.dim)
                 .padding(.horizontal, Spacing.s3)
                 .padding(.vertical, Spacing.s1)
@@ -35,7 +33,7 @@ struct ColumnsMenu: View {
                     in: RoundedRectangle(cornerRadius: theme.chipRadius)
                 )
         }
-        .buttonStyle(.plain)
+        .chipButton()
         .popover(isPresented: $isPresented, arrowEdge: .bottom) {
             ColumnsPopover(
                 columnConfig: $columnConfig,
@@ -82,9 +80,7 @@ private struct ColumnsPopover: View {
                     clearFilters()
                     onDismiss()
                 }
-                .buttonStyle(.plain)
-                .font(theme.bodyFont(12, .regular))
-                .foregroundStyle(theme.palette.accent)
+                .appButton(.text, height: .compact)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Spacing.s3)
                 .padding(.vertical, Spacing.s2)
@@ -109,21 +105,21 @@ private struct ColumnsPopover: View {
                 } label: {
                     HStack {
                         Text(ColumnMetrics.title(for: column))
-                            .font(theme.bodyFont(12, .regular))
-                            .foregroundStyle(pinned ? theme.palette.faint : theme.palette.text)
+                            .textRole(.small)
+                            .foregroundStyle(theme.palette.text)
                         Spacer()
                         if visible {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 10, weight: .semibold))
-                                .foregroundStyle(theme.palette.accent)
+                            Icon(kind: .check, size: 10)
+                                .foregroundStyle(theme.palette.accentInk)
                         }
                     }
                     .padding(.horizontal, Spacing.s3)
                     .padding(.vertical, Spacing.s1)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .rowButton(selected: false)
                 .disabled(pinned)
+                .accessibilityAddTraits(visible ? .isSelected : [])
 
                 if column != ColumnID.allCases.last {
                     Divider().overlay(theme.palette.hair)
@@ -140,7 +136,7 @@ private struct ColumnsPopover: View {
                 .stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth)
         )
         .shadow(
-            color: theme.kind == .aurora ? theme.palette.glowB : .black.opacity(0.35),
+            color: theme.kind == .aurora ? theme.palette.glowB : theme.cardShadowColor,
             radius: theme.kind == .aurora ? 20 : theme.cardShadowRadius,
             x: theme.kind == .aurora ? 0 : theme.cardShadowOffset,
             y: theme.kind == .aurora ? 0 : theme.cardShadowOffset

@@ -12,24 +12,22 @@ struct DragLinkHintView: View {
     var body: some View {
         if !dismissed {
             HStack(spacing: Spacing.s2) {
-                Image(systemName: "hand.draw")
-                    .font(.system(size: 12))
+                Icon(kind: .dragLink, size: 12)
                     .foregroundStyle(theme.palette.faint)
                     .accessibilityHidden(true)
                 Text(DragLinkHint.message)
-                    .font(theme.bodyFont(12, .regular))
+                    .textRole(.small)
                     .foregroundStyle(theme.palette.dim)
                 Spacer(minLength: Spacing.s2)
                 Button {
                     dismissed = true
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 10, weight: .medium))
+                    Icon(kind: .close, size: 10)
                         .foregroundStyle(theme.palette.faint)
                         .frame(width: 20, height: 20)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .chipButton()
                 .accessibilityLabel("Dismiss")
             }
             .padding(.horizontal, Spacing.s3)

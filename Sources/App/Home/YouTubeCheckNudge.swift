@@ -24,14 +24,16 @@ struct YouTubeCheckNudgeBanner: View {
         if visible {
             HStack(spacing: Spacing.s3) {
                 Text(YouTubeCheckNudge.message)
-                    .font(theme.bodyFont(13, .regular))
+                    .textRole(.body)
                     .foregroundStyle(theme.palette.text)
                 Button(YouTubeCheckNudge.button) {
                     appModel.shieldSetup.present()
                 }
+                .appButton(.standard, width: .compact)
                 Button("Dismiss") {
                     appModel.youtubeCheckNudgeDismissed = true
                 }
+                .appButton(.standard, width: .compact)
             }
             .padding(.horizontal, PageLayout.gutter)
             .padding(.top, Spacing.s3)

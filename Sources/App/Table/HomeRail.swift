@@ -35,26 +35,22 @@ struct HomeRail: View {
                 Text(label)
                 Spacer()
                 if showBadge {
-                    Text("\(count)")
-                        .font(theme.monoFont(10, .semibold))
+                    Text(CountText.capped(count))
+                        .textRole(.badge)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1)
-                        .background(theme.palette.danger, in: Capsule())
-                        .foregroundStyle(theme.palette.onAccent)
+                        .background(theme.palette.dangerFill, in: Capsule())
+                        .foregroundStyle(theme.palette.onDanger)
                 }
             }
-            .font(theme.bodyFont(12, active ? .semibold : .regular))
+            .textRole(active ? .smallStrong : .small)
             .foregroundStyle(active ? theme.palette.text : theme.palette.dim)
             .padding(.horizontal, Spacing.s3)
             .padding(.vertical, Spacing.s2)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                active ? theme.palette.panel : .clear,
-                in: RoundedRectangle(cornerRadius: theme.chipRadius)
-            )
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .rowButton(selected: active)
         .accessibilityLabel(showBadge ? "\(label), \(count)" : label)
         .accessibilityAddTraits(active ? .isSelected : [])
     }

@@ -36,10 +36,10 @@ struct PlaylistPickerView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.s1) {
             Text("Choose videos to download")
-                .font(theme.displayFont(20, .semibold))
+                .textRole(.sectionHeading)
                 .foregroundStyle(theme.palette.headline)
             Text(subtitle)
-                .font(theme.bodyFont(12, .regular))
+                .textRole(.small)
                 .foregroundStyle(theme.palette.dim)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -48,7 +48,7 @@ struct PlaylistPickerView: View {
 
     private var banner: some View {
         Text("This playlist is already in your queue.")
-            .font(theme.bodyFont(12, .semibold))
+            .textRole(.smallStrong)
             .foregroundStyle(theme.palette.warn)
             .padding(.horizontal, Spacing.s3)
             .padding(.vertical, Spacing.s2)
@@ -72,7 +72,7 @@ struct PlaylistPickerView: View {
     private var filterField: some View {
         TextField("", text: $model.filter)
             .textFieldStyle(.plain)
-            .font(theme.bodyFont(12, .regular))
+            .textRole(.small)
             .foregroundStyle(theme.palette.text)
             .padding(.horizontal, Spacing.s3)
             .padding(.vertical, Spacing.s2)
@@ -81,7 +81,7 @@ struct PlaylistPickerView: View {
             .overlay(alignment: .leading) {
                 if model.filter.isEmpty {
                     Text("filter…")
-                        .font(theme.bodyFont(12, .regular))
+                        .textRole(.small)
                         .foregroundStyle(theme.palette.faint)
                         .padding(.leading, Spacing.s3)
                         .allowsHitTesting(false)
@@ -119,19 +119,18 @@ struct PlaylistPickerView: View {
     private var footer: some View {
         HStack(spacing: Spacing.s3) {
             Text(model.footerLine)
-                .font(theme.bodyFont(12, .regular))
+                .textRole(.small)
                 .foregroundStyle(theme.palette.dim)
             Spacer()
             Button("Cancel", action: onCancel)
                 .keyboardShortcut(.cancelAction)
-                .buttonStyle(PlaylistPickerButtonStyle())
+                .appButton(.standard)
             Button("Add \(model.selectedCount)") {
                 submitSelection()
             }
             .keyboardShortcut(.defaultAction)
-            .buttonStyle(PlaylistPickerButtonStyle(isPrimary: true))
+            .appButton(.main)
             .disabled(model.selectedCount == 0 || isAdding)
-            .opacity(model.selectedCount == 0 || isAdding ? 0.45 : 1)
         }
     }
 
@@ -152,7 +151,7 @@ struct PlaylistPickerView: View {
 
     private func toolButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
-            .buttonStyle(PlaylistPickerButtonStyle())
+            .appButton(.standard, width: .compact)
     }
 
     private func toggle(_ playlistIndex: Int) {
@@ -184,27 +183,26 @@ private struct PlaylistPickerRow: View {
     var body: some View {
         Button(action: toggle) {
             HStack(spacing: Spacing.s3) {
-                Image(systemName: isChecked ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 16, weight: .medium))
+                Icon(kind: isChecked ? .checkboxOn : .checkboxOff, size: 16)
                     .foregroundStyle(isChecked ? theme.palette.accent2 : theme.palette.faint)
                 thumbnail
                 Text(entry.title)
-                    .font(theme.bodyFont(13, .medium))
+                    .textRole(.bodyStrong)
                     .foregroundStyle(theme.palette.text)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: Spacing.s3)
                 Text(duration)
-                    .font(theme.monoFont(11, .regular))
+                    .textRole(.data)
                     .foregroundStyle(theme.palette.dim)
                 if let size = entry.fileSizeBytes {
                     Text(Self.sizeString(size))
-                        .font(theme.monoFont(11, .regular))
+                        .textRole(.data)
                         .foregroundStyle(theme.palette.dim)
                 }
                 if let warning {
                     Text(label(for: warning))
-                        .font(theme.monoFont(10, .medium))
+                        .textRole(.tableHeader)
                         .foregroundStyle(theme.palette.warn)
                 }
             }
@@ -212,7 +210,7 @@ private struct PlaylistPickerRow: View {
             .padding(.vertical, Spacing.s2)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .rowButton(selected: false)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(isChecked ? [.isButton, .isSelected] : .isButton)
     }
@@ -279,37 +277,5 @@ private struct PlaylistPickerRow: View {
 
     private func padded(_ value: Int) -> String {
         String(format: "%02d", value)
-    }
-}
-
-private struct PlaylistPickerButtonStyle: ButtonStyle {
-    var isPrimary = false
-    @Environment(\.theme) private var theme
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(theme.bodyFont(12, .semibold))
-            .foregroundStyle(isPrimary ? theme.palette.onAccent : theme.palette.text)
-            .padding(.horizontal, Spacing.s3)
-            .padding(.vertical, Spacing.s2)
-            .background(fill, in: shape)
-            .overlay(shape.stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth))
-            .opacity(configuration.isPressed ? 0.75 : 1)
-    }
-
-    private var fill: some ShapeStyle {
-        if isPrimary {
-            AnyShapeStyle(LinearGradient(
-                colors: [theme.palette.goFillStart, theme.palette.goFillEnd],
-                startPoint: .leading,
-                endPoint: .trailing
-            ))
-        } else {
-            AnyShapeStyle(theme.palette.panel)
-        }
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: theme.controlRadius)
     }
 }

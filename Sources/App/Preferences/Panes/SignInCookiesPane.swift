@@ -107,10 +107,12 @@ struct SignInCookiesPane: View {
     @ViewBuilder
     private func browserNotice(_ model: CookiePaneModel) -> some View {
         if model.showsFirefoxNoProfilesNote {
-            warningLine("No Firefox profiles found.")
+            SignInWarningLine(text: "No Firefox profiles found.")
         }
         if model.showsChromiumNotFoundNote {
-            warningLine("\(Self.displayName(for: model.source)) isn't installed, so there's no sign-in to use.")
+            SignInWarningLine(
+                text: "\(Self.displayName(for: model.source)) isn't installed, so there's no sign-in to use."
+            )
         }
     }
 
@@ -118,13 +120,14 @@ struct SignInCookiesPane: View {
         PrefGroup("Sites", line: "Sign-in is used only for these sites.") {
             ForEach(model.signInSites, id: \.self) { site in
                 PrefRow(SiteNames.display(site)) {
-                    SkinnedRowButton("Remove") { model.removeSignInSite(site) }
+                    Button("Remove") { model.removeSignInSite(site) }
+                        .appButton(.standard)
                 }
             }
         } notice: {
             if model.signInSites.isEmpty {
                 Text("Cookies go nowhere until you add a site.")
-                    .font(theme.bodyFont(12, .regular))
+                    .textRole(.small)
                     .foregroundStyle(theme.palette.dim)
             }
         }
@@ -143,49 +146,26 @@ struct SignInCookiesPane: View {
             }
             if model.showsLearnMore {
                 PrefRow("Cookie access for \(Self.displayName(for: model.source))") {
-                    SkinnedRowButton("Learn more \u{2197}") { model.openHelp() }
+                    Button("Learn more \u{2197}") { model.openHelp() }
+                        .appButton(.standard)
                 }
             }
         } notice: {
             if model.showsFullDiskAccessRow, model.safariAccess == .denied {
-                warningLine("MediaGrabber needs Full Disk Access to read Safari's sign-in.")
+                SignInWarningLine(text: "MediaGrabber needs Full Disk Access to read Safari's sign-in.")
             }
-            testResultLine(model.signInTest)
+            SignInTestResultLine(result: model.signInTest)
         }
     }
 
     private func testSignInRow(_ model: CookiePaneModel) -> some View {
         PrefRow("Test sign-in") {
-            SkinnedRowButton(model.signInTest == .running ? "Testing…" : "Test sign-in") {
+            Button(model.signInTest == .running ? "Testing…" : "Test sign-in") {
                 Task { await model.testSignIn() }
             }
+            .appButton(.standard)
             .disabled(model.signInTest == .running)
             .screenshotHook("signIn.test") { await model.testSignIn() }
-        }
-    }
-
-    @ViewBuilder
-    private func testResultLine(_ result: CookiePaneModel.SignInTest) -> some View {
-        switch result {
-        case let .passed(text):
-            Label(text, systemImage: "checkmark.circle.fill")
-                .font(theme.bodyFont(11.5, .regular))
-                .foregroundStyle(theme.palette.accent)
-        case let .failed(text):
-            Label(text, systemImage: "exclamationmark.triangle.fill")
-                .font(theme.bodyFont(11.5, .regular))
-                .foregroundStyle(theme.palette.warn)
-        case .idle, .running:
-            EmptyView()
-        }
-    }
-
-    private func warningLine(_ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.s1) {
-            Icon(kind: .warning, size: 12).foregroundStyle(theme.palette.warn)
-            Text(text)
-                .font(theme.bodyFont(11.5, .regular))
-                .foregroundStyle(theme.palette.dim)
         }
     }
 
@@ -195,7 +175,7 @@ struct SignInCookiesPane: View {
         case .granted:
             PrefRow("Full Disk Access") {
                 Text("Granted")
-                    .font(theme.bodyFont(12, .regular))
+                    .textRole(.small)
                     .foregroundStyle(theme.palette.dim)
                     .frame(maxWidth: .infinity)
                     .frame(height: ControlSize.standardHeight)
@@ -206,7 +186,8 @@ struct SignInCookiesPane: View {
             }
         case .denied:
             PrefRow("Full Disk Access") {
-                SkinnedRowButton("Open System Settings") { model.openFullDiskAccessSettings() }
+                Button("Open System Settings") { model.openFullDiskAccessSettings() }
+                    .appButton(.standard)
             }
         case .noContainer:
             EmptyView()
@@ -215,7 +196,7 @@ struct SignInCookiesPane: View {
 
     private func pendingRetryBanner(jobID: UUID) -> some View {
         let title = appModel.rowStore.rows.first { $0.id == jobID }?.snapshot.title
-        return warningLine(Self.pendingBannerText(jobTitle: title))
+        return SignInWarningLine(text: Self.pendingBannerText(jobTitle: title))
     }
 
     // MARK: - Static helpers (unit-tested without rendering)

@@ -4,15 +4,48 @@ final class GridRowView: NSTableRowView {
     var tokens = DownloadsGridTokens.aurora
     var isGroupHeader = false
     var isKeyboardFocused = false
+    var isPressed = false {
+        didSet { redrawState() }
+    }
+
+    private(set) var isHovered = false {
+        didSet { redrawState() }
+    }
 
     private let leadingBackdrop = GridPinnedBackdropView()
     private let trailingBackdrop = GridPinnedBackdropView()
 
     override var isSelected: Bool {
-        didSet {
-            leadingBackdrop.needsDisplay = true
-            trailingBackdrop.needsDisplay = true
+        didSet { redrawState() }
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(
+            rect: .zero,
+            options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+            owner: self
+        ))
+        // A replaced tracking area sends no exit, so ask where the pointer is now.
+        if isHovered, let window {
+            isHovered = bounds.contains(convert(window.mouseLocationOutsideOfEventStream, from: nil))
         }
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        isHovered = false
+        isPressed = false
+    }
+
+    // A screenshot run ignores the pointer, which may be anywhere while the app is behind other windows.
+    override func mouseEntered(with _: NSEvent) {
+        isHovered = !RunMode.isScreenshotTour
+    }
+
+    override func mouseExited(with _: NSEvent) {
+        isHovered = false
     }
 
     override func layout() {
@@ -43,7 +76,7 @@ final class GridRowView: NSTableRowView {
         super.draw(dirtyRect)
         drawSeparator(in: dirtyRect)
         guard isKeyboardFocused else { return }
-        tokens.accent.setStroke()
+        (tokens.iconTheme.kind == .aurora ? tokens.accent2 : tokens.text).setStroke()
         let path = NSBezierPath(rect: bounds.insetBy(dx: 1, dy: 1))
         path.lineWidth = 2
         path.stroke()
@@ -75,6 +108,21 @@ final class GridRowView: NSTableRowView {
             : tokens.ground
         fill.setFill()
         rect.fill()
+        fillStateWash(rect)
+    }
+
+    func fillStateWash(_ rect: NSRect) {
+        let state = InteractionState(hovered: isHovered, pressed: isPressed)
+        let wash = InteractionLook.resolve(tokens.iconTheme.kind, .listRow, state).washOpacity
+        guard wash > 0 else { return }
+        tokens.text.withAlphaComponent(wash).setFill()
+        rect.fill(using: .sourceOver)
+    }
+
+    private func redrawState() {
+        needsDisplay = true
+        leadingBackdrop.needsDisplay = true
+        trailingBackdrop.needsDisplay = true
     }
 
     func fillSelectionTint(_ rect: NSRect) {
@@ -93,6 +141,7 @@ final class GridPinnedBackdropView: NSView {
             row.tokens.accent2.withAlphaComponent(0.10).setFill()
             bounds.fill(using: .sourceOver)
         }
+        row.fillStateWash(bounds)
         if row.isSelected {
             row.fillSelectionTint(bounds)
         }

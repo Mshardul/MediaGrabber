@@ -4,17 +4,20 @@ struct PrefTextField: View {
     @Environment(\.theme) private var theme
     @Binding var text: String
     var placeholder = ""
-    let font: Font
+    let role: TypeRole
+    @FocusState private var isEditing: Bool
 
     var body: some View {
         TextField(placeholder, text: $text)
+            .focused($isEditing)
             .textFieldStyle(.plain)
-            .font(font)
+            .textRole(role)
             .foregroundStyle(theme.palette.text)
             .padding(.horizontal, Spacing.s2)
             .frame(height: ControlSize.standardHeight)
             .background(theme.palette.panel, in: shape)
             .overlay(shape.stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth))
+            .interactive(.control, cornerRadius: theme.controlRadius, holdsFocus: isEditing)
     }
 
     private var shape: RoundedRectangle {

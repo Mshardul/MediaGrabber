@@ -13,7 +13,7 @@ struct ConcurrencyNote: View {
             Icon(kind: .warning, size: 12)
                 .foregroundStyle(theme.palette.warn)
             Text("\(runningCount) still running \u{2014} the new limit applies as they finish.")
-                .font(theme.bodyFont(11.5, .regular))
+                .textRole(.small)
                 .foregroundStyle(theme.palette.dim)
         }
     }

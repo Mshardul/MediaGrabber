@@ -120,7 +120,8 @@ extension DownloadsGridController {
         }
         let fitted = ColumnMetrics.autoFitWidth(
             sampleStrings: samples,
-            min: ColumnMetrics.minWidth(for: columnID)
+            min: ColumnMetrics.minWidth(for: columnID),
+            font: tokens.cell
         )
         let clamped = ColumnMetrics.clamped(fitted, for: columnID)
         applyingColumnWidths = true

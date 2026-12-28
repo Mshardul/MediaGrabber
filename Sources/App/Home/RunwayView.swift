@@ -39,13 +39,14 @@ struct RunwayView: View {
             saveControl
             grabButton
         }
-        .font(theme.bodyFont(12, .medium))
+        .textRole(.smallStrong)
         .fixedSize(horizontal: true, vertical: false)
     }
 
     private var grabButton: some View {
-        SkinnedPrimaryButton("Grab", enabled: canGrab, action: onGrab)
-            .frame(width: SkinnedPrimaryButton.compactWidth)
+        Button("Grab", action: onGrab)
+            .appButton(.main, height: .large, width: .compact)
+            .disabled(!canGrab)
             .accessibilityLabel("Grab")
     }
 

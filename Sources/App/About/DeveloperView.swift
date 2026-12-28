@@ -18,10 +18,10 @@ struct DeveloperView: View {
             avatar
                 .padding(.bottom, Spacing.s3)
             Text("Shardul Lingwal")
-                .font(theme.displayFont(20, .heavy))
+                .textRole(.pageTitle)
                 .foregroundStyle(theme.palette.headline)
             Text("Solo developer, building in the open.")
-                .font(theme.bodyFont(12, .regular))
+                .textRole(.small)
                 .foregroundStyle(theme.palette.dim)
                 .padding(.top, 2)
                 .padding(.bottom, Spacing.s4)
@@ -50,7 +50,7 @@ struct DeveloperView: View {
             .overlay(Circle().stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth))
             .overlay(
                 Text("SL")
-                    .font(theme.displayFont(20, .bold))
+                    .textRole(.pageTitle)
                     .foregroundStyle(theme.palette.text)
             )
             .frame(width: 56, height: 56)
@@ -59,7 +59,7 @@ struct DeveloperView: View {
     private var connectRow: some View {
         HStack(alignment: .firstTextBaseline) {
             Text("Connect with me")
-                .font(theme.monoFont(12, .regular))
+                .textRole(.data)
                 .foregroundStyle(theme.palette.dim)
             Spacer()
             HStack(spacing: Spacing.s2) {
@@ -77,13 +77,13 @@ struct DeveloperView: View {
     private func iconLink(title: String, glyph: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(glyph)
-                .font(theme.bodyFont(11, .semibold))
+                .textRole(.smallStrong)
                 .foregroundStyle(theme.palette.text)
                 .frame(width: 28, height: 28)
                 .background(theme.palette.panel, in: Circle())
                 .overlay(Circle().stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth))
         }
-        .buttonStyle(.plain)
+        .chipButton()
         .help(title)
         .accessibilityLabel(title)
     }
@@ -96,22 +96,11 @@ struct DeveloperView: View {
     ) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
-                .font(theme.monoFont(12, .regular))
+                .textRole(.data)
                 .foregroundStyle(theme.palette.dim)
             Spacer()
-            Button(action: action) {
-                Text(buttonTitle)
-                    .font(theme.displayFont(12, .semibold))
-                    .foregroundStyle(theme.palette.text)
-                    .padding(.horizontal, Spacing.s3)
-                    .padding(.vertical, Spacing.s2)
-                    .background(theme.palette.panel, in: RoundedRectangle(cornerRadius: theme.chipRadius))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: theme.chipRadius)
-                            .stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth)
-                    )
-            }
-            .buttonStyle(.plain)
+            Button(buttonTitle, action: action)
+                .appButton(.standard, width: .hug)
         }
         .padding(.vertical, Spacing.s2)
         .overlay(alignment: .bottom) {

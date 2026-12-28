@@ -56,7 +56,7 @@ struct HomeView: View {
                 hero
                 pasteBlock()
                 DragLinkHintView()
-                stepStrip
+                FirstRunStepStrip()
             }
             .centredPage(alignment: .leading)
             Spacer(minLength: 0)
@@ -76,10 +76,10 @@ struct HomeView: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: Spacing.s2) {
             Text("PASTE. PICK. GRAB.")
-                .font(theme.monoFont(11, .medium))
-                .foregroundStyle(theme.palette.accent)
+                .textRole(.kicker)
+                .foregroundStyle(theme.palette.accentInk)
             Text("One link in. One file out.")
-                .font(theme.displayFont(32, .semibold))
+                .textRole(.hero)
                 .foregroundStyle(theme.palette.headline)
         }
     }
@@ -120,14 +120,14 @@ struct HomeView: View {
                 HStack(spacing: Spacing.s3) {
                     TextField("", text: $appModel.homeFieldText)
                         .textFieldStyle(.plain)
-                        .font(theme.monoFont(13, .regular))
+                        .textRole(.field)
                         .foregroundStyle(theme.palette.text)
                         .accessibilityLabel("Paste a link")
                         .onSubmit { Task { await resolve() } }
                         .overlay(alignment: .leading) {
                             if appModel.homeFieldText.isEmpty {
                                 Text("Paste a link")
-                                    .font(theme.monoFont(13, .regular))
+                                    .textRole(.field)
                                     .foregroundStyle(theme.palette.faint)
                                     .allowsHitTesting(false)
                             }
@@ -140,22 +140,24 @@ struct HomeView: View {
 
             if let error = appModel.probeError {
                 Text(error)
-                    .font(theme.bodyFont(12, .regular))
-                    .foregroundStyle(theme.palette.danger)
+                    .textRole(.small)
+                    .foregroundStyle(theme.palette.dangerInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if appModel.probeCanRetry {
-                    SkinnedTextButton("Try again") {
+                    Button("Try again") {
                         Task { await appModel.reprobeCurrentLink() }
                     }
+                    .appButton(.text, height: .compact)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if let prompt = appModel.shieldSetup.probePrompt {
                     ShieldPromptButton(prompt: prompt)
                 }
                 if let prompt = appModel.passcodeNeeded, case .link = prompt.target {
-                    SkinnedTextButton("Enter passcode") {
+                    Button("Enter passcode") {
                         appModel.isPasscodeSheetShown = true
                     }
+                    .appButton(.text, height: .compact)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -191,32 +193,6 @@ struct HomeView: View {
 
     private var runwayAttached: Bool {
         appModel.resolved != nil
-    }
-
-    @ViewBuilder
-    private var stepStrip: some View {
-        switch FirstRunStep.presentation {
-        case .numberedStrip:
-            HStack(alignment: .top, spacing: Spacing.s4) {
-                ForEach(FirstRunStep.strip, id: \.index) { step in
-                    HStack(alignment: .firstTextBaseline, spacing: Spacing.s2) {
-                        Text("\(step.index)")
-                            .font(theme.monoFont(12, .medium))
-                            .foregroundStyle(theme.palette.faint)
-                        VStack(alignment: .leading, spacing: Spacing.s1) {
-                            Text(step.title)
-                                .font(theme.bodyFont(13, .semibold))
-                                .foregroundStyle(theme.palette.text)
-                            Text(step.subtitle)
-                                .font(theme.bodyFont(12, .regular))
-                                .foregroundStyle(theme.palette.dim)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-        }
     }
 
     private func resolve() async {

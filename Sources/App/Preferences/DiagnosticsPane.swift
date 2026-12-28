@@ -165,14 +165,11 @@ struct DiagnosticsPane: View {
                     .screenshotHook("diagnostics.run") { await model.runCheck() }
             }
         } action: {
-            SkinnedPrimaryButton(
-                "Run check",
-                enabled: !(model?.isRunningCheck ?? true),
-                height: ControlSize.standardHeight
-            ) {
+            Button("Run check") {
                 Task { await model?.runCheck() }
             }
-            .frame(width: 144)
+            .appButton(.main)
+            .disabled(model?.isRunningCheck ?? true)
         }
         .task {
             if model == nil {
@@ -189,7 +186,7 @@ struct DiagnosticsPane: View {
                 actionButtons(model)
             } else {
                 Text(DiagnosticsPaneModel.emptyPlaceholder)
-                    .font(theme.bodyFont(13, .regular))
+                    .textRole(.body)
                     .foregroundStyle(theme.palette.dim)
                     .padding(.top, Spacing.s3)
             }
@@ -198,7 +195,7 @@ struct DiagnosticsPane: View {
 
     private func lastRunLine(_ model: DiagnosticsPaneModel) -> some View {
         Text("Last run: \(lastRunText(model.lastRunAt))")
-            .font(theme.monoFont(11, .regular))
+            .textRole(.data)
             .foregroundStyle(theme.palette.faint)
             .padding(.top, Spacing.s3)
     }
@@ -226,11 +223,11 @@ struct DiagnosticsPane: View {
     private func reportRow(_ key: String, value: String, tone: DiagnosticsPaneModel.RowTone) -> some View {
         HStack {
             Text(key)
-                .font(theme.monoFont(12, .regular))
+                .textRole(.data)
                 .foregroundStyle(theme.palette.dim)
             Spacer()
             Text(value)
-                .font(theme.monoFont(12, .regular))
+                .textRole(.data)
                 .foregroundStyle(tone.color(theme))
         }
         .padding(.vertical, Spacing.s2)
@@ -248,19 +245,8 @@ struct DiagnosticsPane: View {
     }
 
     private func actionButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(theme.displayFont(12, .semibold))
-                .foregroundStyle(theme.palette.text)
-                .padding(.horizontal, Spacing.s3)
-                .padding(.vertical, Spacing.s2)
-                .background(theme.palette.panel, in: RoundedRectangle(cornerRadius: theme.chipRadius))
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.chipRadius)
-                        .stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth)
-                )
-        }
-        .buttonStyle(.plain)
+        Button(title, action: action)
+            .appButton(.standard)
     }
 
     private func makeModel() -> DiagnosticsPaneModel {
@@ -280,18 +266,12 @@ struct DiagnosticsPane: View {
     }
 }
 
-enum DiagnosticsPrimaryButton {
-    static func colors(_ palette: PaletteTokens) -> [Color] {
-        [palette.goFillStart, palette.goFillEnd]
-    }
-}
-
 private extension DiagnosticsPaneModel.RowTone {
     func color(_ theme: Theme) -> Color {
         switch self {
-        case .ok: theme.palette.accent
+        case .ok: theme.palette.accentInk
         case .warn: theme.palette.warn
-        case .bad: theme.palette.danger
+        case .bad: theme.palette.dangerInk
         case .neutral: theme.palette.text
         }
     }

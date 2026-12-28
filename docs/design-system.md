@@ -95,16 +95,27 @@ Layout, spacing, iconography, copy voice, and component anatomy do **not** chang
 
 ### 3.2 Type scale
 
-| Role | Size / line-height | Notes |
-| --- | --- | --- |
-| Hero headline | 32 / 1.04, letter-spacing −.03em | display face, max ~18ch |
-| Section heading (Preferences, Diagnostics) | 18 / 1.3 | display face |
-| Onboarding headline | 26 / 1.05 | display face |
-| Body | 13 / 1.6 | body face |
-| Small / helper | 12 / 1.5 | body face, `--dim` |
-| Kicker / eyebrow | 11, letter-spacing .16em, uppercase | utility face, `--accent` |
-| Table header | 10, letter-spacing .08em, uppercase | utility face, `--dim` |
-| Status pill / chip / data | 10–11 | utility face |
+"Display" weight is Aurora semibold, Tape Deck heavy. "Strong" is Aurora semibold, Tape Deck bold.
+
+| Role | Face | Size | Weight | Tracking | Line height |
+| --- | --- | --- | --- | --- | --- |
+| Hero headline | display | 32 | display | −.03em | 1.04 |
+| Onboarding headline | display | 26 | display |  | 1.05 |
+| Page title | display | 20 | display |  | 1.2 |
+| Section heading | display | 18 | display |  | 1.3 |
+| Brand | display | 16 | display |  |  |
+| Dialog title | display | 15 | display |  |  |
+| Large button | display | 14 | display |  |  |
+| Button | body | 12 | semibold |  |  |
+| Body | body | 13 | regular |  | 1.6 |
+| Strong body | body | 13 | strong |  | 1.6 |
+| Small / helper | body | 12 | regular |  | 1.5 |
+| Strong small | body | 12 | strong |  | 1.5 |
+| Field | mono | 13 | regular |  |  |
+| Kicker / eyebrow (uppercase) | mono | 11 | regular | .16em |  |
+| Table header (uppercase) | mono | 10 | regular | .08em |  |
+| Data | mono | 11 | regular |  |  |
+| Badge | mono | 10 | semibold |  |  |
 
 ### 3.3 Motion
 
@@ -167,7 +178,8 @@ The `warning` glyph is reused for the "limit still settling" alert (§4.4) — n
 - **Heights** — 44pt for a screen's main action, 34pt standard (matching pickers and segments), 28pt for rows, toolbars, dialogs' lists and alerts.
 - **Styles** — main (`--go-fill`), standard (`--panel` with a `--stroke` border), destructive (`--danger-fill`, label `--on-danger`) and text-only. In an issue dialog the fix for a Blocked or Problem issue uses main; Warning fixes, **View** and **Reveal** use standard.
 - **Width** — a button's width comes from where it sits, never from its label. There are two fixed widths, the tokens `--btn-w-wide` (184pt) and `--btn-w-compact` (144pt), and no other. Use them like this:
-  - **Wide** — pages, forms and Preferences rows, link cards, picker footers and empty views. Dropdown pickers use it too.
+  - **Wide** — pages, forms, link cards, picker footers and empty views. Dropdown pickers use it too.
+  - **Preferences rows** — every control, buttons included, fills the control column (§4.6).
   - **Compact** — dialogs, popups, alerts, issue lists, toolbars and Grab.
   - **Text-only buttons** hug their label, because they have no visible box to equalise. The label takes the accent colour (Tape Deck: the link colour) so it reads as clickable at rest, and is underlined on hover; a link is underlined at rest.
   - **Link buttons** on About and The Person (§4.8) fit their label, like text-only buttons, and are tinted.
@@ -820,7 +832,7 @@ Shared: `--ground` is a warm off-white a shade darker than `--surface` (`--panel
 | --accent-ink / --danger-ink | `#875457` / `#9A4B4A` |
 | --go | `#E98C89` |
 | --ring-a | `#E8B24A` |
-| --bar-fill | `#E98C89` |
+| --bar-fill | `#875457` |
 | status: downloading / saved / fail / cooldown / queued | `#E1DCEC` / `#D8E6D0` / `#F4D6D6` / `#F3E3C0` / `#FBF5F5` |
 
 _Note: with Blush as `--accent`, warning/cooldown reads softer. Confirmed acceptable in review._
@@ -844,7 +856,7 @@ _Note: with Blush as `--accent`, warning/cooldown reads softer. Confirmed accept
 | --accent-ink / --danger-ink | `#266C69` / `#934F3F` |
 | --go | `#2FA69A` |
 | --ring-a | `#F2B12E` |
-| --bar-fill | `#2FA69A` |
+| --bar-fill | `#266C69` |
 | status: downloading / saved / fail / cooldown / queued | `#D6E6E3` / `#D8E6D0` / `#F3D8CC` / `#F6E6B6` / `#F5F6F3` |
 
 ### 5.3 Aurora palettes (dark)

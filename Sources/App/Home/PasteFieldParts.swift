@@ -7,12 +7,11 @@ struct ResolvedLinkTitle: View {
 
     var body: some View {
         HStack(spacing: Spacing.s2) {
-            Image(systemName: "checkmark")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(theme.palette.accent)
+            Icon(kind: .check, size: 12)
+                .foregroundStyle(theme.palette.accentInk)
                 .accessibilityHidden(true)
             Text(appModel.resolved?.title ?? "")
-                .font(theme.bodyFont(14, .medium))
+                .textRole(.bodyStrong)
                 .foregroundStyle(theme.palette.text)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -41,18 +40,18 @@ struct ResolvedLinkDetails: View {
                 if let filename = filenameForCurrentSelection(meta, kind: kind) {
                     HStack(spacing: Spacing.s1) {
                         Text("Saves as")
-                            .font(theme.bodyFont(12, .regular))
+                            .textRole(.small)
                             .foregroundStyle(theme.palette.dim)
                         Text(filename)
-                            .font(theme.monoFont(12, .regular))
+                            .textRole(.data)
                             .foregroundStyle(theme.palette.text)
                             .lineLimit(1)
                             .truncationMode(.middle)
                         let conflict = FilenameConflictChecker.checkConflict(filename: filename, in: destFolder)
                         if conflict.exists {
                             Text("Already in this folder")
-                                .font(theme.bodyFont(11, .regular))
-                                .foregroundStyle(theme.palette.accent)
+                                .textRole(.small)
+                                .foregroundStyle(theme.palette.accentInk)
                         }
                     }
                 }
@@ -66,20 +65,20 @@ struct ResolvedLinkDetails: View {
                     HStack(spacing: Spacing.s1) {
                         if let size {
                             Text("≈")
-                                .font(theme.bodyFont(12, .regular))
+                                .textRole(.small)
                                 .foregroundStyle(theme.palette.dim)
                             Text(GrabDetailText.size(size))
-                                .font(theme.monoFont(12, .regular))
+                                .textRole(.data)
                                 .foregroundStyle(theme.palette.text)
                         }
                         if size != nil, meta.durationSeconds != nil {
                             Text("·")
-                                .font(theme.bodyFont(12, .regular))
+                                .textRole(.small)
                                 .foregroundStyle(theme.palette.dim)
                         }
                         if let duration = meta.durationSeconds {
                             Text(GrabDetailText.length(duration))
-                                .font(theme.bodyFont(12, .regular))
+                                .textRole(.small)
                                 .foregroundStyle(theme.palette.dim)
                         }
                     }
@@ -161,13 +160,12 @@ struct ClearLinkButton: View {
             appModel.homeFieldText = ""
             appModel.clearResolved()
         } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 11, weight: .medium))
+            Icon(kind: .close, size: 11)
                 .foregroundStyle(theme.palette.faint)
                 .frame(width: 22, height: 22)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .chipButton()
         .accessibilityLabel("Clear link")
     }
 }

@@ -19,11 +19,12 @@ struct PrefRow<Control: View>: View {
     var body: some View {
         HStack(spacing: Spacing.s4) {
             Text(label)
-                .font(theme.bodyFont(13, .semibold))
+                .textRole(.bodyStrong)
                 .foregroundStyle(theme.palette.text)
                 .lineLimit(1)
             Spacer(minLength: 0)
             control()
+                .environment(\.defaultButtonWidth, .fill)
                 .frame(width: PrefLayout.controlWidth, alignment: .trailing)
         }
         .padding(.horizontal, Spacing.s4)

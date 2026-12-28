@@ -13,11 +13,8 @@ final class ColumnWidthReadoutView: NSView {
         super.init(frame: frameRect)
         wantsLayer = true
         setAccessibilityElement(false)
-        layer?.backgroundColor = NSColor.controlBackgroundColor.withAlphaComponent(0.95).cgColor
         layer?.cornerRadius = 4
-        label.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
         label.setAccessibilityElement(false)
-        label.textColor = .labelColor
         addSubview(label)
         label.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
@@ -33,7 +30,10 @@ final class ColumnWidthReadoutView: NSView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func update(width: CGFloat, near point: NSPoint) {
+    func update(width: CGFloat, near point: NSPoint, tokens: DownloadsGridTokens) {
+        layer?.backgroundColor = tokens.panelSolid.cgColor
+        label.font = tokens.data
+        label.textColor = tokens.text
         label.stringValue = ColumnWidthReadout.format(width)
         label.sizeToFit()
         frame = NSRect(

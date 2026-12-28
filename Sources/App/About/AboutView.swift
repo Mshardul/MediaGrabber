@@ -80,10 +80,10 @@ private struct AboutTabView: View {
             MotifView(isActive: false, size: 56)
                 .padding(.bottom, Spacing.s3)
             Text("MediaGrabber")
-                .font(theme.displayFont(20, .heavy))
+                .textRole(.pageTitle)
                 .foregroundStyle(theme.palette.headline)
             Text("Version \(model.currentAppVersion)")
-                .font(theme.bodyFont(12, .regular))
+                .textRole(.small)
                 .foregroundStyle(theme.palette.dim)
                 .padding(.top, 2)
                 .padding(.bottom, Spacing.s4)
@@ -184,11 +184,11 @@ private struct AboutTabView: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(theme.monoFont(12, .regular))
+                    .textRole(.data)
                     .foregroundStyle(theme.palette.dim)
                 if let subtitle {
                     Text(subtitle)
-                        .font(theme.bodyFont(10.5, .regular))
+                        .textRole(.small)
                         .foregroundStyle(theme.palette.faint)
                 }
             }
@@ -204,24 +204,13 @@ private struct AboutTabView: View {
     }
 
     private func textButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(theme.displayFont(12, .semibold))
-                .foregroundStyle(theme.palette.text)
-                .padding(.horizontal, Spacing.s3)
-                .padding(.vertical, Spacing.s2)
-                .background(theme.palette.panel, in: RoundedRectangle(cornerRadius: theme.chipRadius))
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.chipRadius)
-                        .stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth)
-                )
-        }
-        .buttonStyle(.plain)
+        Button(title, action: action)
+            .appButton(.standard, width: .hug)
     }
 
     private func statusText(_ text: String, verdict: AboutRowVerdict) -> some View {
         Text(text)
-            .font(theme.monoFont(12, .regular))
+            .textRole(.data)
             .foregroundStyle(verdict.color(theme))
     }
 }
@@ -234,9 +223,9 @@ private enum AboutRowVerdict {
 
     func color(_ theme: Theme) -> Color {
         switch self {
-        case .ok: theme.palette.accent
+        case .ok: theme.palette.accentInk
         case .warn: theme.palette.warn
-        case .bad: theme.palette.danger
+        case .bad: theme.palette.dangerInk
         case .neutral: theme.palette.text
         }
     }

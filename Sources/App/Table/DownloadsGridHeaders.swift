@@ -27,7 +27,7 @@ final class GridHeaderCell: NSTableHeaderCell {
     static let padding: CGFloat = 24
 
     nonisolated static func titleAttributes(font: NSFont) -> [NSAttributedString.Key: Any] {
-        [.font: font, .kern: 0.8]
+        [.font: font, .kern: Theme(.aurora).style(.tableHeader).tracking]
     }
 
     override func draw(withFrame cellFrame: NSRect, in _: NSView) {
@@ -53,17 +53,17 @@ final class GridHeaderCell: NSTableHeaderCell {
         var iconX = titleRect.maxX + 4
         if showsSort {
             drawSymbol(
-                sortKind.systemSymbolName,
+                sortKind,
                 at: NSPoint(x: iconX, y: cellFrame.midY - 6),
-                tint: sortActive ? tokens.accent : tokens.faint
+                tint: sortActive ? tokens.accentInk : tokens.faint
             )
             iconX += Self.iconWidth
         }
         if showsFilter {
             drawSymbol(
-                IconKind.filter.systemSymbolName,
+                .filter,
                 at: NSPoint(x: iconX, y: cellFrame.midY - 6),
-                tint: filterActive ? tokens.accent : tokens.faint
+                tint: filterActive ? tokens.accentInk : tokens.faint
             )
         }
 
@@ -119,12 +119,8 @@ final class GridHeaderCell: NSTableHeaderCell {
         (showsSort ? Self.iconWidth : 0) + (showsFilter ? Self.iconWidth : 0) + 8
     }
 
-    private func drawSymbol(_ name: String, at origin: NSPoint, tint: NSColor) {
-        guard let image = NSImage(systemSymbolName: name, accessibilityDescription: nil) else {
-            return
-        }
-        let config = NSImage.SymbolConfiguration(pointSize: 11, weight: .medium)
-        let sized = image.withSymbolConfiguration(config) ?? image
+    private func drawSymbol(_ kind: IconKind, at origin: NSPoint, tint: NSColor) {
+        guard let sized = kind.nsImage(pointSize: 11) else { return }
         sized.tinted(with: tint).draw(
             in: NSRect(origin: origin, size: NSSize(width: 12, height: 12))
         )
@@ -242,7 +238,7 @@ final class DownloadsGridHeaderView: NSTableHeaderView {
         let column = tableView.tableColumns[columnIndex]
         let columnHeaderRect = headerRect(ofColumn: columnIndex)
         let point = NSPoint(x: columnHeaderRect.maxX, y: columnHeaderRect.midY)
-        readoutView?.update(width: column.width, near: point)
+        readoutView?.update(width: column.width, near: point, tokens: GridHeaderCell.sharedTokens)
     }
 
     private func endWidthReadout() {
@@ -286,9 +282,7 @@ enum GridCheckboxDrawing {
         (on ? tokens.accent2 : tokens.stroke).setStroke()
         path.lineWidth = 1
         path.stroke()
-        guard on, let mark = NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil) else { return }
-        let config = NSImage.SymbolConfiguration(pointSize: 9, weight: .bold)
-        let sized = mark.withSymbolConfiguration(config) ?? mark
+        guard on, let sized = IconKind.check.nsImage(pointSize: 9) else { return }
         sized.tinted(with: tokens.ground).draw(in: NSRect(x: box.midX - 5, y: box.midY - 5, width: 10, height: 10))
     }
 }

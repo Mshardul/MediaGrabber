@@ -34,8 +34,11 @@ final class GridTableView: NSTableView {
             return
         }
         onRowClick?(row, column, event.modifierFlags)
-        // AppKit starts a row drag only from its own mouse-down handling.
+        let pressedRow = rowView(atRow: row, makeIfNecessary: false) as? GridRowView
+        pressedRow?.isPressed = true
+        // AppKit starts a row drag only from its own mouse-down handling, which returns on release.
         super.mouseDown(with: event)
+        pressedRow?.isPressed = false
     }
 
     func pinnedOffset(_ column: Int) -> CGFloat {

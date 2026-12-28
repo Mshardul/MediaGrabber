@@ -16,7 +16,7 @@ struct NetworkPane: View {
         return PrefPane(.network) {
             PrefGroup {
                 PrefRow("Proxy server") {
-                    PrefTextField(text: $proxyText, placeholder: "Blank for none", font: theme.bodyFont(12, .regular))
+                    PrefTextField(text: $proxyText, placeholder: "Blank for none", role: .small)
                         .focused($proxyFocused)
                         .onSubmit { commitProxy(prefs) }
                         .onChange(of: proxyFocused) { _, focused in

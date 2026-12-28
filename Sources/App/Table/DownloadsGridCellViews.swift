@@ -18,7 +18,7 @@ final class GridStatusCellView: NSTableCellView {
 
     func apply(text: String, state: JobState, remark: String, tokens: DownloadsGridTokens) {
         label.stringValue = text
-        label.font = tokens.pill
+        label.font = tokens.data
         label.textColor = tokens.statusTextColor(for: state)
         toolTip = remark.isEmpty ? nil : remark
         let spoken = GridStatusAccessibility.label(status: text, remark: remark)
@@ -259,7 +259,7 @@ final class GridGroupTitleCellView: NSTableCellView {
         titleLabel.font = tokens.body13Semibold
         titleLabel.textColor = tokens.text
         rollupLabel.stringValue = "\(group.totalCount) items · \(group.completedCount) done"
-        rollupLabel.font = tokens.mono11
+        rollupLabel.font = tokens.data
         rollupLabel.textColor = tokens.dim
         track.layer?.backgroundColor = tokens.panelHi.cgColor
         fill.layer?.backgroundColor = tokens.accent.cgColor

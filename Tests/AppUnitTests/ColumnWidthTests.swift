@@ -79,12 +79,14 @@ final class ColumnWidthTests: XCTestCase {
 
     func test_autoFitUsesWidestSampleAndMin() {
         let min = ColumnMetrics.minWidth(for: .site)
+        let font = Theme(.aurora).nsFont(.body)
         let fitted = ColumnMetrics.autoFitWidth(
             sampleStrings: ["a", String(repeating: "W", count: 40)],
-            min: min
+            min: min,
+            font: font
         )
         XCTAssertGreaterThanOrEqual(fitted, min)
-        let shortOnly = ColumnMetrics.autoFitWidth(sampleStrings: ["a"], min: min)
+        let shortOnly = ColumnMetrics.autoFitWidth(sampleStrings: ["a"], min: min, font: font)
         XCTAssertEqual(shortOnly, min)
         XCTAssertGreaterThan(fitted, shortOnly)
     }

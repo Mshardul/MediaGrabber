@@ -18,9 +18,7 @@ struct ShieldPromptButton: View {
                 }
             }
         }
-        .buttonStyle(.plain)
-        .font(theme.bodyFont(12, .semibold))
-        .foregroundStyle(theme.palette.accent)
+        .appButton(.text, height: .compact)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

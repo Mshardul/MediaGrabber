@@ -101,7 +101,7 @@ struct MainWindow: View {
         return HStack(spacing: Spacing.s3) {
             MotifView(isActive: jobRunning, size: 20)
             Text("MediaGrabber")
-                .font(theme.displayFont(onBrand ? 18 : 17, onBrand ? .heavy : .semibold))
+                .textRole(.brand)
                 .foregroundStyle(onBrand ? theme.palette.panelSolid : theme.palette.text)
             Spacer()
             nav(for: $appModel.page)
@@ -147,9 +147,7 @@ struct MainWindow: View {
         let onBrand = theme.kind == .tapeDeck
         return Button { page.wrappedValue = value } label: {
             Text(label)
-                .font(onBrand ? theme.monoFont(11, .medium) : theme.bodyFont(12, .medium))
-                .textCase(onBrand ? .uppercase : nil)
-                .tracking(onBrand ? 0.66 : 0)
+                .textRole(onBrand ? .kicker : .smallStrong)
                 .foregroundStyle(navColor(active: active, onBrand: onBrand))
                 .padding(.horizontal, Spacing.s3)
                 .padding(.vertical, Spacing.s1)
@@ -158,7 +156,7 @@ struct MainWindow: View {
                     in: RoundedRectangle(cornerRadius: theme.chipRadius)
                 )
         }
-        .buttonStyle(.plain)
+        .chipButton()
         .accessibilityAddTraits(active ? .isSelected : [])
     }
 
@@ -195,8 +193,7 @@ struct MainWindow: View {
             ForEach(PreferencesRailGroup.allCases, id: \.self) { group in
                 VStack(alignment: .leading, spacing: Spacing.s1) {
                     Text(group.caption)
-                        .font(theme.monoFont(11, .medium))
-                        .textCase(.uppercase)
+                        .textRole(.tableHeader)
                         .foregroundStyle(theme.palette.faint)
                         .padding(.horizontal, Spacing.s3)
                         .padding(.bottom, 2)
@@ -229,18 +226,14 @@ struct MainWindow: View {
     private func railButton(_ label: String, active: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
-                .font(theme.bodyFont(13, active ? .semibold : .regular))
+                .textRole(active ? .bodyStrong : .body)
                 .foregroundStyle(active ? theme.palette.text : theme.palette.dim)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Spacing.s3)
                 .padding(.vertical, Spacing.s2)
-                .background(
-                    active ? theme.palette.panel : .clear,
-                    in: RoundedRectangle(cornerRadius: theme.chipRadius)
-                )
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .rowButton(selected: active)
         .accessibilityAddTraits(active ? .isSelected : [])
     }
 }

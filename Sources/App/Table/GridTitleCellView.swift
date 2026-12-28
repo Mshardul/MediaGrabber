@@ -22,12 +22,7 @@ final class OrbSpinnerView: NSView {
         layer?.masksToBounds = true
 
         gradientLayer.type = .conic
-        gradientLayer.colors = [
-            NSColor(hex: "#5EF2C8").cgColor,
-            NSColor(hex: "#8B7BFF").cgColor,
-            NSColor(hex: "#FF7A6B").cgColor,
-            NSColor(hex: "#5EF2C8").cgColor
-        ]
+        gradientLayer.colors = MotifView.stops.map { NSColor.palette($0).cgColor }
         gradientLayer.startPoint = CGPoint(x: 0.5, y: 0.5)
         gradientLayer.endPoint = CGPoint(x: 0.5, y: 0.5)
         gradientLayer.frame = CGRect(x: 0, y: 0, width: spinnerSize, height: spinnerSize)
@@ -84,20 +79,6 @@ final class OrbSpinnerView: NSView {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
-    }
-}
-
-extension NSColor {
-    convenience init(hex: String) {
-        let raw = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
-        guard let value = UInt64(raw, radix: 16), raw.count == 6 else {
-            self.init(white: 0, alpha: 1)
-            return
-        }
-        let red = CGFloat((value >> 16) & 0xFF) / 255
-        let green = CGFloat((value >> 8) & 0xFF) / 255
-        let blue = CGFloat(value & 0xFF) / 255
-        self.init(srgbRed: red, green: green, blue: blue, alpha: 1)
     }
 }
 

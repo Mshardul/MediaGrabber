@@ -40,12 +40,12 @@ struct PrefGroup<Rows: View, Notice: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             if let title {
                 Text(title)
-                    .font(theme.bodyFont(13, .semibold))
+                    .textRole(.bodyStrong)
                     .foregroundStyle(theme.palette.text)
             }
             if let line {
                 Text(line)
-                    .font(theme.bodyFont(12, .regular))
+                    .textRole(.small)
                     .foregroundStyle(theme.palette.dim)
             }
         }

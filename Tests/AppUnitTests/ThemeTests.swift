@@ -120,21 +120,69 @@ final class ThemeTests: XCTestCase {
         XCTAssertTrue(view.isSpinning(reduceMotion: false))
     }
 
-    func test_faintReaches4Dot5ContrastOnEverySurface() {
-        let cases: [PaletteKind] = [
-            .auroraMintIris, .auroraLimeForest, .auroraMagentaViolet,
-            .tapeDeckA, .tapeDeckB, .tapeDeckC
-        ]
-        for kind in cases {
+    private let allPalettes: [PaletteKind] = [
+        .auroraMintIris, .auroraLimeForest, .auroraMagentaViolet,
+        .tapeDeckA, .tapeDeckB, .tapeDeckC
+    ]
+
+    func test_textTokensReach4Dot5OnEverySurface() {
+        for kind in allPalettes {
             let palette = palette(for: kind)
-            for surface in [palette.ground, palette.panelSolid, palette.panel] {
-                let ratio = contrastRatio(
-                    relativeLuminance(palette.faint, over: palette.ground),
-                    relativeLuminance(surface, over: palette.ground)
-                )
-                XCTAssertGreaterThanOrEqual(ratio, 4.5)
+            let texts = [
+                ("text", palette.text), ("dim", palette.dim), ("faint", palette.faint),
+                ("accentInk", palette.accentInk), ("dangerInk", palette.dangerInk), ("warn", palette.warn)
+            ]
+            for (name, text) in texts {
+                for surface in [palette.ground, palette.panelSolid, palette.panel] {
+                    XCTAssertGreaterThanOrEqual(ratio(text, on: surface, over: palette.ground), 4.5, "\(kind) \(name)")
+                }
             }
         }
+    }
+
+    func test_filledButtonLabelsReach4Dot5() {
+        for kind in allPalettes {
+            let palette = palette(for: kind)
+            let pairs = [
+                (palette.onAccent, palette.goFillStart), (palette.onAccent, palette.goFillEnd),
+                (palette.onDanger, palette.dangerFill)
+            ]
+            for (label, fill) in pairs {
+                XCTAssertGreaterThanOrEqual(ratio(label, on: fill, over: palette.ground), 4.5, "\(kind)")
+            }
+        }
+    }
+
+    func test_tapeDeckFilledButtonFollowsThePalette() {
+        let expected: [(PaletteKind, [String])] = [
+            (.tapeDeckA, ["#DE7126", "#E4A11B"]),
+            (.tapeDeckB, ["#E98C89", "#E8B24A"]),
+            (.tapeDeckC, ["#2FA69A", "#F2B12E"])
+        ]
+        for (kind, hexes) in expected {
+            let (go, ring) = (hexes[0], hexes[1])
+            XCTAssertEqual(palette(for: kind).goFillStart, Color(hex: go), "\(kind)")
+            XCTAssertEqual(palette(for: kind).goFillEnd, Color(hex: go), "\(kind)")
+            XCTAssertEqual(palette(for: kind).ringA, Color(hex: ring), "\(kind)")
+        }
+    }
+
+    func test_tapeDeckTextTokens() {
+        let expected: [(PaletteKind, [String])] = [
+            (.tapeDeckA, ["#6E604B", "#915402"]),
+            (.tapeDeckB, ["#6A6068", "#885914"]),
+            (.tapeDeckC, ["#5B6269", "#7F5B1A"])
+        ]
+        for (kind, hexes) in expected {
+            let (faint, warn) = (hexes[0], hexes[1])
+            XCTAssertEqual(palette(for: kind).dim, Color(hex: faint), "\(kind)")
+            XCTAssertEqual(palette(for: kind).faint, Color(hex: faint), "\(kind)")
+            XCTAssertEqual(palette(for: kind).warn, Color(hex: warn), "\(kind)")
+        }
+    }
+
+    private func ratio(_ text: Color, on surface: Color, over ground: Color) -> Double {
+        contrastRatio(relativeLuminance(text, over: ground), relativeLuminance(surface, over: ground))
     }
 
     private func relativeLuminance(_ color: Color, over background: Color) -> Double {

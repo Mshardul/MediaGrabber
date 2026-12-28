@@ -1,11 +1,23 @@
 import GrabberKit
 import SwiftUI
 
-enum IconKind: String {
+enum IconKind: String, CaseIterable {
     case pause, resume, cancel, forceStart, retry, retryWithCookies, enterPasscode
     case reveal, openInBrowser, remove, showLog
     case sortNeutral, sortAsc, sortDesc, filter, columnsMenu
     case warning
+    case check, close, dragLink, shareExtension, checkboxOn, checkboxOff, success, alert
+    case disclosureOpen, disclosureClosed
+}
+
+private extension Font.Weight {
+    init(_ weight: NSFont.Weight) {
+        switch weight {
+        case .bold: self = .bold
+        case .semibold: self = .semibold
+        default: self = .medium
+        }
+    }
 }
 
 struct Icon: View {
@@ -19,7 +31,7 @@ struct Icon: View {
             DrawnIconView(drawing: drawing, palette: IconPalette(theme: theme, variant: kind.iconVariant), size: size)
         } else {
             Image(systemName: kind.systemSymbolName)
-                .font(.system(size: size, weight: .medium))
+                .font(.system(size: size, weight: Font.Weight(kind.symbolWeight)))
                 .frame(width: size, height: size)
                 .accessibilityHidden(true)
         }

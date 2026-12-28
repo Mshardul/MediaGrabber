@@ -38,39 +38,6 @@ struct Theme {
         isAurora ? Self.auroraMonoFamily : Self.tapeDeckMonoFamily
     }
 
-    var displayFont: (CGFloat, Font.Weight) -> Font {
-        { size, weight in Self.resolvedFont(displayFamily, size: size, weight: weight) }
-    }
-
-    var bodyFont: (CGFloat, Font.Weight) -> Font {
-        { size, weight in Self.resolvedFont(bodyFamily, size: size, weight: weight) }
-    }
-
-    var monoFont: (CGFloat, Font.Weight) -> Font {
-        { size, weight in
-            Self.resolvedFont(
-                monoFamily,
-                size: size,
-                weight: weight,
-                fallbackDesign: .monospaced
-            )
-        }
-    }
-
-    private static func resolvedFont(
-        _ family: String,
-        size: CGFloat,
-        weight: Font.Weight,
-        fallbackDesign: Font.Design = .default
-    ) -> Font {
-        #if canImport(AppKit)
-            if NSFont(name: family, size: size) != nil {
-                return Font.custom(family, size: size).weight(weight)
-            }
-        #endif
-        return Font.system(size: size, weight: weight, design: fallbackDesign)
-    }
-
     var windowRadius: CGFloat {
         isAurora ? 18 : 14
     }
@@ -110,6 +77,8 @@ struct Theme {
     var cardShadowColor: Color {
         Color.black.opacity(0.35)
     }
+
+    static let floatingShadow = Color.black.opacity(0.4)
 
     // Motion tokens (shared across themes)
     static let transitionEase = Animation.spring(response: 0.16, dampingFraction: 1.0).speed(1)

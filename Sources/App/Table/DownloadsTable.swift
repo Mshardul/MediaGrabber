@@ -87,19 +87,19 @@ struct DownloadsTable: View {
 
                 if let heading = info.heading {
                     Text(heading)
-                        .font(theme.displayFont(22, .semibold))
+                        .textRole(.sectionHeading)
                         .foregroundStyle(theme.palette.text)
                         .multilineTextAlignment(.center)
                 }
 
                 Text(info.message)
-                    .font(theme.bodyFont(13, .regular))
+                    .textRole(.body)
                     .foregroundStyle(theme.palette.faint)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 400)
 
-                SkinnedPrimaryButton(info.buttonTitle) { runEmptyStateAction(info.action) }
-                    .frame(width: 184)
+                Button(info.buttonTitle) { runEmptyStateAction(info.action) }
+                    .appButton(.main, height: .large)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             .padding(.bottom, 80)
@@ -131,7 +131,7 @@ struct DownloadsTable: View {
                 .frame(width: DownloadsGridColumns.selectionWidth)
             ForEach(visibleColumns, id: \.self) { column in
                 Text(ColumnMetrics.title(for: column))
-                    .font(theme.monoFont(10, .semibold))
+                    .textRole(.tableHeader)
                     .foregroundStyle(theme.palette.dim)
                     .lineLimit(1)
                     .frame(

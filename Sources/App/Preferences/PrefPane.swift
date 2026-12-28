@@ -39,12 +39,12 @@ struct PrefPane<Groups: View, Action: View>: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: Spacing.s1) {
             Text(pane.title)
-                .font(theme.displayFont(20, .heavy))
+                .textRole(.pageTitle)
                 .foregroundStyle(theme.palette.headline)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(alignment: .trailing) { action() }
             Text(pane.subtitle)
-                .font(theme.bodyFont(13, .regular))
+                .textRole(.body)
                 .foregroundStyle(theme.palette.dim)
                 .padding(.bottom, Spacing.s3)
             Rectangle().fill(theme.palette.stroke).frame(height: theme.hairlineWidth)

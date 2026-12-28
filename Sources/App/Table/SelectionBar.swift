@@ -13,25 +13,21 @@ struct SelectionBar: View {
         if selectedCount > 0 {
             HStack(spacing: Spacing.s3) {
                 Text("\(selectedCount) selected")
-                    .font(theme.bodyFont(12, .medium))
+                    .textRole(.smallStrong)
                     .foregroundStyle(theme.palette.text)
 
                 ForEach(verbs, id: \.self) { verb in
                     Button(verb.accessibilityLabel) {
                         onAction(verb)
                     }
-                    .buttonStyle(.plain)
-                    .font(theme.bodyFont(12, .medium))
-                    .foregroundStyle(theme.palette.accent)
+                    .appButton(.text, height: .compact)
                     .accessibilityLabel(verb.accessibilityLabel)
                 }
 
                 Spacer(minLength: 0)
 
                 Button("Clear", action: onClear)
-                    .buttonStyle(.plain)
-                    .font(theme.bodyFont(12, .regular))
-                    .foregroundStyle(theme.palette.dim)
+                    .appButton(.text, height: .compact)
                     .accessibilityLabel("Clear selection")
             }
             .padding(.horizontal, Spacing.s4)

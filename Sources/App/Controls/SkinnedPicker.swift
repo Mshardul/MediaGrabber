@@ -46,7 +46,7 @@ struct SkinnedPicker<Option: Hashable>: View {
         } label: {
             HStack(spacing: Spacing.s1) {
                 Text(currentLabel)
-                    .font(theme.bodyFont(12, .medium))
+                    .textRole(.smallStrong)
                     .foregroundStyle(theme.palette.text)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -55,8 +55,7 @@ struct SkinnedPicker<Option: Hashable>: View {
                         maxWidth: fillsWidth ? .infinity : nil,
                         alignment: .leading
                     )
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 9, weight: .semibold))
+                Icon(kind: .disclosureOpen, size: 9)
                     .foregroundStyle(theme.palette.dim)
                     .accessibilityHidden(true)
             }
@@ -66,7 +65,7 @@ struct SkinnedPicker<Option: Hashable>: View {
             .background(theme.palette.panel, in: triggerShape)
             .overlay(triggerShape.stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth))
         }
-        .buttonStyle(.plain)
+        .controlButton()
         .fixedSize(horizontal: !fillsWidth, vertical: true)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(caption)
@@ -104,8 +103,7 @@ struct SkinnedPicker<Option: Hashable>: View {
     private var popoverBody: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(caption)
-                .font(theme.monoFont(10, .medium))
-                .textCase(.uppercase)
+                .textRole(.tableHeader)
                 .foregroundStyle(theme.palette.faint)
                 .padding(.horizontal, Spacing.s3)
                 .padding(.top, Spacing.s3)
@@ -135,18 +133,17 @@ struct SkinnedPicker<Option: Hashable>: View {
         let isSelected = row.id == selection
         let isHighlighted = row.id == highlighted
         return HStack(alignment: .firstTextBaseline, spacing: Spacing.s2) {
-            Image(systemName: "checkmark")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(theme.palette.accent)
+            Icon(kind: .check, size: 10)
+                .foregroundStyle(theme.palette.accentInk)
                 .opacity(isSelected ? 1 : 0)
                 .frame(width: 12)
             VStack(alignment: .leading, spacing: 1) {
                 Text(row.title)
-                    .font(theme.bodyFont(12, .regular))
+                    .textRole(.small)
                     .foregroundStyle(theme.palette.text)
                 if let subtitle = row.subtitle {
                     Text(subtitle)
-                        .font(theme.bodyFont(11, .regular))
+                        .textRole(.small)
                         .foregroundStyle(theme.palette.dim)
                 }
             }
@@ -154,7 +151,7 @@ struct SkinnedPicker<Option: Hashable>: View {
         }
         .padding(.horizontal, Spacing.s3)
         .padding(.vertical, Spacing.s1)
-        .background(isHighlighted ? theme.palette.accent.opacity(0.12) : .clear)
+        .background(theme.palette.text.opacity(isHighlighted ? InteractionLook.pressedWash : 0))
         .contentShape(Rectangle())
         .onTapGesture { select(row.id) }
         .onPointerHover { hovering in

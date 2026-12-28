@@ -2,7 +2,6 @@ import SwiftUI
 
 struct SkinnedSegment<Option: Hashable>: View {
     @Environment(\.theme) private var theme
-    @Environment(\.isEnabled) private var isEnabled
     private let caption: String
     private let options: [Option]
     @Binding private var selection: Option
@@ -29,8 +28,6 @@ struct SkinnedSegment<Option: Hashable>: View {
         .padding(2)
         .background(theme.palette.panel, in: shape)
         .overlay(shape.stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth))
-        .opacity(isEnabled ? 1 : 0.45)
-        .focusable()
         .onMoveCommand(perform: move)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(caption)
@@ -42,18 +39,20 @@ struct SkinnedSegment<Option: Hashable>: View {
 
     private func segment(_ option: Option) -> some View {
         let selected = option == selection
-        return Text(label(option))
-            .font(theme.bodyFont(12, .medium))
-            .foregroundStyle(selected ? theme.palette.text : theme.palette.dim)
-            .frame(maxWidth: .infinity)
-            .frame(height: ControlSize.standardHeight - 4)
-            .padding(.horizontal, Spacing.s2)
-            .background(selected ? theme.palette.panelSolid : .clear, in: shape)
-            .contentShape(Rectangle())
-            .onTapGesture { selection = option }
-            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-            .accessibilityLabel(label(option))
-            .accessibilityAction { selection = option }
+        return Button {
+            selection = option
+        } label: {
+            Text(label(option))
+                .textRole(.smallStrong)
+                .foregroundStyle(selected ? theme.palette.text : theme.palette.dim)
+                .frame(maxWidth: .infinity)
+                .frame(height: ControlSize.standardHeight - 4)
+                .padding(.horizontal, Spacing.s2)
+                .background(selected ? theme.palette.panelSolid : .clear, in: shape)
+        }
+        .chipButton()
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityLabel(label(option))
     }
 
     private func move(_ direction: MoveCommandDirection) {

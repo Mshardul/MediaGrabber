@@ -23,19 +23,21 @@ struct WarningBanner: View {
         if let content {
             HStack(spacing: Spacing.s3) {
                 Text(content.text)
-                    .font(theme.bodyFont(13, .regular))
+                    .textRole(.body)
                     .foregroundStyle(theme.palette.onAccent)
                 Spacer(minLength: Spacing.s3)
                 if let title = content.buttonTitle, let action = content.action {
-                    Button(title) {
+                    Button {
                         Task { await action() }
+                    } label: {
+                        Text(title)
+                            .textRole(.smallStrong)
+                            .foregroundStyle(theme.palette.onAccent)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 6)
+                            .background(theme.palette.bannerShade, in: RoundedRectangle(cornerRadius: theme.chipRadius))
                     }
-                    .buttonStyle(.plain)
-                    .font(theme.bodyFont(12, .semibold))
-                    .foregroundStyle(theme.palette.onAccent)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 6)
-                    .background(Color.black.opacity(0.16), in: RoundedRectangle(cornerRadius: 8))
+                    .chipButton()
                 }
             }
             .padding(.horizontal, Spacing.s4)
@@ -48,7 +50,7 @@ struct WarningBanner: View {
                 ),
                 in: RoundedRectangle(cornerRadius: theme.cardRadius)
             )
-            .shadow(color: .black.opacity(0.45), radius: 17, y: 10)
+            .shadow(color: Theme.floatingShadow, radius: 17, y: 10)
             .background(GeometryReader { proxy in
                 Color.clear.preference(key: BannerHeightKey.self, value: proxy.size.height)
             })

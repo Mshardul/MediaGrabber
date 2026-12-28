@@ -55,7 +55,7 @@ struct HealthStrip: View {
             } label: {
                 chipBody(chip)
             }
-            .buttonStyle(.plain)
+            .pillButton()
             .accessibilityLabel(HealthChipAccessibility.popoverLabel(chipLabel: chip.label))
             .popover(isPresented: Binding(
                 get: { openPopoverID == chip.id },
@@ -86,7 +86,7 @@ struct HealthStrip: View {
             chipBody(
                 chip,
                 trailing: Text("↻")
-                    .font(theme.monoFont(11, .regular))
+                    .textRole(.data)
                     .foregroundStyle(theme.palette.dim)
                     .rotationEffect(isSpinning(isBusy, reduceMotion: reduceMotion) ? .degrees(360) : .degrees(0))
                     .animation(
@@ -97,7 +97,7 @@ struct HealthStrip: View {
                     )
             )
         }
-        .buttonStyle(.plain)
+        .pillButton()
         .disabled(isBusy)
         .accessibilityLabel(HealthChipAccessibility.refreshLabel(id: chip.id))
     }
@@ -109,11 +109,11 @@ struct HealthStrip: View {
             chipBody(
                 chip,
                 trailing: Text("set up")
-                    .font(theme.monoFont(11, .medium))
-                    .foregroundStyle(theme.palette.accent)
+                    .textRole(.data)
+                    .foregroundStyle(theme.palette.accentInk)
             )
         }
-        .buttonStyle(.plain)
+        .pillButton()
         .accessibilityLabel("\(chip.label), set up")
     }
 
@@ -142,7 +142,7 @@ struct HealthStrip: View {
                 .frame(width: 7, height: 7)
                 .accessibilityHidden(true)
             Text(chip.label + suffix)
-                .font(theme.monoFont(11, .regular))
+                .textRole(.data)
                 .foregroundStyle(theme.palette.dim)
             trailing
         }

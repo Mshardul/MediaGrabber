@@ -81,19 +81,19 @@ struct ConfirmationDialog: View {
         VStack(alignment: .leading, spacing: Spacing.s4) {
             if request.isDestructive {
                 Icon(kind: .warning, size: 20)
-                    .foregroundStyle(theme.palette.danger)
+                    .foregroundStyle(theme.palette.dangerInk)
             }
             Text(request.title)
-                .font(theme.displayFont(15, .semibold))
+                .textRole(.dialogTitle)
                 .foregroundStyle(theme.palette.headline)
             Text(request.message)
-                .font(theme.bodyFont(13, .regular))
+                .textRole(.body)
                 .foregroundStyle(theme.palette.dim)
                 .fixedSize(horizontal: false, vertical: true)
 
             if request.suppressionKey != nil {
                 SkinnedToggle("Don't ask again", isOn: $suppressFutures)
-                    .font(theme.bodyFont(12, .regular))
+                    .textRole(.small)
                     .foregroundStyle(theme.palette.dim)
             }
 
@@ -102,18 +102,11 @@ struct ConfirmationDialog: View {
                 if let cancelTitle = request.cancelTitle {
                     Button(cancelTitle) { onResolve(false, false) }
                         .keyboardShortcut(.cancelAction)
-                        .buttonStyle(.plain)
-                        .padding(.horizontal, Spacing.s3)
-                        .padding(.vertical, Spacing.s2)
-                        .background(theme.palette.panel, in: rounded)
+                        .appButton(.standard, width: .compact)
                 }
                 Button(request.confirmTitle) { onResolve(true, suppressFutures) }
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.plain)
-                    .foregroundStyle(theme.palette.onAccent)
-                    .padding(.horizontal, Spacing.s3)
-                    .padding(.vertical, Spacing.s2)
-                    .background(confirmFill, in: rounded)
+                    .appButton(request.isDestructive ? .destructive : .main, width: .compact)
             }
         }
         .padding(Spacing.s5)
@@ -121,14 +114,6 @@ struct ConfirmationDialog: View {
         .background(theme.palette.panelSolid, in: cardShape)
         .overlay(cardShape.stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth))
         .cardElevation(theme: theme)
-    }
-
-    private var confirmFill: Color {
-        request.isDestructive ? theme.palette.danger : theme.palette.accent
-    }
-
-    private var rounded: RoundedRectangle {
-        RoundedRectangle(cornerRadius: theme.controlRadius)
     }
 
     private var cardShape: RoundedRectangle {

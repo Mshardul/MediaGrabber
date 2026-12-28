@@ -12,7 +12,8 @@ extension IconKind {
         case .openInBrowser: .open
         case .remove: .trash
         case .showLog: .log
-        case .sortNeutral, .sortAsc, .sortDesc, .filter, .columnsMenu, .warning: nil
+        case .sortNeutral, .sortAsc, .sortDesc, .filter, .columnsMenu, .warning, .check, .close, .dragLink,
+             .shareExtension, .checkboxOn, .checkboxOff, .success, .alert, .disclosureOpen, .disclosureClosed: nil
         }
     }
 
