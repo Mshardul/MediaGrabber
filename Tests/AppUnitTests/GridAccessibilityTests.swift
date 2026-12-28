@@ -51,11 +51,4 @@ final class GridAccessibilityTests: XCTestCase {
         )
         XCTAssertEqual(GridStatusAccessibility.label(status: "Downloading", remark: ""), "Downloading")
     }
-
-    func test_refreshLabel_namesTheChipAction() {
-        XCTAssertEqual(HealthChipAccessibility.refreshLabel(id: "shield"), "Restart YouTube check")
-        XCTAssertEqual(HealthChipAccessibility.refreshLabel(id: "engine"), "Reinstall downloader")
-        XCTAssertEqual(HealthChipAccessibility.refreshLabel(id: "other"), "Refresh")
-        XCTAssertEqual(HealthChipAccessibility.popoverLabel(chipLabel: "youtube.com"), "youtube.com, host rate")
-    }
 }

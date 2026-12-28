@@ -25,6 +25,8 @@ public protocol DownloadEngineProtocol: Sendable {
     func willForceStartEvict(_ id: UUID) async -> Bool
     func resetCircuit(_ host: RateHost) async
     func resetAllCircuits() async
+    /// Applies the network path as it is now and returns whether it is online.
+    func recheckNetwork() async -> Bool
 
     func upsertPlaylistGroup(_ group: PersistedPlaylistGroup) async
     func setPlaylistGroupCollapsed(id: UUID, _ collapsed: Bool) async

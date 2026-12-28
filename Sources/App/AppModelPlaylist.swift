@@ -80,22 +80,12 @@ extension AppModel {
             hostRate: snapshot.hostRateSummary[host]?.state
         )
         probeCanRetry = error.canRetry
-        shieldSetup.probePrompt = error == .botCheck && isYouTube
-            ? Self.shieldPrompt(for: snapshot.shieldStatus) : nil
+        offersCheckRestart = error == .botCheck && isYouTube && snapshot.shieldStatus == .down
         if error == .passcodeRequired || error == .passcodeRejected {
             presentPasscodePrompt(forLink: url, wasRejected: error == .passcodeRejected)
         }
         if advice != .none, await addSignInSiteIfNeeded(url) == .added {
             await resolvePasted(url, supersede: true)
-        }
-    }
-
-    private static func shieldPrompt(for status: ShieldStatus) -> ShieldSetupController.ProbePrompt? {
-        switch status {
-        case .running: nil
-        case .down: .restart
-        case .missing: .setUp
-        case .restarting: nil
         }
     }
 

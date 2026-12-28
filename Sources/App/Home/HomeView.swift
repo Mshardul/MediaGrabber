@@ -44,6 +44,8 @@ struct HomeView: View {
                     onCancel: dismissPlaylistPicker,
                     onAdd: addPlaylistSelection
                 )
+                // A question raised meanwhile locks the page; the sheet covers it, so it must still close.
+                .environment(\.isEnabled, true)
             }
         }
     }
@@ -52,7 +54,6 @@ struct HomeView: View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: Spacing.s5) {
-                YouTubeCheckNudgeBanner()
                 hero
                 pasteBlock()
                 DragLinkHintView()
@@ -150,12 +151,12 @@ struct HomeView: View {
                     .appButton(.text, height: .compact)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if let prompt = appModel.shieldSetup.probePrompt {
-                    ShieldPromptButton(prompt: prompt)
+                if appModel.offersCheckRestart {
+                    ShieldPromptButton()
                 }
                 if let prompt = appModel.passcodeNeeded, case .link = prompt.target {
                     Button("Enter passcode") {
-                        appModel.isPasscodeSheetShown = true
+                        appModel.isPasscodePromptShown = true
                     }
                     .appButton(.text, height: .compact)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -252,7 +253,6 @@ extension HomeView {
     private var tableLayout: some View {
         @Bindable var appModel = appModel
         return VStack(spacing: 0) {
-            YouTubeCheckNudgeBanner()
             pasteBlock()
                 .padding(.horizontal, PageLayout.gutter)
                 .padding(.top, PageLayout.paddingY)

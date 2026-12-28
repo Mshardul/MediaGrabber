@@ -11,14 +11,6 @@ extension AppModel {
         set { defaults.set(newValue, forKey: "mg.hasCompletedOnboarding") }
     }
 
-    var youtubeCheckNudgeDismissed: Bool {
-        get { youtubeCheckNudgeDismissedStorage }
-        set {
-            youtubeCheckNudgeDismissedStorage = newValue
-            defaults.set(newValue, forKey: "mg.youtubeCheckNudgeDismissed")
-        }
-    }
-
     var showsTable: Bool {
         (hasGrabbedOnce || !rowStore.rows.isEmpty) && !isGrabViewRequested
     }

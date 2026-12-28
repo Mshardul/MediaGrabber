@@ -15,7 +15,6 @@
         struct Values: Sendable {
             var environment = DummyWorld.readyEnvironment
             var linkResult = DummyLinkResult.failure(.unavailable)
-            var shieldInstalled = true
             var testRunPasses = true
             var signInResult: Result<MediaMetadata, MetadataError> = .success(DummyWorld.testRunMetadata)
         }
@@ -30,11 +29,6 @@
         var linkResult: DummyLinkResult {
             get { values.withLock { $0.linkResult } }
             set { values.withLock { $0.linkResult = newValue } }
-        }
-
-        var shieldInstalled: Bool {
-            get { values.withLock { $0.shieldInstalled } }
-            set { values.withLock { $0.shieldInstalled = newValue } }
         }
 
         var testRunPasses: Bool {

@@ -6,25 +6,33 @@
     enum OverlayScenes {
         // Every confirmation builder and the scenes that show it; a test fails when a builder is missing here.
         static let dialogScenes: [String: [String]] = [
-            "duplicateConfirmation": ["dialog-duplicate-completed", "dialog-duplicate-queued"],
+            "duplicateConfirmation": [
+                "dialog-duplicate-completed", "dialog-duplicate-queued", "dialog-duplicate-restart"
+            ],
             "revealMissingConfirmation": ["dialog-reveal-missing"],
             "showLogMissingNotice": ["dialog-log-missing"],
             "incomingLinkBusyConfirmation": ["dialog-incoming-link-busy"],
             "incomingLinkSchemeFailureNotice": ["dialog-incoming-link-failed"],
             "forceStartEvictionConfirmation": ["dialog-force-start"],
-            "removeConfirmation": ["dialog-remove"],
+            "removeConfirmation": ["dialog-remove", "dialog-remove-many"],
             "playlistCancelAllConfirmation": ["dialog-playlist-cancel-all"],
             "sortOverwriteConfirmation": ["dialog-sort-overwrite"],
             "batchCancelConfirmation": ["dialog-batch-cancel"],
             "signInSiteConfirmation": ["dialog-sign-in-site"],
             "moveToApplicationsConfirmation": ["dialog-move-to-applications"],
-            "okNotice": ["dialog-notice"],
+            "alreadyInApplicationsNotice": ["dialog-already-in-applications"],
+            "moveFailedNotice": ["dialog-move-failed"],
+            "relaunchFailedNotice": ["dialog-relaunch-failed"],
+            "uninstallFailedNotice": ["dialog-uninstall-failed"],
+            "uninstallIncompleteNotice": ["dialog-uninstall-incomplete"],
+            "shareFailedNotice": ["dialog-share-failed"],
             "uninstallConfirmation": ["dialog-uninstall"],
             "resetSettingsConfirmation": ["dialog-reset-settings"]
         ]
 
-        // The picker and the sheets are windows of their own; banners, toasts and dialogs are drawn inside.
-        static let all: [SceneSpec] = (playlistPicker + sheets).map { shownAsSheet($0) } + banners + toasts + dialogs
+        // The picker is a window of its own; banners, alerts and dialogs are drawn inside.
+        static let all: [SceneSpec] = playlistPicker.map { shownAsSheet($0) } + banners + alerts
+            + IssueScenes.all + dialogs + [passcode]
 
         private static func shownAsSheet(_ scene: SceneSpec) -> SceneSpec {
             var sheet = scene
@@ -53,39 +61,14 @@
             }
         }
 
-        private static var sheets: [SceneSpec] {
-            [
-                SceneSpec(
-                    name: "sheet-passcode",
-                    interact: {
-                        await HomeScenes.check(HomeScenes.recordingURL, answer: .failure(.passcodeRequired), on: $0)
-                    },
-                    expect: { $0.isPasscodeSheetShown }
-                ),
-                SceneSpec(
-                    name: "sheet-shield-setup",
-                    interact: { $0.model.shieldSetup.present() },
-                    expect: { $0.shieldSetup.isPresented && $0.shieldSetup.state == .idle }
-                ),
-                SceneSpec(
-                    name: "sheet-shield-done",
-                    interact: { await runShieldSetup($0) },
-                    expect: { $0.shieldSetup.isPresented && $0.shieldSetup.state == .done }
-                ),
-                SceneSpec(
-                    name: "sheet-shield-failed",
-                    interact: { stage in
-                        stage.world.shieldInstalled = false
-                        await runShieldSetup(stage)
-                    },
-                    expect: { model in
-                        if case .failed = model.shieldSetup.state {
-                            return model.shieldSetup.isPresented
-                        }
-                        return false
-                    }
-                )
-            ]
+        private static var passcode: SceneSpec {
+            SceneSpec(
+                name: "dialog-passcode",
+                interact: {
+                    await HomeScenes.check(HomeScenes.recordingURL, answer: .failure(.passcodeRequired), on: $0)
+                },
+                expect: { $0.isPasscodePromptShown }
+            )
         }
 
         private static var banners: [SceneSpec] {
@@ -96,17 +79,17 @@
             ]
         }
 
-        private static var toasts: [SceneSpec] {
+        private static var alerts: [SceneSpec] {
             [
                 SceneSpec(
-                    name: "toast",
+                    name: "alert",
                     prepare: { await TableScenes.showTable($0, state: finishing(in: .empty, done: false, now: $0.now))
                     },
                     interact: { await $0.show(finishing(in: .empty, done: true, now: $0.now)) },
-                    expect: { !$0.toastCenter.items.isEmpty }
+                    expect: { !$0.alertCenter.items.isEmpty }
                 ),
                 SceneSpec(
-                    name: "toast-with-banner",
+                    name: "alert-with-banner",
                     prepare: { stage in
                         let offline = ScreenshotJobs.halted(.networkDown, now: stage.now)
                         await TableScenes.showTable(stage, state: finishing(in: offline, done: false, now: stage.now))
@@ -115,9 +98,42 @@
                         let offline = ScreenshotJobs.halted(.networkDown, now: stage.now)
                         await stage.show(finishing(in: offline, done: true, now: stage.now))
                     },
-                    expect: { !$0.toastCenter.items.isEmpty && $0.bannerContent != nil }
+                    expect: { !$0.alertCenter.items.isEmpty && $0.bannerContent != nil }
+                ),
+                raised("alerts-many", [
+                    AlertItem(level: .healthy, text: "Sourdough, start to finish saved", staysUntilClosed: true),
+                    AlertItem(level: .warning, text: "Only a video can be moved.", staysUntilClosed: true),
+                    AlertItem(level: .problem, text: "Couldn't restart the YouTube check.", staysUntilClosed: true),
+                    revealable("Weeknight cooking: 100 videos saved")
+                ]),
+                raised("alert-long", [
+                    revealable("A very long walk through the old harbour town, all four hours of it, in the rain saved")
+                ]),
+                SceneSpec(
+                    name: "alert-over-dialog",
+                    prepare: { await TableScenes.showTable($0) },
+                    interact: { stage in
+                        stage.model.pendingConfirmation = AppModelDialogs.removeConfirmation(count: 1)
+                        stage.model.alertCenter.enqueue(revealable("Sourdough, start to finish saved"))
+                    },
+                    expect: { !$0.alertCenter.items.isEmpty && $0.pendingConfirmation != nil }
                 )
             ]
+        }
+
+        private static func revealable(_ text: String) -> AlertItem {
+            AlertItem(level: .healthy, text: text, actionTitle: "Reveal", action: {}, staysUntilClosed: true)
+        }
+
+        private static func raised(_ name: String, _ items: [AlertItem]) -> SceneSpec {
+            SceneSpec(
+                name: name,
+                prepare: { await TableScenes.showTable($0) },
+                interact: { stage in
+                    items.forEach(stage.model.alertCenter.enqueue)
+                },
+                expect: { !$0.alertCenter.items.isEmpty }
+            )
         }
 
         private static var dialogs: [SceneSpec] {
@@ -137,12 +153,17 @@
             return [
                 ("dialog-duplicate-completed", AppModelDialogs.duplicateConfirmation(wasCompleted: true)),
                 ("dialog-duplicate-queued", AppModelDialogs.duplicateConfirmation(wasCompleted: false)),
+                (
+                    "dialog-duplicate-restart",
+                    AppModelDialogs.duplicateConfirmation(wasCompleted: false, canRestart: true)
+                ),
                 ("dialog-reveal-missing", AppModelDialogs.revealMissingConfirmation()),
                 ("dialog-log-missing", AppModelDialogs.showLogMissingNotice()),
                 ("dialog-incoming-link-busy", AppModelDialogs.incomingLinkBusyConfirmation(url: incoming)),
                 ("dialog-incoming-link-failed", AppModelDialogs.incomingLinkSchemeFailureNotice()),
                 ("dialog-force-start", AppModelDialogs.forceStartEvictionConfirmation()),
-                ("dialog-remove", AppModelDialogs.removeConfirmation()),
+                ("dialog-remove", AppModelDialogs.removeConfirmation(count: 1)),
+                ("dialog-remove-many", AppModelDialogs.removeConfirmation(count: 3)),
                 ("dialog-playlist-cancel-all", AppModelDialogs.playlistCancelAllConfirmation()),
                 ("dialog-sort-overwrite", AppModelDialogs.sortOverwriteConfirmation()),
                 ("dialog-batch-cancel", AppModelDialogs.batchCancelConfirmation()),
@@ -151,22 +172,20 @@
                     AppModelDialogs.signInSiteConfirmation(siteName: SiteNames.display("vimeo.com"))
                 ),
                 ("dialog-move-to-applications", AppModelDialogs.moveToApplicationsConfirmation()),
-                (
-                    "dialog-notice",
-                    AppModelDialogs.okNotice(title: UninstallCopy.manualTitle, message: UninstallCopy.manualMessage)
-                ),
-                (
-                    "dialog-uninstall",
-                    AppModelDialogs.uninstallConfirmation(activeTitles: ["How a mechanical watch keeps time"])
-                ),
+                ("dialog-already-in-applications", AppModelDialogs.alreadyInApplicationsNotice()),
+                ("dialog-move-failed", AppModelDialogs.moveFailedNotice()),
+                ("dialog-relaunch-failed", AppModelDialogs.relaunchFailedNotice()),
+                ("dialog-uninstall-failed", AppModelDialogs.uninstallFailedNotice()),
+                ("dialog-uninstall-incomplete", AppModelDialogs.uninstallIncompleteNotice()),
+                ("dialog-share-failed", AppModelDialogs.shareFailedNotice()),
+                ("dialog-uninstall", AppModelDialogs.uninstallConfirmation(unfinished: 3)),
                 ("dialog-reset-settings", AppModelDialogs.resetSettingsConfirmation()),
-                ("dialog-quit", QuitCoordinator.quitConfirmation(halt: nil))
+                ("dialog-quit", QuitCoordinator.quitConfirmation()),
+                (
+                    "dialog-save-failed",
+                    QuitCoordinator.saveFailedConfirmation(["Couldn't save your download list."])
+                )
             ]
-        }
-
-        private static func runShieldSetup(_ stage: ScreenshotStage) async {
-            stage.model.shieldSetup.present()
-            await stage.model.shieldSetup.run()
         }
 
         private static func banner(_ name: String, state: @escaping @MainActor (Date) -> DummyQueueState) -> SceneSpec {

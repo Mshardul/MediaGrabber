@@ -53,7 +53,24 @@ final class QuitCoordinatorTests: XCTestCase {
 
         XCTAssertFalse(shouldQuit)
         XCTAssertEqual(confirmer.seenRequests.count, 1)
-        XCTAssertTrue(confirmer.seenRequests[0].message.contains("downloader needs reinstalling"))
+        XCTAssertEqual(confirmer.seenRequests[0].title, "Quit MediaGrabber?")
+    }
+
+    func test_quitMessageIsTheSameForEveryHalt() async {
+        let halts: [QueueHaltReason?] = [nil, .depMissing, .networkDown, .circuitOpen]
+        var messages: Set<String> = []
+        for halt in halts {
+            let engine = FakeEngine()
+            engine.setHasActiveJobs(true)
+            engine.setSnapshot(QueueSnapshot(
+                jobs: [], revision: 1, queueHalt: halt, hostRateSummary: [:], isOnline: true
+            ))
+            let confirmer = FakeConfirmer(answering: false)
+            _ = await makeCoordinator(engine: engine, confirmer: confirmer).requestTerminate()
+            XCTAssertEqual(confirmer.seenRequests.count, 1)
+            messages.formUnion(confirmer.seenRequests.map(\.message))
+        }
+        XCTAssertEqual(messages, ["Unfinished downloads stay in your list for next time."])
     }
 
     func test_purelyQueuedNoHalt_noPrompt_flushShutdownTrue() async {
@@ -105,7 +122,78 @@ final class QuitCoordinatorTests: XCTestCase {
 
         XCTAssertFalse(shouldQuit)
         XCTAssertFalse(engine.shutdownCalled)
-        XCTAssertEqual(confirmer.seenRequests.first?.message.contains("The download list couldn't be saved."), true)
+        XCTAssertEqual(confirmer.seenRequests.first?.details, "The download list couldn't be saved.")
+    }
+
+    func test_agreedQuit_isNotAskedAgain() async {
+        let engine = FakeEngine()
+        engine.setHasActiveJobs(true)
+        let persistence = FakeQueuePersisting()
+        let confirmer = FakeConfirmer(answering: true)
+        let coordinator = makeCoordinator(engine: engine, persistence: persistence, confirmer: confirmer)
+
+        let agreed = await coordinator.agreeToQuit()
+        XCTAssertTrue(agreed)
+        XCTAssertFalse(engine.shutdownCalled)
+        let shouldQuit = await coordinator.requestTerminate()
+
+        XCTAssertTrue(shouldQuit)
+        XCTAssertEqual(confirmer.seenRequests.count, 1)
+        XCTAssertEqual(persistence.flushCount, 2)
+        XCTAssertTrue(engine.shutdownCalled)
+    }
+
+    func test_agreement_coversDownloadsThatStartAfterwards() async {
+        let engine = FakeEngine()
+        let confirmer = FakeConfirmer(answering: false)
+        let coordinator = makeCoordinator(engine: engine, confirmer: confirmer)
+
+        _ = await coordinator.agreeToQuit()
+        engine.setHasActiveJobs(true)
+        let shouldQuit = await coordinator.requestTerminate()
+
+        XCTAssertTrue(shouldQuit)
+        XCTAssertTrue(confirmer.seenRequests.isEmpty)
+    }
+
+    func test_refusedAgreement_leavesTheQuestionForTheNextQuit() async {
+        let engine = FakeEngine()
+        engine.setHasActiveJobs(true)
+        let confirmer = FakeConfirmer(answering: false)
+        let coordinator = makeCoordinator(engine: engine, confirmer: confirmer)
+
+        let agreed = await coordinator.agreeToQuit()
+        let shouldQuit = await coordinator.requestTerminate()
+
+        XCTAssertFalse(agreed)
+        XCTAssertFalse(shouldQuit)
+        XCTAssertEqual(confirmer.seenRequests.count, 2)
+    }
+
+    func test_withdrawnAgreement_asksAgain() async {
+        let engine = FakeEngine()
+        engine.setHasActiveJobs(true)
+        let confirmer = FakeConfirmer(answering: true)
+        let coordinator = makeCoordinator(engine: engine, confirmer: confirmer)
+
+        _ = await coordinator.agreeToQuit()
+        coordinator.withdrawAgreement()
+        _ = await coordinator.requestTerminate()
+
+        XCTAssertEqual(confirmer.seenRequests.count, 2)
+    }
+
+    func test_saveFailure_isAskedWhenAgreeingAndCancelRefuses() async {
+        let engine = FakeEngine()
+        let persistence = FakeQueuePersisting()
+        persistence.stubFlushFailures(["The download list couldn't be saved."])
+        let confirmer = FakeConfirmer(answering: false)
+        let coordinator = makeCoordinator(engine: engine, persistence: persistence, confirmer: confirmer)
+
+        let agreed = await coordinator.agreeToQuit()
+
+        XCTAssertFalse(agreed)
+        XCTAssertEqual(confirmer.seenRequests.first?.details, "The download list couldn't be saved.")
     }
 
     func test_flushFailure_confirmedStillQuits() async {
@@ -183,6 +271,9 @@ private final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
 
     func resetCircuit(_: RateHost) async {}
     func resetAllCircuits() async {}
+    func recheckNetwork() async -> Bool {
+        true
+    }
 
     func upsertPlaylistGroup(_: PersistedPlaylistGroup) async {}
     func setPlaylistGroupCollapsed(id _: UUID, _: Bool) async {}

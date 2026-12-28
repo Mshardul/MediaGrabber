@@ -1,13 +1,16 @@
 @testable import GrabberKit
 @testable import MediaGrabber
+import TestSupport
 import XCTest
 
 @MainActor
 final class HealthControllerTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1000)
+
     private func snapshot(
-        online: Bool,
-        summary: [RateHost: HostRateDisplayState],
-        shield: ShieldStatus = .missing
+        online: Bool = true,
+        summary: [RateHost: HostRateDisplayState] = [:],
+        shield: ShieldStatus = .running(port: 4416)
     ) -> QueueSnapshot {
         QueueSnapshot(
             jobs: [],
@@ -19,196 +22,121 @@ final class HealthControllerTests: XCTestCase {
         )
     }
 
-    func testShieldMissingIsFirstChipOfferingSetUp() {
+    private func checked(_ snapshot: QueueSnapshot? = nil) -> HealthController {
         let controller = HealthController()
-        controller.update(snapshot: snapshot(online: true, summary: [:]), now: .now)
-        XCTAssertEqual(controller.chips[0].id, "shield")
-        XCTAssertEqual(controller.chips[0].label, "YouTube check · not set up")
-        XCTAssertEqual(controller.chips[0].interaction, .setUp)
-        XCTAssertEqual(controller.chips[0].dot, .attention)
-        XCTAssertEqual(controller.chips[1].label, "online")
-    }
-
-    func testShieldRunningIsFirstChipOk() {
-        let controller = HealthController()
+        controller.update(snapshot: snapshot ?? self.snapshot(), now: now)
         controller.update(
-            snapshot: snapshot(online: true, summary: [:], shield: .running(port: 4416)),
-            now: .now
-        )
-        XCTAssertEqual(controller.chips[0].label, "YouTube check · on")
-        XCTAssertEqual(controller.chips[0].dot, .ok)
-        XCTAssertEqual(controller.chips[0].interaction, .none)
-        XCTAssertEqual(controller.chips[1].label, "online")
-    }
-
-    func testOnlineChipAlwaysPresent() {
-        let controller = HealthController()
-        controller.update(snapshot: snapshot(online: true, summary: [:]), now: .now)
-        XCTAssertEqual(controller.chips.count, 2)
-        XCTAssertEqual(controller.chips[1].label, "online")
-    }
-
-    func testOfflineChipLabel() {
-        let controller = HealthController()
-        controller.update(snapshot: snapshot(online: false, summary: [:]), now: .now)
-        XCTAssertEqual(controller.chips[1].label, "offline")
-    }
-
-    func testCooldownChipCarriesDeadlineAsData() {
-        let yt = RateHost(urlString: "https://youtube.com/x")
-        let now = Date(timeIntervalSince1970: 1000)
-        let summary = [yt: HostRateDisplayState(
-            state: .cooldown(until: now.addingTimeInterval(134), strikes: 1),
-            lastErrorKey: "rate_limited",
-            concurrencyReducedToOne: true
-        )]
-        let controller = HealthController()
-        controller.update(snapshot: snapshot(online: true, summary: summary), now: now)
-        XCTAssertEqual(controller.chips.count, 3)
-        let cooldown = controller.chips[2]
-        XCTAssertEqual(cooldown.label, "YouTube")
-        XCTAssertEqual(cooldown.countdownUntil, now.addingTimeInterval(134))
-        XCTAssertEqual(cooldown.interaction, .popover(.hostRate))
-    }
-
-    func testMultipleHostsCollapseToOneChip() {
-        let youtube = RateHost(urlString: "https://youtube.com/x")
-        let vimeo = RateHost(urlString: "https://vimeo.com/1")
-        let now = Date(timeIntervalSince1970: 1000)
-        let display = HostRateDisplayState(
-            state: .cooldown(until: now.addingTimeInterval(60), strikes: 1),
-            lastErrorKey: nil,
-            concurrencyReducedToOne: false
-        )
-        let controller = HealthController()
-        controller.update(
-            snapshot: snapshot(online: true, summary: [youtube: display, vimeo: display]),
+            tools: .with(ytDlp: true, ffmpeg: true, ffprobe: true),
+            canReplaceItself: true,
             now: now
         )
-        XCTAssertEqual(controller.chips.count, 3)
-        XCTAssertEqual(controller.chips[2].label, "2 sites cooling down")
+        return controller
     }
 
-    func testMultipleHostsAllPausedShowsPausedLabel() {
-        let youtube = RateHost(urlString: "https://youtube.com/x")
-        let vimeo = RateHost(urlString: "https://vimeo.com/1")
-        let now = Date(timeIntervalSince1970: 1000)
-        let display = HostRateDisplayState(
-            state: .circuitOpen(since: now, strikes: 4),
-            lastErrorKey: nil,
-            concurrencyReducedToOne: true
-        )
+    private func level(_ category: HealthCategory, _ controller: HealthController) -> HealthLevel? {
+        controller.chips.first { $0.category == category }?.level
+    }
+
+    private func busyCategories(_ controller: HealthController) -> [HealthCategory] {
+        controller.chips.filter(\.isBusy).map(\.category)
+    }
+
+    func test_fourChipsAlwaysInOrder() {
+        let order: [HealthCategory] = [.connection, .signIn, .tools, .storage]
+        XCTAssertEqual(HealthController().chips.map(\.category), order)
+        XCTAssertEqual(checked(snapshot(online: false, shield: .down)).chips.map(\.category), order)
+    }
+
+    func test_beforeFirstChecks_chipsAreNeutral() {
         let controller = HealthController()
-        controller.update(
-            snapshot: snapshot(online: true, summary: [youtube: display, vimeo: display]),
-            now: now
-        )
-        XCTAssertEqual(controller.chips.count, 3)
-        XCTAssertEqual(controller.chips[2].label, "2 sites paused")
+        XCTAssertEqual(controller.chips.map(\.level), [nil, nil, nil, nil])
+
+        controller.update(snapshot: snapshot(online: false), now: now)
+        XCTAssertEqual(controller.chips.map(\.level), [nil, nil, nil, nil], "tools are not checked yet")
+
+        let toolsFirst = HealthController()
+        toolsFirst.update(tools: .with(ytDlp: true, ffmpeg: true), canReplaceItself: true, now: now)
+        XCTAssertEqual(toolsFirst.chips.map(\.level), [nil, nil, nil, nil], "no queue state yet")
     }
 
-    func testMultipleHostsMixedCoolingAndPausedShowsBoth() {
-        let youtube = RateHost(urlString: "https://youtube.com/x")
-        let vimeo = RateHost(urlString: "https://vimeo.com/1")
-        let now = Date(timeIntervalSince1970: 1000)
+    func test_healthyAfterBothChecks() {
+        XCTAssertEqual(checked().chips.map(\.level), [.healthy, .healthy, .healthy, .healthy])
+    }
+
+    func test_chipShowsWorstLevelOfItsCategory() {
         let cooling = HostRateDisplayState(
             state: .cooldown(until: now.addingTimeInterval(60), strikes: 1),
             lastErrorKey: nil,
             concurrencyReducedToOne: false
         )
-        let paused = HostRateDisplayState(
-            state: .circuitOpen(since: now, strikes: 4),
-            lastErrorKey: nil,
-            concurrencyReducedToOne: true
-        )
-        let controller = HealthController()
-        controller.update(
-            snapshot: snapshot(online: true, summary: [youtube: cooling, vimeo: paused]),
-            now: now
-        )
-        XCTAssertEqual(controller.chips.count, 3)
-        XCTAssertEqual(controller.chips[2].label, "1 cooling down, 1 paused")
+        let host = RateHost(urlString: "https://vimeo.com/1")
+        let warned = checked(snapshot(summary: [host: cooling]))
+        XCTAssertEqual(level(.connection, warned), .warning)
+
+        let offline = checked(snapshot(online: false, summary: [host: cooling]))
+        XCTAssertEqual(level(.connection, offline), .blocked)
+        XCTAssertEqual(level(.tools, offline), .healthy)
+        XCTAssertEqual(offline.issues(in: .connection).map(\.id), [.offline, .siteCooling(host)])
     }
 
-    func testCircuitOpenChipLabel() {
-        let yt = RateHost(urlString: "https://youtube.com/x")
-        let now = Date(timeIntervalSince1970: 1000)
-        let summary = [yt: HostRateDisplayState(
-            state: .circuitOpen(since: now, strikes: 4),
-            lastErrorKey: "rate_limited",
-            concurrencyReducedToOne: true
-        )]
-        let controller = HealthController()
-        controller.update(snapshot: snapshot(online: true, summary: summary), now: now)
-        XCTAssertEqual(controller.chips[2].label, "YouTube — paused")
+    func test_cannotUpdateHereReachesTheToolsChip() {
+        let controller = checked()
+        controller.update(tools: .with(ytDlp: true, ffmpeg: true, ffprobe: true), canReplaceItself: false, now: now)
+        XCTAssertEqual(controller.issues(in: .tools).map(\.id), [.cannotUpdateHere])
+        XCTAssertEqual(level(.tools, controller), .warning)
     }
 
-    func testMarkBusySetsRefreshInteractionToBusy() {
-        let controller = HealthController()
-        controller.update(
-            snapshot: snapshot(online: true, summary: [:], shield: .down),
-            now: .now
-        )
-        controller.markBusy(chipID: "shield")
-        let chip = controller.chips.first { $0.id == "shield" }
-        XCTAssertEqual(chip?.interaction, .refresh(isBusy: true))
+    func test_settingInputsRebuildsTheChips() {
+        let controller = checked()
+        controller.inputs.isOnline = false
+        XCTAssertEqual(level(.connection, controller), .blocked)
+        controller.inputs = HealthInputs()
+        XCTAssertEqual(controller.chips.map(\.level), [nil, nil, nil, nil])
     }
 
-    func testClearBusyReturnsRefreshInteractionToNotBusy() {
-        let controller = HealthController()
-        controller.update(
-            snapshot: snapshot(online: true, summary: [:], shield: .down),
-            now: .now
-        )
-        controller.markBusy(chipID: "shield")
-        controller.clearBusy(chipID: "shield")
-        let chip = controller.chips.first { $0.id == "shield" }
-        XCTAssertEqual(chip?.interaction, .refresh(isBusy: false))
+    func test_busyIssueMakesItsChipBusy() {
+        let controller = checked(snapshot(shield: .down))
+        controller.setBusy(true, for: .checkStopped)
+        XCTAssertTrue(controller.isBusy(.checkStopped))
+        XCTAssertEqual(busyCategories(controller), [.tools])
+
+        controller.setBusy(false, for: .checkStopped)
+        XCTAssertFalse(controller.isBusy(.checkStopped))
+        XCTAssertEqual(busyCategories(controller), [])
     }
 
-    func testMarkBusyOnUnknownChipIDDoesNothing() {
-        let controller = HealthController()
-        controller.update(
-            snapshot: snapshot(online: true, summary: [:], shield: .running(port: 4416)),
-            now: .now
-        )
-        let chipCountBefore = controller.chips.count
-        controller.markBusy(chipID: "nonexistent")
-        XCTAssertEqual(controller.chips.count, chipCountBefore)
+    func test_chipStaysBusyWhileItsActionRunsEvenIfTheIssueChanges() {
+        let controller = checked(snapshot(shield: .down))
+        controller.setBusy(true, for: .checkStopped)
+        controller.update(snapshot: snapshot(shield: .restarting), now: now)
+        XCTAssertEqual(busyCategories(controller), [.tools])
+        controller.setBusy(false, for: .checkStopped)
+        XCTAssertEqual(busyCategories(controller), [])
     }
 
-    func testSubsequentSnapshotUpdateClearsBusyState() {
-        let controller = HealthController()
-        controller.update(
-            snapshot: snapshot(online: true, summary: [:], shield: .down),
-            now: .now
-        )
-        controller.markBusy(chipID: "shield")
-        controller.update(
-            snapshot: snapshot(online: true, summary: [:], shield: .running(port: 4416)),
-            now: .now
-        )
-        let chip = controller.chips.first { $0.id == "shield" }
-        XCTAssertEqual(chip?.interaction, ChipInteraction.none)
-    }
-}
-
-extension HealthControllerTests {
-    func testShieldRestartingShowsABusyChip() {
-        let controller = HealthController()
-        controller.update(
-            snapshot: snapshot(online: true, summary: [:], shield: .restarting), now: .now
-        )
-        XCTAssertEqual(controller.chips[0].label, "YouTube check · restarting")
-        XCTAssertEqual(controller.chips[0].interaction, .refresh(isBusy: true))
+    func test_anActionOnAnIssueThatIsNotListedMakesNoChipBusy() {
+        let controller = checked()
+        controller.setBusy(true, for: .checkStopped)
+        XCTAssertFalse(controller.isBusy(.checkStopped))
+        XCTAssertEqual(busyCategories(controller), [])
     }
 
-    func testShieldDownOffersRestartNotSetUp() {
-        let controller = HealthController()
-        controller.update(
-            snapshot: snapshot(online: true, summary: [:], shield: .down), now: .now
+    func test_unsavedListMakesStorageAProblem() {
+        let controller = checked()
+        let file = URL(fileURLWithPath: "/tmp/queue.json")
+        controller.listCannotBeSaved(file: file, now: now)
+        XCTAssertEqual(level(.storage, controller), .problem)
+        XCTAssertEqual(controller.issues(in: .storage).map(\.action), [.showFile(file)])
+
+        controller.update(snapshot: snapshot(), now: now)
+        XCTAssertEqual(level(.storage, controller), .problem, "a later snapshot keeps it")
+    }
+
+    func test_chipIsSpokenAsNameAndLevel() {
+        XCTAssertEqual(
+            checked(snapshot(online: false, shield: .down)).chips.map(\.spokenLabel),
+            ["Connection, Blocked", "Sign-in, Healthy", "Tools, Problem", "Storage, Healthy"]
         )
-        XCTAssertEqual(controller.chips[0].label, "YouTube check · offline")
-        XCTAssertEqual(controller.chips[0].interaction, .refresh(isBusy: false))
+        XCTAssertEqual(HealthController().chips.first?.spokenLabel, "Connection, Checking")
     }
 }

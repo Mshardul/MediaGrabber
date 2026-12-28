@@ -7,8 +7,8 @@ enum AppModelDialogs {
     static func duplicateConfirmation(wasCompleted: Bool, canRestart: Bool = false) -> ConfirmationRequest {
         if canRestart {
             ConfirmationRequest(
-                title: "Didn't finish",
-                message: "This link is in your list but didn't finish.",
+                title: "Try this one again?",
+                message: "It's in your list but didn't finish.",
                 confirmTitle: "Restart",
                 cancelTitle: "Cancel"
             )
@@ -16,35 +16,26 @@ enum AppModelDialogs {
             ConfirmationRequest(
                 title: "Download again?",
                 message: "You've already downloaded this.",
-                confirmTitle: "Download Again",
+                confirmTitle: "Download again",
                 cancelTitle: "Cancel"
             )
         } else {
             ConfirmationRequest(
                 title: "Already in your list",
-                message: "This link is in your list and hasn't finished.",
-                confirmTitle: "Download Again",
-                cancelTitle: "Cancel"
+                message: "This link hasn't finished downloading.",
+                confirmTitle: "Download again",
+                cancelTitle: "Cancel",
+                prefersCancel: true
             )
         }
     }
 
     static func revealMissingConfirmation() -> ConfirmationRequest {
-        ConfirmationRequest(
-            title: "File moved",
-            message: "The file is no longer at that location.",
-            confirmTitle: "OK",
-            cancelTitle: nil
-        )
+        notice("File moved", "The file is no longer at that location.")
     }
 
     static func showLogMissingNotice() -> ConfirmationRequest {
-        ConfirmationRequest(
-            title: "Log unavailable",
-            message: "The log for this download is no longer available.",
-            confirmTitle: "OK",
-            cancelTitle: nil
-        )
+        notice("Log unavailable", "This download's log is no longer available.")
     }
 
     static func incomingLinkBusyConfirmation(url: URL) -> ConfirmationRequest {
@@ -59,42 +50,35 @@ enum AppModelDialogs {
     }
 
     static func incomingLinkSchemeFailureNotice() -> ConfirmationRequest {
-        ConfirmationRequest(
-            title: "Couldn\u{2019}t open that link",
-            message: "The link was missing or not a web address.",
-            confirmTitle: "OK",
-            cancelTitle: nil
-        )
+        notice("Couldn\u{2019}t open that link", "The link was missing or not a web address.")
     }
 
     static func forceStartEvictionConfirmation() -> ConfirmationRequest {
         ConfirmationRequest(
             title: "Start this now?",
-            message: "The oldest download in progress will go back to the queue.",
+            message: "The oldest active download goes back to the queue.",
             confirmTitle: "Start now",
             cancelTitle: "Cancel"
         )
     }
 
-    static func removeConfirmation(isBulk: Bool = false) -> ConfirmationRequest {
+    static func removeConfirmation(count: Int) -> ConfirmationRequest {
         ConfirmationRequest(
-            title: isBulk ? "Remove these downloads?" : "Remove this download?",
-            message: isBulk
-                ? "This deletes them from your list, along with any partial files and logs."
-                : "This deletes it from your list, along with any partial file and its log.",
+            title: count > 1 ? "Remove \(count) downloads?" : "Remove this download?",
+            message: "Saved files stay. Partial files and logs are deleted.",
             confirmTitle: "Remove",
             cancelTitle: "Cancel",
             isDestructive: true,
-            suppressionKey: isBulk ? nil : "remove-download"
+            suppressionKey: count > 1 ? nil : "remove-download"
         )
     }
 
     static func playlistCancelAllConfirmation() -> ConfirmationRequest {
         ConfirmationRequest(
             title: "Cancel this playlist?",
-            message: "Videos still waiting or downloading will stop. Files already saved stay.",
-            confirmTitle: "Cancel All",
-            cancelTitle: "Keep",
+            message: "Unfinished videos stop. Saved files stay.",
+            confirmTitle: "Cancel downloads",
+            cancelTitle: "Keep downloading",
             isDestructive: true,
             suppressionKey: "playlist-cancel-all"
         )
@@ -103,8 +87,8 @@ enum AppModelDialogs {
     static func sortOverwriteConfirmation() -> ConfirmationRequest {
         ConfirmationRequest(
             title: "Clear sorting?",
-            message: "Moving rows turns off column sorting for this session.",
-            confirmTitle: "Move Rows",
+            message: "Moving rows turns off sorting.",
+            confirmTitle: "Move rows",
             cancelTitle: "Cancel",
             isDestructive: false,
             suppressionKey: nil
@@ -114,9 +98,9 @@ enum AppModelDialogs {
     static func batchCancelConfirmation() -> ConfirmationRequest {
         ConfirmationRequest(
             title: "Cancel selected downloads?",
-            message: "Videos still waiting or downloading will stop. Files already saved stay.",
-            confirmTitle: "Cancel",
-            cancelTitle: "Keep",
+            message: "Unfinished downloads stop. Saved files stay.",
+            confirmTitle: "Cancel downloads",
+            cancelTitle: "Keep downloading",
             isDestructive: true,
             suppressionKey: "batch-cancel"
         )
@@ -131,19 +115,34 @@ enum AppModelDialogs {
         )
     }
 
-    static func okNotice(title: String, message: String) -> ConfirmationRequest {
-        ConfirmationRequest(
-            title: title,
-            message: message,
-            confirmTitle: "OK",
-            cancelTitle: nil
-        )
+    static func alreadyInApplicationsNotice() -> ConfirmationRequest {
+        notice(InstallLocation.alreadyThereTitle, InstallLocation.alreadyThereMessage)
     }
 
-    static func uninstallConfirmation(activeTitles: [String]) -> ConfirmationRequest {
+    static func moveFailedNotice() -> ConfirmationRequest {
+        notice(InstallLocation.moveFailedTitle, InstallLocation.moveFailedMessage)
+    }
+
+    static func relaunchFailedNotice() -> ConfirmationRequest {
+        notice(InstallLocation.relaunchFailedTitle, InstallLocation.relaunchFailedMessage)
+    }
+
+    static func uninstallFailedNotice() -> ConfirmationRequest {
+        notice(UninstallCopy.failedTitle, UninstallCopy.failedMessage)
+    }
+
+    static func uninstallIncompleteNotice() -> ConfirmationRequest {
+        notice(UninstallCopy.manualTitle, UninstallCopy.manualMessage)
+    }
+
+    static func shareFailedNotice() -> ConfirmationRequest {
+        notice("Couldn't share the diagnostics", "The file to share couldn't be created. Use Copy report instead.")
+    }
+
+    static func uninstallConfirmation(unfinished: Int) -> ConfirmationRequest {
         ConfirmationRequest(
             title: UninstallCopy.confirmTitle,
-            message: UninstallCopy.message(activeTitles: activeTitles),
+            message: UninstallCopy.message(unfinishedCount: unfinished),
             confirmTitle: UninstallCopy.confirmButton,
             cancelTitle: "Cancel",
             isDestructive: true
@@ -153,8 +152,7 @@ enum AppModelDialogs {
     static func resetSettingsConfirmation() -> ConfirmationRequest {
         ConfirmationRequest(
             title: "Reset settings?",
-            message: "All preferences go back to their defaults. "
-                + "Your downloads and table columns aren't affected.",
+            message: "Preferences reset. Downloads and columns stay.",
             confirmTitle: "Reset",
             cancelTitle: "Cancel",
             isDestructive: true,
@@ -165,7 +163,7 @@ enum AppModelDialogs {
     static func signInSiteConfirmation(siteName: String) -> ConfirmationRequest {
         ConfirmationRequest(
             title: "Use sign-in for this site?",
-            message: "Use your signed-in browser for \(siteName)?",
+            message: "MediaGrabber will use your browser sign-in for \(siteName).",
             confirmTitle: "Use sign-in",
             cancelTitle: "Not now",
             isDestructive: false,
@@ -203,4 +201,8 @@ enum AppModelDialogs {
         .cancelled: "The link check was stopped. Try again.",
         .noVideos: "This playlist has no videos that can be downloaded."
     ]
+}
+
+private func notice(_ title: String, _ message: String) -> ConfirmationRequest {
+    ConfirmationRequest(title: title, message: message, confirmTitle: "OK", cancelTitle: nil, kind: .warning)
 }

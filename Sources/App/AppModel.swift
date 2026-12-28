@@ -21,7 +21,16 @@ final class AppModel {
     }
 
     private(set) var pendingCookieRetryJobID: UUID?
-    private(set) var needsOnboarding = false
+    private(set) var needsOnboarding = false {
+        didSet {
+            // Onboarding has no chips, so an open dialog would lock it with nothing to close.
+            if needsOnboarding {
+                openHealthCategory = nil
+            }
+        }
+    }
+
+    var openHealthCategory: HealthCategory?
     private(set) var latestEnvironmentReport: EnvironmentReport?
     private(set) var lastSubmittedJobID: UUID?
     var homeFieldText = ""
@@ -31,11 +40,15 @@ final class AppModel {
     var resolved: ResolvedLink?
     var probeError: String?
     var probeCanRetry = false
+    var offersCheckRestart = false
     // Identifies the newest link check; a slower, older check must not overwrite the newer one's result.
     var probeSerial = 0
     var probingURL: String?
     var passcodeNeeded: PasscodePrompt?
-    var isPasscodeSheetShown = false
+    var isPasscodePromptShown = false {
+        didSet { presentNextConfirmation() }
+    }
+
     var isProbing = false
     var isAwaitingProbeSlot = false
     var playlistGroups: [PersistedPlaylistGroup] = []
@@ -58,21 +71,21 @@ final class AppModel {
     }
 
     let rowStore = RowStore()
-    var youtubeCheckNudgeDismissedStorage = false
-    let toastCenter = ToastCenter()
-    let shieldSetup: ShieldSetupController
+    let alertCenter = AlertCenter()
     let notificationRouter: any NotificationRouting
     var isAppActive: @Sendable () -> Bool = { NSApp?.isActive ?? true }
     var relaunchApp: @MainActor (_ bundlePath: String) throws -> Void = {
         try AppRelauncher().relaunch(bundlePath: $0)
     }
 
+    var moveBundle: @MainActor (_ source: URL, _ destination: URL) throws -> Void = {
+        try InstallLocation.move(bundleURL: $0, to: $1)
+    }
+
     let prefs: Preferences
     let quitCoordinator: QuitCoordinator
 
     let healthController = HealthController()
-    private(set) var hostRateSummary: [RateHost: HostRateDisplayState] = [:]
-
     var healthChips: [HealthChip] {
         healthController.chips
     }
@@ -93,6 +106,7 @@ final class AppModel {
     let persistence: (any QueuePersisting)?
     let revealSink: RevealSink
     let openURLSink: OpenURLSink
+    let pasteboard: any PasteboardWriting
     let appUpdating: any AppUpdating
     let bundleURL: URL
     let makeCanaryProbe: @MainActor (URL) -> any MetadataProbing
@@ -117,7 +131,6 @@ final class AppModel {
         revealSink: RevealSink = WorkspaceRevealSink(),
         openURLSink: OpenURLSink = WorkspaceOpenURLSink(),
         appUpdating: any AppUpdating = IdleAppUpdating(),
-        shieldInstaller: ShieldInstaller? = nil,
         bundleURL: URL = Bundle.main.bundleURL,
         persistence: (any QueuePersisting)? = nil,
         columnConfig: ColumnConfig = .default,
@@ -125,7 +138,8 @@ final class AppModel {
             CanaryProbe.liveProbe(ytDlpURL: $0)
         },
         sharePresenter: any SharePresenting = SharePresenter(),
-        settingsLink: any SettingsLinkOpening = WorkspaceSettingsLink()
+        settingsLink: any SettingsLinkOpening = WorkspaceSettingsLink(),
+        pasteboard: any PasteboardWriting = SystemPasteboard()
     ) {
         self.engine = engine
         self.makeCanaryProbe = makeCanaryProbe
@@ -140,11 +154,8 @@ final class AppModel {
         self.notificationRouter = notificationRouter
         self.revealSink = revealSink
         self.openURLSink = openURLSink
+        self.pasteboard = pasteboard
         self.appUpdating = appUpdating
-        shieldSetup = ShieldSetupController(
-            installer: shieldInstaller ?? ShieldInstaller(tools: .live()),
-            restart: { await engine.restartShield() }
-        )
         self.bundleURL = bundleURL
         self.locations = locations
         self.suppression = suppression
@@ -158,8 +169,6 @@ final class AppModel {
             confirmer: confirmer
         )
         confirmer.model = self
-        shieldSetup.onInstalled = { [weak self] in await self?.reprobeCurrentLink() }
-        youtubeCheckNudgeDismissedStorage = defaults.bool(forKey: "mg.youtubeCheckNudgeDismissed")
     }
 
     private var didRunLaunchSetup = false
@@ -188,6 +197,7 @@ final class AppModel {
         }
         let report = await envProbe.probe()
         latestEnvironmentReport = report
+        healthController.update(tools: report, canReplaceItself: canReplaceItself, now: .now)
         needsOnboarding = !report.isReadyForDownloads || !hasCompletedOnboarding
     }
 
@@ -230,14 +240,14 @@ final class AppModel {
                 let previousStates = Dictionary(
                     uniqueKeysWithValues: rowStore.rows.map { ($0.id, $0.snapshot.state) }
                 )
+                let previousGroups = Array(rowStore.groupSnapshots.values)
                 rowStore.apply(
                     event,
                     maxAutoRetries: prefs.maxAutoRetries
                 )
                 if case let .snapshot(snapshot) = event {
-                    handleJobTransitions(snapshot, previousStates: previousStates)
+                    handleJobTransitions(snapshot, previousStates: previousStates, previousGroups: previousGroups)
                     syncPlaylistGroups(from: snapshot)
-                    hostRateSummary = snapshot.hostRateSummary
                     healthController.update(snapshot: snapshot, now: .now)
                     recomputeBanner(snapshot)
                     applySnapshot(snapshot)

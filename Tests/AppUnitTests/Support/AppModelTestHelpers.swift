@@ -18,7 +18,8 @@ enum AppModelTestHelpers {
         appUpdating: (any AppUpdating)? = nil,
         onboardingCompleted: Bool = true,
         bundleURL: URL = Bundle.main.bundleURL,
-        locations: AppLocations = TestLocations.make()
+        locations: AppLocations = TestLocations.make(),
+        pasteboard: FakePasteboard = FakePasteboard()
     ) -> AppModel {
         defaults.set(onboardingCompleted, forKey: "mg.hasCompletedOnboarding")
         if let persistence {
@@ -38,7 +39,8 @@ enum AppModelTestHelpers {
             openURLSink: openURLSink,
             appUpdating: appUpdating ?? IdleAppUpdating(),
             bundleURL: bundleURL,
-            persistence: persistence
+            persistence: persistence,
+            pasteboard: pasteboard
         )
     }
 

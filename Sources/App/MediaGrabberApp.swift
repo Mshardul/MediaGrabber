@@ -52,9 +52,9 @@ struct MediaGrabberApp: App {
             resetState(locations: locations, settings: settings)
         }
         let prefs = Preferences(defaults: settings, downloadsFolder: locations.downloads)
-        let installer = OnboardingInstaller(locations: locations)
         let ytDlpLocator = YtDlpLocator(tools: .live(), runner: ProcessRunner())
         let log = LogWriter(directory: locations.logs)
+        let installer = OnboardingInstaller(log: log)
         let persistence = Persistence(dir: locations.queueStore, log: log)
         let engineFlags = EngineDebugFlags(concurrencyCapOverride: debugFlags
             .concurrencyCapOverride)
@@ -97,9 +97,9 @@ struct MediaGrabberApp: App {
         let settings = locations.makeSettings()
         settings.removePersistentDomain(forName: domain)
         let prefs = Preferences(defaults: settings, downloadsFolder: locations.downloads)
-        let installer = OnboardingInstaller(locations: locations)
         let ytDlpLocator = YtDlpLocator(tools: .live(), runner: ProcessRunner())
         let log = LogWriter(directory: locations.logs)
+        let installer = OnboardingInstaller(log: log)
         let engine = DownloadEngine(
             dependencies: .live(ytDlp: ytDlpLocator, log: log, locations: locations),
             preferences: prefs
@@ -211,16 +211,18 @@ struct MediaGrabberApp: App {
                 Button("About MediaGrabber") {
                     appModel.page = .about(.about)
                 }
+                .disabled(appModel.isDialogPresented)
                 Button("Check for Updates…") {
                     appModel.checkForUpdates()
                 }
-                .disabled(!appModel.canReplaceItself)
+                .disabled(!appModel.canReplaceItself || appModel.isDialogPresented)
             }
             CommandGroup(replacing: .appSettings) {
                 Button("Settings…") {
                     appModel.page = .preferences()
                 }
                 .keyboardShortcut(",", modifiers: .command)
+                .disabled(appModel.isDialogPresented)
             }
             #if DEBUG
                 DebugMenuCommands(relauncher: AppRelauncher())
@@ -248,9 +250,12 @@ struct MediaGrabberApp: App {
                 Task { await appModel.completeOnboarding() }
             }
             .confirmationOverlay(appModel)
+            .alertLayer(appModel.alertCenter, showsBanner: false)
         } else {
             MainWindow()
+                .issuesOverlay(appModel)
                 .confirmationOverlay(appModel)
+                .alertLayer(appModel.alertCenter, showsBanner: appModel.bannerContent != nil)
         }
     }
 }

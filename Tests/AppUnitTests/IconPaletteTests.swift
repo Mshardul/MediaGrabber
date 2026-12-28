@@ -52,6 +52,17 @@ final class IconPaletteTests: XCTestCase {
         XCTAssertEqual(IconPalette(theme: theme, variant: .problem).primary, theme.palette.problem)
     }
 
+    func test_levelColoursDifferInEveryPalette() {
+        for kind in PaletteKind.allCases {
+            let theme = Theme(themeKind: kind.rawValue.hasPrefix("aurora") ? .aurora : .tapeDeck, paletteKind: kind)
+            let colours = HealthLevel.allCases.map {
+                IconPalette(theme: theme, variant: $0.iconKind.variant).primary
+            }
+            XCTAssertEqual(Set(colours).count, HealthLevel.allCases.count, "\(kind)")
+            XCTAssertFalse(colours.contains(theme.palette.accent), "\(kind)")
+        }
+    }
+
     func test_everyPalette_rendersEveryIcon() throws {
         for kind in PaletteKind.allCases {
             let theme = Theme(themeKind: kind.rawValue.hasPrefix("aurora") ? .aurora : .tapeDeck, paletteKind: kind)

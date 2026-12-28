@@ -4,12 +4,7 @@ extension MediaGrabberApp {
     static func showSaveFailures(of persistence: Persistence, in model: AppModel) {
         persistence.reportSaveFailure { [weak model] sentence in
             Task { @MainActor in
-                model?.toastCenter.enqueue(ToastItem(
-                    text: sentence,
-                    actionTitle: nil,
-                    action: nil,
-                    staysUntilClosed: true
-                ))
+                model?.alertCenter.enqueue(AlertItem(level: .problem, text: sentence, staysUntilClosed: true))
             }
         }
     }
@@ -18,7 +13,8 @@ extension MediaGrabberApp {
         persistence.reportLoadFailure { [weak model] notice in
             Task { @MainActor in
                 guard let model else { return }
-                model.toastCenter.enqueue(ToastItem(
+                model.alertCenter.enqueue(AlertItem(
+                    level: .problem,
                     text: notice.sentence,
                     actionTitle: notice.actionTitle,
                     action: { [revealSink = model.revealSink] in
@@ -27,7 +23,7 @@ extension MediaGrabberApp {
                     staysUntilClosed: true
                 ))
                 if !notice.copied {
-                    model.healthController.listCannotBeSaved = true
+                    model.healthController.listCannotBeSaved(file: notice.fileURL, now: .now)
                 }
             }
         }

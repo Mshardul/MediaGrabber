@@ -9,11 +9,13 @@ enum WindowlessAlert {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = request.title
-        alert.informativeText = request.message
-        alert.addButton(withTitle: request.confirmTitle)
-        if let cancelTitle = request.cancelTitle {
-            alert.addButton(withTitle: cancelTitle)
+        alert.informativeText = [request.message, request.details].compactMap(\.self).joined(separator: "\n\n")
+        // The first button takes Return.
+        let titles = [request.confirmTitle, request.cancelTitle].compactMap(\.self)
+        for title in request.prefersCancel ? titles.reversed() : titles {
+            alert.addButton(withTitle: title)
         }
-        return alert.runModal() == .alertFirstButtonReturn
+        let tookFirst = alert.runModal() == .alertFirstButtonReturn
+        return request.prefersCancel ? !tookFirst : tookFirst
     }
 }

@@ -42,7 +42,9 @@
     }
 
     struct DummyOpenURLSink: OpenURLSink {
-        func open(_: URL) {}
+        func open(_: URL) -> Bool {
+            true
+        }
     }
 
     struct DummySettingsLink: SettingsLinkOpening {
@@ -50,7 +52,7 @@
     }
 
     struct DummySharePresenter: SharePresenting {
-        func share(data _: Data, filename _: String) {}
+        func share(data _: Data, filename _: String, onFailure _: @MainActor (any Error) -> Void) {}
     }
 
     // Stands where the real clipboard would, so a run never reads what the developer copied.

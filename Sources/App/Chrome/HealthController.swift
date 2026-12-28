@@ -5,143 +5,66 @@ import Observation
 @MainActor
 @Observable
 final class HealthController {
-    private(set) var chips: [HealthChip] = []
-    // Nil until the first queue snapshot. A missing helper is a real status, not the startup value.
-    private(set) var shieldStatus: ShieldStatus?
-    // Set once when the unreadable list could not be copied; nothing is saved until the app is reopened.
-    var listCannotBeSaved = false {
-        didSet {
-            if listCannotBeSaved, !chips.contains(where: { $0.id == Self.storageChip.id }) {
-                chips.append(Self.storageChip)
-            }
+    private(set) var chips = HealthCategory.allCases.map { HealthChip(category: $0, level: nil, isBusy: false) }
+
+    var inputs: HealthInputs {
+        get { state }
+        set { apply(now: .now) { $0 = newValue } }
+    }
+
+    private var state = HealthInputs()
+    private var tracker = HealthTracker()
+    // The category is kept so a chip stays busy while its action replaces the issue that started it.
+    private var busy: [HealthIssue.ID: HealthCategory] = [:]
+
+    func update(snapshot: QueueSnapshot, now: Date) {
+        apply(now: now) {
+            $0.isOnline = snapshot.isOnline
+            $0.hostRates = snapshot.hostRateSummary
+            $0.shield = snapshot.shieldStatus
         }
     }
 
-    private static let storageChip = HealthChip(
-        id: "storage",
-        label: "Storage · list not being saved",
-        dot: .attention,
-        interaction: .none
-    )
-
-    func update(snapshot: QueueSnapshot, now _: Date) {
-        shieldStatus = snapshot.shieldStatus
-        var next: [HealthChip] = [
-            shieldChip(snapshot.shieldStatus)
-        ]
-        next.append(onlineChip(snapshot.isOnline))
-        if let cooldown = hostRateChip(snapshot.hostRateSummary) {
-            next.append(cooldown)
+    func update(tools: EnvironmentReport, canReplaceItself: Bool, now: Date) {
+        apply(now: now) {
+            $0.tools = tools
+            $0.canReplaceItself = canReplaceItself
         }
-        if listCannotBeSaved {
-            next.append(Self.storageChip)
-        }
-        chips = next
     }
 
-    func markBusy(chipID: String) {
-        guard let index = chips.firstIndex(where: { $0.id == chipID }) else { return }
-        guard case .refresh = chips[index].interaction else { return }
-        chips[index].interaction = .refresh(isBusy: true)
+    // The list stays unsaved until the app is reopened, so this is never cleared.
+    func listCannotBeSaved(file: URL, now: Date) {
+        apply(now: now) { $0.unsavedListFile = file }
     }
 
-    func clearBusy(chipID: String) {
-        guard let index = chips.firstIndex(where: { $0.id == chipID }) else { return }
-        guard case .refresh = chips[index].interaction else { return }
-        chips[index].interaction = .refresh(isBusy: false)
+    func issues(in category: HealthCategory) -> [HealthIssue] {
+        tracker.issues(in: category)
     }
 
-    private func shieldChip(_ status: ShieldStatus) -> HealthChip {
-        switch status {
-        case .running:
-            HealthChip(id: "shield", label: "YouTube check · on", dot: .ok, interaction: .none)
-        case .down:
+    func setBusy(_ isBusy: Bool, for id: HealthIssue.ID) {
+        busy[id] = isBusy ? tracker.issues.first { $0.id == id }?.category : nil
+        rebuildChips()
+    }
+
+    func isBusy(_ id: HealthIssue.ID) -> Bool {
+        busy[id] != nil
+    }
+
+    private func apply(now: Date, _ change: (inout HealthInputs) -> Void) {
+        change(&state)
+        let issues = HealthIssueBuilder.issues(for: state) { SiteNames.display($0.canonical) }
+        _ = tracker.update(issues, at: now)
+        rebuildChips()
+    }
+
+    private func rebuildChips() {
+        let isChecked = state.shield != nil && state.tools != nil
+        chips = HealthCategory.allCases.map { category in
             HealthChip(
-                id: "shield",
-                label: "YouTube check · offline",
-                dot: .attention,
-                interaction: .refresh(isBusy: false)
+                category: category,
+                level: isChecked ? tracker.level(of: category) : nil,
+                isBusy: busy.values.contains(category)
             )
-        case .missing:
-            HealthChip(id: "shield", label: "YouTube check · not set up", dot: .attention, interaction: .setUp)
-        case .restarting:
-            HealthChip(
-                id: "shield",
-                label: "YouTube check · restarting",
-                dot: .attention,
-                interaction: .refresh(isBusy: true)
-            )
-        }
-    }
-
-    private func onlineChip(_ online: Bool) -> HealthChip {
-        HealthChip(
-            id: "online",
-            label: online ? "online" : "offline",
-            dot: online ? .ok : .attention,
-            interaction: .none
-        )
-    }
-
-    private func hostRateChip(_ summary: [RateHost: HostRateDisplayState]) -> HealthChip? {
-        guard !summary.isEmpty else { return nil }
-        if summary.count == 1, let (host, display) = summary.first {
-            return oneHostChip(host, display)
-        }
-        var cooling = 0
-        var paused = 0
-        for display in summary.values {
-            if case .cooldown = display.state {
-                cooling += 1
-            }
-            if isCircuitOpen(display.state) {
-                paused += 1
-            }
-        }
-        guard let label = Self.hostRateLabel(cooling: cooling, paused: paused) else { return nil }
-        return HealthChip(
-            id: "host-rate",
-            label: label,
-            dot: .attention,
-            interaction: .popover(.hostRate)
-        )
-    }
-
-    private func oneHostChip(_ host: RateHost, _ display: HostRateDisplayState) -> HealthChip {
-        let name = SiteNames.display(host.canonical)
-        if case let .cooldown(until, _) = display.state {
-            return HealthChip(
-                id: "host-rate",
-                label: name,
-                dot: .attention,
-                interaction: .popover(.hostRate),
-                countdownUntil: until
-            )
-        }
-        let label = isCircuitOpen(display.state) ? "\(name) — paused" : name
-        return HealthChip(
-            id: "host-rate",
-            label: label,
-            dot: .attention,
-            interaction: .popover(.hostRate)
-        )
-    }
-
-    private func isCircuitOpen(_ state: RateState) -> Bool {
-        if case .circuitOpen = state {
-            return true
-        }
-        return false
-    }
-
-    private static func hostRateLabel(cooling: Int, paused: Int) -> String? {
-        let coolingText = "\(cooling) \(cooling == 1 ? "site" : "sites") cooling down"
-        let pausedText = "\(paused) \(paused == 1 ? "site" : "sites") paused"
-        return switch (cooling > 0, paused > 0) {
-        case (true, false): coolingText
-        case (false, true): pausedText
-        case (true, true): "\(cooling) cooling down, \(paused) paused"
-        case (false, false): nil
         }
     }
 }

@@ -113,16 +113,20 @@ final class DiagnosticsPaneModel {
         pasteboardMarker(reportText)
     }
 
-    func shareDiagnosticBundle() {
+    func shareDiagnosticBundle(onFailure: @MainActor (any Error) -> Void) {
         let filename = TempFileCleanup.diagnosticsFilename
-        guard let data = try? DiagnosticBundle.build(
-            appLogTail: logReader.appLogTail(),
-            jobLog: logReader.mostRecentJobLog(),
-            report: reportText
-        ) else {
+        let data: Data
+        do {
+            data = try DiagnosticBundle.build(
+                appLogTail: logReader.appLogTail(),
+                jobLog: logReader.mostRecentJobLog(),
+                report: reportText
+            )
+        } catch {
+            onFailure(error)
             return
         }
-        sharePresenter.share(data: data, filename: filename)
+        sharePresenter.share(data: data, filename: filename, onFailure: onFailure)
         pasteboardMarker(filename)
     }
 
@@ -239,7 +243,11 @@ struct DiagnosticsPane: View {
     private func actionButtons(_ model: DiagnosticsPaneModel) -> some View {
         HStack(spacing: Spacing.s2) {
             actionButton("Copy report") { model.copyReport() }
-            actionButton("Share diagnostic bundle") { model.shareDiagnosticBundle() }
+            actionButton("Share diagnostic bundle") {
+                model.shareDiagnosticBundle { error in
+                    Task { await appModel.reportShareFailure(error) }
+                }
+            }
         }
         .padding(.top, Spacing.s4)
     }

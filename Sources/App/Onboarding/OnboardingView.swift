@@ -2,7 +2,6 @@ import GrabberKit
 import SwiftUI
 
 struct OnboardingView: View {
-    static let youtubeCheckTitle = "YouTube check"
     @Bindable var installer: OnboardingInstaller
     let onContinue: () -> Void
 
@@ -82,11 +81,14 @@ struct OnboardingView: View {
                     .textRole(.bodyStrong)
                     .foregroundStyle(theme.palette.text)
                     .accessibilityLabel("\(title(for: step)), \(spokenState(state))")
-                Text(summary(for: step, state: state))
+                Text(summary(for: state))
                     .textRole(.body)
                     .foregroundStyle(theme.palette.dim)
                     .fixedSize(horizontal: false, vertical: true)
-                actions(for: step, state: state)
+                if case .failed = state {
+                    Button("Try again") { Task { await installer.check() } }
+                        .appButton(.text, height: .compact)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -96,13 +98,11 @@ struct OnboardingView: View {
     @ViewBuilder
     private func icon(for state: OnboardingStepState, index: Int) -> some View {
         switch state {
-        case .done, .skipped:
+        case .done:
             Circle().fill(theme.palette.accent)
                 .overlay(
                     Icon(.check, size: .check, tint: theme.palette.onAccent)
                 )
-        case .running:
-            ProgressView().controlSize(.small).tint(theme.palette.accent)
         case .failed:
             Circle().stroke(theme.palette.dangerInk, lineWidth: 1.5)
                 .overlay(
@@ -118,31 +118,6 @@ struct OnboardingView: View {
         }
     }
 
-    @ViewBuilder
-    private func actions(for step: OnboardingStepID, state: OnboardingStepState) -> some View {
-        switch (step, state) {
-        case (.botCheckShield, .pending):
-            primaryButton("Set up", enabled: installer.canProceedToHome) {
-                Task { await installer.installShieldOnly() }
-            }
-            .screenshotHook("onboarding.setUpShield") { await installer.installShieldOnly() }
-        case (_, .failed):
-            Button("Try again") { Task { await retry(step) } }
-                .appButton(.text, height: .compact)
-        default:
-            EmptyView()
-        }
-    }
-
-    private func retry(_ step: OnboardingStepID) async {
-        switch step {
-        case .botCheckShield:
-            await installer.installShieldOnly()
-        case .testRun:
-            await installer.check()
-        }
-    }
-
     private func primaryButton(_ title: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
             .appButton(.main, height: .large)
@@ -152,8 +127,6 @@ struct OnboardingView: View {
     private func spokenState(_ state: OnboardingStepState) -> String {
         switch state {
         case .done: "done"
-        case .skipped: "already set up"
-        case .running: "in progress"
         case .failed: "needs attention"
         case .pending: "not started"
         }
@@ -161,37 +134,15 @@ struct OnboardingView: View {
 
     private func title(for step: OnboardingStepID) -> String {
         switch step {
-        case .botCheckShield: Self.youtubeCheckTitle
         case .testRun: "Test run"
         }
     }
 
-    private func summary(for step: OnboardingStepID, state: OnboardingStepState) -> String {
+    private func summary(for state: OnboardingStepState) -> String {
         switch state {
-        case .skipped:
-            "Already installed."
-        case .done:
-            step == .testRun ? "Everything works." : "Installed."
-        case let .running(text):
-            text.isEmpty ? "Working on it\u{2026}" : text
-        case let .failed(reason):
-            failureSummary(for: step, reason: reason)
-        case .pending:
-            pendingSummary(for: step)
-        }
-    }
-
-    private func failureSummary(for step: OnboardingStepID, reason: String) -> String {
-        switch step {
-        case .botCheckShield: reason
-        case .testRun: "The check didn't pass."
-        }
-    }
-
-    private func pendingSummary(for step: OnboardingStepID) -> String {
-        switch step {
-        case .botCheckShield: "Helps YouTube downloads get through. Recommended, not required."
-        case .testRun: "We'll check a known video to confirm everything works."
+        case .done: "Everything works."
+        case .failed: "The check didn't pass."
+        case .pending: "We'll check a known video to confirm everything works."
         }
     }
 }

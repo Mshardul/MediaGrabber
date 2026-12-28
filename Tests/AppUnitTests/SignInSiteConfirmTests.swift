@@ -24,7 +24,7 @@ final class SignInSiteConfirmTests: XCTestCase {
     func testConfirmationCopyNamesTheSite() {
         let request = AppModelDialogs.signInSiteConfirmation(siteName: "YouTube")
         XCTAssertEqual(request.title, "Use sign-in for this site?")
-        XCTAssertEqual(request.message, "Use your signed-in browser for YouTube?")
+        XCTAssertEqual(request.message, "MediaGrabber will use your browser sign-in for YouTube.")
         XCTAssertEqual(request.confirmTitle, "Use sign-in")
         XCTAssertEqual(request.cancelTitle, "Not now")
     }

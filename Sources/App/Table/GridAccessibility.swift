@@ -85,17 +85,3 @@ enum GridStatusAccessibility {
         remark.isEmpty ? status : "\(status), \(remark)"
     }
 }
-
-enum HealthChipAccessibility {
-    static func refreshLabel(id: String) -> String {
-        switch id {
-        case "shield": "Restart YouTube check"
-        case "engine": "Reinstall downloader"
-        default: "Refresh"
-        }
-    }
-
-    static func popoverLabel(chipLabel: String) -> String {
-        "\(chipLabel), host rate"
-    }
-}

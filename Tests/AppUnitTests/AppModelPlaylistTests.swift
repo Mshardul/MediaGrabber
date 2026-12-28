@@ -204,7 +204,7 @@ final class AppModelPlaylistTests: XCTestCase {
 
     private static let sourceURL = "https://www.youtube.com/playlist?list=PL1234567890"
 
-    private static func dump() -> PlaylistDump {
+    static func dump() -> PlaylistDump {
         PlaylistDump(
             title: "Road Trip Mix",
             uploader: "Sampler",

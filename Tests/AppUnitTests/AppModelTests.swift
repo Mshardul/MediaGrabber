@@ -320,24 +320,25 @@ extension AppModelTests {
         XCTAssertTrue(model.showsTable)
     }
 
-    func test_restartShield_onFailure_enqueuesErrorToast() async {
+    func test_restartShield_onFailure_raisesAProblemAlert() async {
         let engine = FakeEngine()
         engine.setRestartShieldResult(false)
         let model = makeModel(engine: engine)
 
         await model.restartShield()
 
-        XCTAssertEqual(model.toastCenter.items.count, 1)
+        XCTAssertEqual(model.alertCenter.items.map(\.level), [.problem])
+        XCTAssertEqual(model.alertCenter.items.first?.staysUntilClosed, false)
     }
 
-    func test_restartShield_onSuccess_doesNotToast() async {
+    func test_restartShield_onSuccess_raisesNoAlert() async {
         let engine = FakeEngine()
         engine.setRestartShieldResult(true)
         let model = makeModel(engine: engine)
 
         await model.restartShield()
 
-        XCTAssertEqual(model.toastCenter.items.count, 0)
+        XCTAssertEqual(model.alertCenter.items.count, 0)
     }
 
     func test_resetAllSettings_restoresDefaults() {

@@ -7,7 +7,10 @@ final class FakeOpenURLSink: OpenURLSink {
 
     nonisolated init() {}
 
-    func open(_ url: URL) {
+    var succeeds = true
+
+    func open(_ url: URL) -> Bool {
         opened.append(url)
+        return succeeds
     }
 }

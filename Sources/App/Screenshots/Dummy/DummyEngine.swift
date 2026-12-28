@@ -115,6 +115,10 @@
 
         func resetCircuit(_: RateHost) async {}
         func resetAllCircuits() async {}
+        func recheckNetwork() async -> Bool {
+            latest.withLock { $0.isOnline }
+        }
+
         func upsertPlaylistGroup(_: PersistedPlaylistGroup) async {}
         func setPlaylistGroupCollapsed(id _: UUID, _: Bool) async {}
         func loadPlaylistGroupsFromPersistence() async {}

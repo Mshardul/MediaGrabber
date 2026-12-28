@@ -244,6 +244,36 @@ final class EngineDeferralTests: XCTestCase {
         XCTAssertEqual(after?.state, .queued)
     }
 
+    func testAnEndedCooldownWithNothingQueuedSendsANewSnapshot() async {
+        let clock = FakeClock(now: Date(timeIntervalSince1970: 1000))
+        let runner = FakeProcessRunner()
+        runner.script(
+            .stderr("ERROR: HTTP Error 429: Too Many Requests", exitCode: 1),
+            forPathEndingIn: "yt-dlp"
+        )
+        let probe = FakeMetadataProbe()
+        probedJob(probe)
+        let engine = Fix.engine(
+            runner: runner, probe: probe, cap: 2, clock: clock,
+            tuning: EngineTuning.resolved(environment: ["MG_BACKOFF_LADDER": "1"]),
+            maxAutoRetries: 0
+        )
+        let collector = EventCollector(engine.events)
+        let host = RateHost(urlString: "https://youtube.com")
+        let summary = { collector.latestSnapshot()?.hostRateSummary[host]?.state }
+
+        let id = await submitJob(engine, Fix.request(url: "https://youtube.com/watch?v=a"))
+        _ = await collector.waitForState(id) { _ in summary() != nil && summary() != .normal }
+        XCTAssertNotEqual(summary(), .normal)
+
+        var ended = false
+        for _ in 0 ..< 8 where !ended {
+            clock.advance(by: .seconds(2))
+            ended = await collector.waitForState(id, { _ in summary() == .normal }, timeout: 1)
+        }
+        XCTAssertTrue(ended, "the last snapshot still shows the cooldown")
+    }
+
     private func job(_ collector: EventCollector, _ id: UUID) -> JobSnapshot? {
         collector.latestSnapshot()?.jobs.first { $0.id == id }
     }

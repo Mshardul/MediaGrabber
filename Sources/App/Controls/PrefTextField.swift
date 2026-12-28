@@ -5,6 +5,7 @@ struct PrefTextField: View {
     @Binding var text: String
     var placeholder = ""
     let role: TypeRole
+    var focusesOnAppear = false
     @FocusState private var isEditing: Bool
 
     var body: some View {
@@ -18,6 +19,11 @@ struct PrefTextField: View {
             .background(theme.palette.panel, in: shape)
             .overlay(shape.stroke(theme.palette.stroke, lineWidth: theme.hairlineWidth))
             .interactive(.control, cornerRadius: theme.controlRadius, holdsFocus: isEditing)
+            .onAppear {
+                if focusesOnAppear {
+                    isEditing = true
+                }
+            }
     }
 
     private var shape: RoundedRectangle {

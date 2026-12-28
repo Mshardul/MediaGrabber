@@ -7,28 +7,14 @@ extension AppModel {
         return makeCanaryProbe(path)
     }
 
-    func restartShield() async {
-        let succeeded = await engine.restartShield()
-        if !succeeded {
-            toastCenter.enqueue(ToastItem(
-                text: "Couldn't restart the YouTube check.",
-                actionTitle: nil,
-                action: nil
-            ))
-        }
+    func reportShareFailure(_ error: any Error) async {
+        await log.log(.diagnosticsShareFailed(error: error.localizedDescription), level: .error)
+        _ = await confirm(AppModelDialogs.shareFailedNotice())
     }
 
     func cancelJob() async {
         guard let id = lastSubmittedJobID else { return }
         await engine.cancel(id)
-    }
-
-    func resetCircuit(host: RateHost) async {
-        await engine.resetCircuit(host)
-    }
-
-    func resetAllCircuits() async {
-        await engine.resetAllCircuits()
     }
 
     func resetAllSettings() {

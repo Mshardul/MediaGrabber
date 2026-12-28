@@ -100,7 +100,7 @@ final class PasscodeFlowIntegrationTests: XCTestCase {
         await first.value
         await second.value
         XCTAssertEqual(probe.callCount, 1)
-        XCTAssertTrue(model.isPasscodeSheetShown)
+        XCTAssertTrue(model.isPasscodePromptShown)
     }
 
     func test_aStaleFailureAfterThePasscodeWasSubmittedDoesNotReopenThePrompt() async throws {
@@ -112,7 +112,7 @@ final class PasscodeFlowIntegrationTests: XCTestCase {
         await model.submitPasscode("p")
         await stale.value
         XCTAssertNil(model.passcodeNeeded)
-        XCTAssertFalse(model.isPasscodeSheetShown)
+        XCTAssertFalse(model.isPasscodePromptShown)
         XCTAssertNotNil(model.resolved)
         XCTAssertNil(model.probeError)
     }
@@ -123,7 +123,7 @@ final class PasscodeFlowIntegrationTests: XCTestCase {
         let model = try makeModel(runner: runner)
 
         await model.resolvePasted(url)
-        XCTAssertTrue(model.isPasscodeSheetShown)
+        XCTAssertTrue(model.isPasscodePromptShown)
         await model.submitPasscode("secret")
         XCTAssertNotNil(model.resolved)
         await model.grab()

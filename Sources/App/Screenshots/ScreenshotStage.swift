@@ -56,13 +56,17 @@
         }
 
         private func resetOverlays() {
+            model.resetPasscodePrompt()
+            model.openHealthCategory = nil
+            // Health keeps what a scene set, and nothing else would clear it.
+            model.healthController.setBusy(false, for: .checkStopped)
+            model.healthController.inputs = HealthInputs()
             if model.pendingConfirmation != nil {
                 model.resolveConfirmation(false, suppressFutures: false)
             }
-            for item in model.toastCenter.items {
-                model.toastCenter.dismiss(item.id)
+            for item in model.alertCenter.items {
+                model.alertCenter.dismiss(item.id)
             }
-            model.shieldSetup.dismiss()
             model.bannerContent = nil
         }
 
@@ -78,7 +82,6 @@
             ScreenshotSettingsSeed.apply(to: model.prefs)
             model.hasCompletedOnboarding = true
             model.hasGrabbedOnce = false
-            model.youtubeCheckNudgeDismissed = false
             model.defaults.set(true, forKey: Self.shareTipKey)
             model.defaults.set(false, forKey: Self.dragHintKey)
         }

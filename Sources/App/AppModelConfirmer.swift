@@ -21,8 +21,22 @@ extension AppModel {
         }
         return await withCheckedContinuation { continuation in
             confirmations.append((request, continuation))
-            pendingConfirmation = confirmations.first?.request
+            presentNextConfirmation()
         }
+    }
+
+    var isQuestionPresented: Bool {
+        pendingConfirmation != nil || isPasscodePromptShown
+    }
+
+    var isDialogPresented: Bool {
+        isQuestionPresented || openHealthCategory != nil
+    }
+
+    // A question waits while the passcode dialog is open, and one already showing stays.
+    func presentNextConfirmation() {
+        guard pendingConfirmation == nil, !isPasscodePromptShown else { return }
+        pendingConfirmation = confirmations.first?.request
     }
 
     func resolveConfirmation(_ confirmed: Bool, suppressFutures: Bool) {
@@ -34,7 +48,8 @@ extension AppModel {
             return
         }
         let answered = confirmations.removeFirst()
-        pendingConfirmation = confirmations.first?.request
+        pendingConfirmation = nil
+        presentNextConfirmation()
         answered.continuation.resume(returning: confirmed)
     }
 }

@@ -9,24 +9,13 @@ struct MainWindow: View {
     @State private var bannerHeight: CGFloat = 0
 
     var body: some View {
-        @Bindable var appModel = appModel
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 brandRow
                 Rectangle()
                     .fill(theme.palette.stroke)
                     .frame(height: theme.hairlineWidth)
-                HealthStrip(chips: appModel.healthChips) { chip in
-                    if chip.id == "shield", chip.interaction == .setUp {
-                        appModel.shieldSetup.present()
-                    } else if chip.id == "shield" {
-                        Task {
-                            appModel.healthController.markBusy(chipID: "shield")
-                            await appModel.restartShield()
-                            appModel.healthController.clearBusy(chipID: "shield")
-                        }
-                    }
-                }
+                HealthStrip(chips: appModel.healthChips) { appModel.openHealthCategory = $0 }
                 Divider().overlay(theme.palette.stroke)
                 HStack(alignment: .top, spacing: 0) {
                     if showsRail {
@@ -50,25 +39,6 @@ struct MainWindow: View {
 
             WarningBanner(content: appModel.bannerContent)
                 .onPreferenceChange(BannerHeightKey.self) { bannerHeight = $0 }
-
-            ToastHost(
-                items: appModel.toastCenter.items,
-                bannerHeight: appModel.bannerContent == nil ? 0 : bannerHeight
-            ) { id in
-                appModel.toastCenter.dismiss(id)
-            }
-        }
-        .sheet(isPresented: Binding(
-            get: { appModel.shieldSetup.isPresented },
-            set: { appModel.shieldSetup.isPresented = $0 }
-        )) {
-            ShieldSetupSheet(controller: appModel.shieldSetup)
-        }
-        .sheet(isPresented: Binding(
-            get: { appModel.isPasscodeSheetShown },
-            set: { appModel.isPasscodeSheetShown = $0 }
-        )) {
-            PasscodeSheet(appModel: appModel)
         }
     }
 
@@ -77,7 +47,7 @@ struct MainWindow: View {
     }
 
     private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
-        guard let provider = providers.first else { return false }
+        guard !appModel.isDialogPresented, let provider = providers.first else { return false }
         if provider.canLoadObject(ofClass: URL.self) {
             _ = provider.loadObject(ofClass: URL.self) { url, _ in
                 guard let url else { return }

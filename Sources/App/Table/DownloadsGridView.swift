@@ -26,6 +26,7 @@ struct DownloadsGridView: NSViewRepresentable {
     func updateNSView(_: NSView, context: Context) {
         let controller = context.coordinator.controller
         wire(controller: controller)
+        controller.setInert(!context.environment.isEnabled)
         #if DEBUG
             context.coordinator.registerFilterHooks(for: columnConfig.orderedVisibleColumns())
         #endif

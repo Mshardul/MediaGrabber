@@ -92,6 +92,83 @@ final class ConfirmationTests: XCTestCase {
         XCTAssertTrue(suppression.isSuppressed("dupe"))
     }
 
+    func test_secondQuestionWaitsForTheFirst() async throws {
+        let model = makeModel(suppression: MemorySuppression())
+        let first = Task { await model.confirm(AppModelDialogs.revealMissingConfirmation()) }
+        try await pollUntil { model.pendingConfirmation != nil }
+        let second = Task { await model.confirm(request()) }
+        try await pollUntil { model.confirmations.count == 2 }
+
+        XCTAssertEqual(model.pendingConfirmation?.title, "File moved")
+        model.resolveConfirmation(true, suppressFutures: false)
+        XCTAssertEqual(model.pendingConfirmation?.title, "Are you sure?")
+        model.resolveConfirmation(false, suppressFutures: false)
+        let answers = await (first.value, second.value)
+        XCTAssertTrue(answers.0)
+        XCTAssertFalse(answers.1)
+    }
+
+    func test_questionWaitsForThePasscodeDialog() async throws {
+        let model = makeModel(suppression: MemorySuppression())
+        model.presentPasscodePrompt(forLink: "https://example.com/rec", wasRejected: false)
+        let task = Task { await model.confirm(request()) }
+        try await pollUntil { model.confirmations.count == 1 }
+
+        XCTAssertNil(model.pendingConfirmation)
+        model.cancelPasscodePrompt()
+        XCTAssertEqual(model.pendingConfirmation?.title, "Are you sure?")
+        model.resolveConfirmation(false, suppressFutures: false)
+        _ = await task.value
+    }
+
+    func test_passcodeArrivingWhileAQuestionShowsWaitsForIt() async throws {
+        let model = makeModel(suppression: MemorySuppression())
+        let first = Task { await model.confirm(AppModelDialogs.revealMissingConfirmation()) }
+        try await pollUntil { model.pendingConfirmation != nil }
+
+        model.presentPasscodePrompt(forLink: "https://example.com/rec", wasRejected: false)
+        let second = Task { await model.confirm(request()) }
+        try await pollUntil { model.confirmations.count == 2 }
+
+        XCTAssertEqual(model.pendingConfirmation?.title, "File moved")
+        model.resolveConfirmation(true, suppressFutures: false)
+        XCTAssertNil(model.pendingConfirmation)
+        XCTAssertTrue(model.isPasscodePromptShown)
+        model.cancelPasscodePrompt()
+        XCTAssertEqual(model.pendingConfirmation?.title, "Are you sure?")
+        model.resolveConfirmation(false, suppressFutures: false)
+        _ = await (first.value, second.value)
+    }
+
+    func test_dialogPresentedCoversQuestionsAndPasscode() async throws {
+        let model = makeModel(suppression: MemorySuppression())
+        XCTAssertFalse(model.isDialogPresented)
+        model.presentPasscodePrompt(forLink: "https://example.com/rec", wasRejected: false)
+        XCTAssertTrue(model.isDialogPresented)
+        model.cancelPasscodePrompt()
+        let task = Task { await model.confirm(request()) }
+        try await pollUntil { model.isDialogPresented }
+        model.resolveConfirmation(false, suppressFutures: false)
+        _ = await task.value
+        XCTAssertFalse(model.isDialogPresented)
+    }
+
+    func test_failedDiagnosticsShareIsLoggedAndReported() async throws {
+        let locations = TestLocations.make()
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "mg.share.\(UUID().uuidString)"))
+        let model = AppModelTestHelpers.makeModel(
+            defaults: defaults, logDirectory: locations.logs, locations: locations
+        )
+        let report = Task { await model.reportShareFailure(CocoaError(.fileWriteOutOfSpace)) }
+        try await pollUntil { model.pendingConfirmation != nil }
+
+        XCTAssertEqual(model.pendingConfirmation?.title, "Couldn't share the diagnostics")
+        model.resolveConfirmation(true, suppressFutures: false)
+        await report.value
+        let log = try String(contentsOf: locations.logs.appendingPathComponent("app.log"), encoding: .utf8)
+        XCTAssertTrue(log.contains("diagnostics.share_failed"))
+    }
+
     func test_noticeMode_showsOneButton() {
         XCTAssertFalse(request(cancelTitle: nil).showsCancel)
         XCTAssertTrue(request(cancelTitle: "Cancel").showsCancel)
@@ -105,32 +182,8 @@ final class ConfirmationTests: XCTestCase {
         }
     }
 
-    func test_resetSettingsConfirmation() {
-        let built = AppModelDialogs.resetSettingsConfirmation()
-        XCTAssertEqual(built.title, "Reset settings?")
-        XCTAssertEqual(built.confirmTitle, "Reset")
-        XCTAssertTrue(built.isDestructive)
-        XCTAssertNil(built.suppressionKey)
-    }
-
-    func test_moveToApplicationsConfirmation() {
-        let built = AppModelDialogs.moveToApplicationsConfirmation()
-        XCTAssertEqual(built.title, InstallLocation.moveTitle)
-        XCTAssertEqual(built.confirmTitle, "Move")
-        XCTAssertEqual(built.cancelTitle, "Not now")
-    }
-
-    func test_uninstallConfirmation() {
-        let built = AppModelDialogs.uninstallConfirmation(activeTitles: ["A"])
-        XCTAssertEqual(built.title, UninstallCopy.confirmTitle)
-        XCTAssertEqual(built.message, UninstallCopy.message(activeTitles: ["A"]))
-        XCTAssertTrue(built.isDestructive)
-    }
-
-    func test_okNotice() {
-        let built = AppModelDialogs.okNotice(title: "Title", message: "Message")
-        XCTAssertEqual(built.confirmTitle, "OK")
-        XCTAssertNil(built.cancelTitle)
+    func test_resetSettingsAlwaysAsks() {
+        XCTAssertNil(AppModelDialogs.resetSettingsConfirmation().suppressionKey)
     }
 
     func test_hostReportsNoticeMode() {

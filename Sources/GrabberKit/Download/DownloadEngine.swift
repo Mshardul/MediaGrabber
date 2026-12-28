@@ -259,6 +259,7 @@ public actor DownloadEngine: DownloadEngineProtocol {
 extension DownloadEngine {
     func evaluateSchedule() {
         guard !isShuttingDown else { return }
+        defer { ensureHostCooldownWakes() }
         guard queueHalts.isEmpty else { return }
         rateLimiter.setPreferencesCap(cap)
         let now = dependencies.clock.now
@@ -285,7 +286,6 @@ extension DownloadEngine {
             markProbing(probeID)
             launchProbe(id: probeID)
         }
-        ensureHostCooldownWakes()
     }
 
     private func snapshotsForState(_ match: (JobState) -> Bool) -> [JobSnapshot] {

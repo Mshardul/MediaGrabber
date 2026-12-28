@@ -37,7 +37,7 @@ struct RateLimiter {
         let previousCap = entry.adaptiveCap
         entry.adaptiveCap = 1
         entry.cleanStreak = 0
-        entry.strikeLoweredCap = previousCap > 1
+        entry.strikeLoweredCap = entry.strikeLoweredCap || previousCap > 1
         concurrency[host] = entry
     }
 
@@ -71,11 +71,7 @@ struct RateLimiter {
     }
 
     func blocked(host: RateHost, now: Date) -> Bool {
-        switch states[host] ?? .normal {
-        case .normal: false
-        case let .cooldown(until, _): until > now
-        case .circuitOpen: true
-        }
+        isWaiting(state(for: host), now: now)
     }
 
     var circuitOpenHosts: Set<RateHost> {
@@ -85,6 +81,10 @@ struct RateLimiter {
             }
             return nil
         })
+    }
+
+    var cooldownHosts: [RateHost] {
+        states.keys.filter { cooldownDeadline(for: $0) != nil }
     }
 
     func cooldownDeadline(for host: RateHost) -> Date? {
@@ -100,22 +100,27 @@ struct RateLimiter {
 
     func concurrencyReducedToOne(for host: RateHost) -> Bool {
         guard let entry = concurrency[host] else { return false }
-        return entry.strikeLoweredCap && entry.adaptiveCap == 1
+        // At a limit of one, running one at a time is the user's own setting.
+        return preferencesCap > 1 && entry.strikeLoweredCap && entry.adaptiveCap == 1
     }
 
     func displaySummary(now: Date) -> [RateHost: HostRateDisplayState] {
         var out: [RateHost: HostRateDisplayState] = [:]
-        for (host, state) in states where isVisible(state, now: now) {
+        for host in Set(states.keys).union(concurrency.keys) {
+            let isWaiting = isWaiting(state(for: host), now: now)
+            let isSlowed = concurrencyReducedToOne(for: host)
+            guard isWaiting || isSlowed else { continue }
+            // An elapsed cooldown is over for the user, though the strikes are still remembered.
             out[host] = HostRateDisplayState(
-                state: state,
-                lastErrorKey: lastErrorKey[host],
-                concurrencyReducedToOne: concurrencyReducedToOne(for: host)
+                state: isWaiting ? state(for: host) : .normal,
+                lastErrorKey: isWaiting ? lastErrorKey[host] : nil,
+                concurrencyReducedToOne: isSlowed
             )
         }
         return out
     }
 
-    private func isVisible(_ state: RateState, now: Date) -> Bool {
+    private func isWaiting(_ state: RateState, now: Date) -> Bool {
         switch state {
         case .normal: false
         case let .cooldown(until, _): until > now

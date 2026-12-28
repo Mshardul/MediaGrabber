@@ -5,7 +5,7 @@ extension AppModel {
     func submitPasscode(_ raw: String) async {
         let passcode = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !passcode.isEmpty, let prompt = passcodeNeeded else { return }
-        isPasscodeSheetShown = false
+        isPasscodePromptShown = false
         switch prompt.target {
         case let .link(url):
             await engine.setPasscode(passcode, for: url)
@@ -17,7 +17,7 @@ extension AppModel {
     }
 
     func cancelPasscodePrompt() {
-        isPasscodeSheetShown = false
+        isPasscodePromptShown = false
     }
 
     func presentPasscodePrompt(forJob id: UUID) {
@@ -26,16 +26,16 @@ extension AppModel {
             target: .job(id),
             wasRejected: snapshot?.state == .failed(.passcodeRejected)
         )
-        isPasscodeSheetShown = true
+        isPasscodePromptShown = true
     }
 
     func presentPasscodePrompt(forLink url: String, wasRejected: Bool) {
         passcodeNeeded = PasscodePrompt(target: .link(url), wasRejected: wasRejected)
-        isPasscodeSheetShown = true
+        isPasscodePromptShown = true
     }
 
     func resetPasscodePrompt() {
         passcodeNeeded = nil
-        isPasscodeSheetShown = false
+        isPasscodePromptShown = false
     }
 }

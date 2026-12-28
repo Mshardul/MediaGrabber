@@ -34,7 +34,7 @@ extension AppModel {
         isAwaitingProbeSlot = false
         probeError = nil
         probeCanRetry = false
-        shieldSetup.probePrompt = nil
+        offersCheckRestart = false
         resetPasscodePrompt()
 
         switch PlaylistLink.classify(trimmed) {
@@ -54,7 +54,7 @@ extension AppModel {
         isProbing = false
         probeError = nil
         probeCanRetry = false
-        shieldSetup.probePrompt = nil
+        offersCheckRestart = false
         resetPasscodePrompt()
         isPlaylistPickerPresented = false
     }

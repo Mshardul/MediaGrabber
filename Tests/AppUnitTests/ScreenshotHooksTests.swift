@@ -50,13 +50,12 @@ final class ScreenshotHooksTests: XCTestCase {
 
     func test_motionIsFrozenInScreenshotMode() {
         let motif = MotifView(isActive: true, size: 10)
-        let strip = HealthStrip(chips: [])
+        let strip = HealthStrip(chips: []) { _ in }
         XCTAssertTrue(motif.isSpinning(reduceMotion: false))
 
         ScreenshotMode.isActive = true
 
         XCTAssertFalse(motif.isSpinning(reduceMotion: false))
-        XCTAssertFalse(strip.isPulsing(.busy, reduceMotion: false))
-        XCTAssertFalse(strip.isSpinning(true, reduceMotion: false))
+        XCTAssertFalse(strip.isPulsing(true, reduceMotion: false))
     }
 }

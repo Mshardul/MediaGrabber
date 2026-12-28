@@ -5,8 +5,12 @@ extension View {
         buttonStyle(InteractiveButtonStyle(surface: .control, radius: \.chipRadius))
     }
 
-    func pillButton() -> some View {
-        buttonStyle(InteractiveButtonStyle(surface: .control, radius: \.pillRadius))
+    func pillButton(edgeTint: Color? = nil) -> some View {
+        buttonStyle(InteractiveButtonStyle(surface: .control, radius: \.pillRadius, edgeTint: edgeTint))
+    }
+
+    func checkboxButton() -> some View {
+        buttonStyle(InteractiveButtonStyle(surface: .checkbox, radius: \.controlRadius))
     }
 
     func controlButton() -> some View {

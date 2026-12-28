@@ -7,13 +7,12 @@ final class OnboardingInstallerTests: XCTestCase {
     func test_toolsMissing_blocksWithoutRunningTheTest() async {
         let probed = LockedBox<[URL]>([])
         let installer = OnboardingInstaller(
-            locations: TestLocations.make(),
+            log: LogWriter(directory: TestLocations.make().logs),
             probe: FakeEnvironmentProbe(.with()),
             makeCanaryProbe: { url in
                 probed.mutate { $0.append(url) }
                 return FakeMetadataProbe()
-            },
-            isShieldInstalled: { false }
+            }
         )
         await installer.check()
         XCTAssertFalse(installer.canProceedToHome)
@@ -23,7 +22,7 @@ final class OnboardingInstallerTests: XCTestCase {
 
     func test_canaryFailure_marksTheCheckFailed() async {
         let installer = OnboardingInstaller(
-            locations: TestLocations.make(),
+            log: LogWriter(directory: TestLocations.make().logs),
             probe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
             makeCanaryProbe: { _ in FakeMetadataProbe(default: .failure(.network)) }
         )
@@ -37,44 +36,32 @@ final class OnboardingInstallerTests: XCTestCase {
         let probed = LockedBox<[URL]>([])
         let probe = FakeMetadataProbe(default: FakeMetadataProbe.success(title: "ok"))
         let installer = OnboardingInstaller(
-            locations: TestLocations.make(),
+            log: LogWriter(directory: TestLocations.make().logs),
             probe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
             makeCanaryProbe: { url in
                 probed.mutate { $0.append(url) }
                 return probe
-            },
-            isShieldInstalled: { true }
+            }
         )
         await installer.check()
-        XCTAssertEqual(installer.steps[.botCheckShield], .skipped)
-        XCTAssertEqual(installer.steps[.testRun], .done)
+        XCTAssertEqual(installer.steps, [.testRun: .done])
         XCTAssertTrue(installer.canProceedToHome)
         XCTAssertEqual(probed.read { $0.map(\.lastPathComponent) }, ["yt-dlp"])
         XCTAssertEqual(probe.probedURLs.last, CanaryProbe.url)
     }
 
-    func test_check_shieldMissing_isOfferedNotInstalled() async {
+    func test_failedTestRun_isLogged() async throws {
+        let directory = TestLocations.make().logs
+        let runner = FakeProcessRunner()
+        runner.script(.stderr("ERROR: Unable to download webpage", exitCode: 1), forPathEndingIn: "yt-dlp")
         let installer = OnboardingInstaller(
-            locations: TestLocations.make(),
+            log: LogWriter(directory: directory),
             probe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            makeCanaryProbe: { _ in FakeMetadataProbe(default: FakeMetadataProbe.success(title: "ok")) },
-            isShieldInstalled: { false }
+            runner: runner
         )
         await installer.check()
-        XCTAssertEqual(installer.steps[.botCheckShield], .pending)
-        XCTAssertTrue(installer.canProceedToHome)
-    }
-
-    func test_installShieldOnly_bundledHelper_marksTheStepDone() async {
-        let installer = OnboardingInstaller(
-            locations: TestLocations.make(),
-            probe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
-            shieldInstaller: ShieldInstaller(
-                tools: ManagedTools.live(),
-                fileExists: { _ in true }
-            )
-        )
-        await installer.installShieldOnly()
-        XCTAssertEqual(installer.steps[.botCheckShield], .done)
+        let log = try String(contentsOf: directory.appendingPathComponent("app.log"), encoding: .utf8)
+        XCTAssertTrue(log.contains("probe.process"), log)
+        XCTAssertTrue(log.contains("Unable to download webpage"), log)
     }
 }

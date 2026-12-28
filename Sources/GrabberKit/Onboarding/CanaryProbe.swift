@@ -9,7 +9,7 @@ public enum CanaryProbe {
     }
 
     // Shared with production DiagnosticsPaneModel construction so there is one line that builds this probe.
-    public static func makeProbe(ytDlpURL: URL, runner: ProcessRunning) -> MetadataProbing {
-        MetadataProbe(ytDlpURL: ytDlpURL, runner: runner)
+    public static func makeProbe(ytDlpURL: URL, runner: ProcessRunning, log: LogWriter? = nil) -> MetadataProbing {
+        MetadataProbe(ytDlpURL: ytDlpURL, runner: runner, log: log)
     }
 }

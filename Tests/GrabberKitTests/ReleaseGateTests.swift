@@ -95,16 +95,9 @@ final class ReleaseGateTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: source.path))
     }
 
-    func test_uninstallNamesOnlyActiveDownloads() {
-        let titles = UninstallCopy.activeTitles(jobs: [
-            UninstallJob(title: "Live", url: "https://example.com/live", state: .running),
-            UninstallJob(title: "  ", url: "https://example.com/blank", state: .queued),
-            UninstallJob(title: "Saved", url: "https://example.com/saved", state: .completed),
-            UninstallJob(title: nil, url: "https://example.com/failed", state: .failed(.private))
-        ])
-        XCTAssertEqual(titles, ["Live", "https://example.com/blank"])
-        XCTAssertTrue(UninstallCopy.message(activeTitles: []).contains("downloaded files stay"))
-        XCTAssertTrue(UninstallCopy.message(activeTitles: titles).contains("Still downloading: Live"))
+    func test_uninstallCountsOnlyUnfinishedDownloads() {
+        let states: [JobState] = [.running, .queued, .paused, .completed, .cancelled, .failed(.private)]
+        XCTAssertEqual(UninstallCopy.unfinishedCount(states), 3)
     }
 
     func test_uninstallOrderSkipsTrashQuitWhenDeleteFails() async {

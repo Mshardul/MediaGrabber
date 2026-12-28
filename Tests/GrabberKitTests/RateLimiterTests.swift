@@ -90,7 +90,7 @@ final class RateLimiterTests: XCTestCase {
         limiter.resetCircuit(host: yt, now: t0.addingTimeInterval(10))
         XCTAssertTrue(limiter.circuitOpenHosts.isEmpty)
         XCTAssertEqual(limiter.state(for: yt), .normal)
-        XCTAssertNil(limiter.displaySummary(now: t0.addingTimeInterval(999))[yt])
+        XCTAssertEqual(limiter.displaySummary(now: t0.addingTimeInterval(999))[yt]?.state, .normal)
     }
 
     func testCleanSuccessResetsStrikeSoLadderRestarts() {
@@ -136,15 +136,50 @@ final class RateLimiterTests: XCTestCase {
         XCTAssertTrue(limiter.concurrencyReducedToOne(for: yt), "real drop to 1")
     }
 
-    func testDisplaySummaryOnlyCoolingOrOpenHosts() {
+    func testDisplaySummaryReportsCoolingHost() {
         var limiter = RateLimiter(tuning: tuning(), preferencesCap: 6)
         limiter.recordStrike(host: yt, retryAfter: 30, lastErrorKey: "rate_limited", now: t0)
         let summary = limiter.displaySummary(now: t0.addingTimeInterval(5))
         XCTAssertEqual(summary.keys.map(\.canonical), ["youtube"])
         XCTAssertEqual(summary[yt]?.lastErrorKey, "rate_limited")
         XCTAssertTrue(summary[yt]?.concurrencyReducedToOne ?? false)
-        // once the deadline passes, the host is still tracked (strikes) but not "cooling"
-        let later = limiter.displaySummary(now: t0.addingTimeInterval(31))
-        XCTAssertTrue(later.isEmpty)
+    }
+
+    func testDisplaySummaryKeepsSingleLaneHostAfterCooldownAsNormal() {
+        var limiter = RateLimiter(tuning: tuning(streak: 2), preferencesCap: 6)
+        limiter.recordStrike(host: yt, retryAfter: 30, lastErrorKey: "rate_limited", now: t0)
+        let later = t0.addingTimeInterval(31)
+        XCTAssertEqual(
+            limiter.displaySummary(now: later),
+            [yt: HostRateDisplayState(state: .normal, lastErrorKey: nil, concurrencyReducedToOne: true)]
+        )
+        limiter.recordCleanSuccess(host: yt, now: later)
+        XCTAssertEqual(limiter.displaySummary(now: later)[yt]?.concurrencyReducedToOne, true)
+        limiter.recordCleanSuccess(host: yt, now: later)
+        XCTAssertTrue(limiter.displaySummary(now: later).isEmpty, "gone once the cap is raised")
+    }
+
+    func testDisplaySummaryDropsExpiredCooldownWithoutARealDrop() {
+        var limiter = RateLimiter(tuning: tuning(), preferencesCap: 1)
+        limiter.recordStrike(host: yt, retryAfter: 30, lastErrorKey: "rate_limited", now: t0)
+        XCTAssertTrue(limiter.displaySummary(now: t0.addingTimeInterval(31)).isEmpty)
+    }
+
+    func testALimitOfOneIsNeverReportedAsReduced() {
+        var limiter = RateLimiter(tuning: tuning(), preferencesCap: 6)
+        limiter.recordStrike(host: yt, retryAfter: 30, lastErrorKey: "rate_limited", now: t0)
+        limiter.setPreferencesCap(1)
+        XCTAssertFalse(limiter.concurrencyReducedToOne(for: yt), "one at a time is the user's own setting")
+        XCTAssertTrue(limiter.displaySummary(now: t0.addingTimeInterval(31)).isEmpty)
+    }
+
+    func testSecondStrikeKeepsHostMarkedReduced() {
+        var limiter = RateLimiter(tuning: tuning(), preferencesCap: 6)
+        limiter.recordStrike(host: yt, retryAfter: 1, lastErrorKey: "rate_limited", now: t0)
+        limiter.recordStrike(
+            host: yt, retryAfter: 1, lastErrorKey: "rate_limited", now: t0.addingTimeInterval(5)
+        )
+        XCTAssertEqual(limiter.adaptiveCap(for: yt), 1)
+        XCTAssertTrue(limiter.concurrencyReducedToOne(for: yt))
     }
 }

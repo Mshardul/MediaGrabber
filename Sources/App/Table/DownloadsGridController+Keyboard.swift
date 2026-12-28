@@ -11,6 +11,16 @@ extension DownloadsGridController {
         }
     }
 
+    // A disabled SwiftUI ancestor does not reach into the table, so it gives up the keyboard itself.
+    func setInert(_ inert: Bool) {
+        guard tableView.refusesFirstResponder != inert else { return }
+        tableView.refusesFirstResponder = inert
+        if inert {
+            keyboardFocusRow = -1
+            refreshKeyboardChrome()
+        }
+    }
+
     func clampKeyboardFocus() {
         if items.isEmpty {
             keyboardFocusRow = -1

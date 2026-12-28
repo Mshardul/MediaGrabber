@@ -13,15 +13,6 @@
             [
                 SceneSpec(name: "home-first-run", expect: { isFirstRun($0) && $0.homeFieldText.isEmpty }),
                 SceneSpec(
-                    name: "home-first-run-nudge",
-                    prepare: { stage in
-                        var state = DummyQueueState.empty
-                        state.shieldStatus = .missing
-                        await stage.show(state)
-                    },
-                    expect: { isFirstRun($0) && $0.healthController.shieldStatus == .missing }
-                ),
-                SceneSpec(
                     name: "home-field-filled",
                     prepare: { $0.model.homeFieldText = ScreenshotLinks.videoURL },
                     expect: { $0.homeFieldText == ScreenshotLinks.videoURL && !$0.isProbing }
@@ -51,7 +42,7 @@
                 failedCheck("home-check-failed", .unavailable, url: ScreenshotLinks.videoURL),
                 failedCheck("home-check-failed-bot", .botCheck, url: youTubeVideoURL) { stage in
                     var state = DummyQueueState.empty
-                    state.shieldStatus = .missing
+                    state.shieldStatus = .down
                     await stage.show(state)
                 },
                 SceneSpec(
@@ -60,7 +51,7 @@
                         await check(recordingURL, answer: .failure(.passcodeRequired), on: stage)
                         stage.model.cancelPasscodePrompt()
                     },
-                    expect: { $0.probeError != nil && $0.passcodeNeeded != nil && !$0.isPasscodeSheetShown }
+                    expect: { $0.probeError != nil && $0.passcodeNeeded != nil && !$0.isPasscodePromptShown }
                 )
             ]
         }

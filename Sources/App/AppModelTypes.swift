@@ -21,13 +21,17 @@ struct WorkspaceRevealSink: RevealSink {
 
 @MainActor
 protocol OpenURLSink {
-    func open(_ url: URL)
+    // False when nothing could open it.
+    @discardableResult
+    func open(_ url: URL) -> Bool
 }
 
 struct WorkspaceOpenURLSink: OpenURLSink {
-    func open(_ url: URL) {
+    func open(_ url: URL) -> Bool {
         #if canImport(AppKit)
             NSWorkspace.shared.open(url)
+        #else
+            false
         #endif
     }
 }

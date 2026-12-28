@@ -1,30 +1,20 @@
 import GrabberKit
 @testable import MediaGrabber
+import TestSupport
 import XCTest
 
 @MainActor
 final class UserFacingJargonTests: XCTestCase {
     func testNamedSurfacesUsePlainWords() {
-        let on = shieldLabel(.running(port: 4416))
-        let offline = shieldLabel(.down)
-        let missing = shieldLabel(.missing)
-        let sentences = [
-            on,
-            offline,
-            missing,
-            HealthChipAccessibility.refreshLabel(id: "shield"),
-            OnboardingView.youtubeCheckTitle,
+        let health = [ShieldStatus.down, .restarting, .missing].flatMap(toolTexts)
+        let sentences = health + [
             AboutView.downloaderTitle,
             AboutView.mediaToolsTitle,
             ErrorClass.botCheck.presentation.sentence,
             ErrorClass.potProviderDown.presentation.sentence,
             AppModelDialogs.probeErrorMessage(for: .ytDlpMissing)
         ]
-        XCTAssertEqual(on, "YouTube check · on")
-        XCTAssertEqual(offline, "YouTube check · offline")
-        XCTAssertEqual(missing, "YouTube check · not set up")
-        XCTAssertEqual(sentences[3], "Restart YouTube check")
-        XCTAssertEqual(OnboardingView.youtubeCheckTitle, "YouTube check")
+        XCTAssertEqual(health.count, 9)
         XCTAssertEqual(AboutView.downloaderTitle, "Downloader")
         XCTAssertEqual(AboutView.mediaToolsTitle, "Media tools")
         XCTAssertEqual(
@@ -40,7 +30,7 @@ final class UserFacingJargonTests: XCTestCase {
         }
     }
 
-    private func shieldLabel(_ status: ShieldStatus) -> String {
+    private func toolTexts(_ status: ShieldStatus) -> [String] {
         let controller = HealthController()
         controller.update(
             snapshot: QueueSnapshot(
@@ -53,6 +43,8 @@ final class UserFacingJargonTests: XCTestCase {
             ),
             now: .now
         )
-        return controller.chips[0].label
+        controller.update(tools: .with(ytDlp: true, ffmpeg: true, ffprobe: true), canReplaceItself: true, now: .now)
+        let chips = controller.chips.map(\.spokenLabel).filter { $0.hasPrefix("Tools") }
+        return chips + controller.issues(in: .tools).flatMap { [$0.title, $0.sentence] }
     }
 }

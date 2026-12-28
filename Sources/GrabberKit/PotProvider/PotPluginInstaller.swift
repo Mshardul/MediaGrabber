@@ -65,7 +65,7 @@ public struct PotPluginInstaller: Sendable {
 
     public func resolveServerLaunch(port: Int, host: String = "127.0.0.1") -> ProcessLaunch? {
         let node = tools.nodeURL
-        guard isExecutable(node), let mainJS = nodeEntry() else { return nil }
+        guard isExecutable(node), let mainJS = nodeEntry(), pluginSource() != nil else { return nil }
         return ProcessLaunch(
             executableURL: node,
             arguments: [mainJS.path, "--host", host, "--port", "\(port)"]

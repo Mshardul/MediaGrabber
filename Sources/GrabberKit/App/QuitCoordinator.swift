@@ -6,6 +6,7 @@ public final class QuitCoordinator: Sendable {
     private let confirmer: any Confirming
     // Uninstall deletes the footprint itself. A later quit must not write it back.
     private let abandonSaves = Locked(false)
+    private let agreed = Locked(false)
 
     public init(
         engine: any DownloadEngineProtocol,
@@ -21,15 +22,37 @@ public final class QuitCoordinator: Sendable {
         abandonSaves.mutate { $0 = true }
     }
 
+    // For a change that must not be undone by a later Cancel: ask first, then quit without asking again.
+    public func agreeToQuit() async -> Bool {
+        guard await confirmQuit() else { return false }
+        agreed.mutate { $0 = true }
+        return true
+    }
+
+    public func withdrawAgreement() {
+        agreed.mutate { $0 = false }
+    }
+
     public func requestTerminate() async -> Bool {
         if abandonSaves.read({ $0 }) {
             await engine.shutdown()
             return true
         }
+        if agreed.read({ $0 }) {
+            // A failed save is logged by the store, and the answer was already given.
+            _ = await persistence.flushNow()
+        } else {
+            guard await confirmQuit() else { return false }
+        }
+        await engine.shutdown()
+        return true
+    }
+
+    private func confirmQuit() async -> Bool {
         let snapshot = await engine.currentSnapshot()
         let hasActive = await engine.hasActiveJobs()
         if hasActive || snapshot.queueHalt != nil {
-            let confirmed = await confirmer.confirm(Self.quitConfirmation(halt: snapshot.queueHalt))
+            let confirmed = await confirmer.confirm(Self.quitConfirmation())
             if !confirmed {
                 return false
             }
@@ -37,43 +60,29 @@ public final class QuitCoordinator: Sendable {
 
         let failures = await persistence.flushNow()
         if !failures.isEmpty {
-            guard await confirmer.confirm(Self.unsavedConfirmation(failures)) else { return false }
+            guard await confirmer.confirm(Self.saveFailedConfirmation(failures)) else { return false }
         }
-        await engine.shutdown()
         return true
     }
 
-    public static func quitConfirmation(halt: QueueHaltReason?) -> ConfirmationRequest {
-        let message = quitMessage(for: halt)
-        return ConfirmationRequest(
+    public static func quitConfirmation() -> ConfirmationRequest {
+        ConfirmationRequest(
             title: "Quit MediaGrabber?",
-            message: message,
-            confirmTitle: "Quit Anyway",
+            message: "Unfinished downloads stay in your list for next time.",
+            confirmTitle: "Quit anyway",
             cancelTitle: "Cancel",
             isDestructive: true
         )
     }
 
-    private static func unsavedConfirmation(_ failures: [String]) -> ConfirmationRequest {
+    public static func saveFailedConfirmation(_ failures: [String]) -> ConfirmationRequest {
         ConfirmationRequest(
             title: "Couldn't save before quitting",
-            message: failures.joined(separator: " ") + " Quitting now loses those changes.",
-            confirmTitle: "Quit Anyway",
+            message: "Quitting now loses your latest changes.",
+            confirmTitle: "Quit anyway",
             cancelTitle: "Cancel",
-            isDestructive: true
+            kind: .warning,
+            details: failures.joined(separator: " ")
         )
-    }
-
-    private static func quitMessage(for halt: QueueHaltReason?) -> String {
-        switch halt {
-        case .depMissing:
-            "Downloads are paused — the downloader needs reinstalling. Quit anyway?"
-        case .networkDown:
-            "Downloads are paused — no internet connection. They'll resume when you're back online. Quit anyway?"
-        case .circuitOpen:
-            "Downloads are paused — a site is rate-limiting you. Quit anyway?"
-        case nil:
-            "A download is still running. Quit anyway?"
-        }
     }
 }

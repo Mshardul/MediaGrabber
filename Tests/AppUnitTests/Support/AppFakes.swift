@@ -26,6 +26,7 @@ final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
         var restoreSnapshot: QueueSnapshot?
         var restoreCalled = false
         var restoreCount = 0
+        var hasActive = false
         var revalidateCalled = false
         var previewResult: Result<MediaMetadata, MetadataError> = .failure(.malformedOutput)
         var previewPlaylistResult: Result<PlaylistDump, MetadataError> = .failure(.malformedOutput)
@@ -35,6 +36,11 @@ final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
         var stubPlaylistSubmitIDs: [UUID]?
         var ensureCount = 0
         var restartShieldResult = true
+        var restartShieldCalls = 0
+        var restartShieldGate: (@Sendable () async -> Void)?
+        var recheckResult = true
+        var recheckCalls = 0
+        var resetHosts: [RateHost] = []
         var playlistGroups: [PersistedPlaylistGroup] = []
         var persistence: FakeQueuePersisting?
     }
@@ -151,8 +157,12 @@ final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
         box.read { $0.snapshot }
     }
 
+    func setHasActiveJobs(_ value: Bool) {
+        box.mutate { $0.hasActive = value }
+    }
+
     func hasActiveJobs() async -> Bool {
-        false
+        box.read { $0.hasActive }
     }
 
     func submit(
@@ -241,9 +251,6 @@ final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
         false
     }
 
-    func resetCircuit(_: RateHost) async {}
-    func resetAllCircuits() async {}
-
     func preview(
         _ url: String,
         onWait _: (@Sendable (Date?) -> Void)?
@@ -268,18 +275,56 @@ final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
         box.mutate { $0.ensureCount += 1 }
     }
 
+    func shutdown() async {}
+}
+
+extension FakeEngine {
+    func resetCircuit(_ host: RateHost) async {
+        box.mutate { $0.resetHosts.append(host) }
+    }
+
+    var resetHosts: [RateHost] {
+        box.read { $0.resetHosts }
+    }
+
+    func recheckNetwork() async -> Bool {
+        box.mutate { state in
+            state.recheckCalls += 1
+            return state.recheckResult
+        }
+    }
+
+    func setRecheckResult(_ result: Bool) {
+        box.mutate { $0.recheckResult = result }
+    }
+
+    var recheckCalls: Int {
+        box.read { $0.recheckCalls }
+    }
+
+    var restartShieldCalls: Int {
+        box.read { $0.restartShieldCalls }
+    }
+
+    func setRestartShieldGate(_ gate: @escaping @Sendable () async -> Void) {
+        box.mutate { $0.restartShieldGate = gate }
+    }
+
+    func resetAllCircuits() async {}
+
     func restartShield() async -> Bool {
-        box.read { $0.restartShieldResult }
+        let gate = box.mutate { state in
+            state.restartShieldCalls += 1
+            return state.restartShieldGate
+        }
+        await gate?()
+        return box.read { $0.restartShieldResult }
     }
 
     func setRestartShieldResult(_ result: Bool) {
         box.mutate { $0.restartShieldResult = result }
     }
 
-    func shutdown() async {}
-}
-
-extension FakeEngine {
     func restore(active _: [PersistedJob], history _: [PersistedJob]) async {
         let snapshot = box.mutate { state -> QueueSnapshot? in
             state.restoreCalled = true
@@ -348,16 +393,5 @@ extension FakeEngine {
                 PlaylistGroupSnapshot.rollup(from: snapshot.jobs, registry: $0)
             }
         )
-    }
-}
-
-@MainActor
-final class FakeRevealSink: RevealSink {
-    private(set) var revealed: [URL] = []
-
-    nonisolated init() {}
-
-    func reveal(_ files: [URL]) {
-        revealed = files
     }
 }

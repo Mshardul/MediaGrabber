@@ -8,6 +8,10 @@ public struct ConfirmationRequest: Identifiable, Sendable {
     // nil → a single-button notice, no choice.
     public let cancelTitle: String?
     public let isDestructive: Bool
+    public let kind: DialogKind
+    public let details: String?
+    // The cancel button is the filled one, so Return takes the safe answer.
+    public let prefersCancel: Bool
     // non-nil → a "Don't ask again" checkbox, persisted to AppStorage under this key.
     public let suppressionKey: String?
 
@@ -18,7 +22,10 @@ public struct ConfirmationRequest: Identifiable, Sendable {
         confirmTitle: String,
         cancelTitle: String?,
         isDestructive: Bool = false,
-        suppressionKey: String? = nil
+        suppressionKey: String? = nil,
+        kind: DialogKind? = nil,
+        details: String? = nil,
+        prefersCancel: Bool = false
     ) {
         self.id = id
         self.title = title
@@ -27,6 +34,9 @@ public struct ConfirmationRequest: Identifiable, Sendable {
         self.cancelTitle = cancelTitle
         self.isDestructive = isDestructive
         self.suppressionKey = suppressionKey
+        self.kind = kind ?? (isDestructive ? .error : .info)
+        self.details = details
+        self.prefersCancel = prefersCancel
     }
 
     public var showsCancel: Bool {

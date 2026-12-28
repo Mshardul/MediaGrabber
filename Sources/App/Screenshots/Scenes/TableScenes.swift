@@ -4,7 +4,7 @@
 
     @MainActor
     enum TableScenes {
-        static let all: [SceneSpec] = lists + filters + groups
+        static let all: [SceneSpec] = lists + filters + groups + healthChips
 
         // The page most table, popover and overlay scenes sit on.
         static func showTable(_ stage: ScreenshotStage, state: DummyQueueState? = nil) async {
@@ -71,6 +71,28 @@
                     expect: { $0.rowStore.groups.first?.isCollapsed == collapsed }
                 )
             }
+        }
+
+        private static var healthChips: [SceneSpec] {
+            [
+                SceneSpec(
+                    name: "health-chips-issues",
+                    prepare: { stage in
+                        var state = ScreenshotJobs.rateLimited(now: stage.now)
+                        state.shieldStatus = .restarting
+                        await showTable(stage, state: state)
+                    },
+                    expect: { $0.healthChips.map(\.level) == [.blocked, .healthy, .warning, .healthy] }
+                ),
+                SceneSpec(
+                    name: "health-chips-checking",
+                    prepare: { stage in
+                        await showTable(stage)
+                        stage.model.healthController.inputs = HealthInputs()
+                    },
+                    expect: { $0.healthChips.allSatisfy { $0.level == nil } }
+                )
+            ]
         }
 
         private static func table(

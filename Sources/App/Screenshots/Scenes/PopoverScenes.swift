@@ -58,12 +58,6 @@
                     prepare: { await TableScenes.showTable($0) },
                     hooks: ["columns.menu"],
                     expect: { $0.showsTable }
-                ),
-                SceneSpec(
-                    name: "popover-health-host-rate",
-                    prepare: { await TableScenes.showTable($0, state: ScreenshotJobs.rateLimited(now: $0.now)) },
-                    hooks: ["health.host-rate"],
-                    expect: { $0.healthChips.contains { $0.id == "host-rate" } }
                 )
             ]
         }

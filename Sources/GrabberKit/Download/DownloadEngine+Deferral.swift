@@ -59,24 +59,21 @@ extension DownloadEngine {
         let due = deferrals.filter { $0.notBefore <= now }
         deferrals.removeAll { $0.notBefore <= now }
         deferralTask = nil
-        var flipped = false
         for entry in due {
-            flipped = resumeIfCooldownElapsed(entry.id, now: now) || flipped
+            resumeIfCooldownElapsed(entry.id, now: now)
         }
         if !due.isEmpty {
-            if flipped {
-                bump()
-                emitSnapshot()
-            }
+            // An ended cooldown changes what the snapshot says even when no job moves.
+            bump()
+            emitSnapshot()
             evaluateSchedule()
         }
         armDeferralTask()
     }
 
-    // A job can join a cooling host's queue at any time, so each scheduling pass checks that a wake is set.
+    // Jobs can join or leave a cooling host at any time, so each scheduling pass checks that a wake is set.
     func ensureHostCooldownWakes() {
-        let queuedHosts = Set(jobs.filter { $0.state == .queued }.map { RateHost(urlString: $0.request.url) })
-        for host in queuedHosts {
+        for host in rateLimiter.cooldownHosts {
             ensureHostCooldownWake(for: host)
         }
     }
@@ -104,11 +101,10 @@ extension DownloadEngine {
         return made
     }
 
-    private func resumeIfCooldownElapsed(_ id: UUID, now: Date) -> Bool {
-        guard let job = jobs.first(where: { $0.id == id }) else { return false }
-        guard case let .cooldown(until) = job.state, until <= now else { return false }
+    private func resumeIfCooldownElapsed(_ id: UUID, now: Date) {
+        guard let job = jobs.first(where: { $0.id == id }) else { return }
+        guard case let .cooldown(until) = job.state, until <= now else { return }
         job.state = .queued
         job.cooldownUntil = nil
-        return true
     }
 }

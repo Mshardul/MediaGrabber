@@ -40,37 +40,37 @@ final class AppModelShieldPromptTests: XCTestCase {
 
     private let youtube = "https://www.youtube.com/watch?v=abc"
 
-    func test_youtubeBotCheck_shieldMissing_offersSetUp() async {
+    func test_stoppedCheck_offersRestart() async {
+        let model = await failedProbe(url: youtube, shield: .down)
+        XCTAssertTrue(model.offersCheckRestart)
+    }
+
+    func test_missingCheck_offersNothing() async {
         let model = await failedProbe(url: youtube, shield: .missing)
-        XCTAssertEqual(model.shieldSetup.probePrompt, .setUp)
+        XCTAssertFalse(model.offersCheckRestart)
         XCTAssertEqual(model.probeError, ErrorClass.potProviderDown.presentation.sentence)
     }
 
-    func test_youtubeBotCheck_shieldDown_offersRestart() async {
-        let model = await failedProbe(url: youtube, shield: .down)
-        XCTAssertEqual(model.shieldSetup.probePrompt, .restart)
-    }
-
-    func test_youtubeBotCheck_shieldRunning_offersNoShieldAction() async {
+    func test_runningCheck_offersNothing() async {
         let model = await failedProbe(url: youtube, shield: .running(port: 1))
-        XCTAssertNil(model.shieldSetup.probePrompt)
+        XCTAssertFalse(model.offersCheckRestart)
     }
 
     func test_otherSiteBotCheck_neverOffersOrMentionsShield() async {
-        let model = await failedProbe(url: "https://vimeo.com/123", shield: .missing)
-        XCTAssertNil(model.shieldSetup.probePrompt)
+        let model = await failedProbe(url: "https://vimeo.com/123", shield: .down)
+        XCTAssertFalse(model.offersCheckRestart)
         XCTAssertFalse(model.probeError?.contains("shield") ?? true)
     }
 
     func test_youtubeFailureThatIsNotABotCheck_neverOffersShield() async {
-        let model = await failedProbe(url: youtube, shield: .missing, error: .unavailable)
-        XCTAssertNil(model.shieldSetup.probePrompt)
+        let model = await failedProbe(url: youtube, shield: .down, error: .unavailable)
+        XCTAssertFalse(model.offersCheckRestart)
         XCTAssertEqual(model.probeError, "This video is no longer available. Open it in your browser to check.")
     }
 
     func test_newPasteClearsThePreviousPrompt() async {
-        let model = await failedProbe(url: youtube, shield: .missing)
+        let model = await failedProbe(url: youtube, shield: .down)
         model.clearResolved()
-        XCTAssertNil(model.shieldSetup.probePrompt)
+        XCTAssertFalse(model.offersCheckRestart)
     }
 }

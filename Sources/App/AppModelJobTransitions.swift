@@ -4,12 +4,13 @@ import GrabberKit
 extension AppModel {
     func handleJobTransitions(
         _ snapshot: QueueSnapshot,
-        previousStates: [UUID: JobState]
+        previousStates: [UUID: JobState],
+        previousGroups: [PlaylistGroupSnapshot]
     ) {
         for job in snapshot.jobs {
             guard let previous = previousStates[job.id], previous != job.state else { continue }
             switch job.state {
-            case .completed:
+            case .completed where job.playlistGroupID == nil:
                 handleJobCompleted(job)
             case let .failed(errorClass):
                 handleJobFailed(job, errorClass: errorClass, shieldStatus: snapshot.shieldStatus)
@@ -17,17 +18,28 @@ extension AppModel {
                 break
             }
         }
+        for group in PlaylistSavedSummary.finished(previous: previousGroups, current: snapshot.playlistGroups) {
+            handlePlaylistSaved(group, jobs: snapshot.jobs.filter { $0.playlistGroupID == group.id })
+        }
     }
 
     private func handleJobCompleted(_ job: JobSnapshot) {
+        raiseSaved("\(job.title ?? job.url) saved", files: job.outputFiles, jobID: job.id)
+    }
+
+    private func handlePlaylistSaved(_ group: PlaylistGroupSnapshot, jobs: [JobSnapshot]) {
+        guard let first = jobs.first else { return }
+        let count = group.completedCount == 1 ? "1 video" : "\(group.completedCount) videos"
+        raiseSaved("\(group.title): \(count) saved", files: jobs.flatMap(\.outputFiles), jobID: first.id)
+    }
+
+    private func raiseSaved(_ text: String, files: [URL], jobID: UUID) {
         guard isAppActive() else { return }
-        let title = job.title ?? job.url
-        toastCenter.enqueue(ToastItem(
-            text: "\(title) saved",
+        alertCenter.enqueue(AlertItem(
+            level: .healthy,
+            text: text,
             actionTitle: "Reveal",
-            action: { [revealSink] in
-                await MainActor.run { revealSink.reveal(job.outputFiles) }
-            }
+            action: { [weak self] in await self?.reveal(files, jobID: jobID) }
         ))
     }
 

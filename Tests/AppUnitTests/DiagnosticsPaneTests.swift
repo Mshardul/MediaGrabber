@@ -24,9 +24,13 @@ final class DiagnosticsPaneTests: XCTestCase {
     final class SpySharePresenter: SharePresenting {
         var sharedData: Data?
         var sharedFilename: String?
-        func share(data: Data, filename: String) {
+        var fails = false
+        func share(data: Data, filename: String, onFailure: @MainActor (any Error) -> Void) {
             sharedData = data
             sharedFilename = filename
+            if fails {
+                onFailure(CocoaError(.fileWriteUnknown))
+            }
         }
     }
 
@@ -106,9 +110,23 @@ final class DiagnosticsPaneTests: XCTestCase {
             logReader: AppLogReader(locations: TestLocations.make())
         )
         await model.runCheck()
-        model.shareDiagnosticBundle()
+        model.shareDiagnosticBundle { _ in }
         XCTAssertNotNil(spy.sharedData)
         XCTAssertEqual(spy.sharedFilename, "MediaGrabber-Diagnostics.zip")
+    }
+
+    func test_shareBundle_reportsAFailedShare() {
+        let spy = SpySharePresenter()
+        spy.fails = true
+        let model = DiagnosticsPaneModel(
+            metadataProbe: FakeMetadataProbe(default: FakeMetadataProbe.success(title: "Big Buck Bunny")),
+            environmentProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
+            sharePresenter: spy,
+            logReader: AppLogReader(locations: TestLocations.make())
+        )
+        var failures = 0
+        model.shareDiagnosticBundle { _ in failures += 1 }
+        XCTAssertEqual(failures, 1)
     }
 
     func test_copyReport_marksAppPasteboardWrite() async {

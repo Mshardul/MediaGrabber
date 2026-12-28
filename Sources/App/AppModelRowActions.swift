@@ -84,7 +84,7 @@ extension AppModel {
 
     func handleRowReorder(from fromIndex: Int, to toIndex: Int) async {
         if let refusal = rowStore.moveRefusal(from: fromIndex, to: toIndex) {
-            toastCenter.enqueue(ToastItem(text: refusal, actionTitle: nil, action: nil))
+            alertCenter.enqueue(AlertItem(level: .warning, text: refusal))
             return
         }
         if columnConfig.sortColumn != nil {
@@ -137,7 +137,7 @@ extension AppModel {
     private func confirmedRemove(_ id: UUID) async {
         guard let row = rowStore.rows.first(where: { $0.id == id }) else { return }
         if needsRemoveConfirm(row.snapshot) {
-            let confirmed = await confirm(AppModelDialogs.removeConfirmation())
+            let confirmed = await confirm(AppModelDialogs.removeConfirmation(count: 1))
             guard confirmed else { return }
         }
         await removeRow(id)
@@ -198,7 +198,11 @@ extension AppModel {
 
     func reveal(jobID: UUID) async {
         guard let row = rowStore.rows.first(where: { $0.id == jobID }) else { return }
-        let existing = row.snapshot.outputFiles.filter {
+        await reveal(row.snapshot.outputFiles, jobID: jobID)
+    }
+
+    func reveal(_ files: [URL], jobID: UUID) async {
+        let existing = files.filter {
             FileManager.default.fileExists(atPath: $0.path)
         }
         if existing.isEmpty {

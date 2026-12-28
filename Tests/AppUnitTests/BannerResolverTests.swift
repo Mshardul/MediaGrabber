@@ -49,7 +49,7 @@ final class BannerResolverTests: XCTestCase {
     }
 
     @MainActor
-    func testShieldNeverSetUp_showsNoBanner_butStoppedShieldDoes() throws {
+    func testMissingCheck_showsNoBanner_butStoppedCheckDoes() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
         let logDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: logDir, withIntermediateDirectories: true)

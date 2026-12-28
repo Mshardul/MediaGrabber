@@ -41,6 +41,7 @@ struct ColumnsMenu: View {
                 onDismiss: { isPresented = false }
             )
         }
+        .closesWhenDisabled($isPresented)
         .screenshotHook("columns.menu") { isPresented = true }
     }
 

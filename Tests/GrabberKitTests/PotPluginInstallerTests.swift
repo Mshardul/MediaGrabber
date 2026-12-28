@@ -28,7 +28,8 @@ final class PotPluginInstallerTests: XCTestCase {
     func testUsesBundledNodeAndServer() {
         let node = URL(fileURLWithPath: "/bundle/Resources/Tools/node")
         let mainJS = URL(fileURLWithPath: "/bundle/Resources/Shield/server/build/main.js")
-        let sut = installer(executable: [node.path], existing: [node.path, mainJS.path])
+        let zip = "/bundle/Resources/Shield/plugin.zip"
+        let sut = installer(executable: [node.path], existing: [node.path, mainJS.path, zip])
         let launch = sut.resolveServerLaunch(port: 4416)
         XCTAssertEqual(launch?.executableURL, node)
         XCTAssertEqual(launch?.arguments, [mainJS.path, "--host", "127.0.0.1", "--port", "4416"])
@@ -39,9 +40,17 @@ final class PotPluginInstallerTests: XCTestCase {
         let mainJS = home.appendingPathComponent(
             "Library/Application Support/MediaGrabber/bgutil-server/server/build/main.js"
         )
-        let sut = installer(executable: [node.path], existing: [node.path, mainJS.path])
+        let zip = "/bundle/Resources/Shield/plugin.zip"
+        let sut = installer(executable: [node.path], existing: [node.path, mainJS.path, zip])
         let launch = sut.resolveServerLaunch(port: 4420)
         XCTAssertNil(launch)
+    }
+
+    func testNoServerLaunchWithoutTheBundledPlugin() {
+        let node = URL(fileURLWithPath: "/bundle/Resources/Tools/node")
+        let mainJS = URL(fileURLWithPath: "/bundle/Resources/Shield/server/build/main.js")
+        let sut = installer(executable: [node.path], existing: [node.path, mainJS.path])
+        XCTAssertNil(sut.resolveServerLaunch(port: 4416))
     }
 
     func testPluginDirsUsesBundledZip() {

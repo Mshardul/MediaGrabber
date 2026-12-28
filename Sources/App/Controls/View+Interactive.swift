@@ -11,6 +11,7 @@ private struct InteractiveModifier: ViewModifier {
     let cornerRadius: CGFloat
     let isPressed: Bool
     let holdsFocus: Bool
+    let edgeTint: Color?
 
     func body(content: Content) -> some View {
         let state = InteractionState(
@@ -24,7 +25,7 @@ private struct InteractiveModifier: ViewModifier {
         content
             .underline(look.underline)
             .overlay(shape.fill(theme.palette.text.opacity(look.washOpacity)).allowsHitTesting(false))
-            .overlay(shape.stroke(look.edge ? theme.palette.accent : .clear, lineWidth: 1).allowsHitTesting(false))
+            .overlay(shape.stroke(look.edge ? edgeColor : .clear, lineWidth: 1).allowsHitTesting(false))
             .overlay(shape.inset(by: 1.5).stroke(look.innerEdge ? innerColor : .clear, lineWidth: 1)
                 .allowsHitTesting(false))
             .overlay(ring(look).allowsHitTesting(false))
@@ -35,6 +36,11 @@ private struct InteractiveModifier: ViewModifier {
             .animation(reduceMotion ? nil : Theme.transitionEase, value: state)
     }
 
+    // A control with its own edge colour keeps it under the pointer.
+    private var edgeColor: Color {
+        edgeTint ?? theme.palette.accent
+    }
+
     private var innerColor: Color {
         theme.kind == .aurora ? theme.palette.accent.opacity(0.6) : theme.palette.text
     }
@@ -43,7 +49,7 @@ private struct InteractiveModifier: ViewModifier {
         if look.hardShadow > 0 {
             return theme.palette.text
         }
-        return look.glowRadius > 0 ? theme.palette.accent.opacity(0.45) : .clear
+        return look.glowRadius > 0 ? edgeColor.opacity(0.45) : .clear
     }
 
     private func ring(_ look: InteractionLook) -> some View {
@@ -62,13 +68,15 @@ extension View {
         _ surface: InteractionSurface,
         cornerRadius: CGFloat,
         isPressed: Bool = false,
-        holdsFocus: Bool = false
+        holdsFocus: Bool = false,
+        edgeTint: Color? = nil
     ) -> some View {
         modifier(InteractiveModifier(
             surface: surface,
             cornerRadius: cornerRadius,
             isPressed: isPressed,
-            holdsFocus: holdsFocus
+            holdsFocus: holdsFocus,
+            edgeTint: edgeTint
         ))
     }
 }

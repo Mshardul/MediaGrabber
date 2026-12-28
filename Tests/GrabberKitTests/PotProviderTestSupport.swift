@@ -5,14 +5,15 @@ import XCTest
 enum PotInstallerFixtures {
     private static let home = URL(fileURLWithPath: "/tmp/mg-pot-proc-home")
 
-    static func bgutil() -> PotPluginInstaller {
+    static func bgutil(hasPlugin: Bool = true) -> PotPluginInstaller {
         let node = URL(fileURLWithPath: "/bundle/Resources/Tools/node")
         let mainJS = URL(fileURLWithPath: "/bundle/Resources/Shield/server/build/main.js")
+        let plugin = URL(fileURLWithPath: "/bundle/Resources/Shield/plugin.zip")
         return PotPluginInstaller(
             pluginDestination: home.appendingPathComponent("Library/Application Support/MediaGrabber/yt-dlp-plugins"),
             tools: ManagedTools(resourceRoot: URL(fileURLWithPath: "/bundle/Resources")),
             isExecutable: { $0 == node },
-            fileExists: { $0 == node || $0 == mainJS },
+            fileExists: { $0 == node || $0 == mainJS || (hasPlugin && $0 == plugin) },
             pluginStore: FakePluginStore()
         )
     }

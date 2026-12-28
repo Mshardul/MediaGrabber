@@ -72,6 +72,7 @@ struct SkinnedPicker<Option: Hashable>: View {
         .popover(isPresented: $isPresented, arrowEdge: .bottom) {
             popoverBody
         }
+        .closesWhenDisabled($isPresented)
         .screenshotHook(hookID) { open() }
     }
 

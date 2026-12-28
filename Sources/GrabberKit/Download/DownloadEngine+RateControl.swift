@@ -100,6 +100,12 @@ extension DownloadEngine {
         evaluateSchedule()
     }
 
+    public func recheckNetwork() async -> Bool {
+        let online = dependencies.networkMonitor.currentlyOnline
+        applyNetworkChange(online)
+        return online
+    }
+
     private func resumeFromNetwork() {
         queueHalts.remove(.networkDown)
         for job in jobs where job.state == .waitingForNetwork {

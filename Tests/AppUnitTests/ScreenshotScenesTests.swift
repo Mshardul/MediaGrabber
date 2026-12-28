@@ -132,8 +132,7 @@ final class ScreenshotScenesTests: XCTestCase {
         XCTAssertEqual(
             ScreenshotScenes.selected(onboarding).map(\.name),
             [
-                "onboarding-ready", "onboarding-shield-pending", "onboarding-shield-failed",
-                "onboarding-test-failed", "onboarding-not-ready"
+                "onboarding-ready", "onboarding-test-failed", "onboarding-not-ready"
             ]
         )
 

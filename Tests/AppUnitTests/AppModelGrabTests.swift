@@ -87,7 +87,7 @@ final class AppModelGrabTests: XCTestCase {
         _ = existingJob(.paused)
         let grab = Task { await model.grab() }
         try await pollUntil { model.pendingConfirmation != nil }
-        XCTAssertEqual(model.pendingConfirmation?.message, "This link is in your list and hasn't finished.")
+        XCTAssertEqual(model.pendingConfirmation?.message, "This link hasn't finished downloading.")
         model.resolveConfirmation(false, suppressFutures: false)
         _ = await grab.value
     }

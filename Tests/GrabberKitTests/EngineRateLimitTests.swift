@@ -272,6 +272,8 @@ final class EngineRateLimitTests: XCTestCase {
         try? await Task.sleep(for: .milliseconds(30))
         _ = await collector.waitForState(id) { $0 == .completed }
 
-        XCTAssertEqual(collector.latestSnapshot()?.hostRateSummary.isEmpty, true)
+        let summary = collector.latestSnapshot()?.hostRateSummary ?? [:]
+        XCTAssertEqual(summary.values.map(\.state), [.normal])
+        XCTAssertEqual(summary.values.map(\.concurrencyReducedToOne), [true])
     }
 }

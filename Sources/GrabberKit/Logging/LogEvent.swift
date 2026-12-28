@@ -41,8 +41,11 @@ public enum LogEvent: Sendable {
     case persistenceRecovered(file: String)
     case consumerStreamEnded
     case relaunchFailed(error: String)
+    case diagnosticsShareFailed(error: String)
     case revealTargetMissing(jobID: UUID)
     case showLogTargetMissing(jobID: UUID)
+    case revealFileMissing(file: String)
+    case downloadPageOpenFailed
     case jobLogWriteFailed(jobID: UUID, error: String)
     case jobDuplicateSubmitPrompted(existing: UUID)
     case jobDuplicateSubmitConfirmed
@@ -88,8 +91,11 @@ public enum LogEvent: Sendable {
         case .persistenceRecovered: "persistence.recovered"
         case .consumerStreamEnded: "consumer.stream_ended"
         case .relaunchFailed: "app.relaunch_failed"
+        case .diagnosticsShareFailed: "diagnostics.share_failed"
         case .revealTargetMissing: "reveal.target_missing"
         case .showLogTargetMissing: "show_log.target_missing"
+        case .revealFileMissing: "reveal.file_missing"
+        case .downloadPageOpenFailed: "download_page.open_failed"
         case .jobLogWriteFailed: "job.log_write_failed"
         case .jobDuplicateSubmitPrompted: "job.duplicate_submit_prompted"
         case .jobDuplicateSubmitConfirmed: "job.duplicate_submit_confirmed"
@@ -121,8 +127,8 @@ public enum LogEvent: Sendable {
         case .jobForceStarted, .jobDeferred: .scheduler
         case .persistenceLoaded, .persistenceCorrupt, .persistenceSchemaAhead,
              .persistenceWriteFailed, .persistenceRecovered: .persistence
-        case .consumerStreamEnded, .relaunchFailed: .ui
-        case .revealTargetMissing, .showLogTargetMissing: .ui
+        case .consumerStreamEnded, .relaunchFailed, .diagnosticsShareFailed: .ui
+        case .revealTargetMissing, .showLogTargetMissing, .revealFileMissing, .downloadPageOpenFailed: .ui
         case .jobLogWriteFailed: .persistence
         case .jobDuplicateSubmitPrompted, .jobDuplicateSubmitConfirmed,
              .jobDuplicateSubmitCancelled: .ui

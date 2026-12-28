@@ -70,6 +70,30 @@ final class EngineNetworkTests: XCTestCase {
         XCTAssertEqual(job(collector, id)?.attempt, 0)
     }
 
+    func testRecheckNetworkResumesParkedJobs() async {
+        let net = FakeNetworkMonitor()
+        let engine = Fix.engine(
+            runner: longRunner(), probe: successProbe(), cap: 2, networkMonitor: net
+        )
+        let collector = EventCollector(engine.events)
+        let id = await submitJob(engine, Fix.request())
+        _ = await collector.waitForState(id) { $0 == .running }
+        net.goOffline()
+        _ = await collector.waitForState(id) { $0 == .waitingForNetwork }
+
+        let stillOffline = await engine.recheckNetwork()
+        XCTAssertFalse(stillOffline)
+        XCTAssertEqual(job(collector, id)?.state, .waitingForNetwork)
+
+        net.setOnlineWithoutPublishing(true)
+        let online = await engine.recheckNetwork()
+        _ = await collector.waitForState(id) { $0 != .waitingForNetwork }
+
+        XCTAssertTrue(online)
+        XCTAssertNil(collector.latestSnapshot()?.queueHalt)
+        XCTAssertEqual(collector.latestSnapshot()?.isOnline, true)
+    }
+
     func testQueuedJobsStayQueuedOnOffline() async {
         let net = FakeNetworkMonitor()
         let engine = Fix.engine(

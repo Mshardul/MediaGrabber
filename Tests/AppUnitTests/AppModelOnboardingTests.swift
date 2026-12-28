@@ -30,6 +30,14 @@ final class AppModelOnboardingTests: XCTestCase {
         XCTAssertTrue(model.needsOnboarding)
     }
 
+    func test_theToolCheckReachesTheHealthChips() async {
+        let model = AppModelTestHelpers.makeModel(defaults: defaults, logDirectory: logDirectory, envReady: false)
+        await model.refreshOnboardingState()
+        XCTAssertEqual(model.healthController.inputs.tools, model.latestEnvironmentReport)
+        XCTAssertEqual(model.healthController.inputs.canReplaceItself, model.canReplaceItself)
+        XCTAssertEqual(model.healthController.issues(in: .tools).first?.id, .damagedCopy)
+    }
+
     func test_continuing_marksOnboardingDone_andLeavesIt() async {
         let model = AppModelTestHelpers.makeModel(
             defaults: defaults, logDirectory: logDirectory, envReady: true, onboardingCompleted: false

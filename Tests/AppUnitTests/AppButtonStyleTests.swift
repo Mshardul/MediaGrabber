@@ -37,12 +37,12 @@ final class AppButtonStyleTests: XCTestCase {
     @MainActor
     func test_longestCompactLabelFits() {
         let dialog = [
-            "Restart", "Cancel", "Download Again", "OK", "Grab", "Not now", "Start now", "Remove", "Cancel All",
-            "Keep", "Move Rows", "Move", "Reset", "Use sign-in", "Quit Anyway", UninstallCopy.confirmButton
+            "Restart", "Cancel", "Download again", "OK", "Grab", "Not now", "Start now", "Remove", "Cancel downloads",
+            "Keep downloading", "Move rows", "Move", "Reset", "Use sign-in", "Quit anyway", UninstallCopy.confirmButton
         ]
-        let other = ["Continue", "Dismiss", "Set it up", "Retry all", "Retry now", "Select all", "Select none"]
+        let other = ["Continue", "Retry all", "Retry now", "Select all", "Select none"]
         let regular = dialog + other
-        let large = ["Grab", "Set up now", "Setting up…", "Try again", "Done"]
+        let large = ["Grab", "Try again"]
         for theme in [Theme(.aurora), Theme(.tapeDeck)] {
             for (titles, role) in [(regular, TypeRole.button), (large, TypeRole.largeButton)] {
                 for title in titles {

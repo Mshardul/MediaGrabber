@@ -6,44 +6,26 @@ public enum UninstallResult: Equatable, Sendable {
     case failed
 }
 
-public struct UninstallJob: Sendable, Equatable {
-    public var title: String?
-    public var url: String
-    public var state: JobState
-
-    public init(title: String?, url: String, state: JobState) {
-        self.title = title
-        self.url = url
-        self.state = state
-    }
-}
-
 public enum UninstallCopy {
-    public static let confirmTitle = "Remove MediaGrabber?"
-    public static let confirmButton = "Remove"
+    public static let confirmTitle = "Uninstall MediaGrabber?"
+    public static let confirmButton = "Uninstall"
     public static let manualTitle = "One step left"
-    public static let manualMessage =
-        "Everything MediaGrabber saved is gone. Move the app to the Trash yourself."
+    public static let manualMessage = "App data is gone. Move the app to the Trash."
     public static let failedTitle = "Couldn't remove MediaGrabber"
-    public static let failedMessage =
-        "MediaGrabber couldn't remove everything it saved, so it's still installed. "
-            + "It will restart so you can keep using it."
+    public static let failedMessage = "Its data couldn't be deleted, so it's still installed."
 
-    public static func message(activeTitles: [String]) -> String {
-        let base = "Remove MediaGrabber and everything it saved? Your downloaded files stay where they are."
-        guard !activeTitles.isEmpty else { return base }
-        return base + " Still downloading: " + activeTitles.joined(separator: ", ") + "."
+    public static func message(unfinishedCount: Int) -> String {
+        let base = "App data is deleted; downloads stay."
+        guard unfinishedCount > 0 else { return base }
+        let stopping = unfinishedCount == 1 ? "download stops" : "downloads stop"
+        return base + " \(unfinishedCount) unfinished \(stopping)."
     }
 
-    public static func activeTitles(jobs: [UninstallJob]) -> [String] {
-        jobs.compactMap { job in
-            guard isActive(job.state) else { return nil }
-            let trimmed = job.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return trimmed.isEmpty ? job.url : trimmed
-        }
+    public static func unfinishedCount(_ states: [JobState]) -> Int {
+        states.count(where: isUnfinished)
     }
 
-    public static func isActive(_ state: JobState) -> Bool {
+    private static func isUnfinished(_ state: JobState) -> Bool {
         switch state {
         case .completed, .cancelled, .failed:
             false

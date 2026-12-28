@@ -2,26 +2,32 @@ import AppKit
 import Foundation
 
 protocol SharePresenting {
-    @MainActor func share(data: Data, filename: String)
+    @MainActor func share(data: Data, filename: String, onFailure: @MainActor (any Error) -> Void)
 }
 
 struct SharePresenter: SharePresenting {
+    struct NoWindow: LocalizedError {
+        var errorDescription: String? {
+            "There is no window to share from."
+        }
+    }
+
+    var contentView: @MainActor () -> NSView? = { NSApp.keyWindow?.contentView }
+
     @MainActor
-    func share(data: Data, filename: String) {
-        guard let contentView = NSApp.keyWindow?.contentView else { return }
+    func share(data: Data, filename: String, onFailure: @MainActor (any Error) -> Void) {
+        guard let anchor = contentView() else {
+            onFailure(NoWindow())
+            return
+        }
         let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
         do {
             try data.write(to: tempURL)
         } catch {
-            let alert = NSAlert()
-            alert.messageText = "Couldn't share the diagnostics"
-            alert.informativeText = "MediaGrabber couldn't create the file to share. Try again."
-            alert.alertStyle = .warning
-            alert.addButton(withTitle: "OK")
-            alert.runModal()
+            onFailure(error)
             return
         }
         let picker = NSSharingServicePicker(items: [tempURL])
-        picker.show(relativeTo: contentView.bounds, of: contentView, preferredEdge: .minY)
+        picker.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .minY)
     }
 }

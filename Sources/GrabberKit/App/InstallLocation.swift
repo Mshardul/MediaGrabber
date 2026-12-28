@@ -8,11 +8,11 @@ public enum InstallLocation {
     public static let updateBlockedMessage =
         "Move MediaGrabber into Applications before it can update itself."
     public static let moveTitle = "Move MediaGrabber to Applications?"
-    public static let moveMessage =
-        "It can't update itself from this location. Your downloads stay where they are."
-    public static let alreadyThereMessage =
-        "A copy is already in Applications. Quit this one and open that copy."
-    public static let moveFailedMessage = "MediaGrabber couldn't move itself. Drag it into Applications."
+    public static let moveMessage = "It can't update itself from where it is now."
+    public static let alreadyThereTitle = "Already in Applications"
+    public static let alreadyThereMessage = "Quit this copy and open the one in Applications."
+    public static let moveFailedTitle = "Couldn't move MediaGrabber"
+    public static let moveFailedMessage = "Drag it into your Applications folder."
     public static let relaunchFailedTitle = "MediaGrabber couldn't restart"
     public static let relaunchFailedMessage = "Quit MediaGrabber, then open it again from your Applications folder."
 

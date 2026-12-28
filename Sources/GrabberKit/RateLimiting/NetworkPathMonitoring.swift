@@ -3,6 +3,7 @@ import Network
 
 public protocol NetworkPathMonitoring: Sendable {
     var stream: AsyncStream<Bool> { get }
+    var currentlyOnline: Bool { get }
 }
 
 final class NWPathNetworkMonitor: NetworkPathMonitoring, @unchecked Sendable {
@@ -33,6 +34,16 @@ final class NWPathNetworkMonitor: NetworkPathMonitoring, @unchecked Sendable {
         monitor.start(queue: queue)
     }
 
+    // Settles at once and publishes it, or a later change back would look like no change.
+    var currentlyOnline: Bool {
+        queue.sync {
+            let online = monitor.currentPath.status == .satisfied
+            pendingTask?.cancel()
+            publish(online)
+            return online
+        }
+    }
+
     func pushRawPathForTesting(satisfied: Bool) {
         queue.async { self.handleRaw(satisfied: satisfied) }
     }
@@ -45,12 +56,15 @@ final class NWPathNetworkMonitor: NetworkPathMonitoring, @unchecked Sendable {
             guard let self else { return }
             await sleep(grace)
             guard !Task.isCancelled else { return }
-            queue.async {
-                guard self.lastPublished != satisfied else { return }
-                self.lastPublished = satisfied
-                self.continuation.yield(satisfied)
-            }
+            queue.async { self.publish(satisfied) }
         }
+    }
+
+    // always called on `queue`
+    private func publish(_ online: Bool) {
+        guard lastPublished != online else { return }
+        lastPublished = online
+        continuation.yield(online)
     }
 
     deinit {

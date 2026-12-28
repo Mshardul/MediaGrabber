@@ -46,7 +46,7 @@ final class PasscodePromptTests: XCTestCase {
     func test_probePasscodeRequired_opensSheetAndSetsMessage() async {
         let (model, _) = makeModel(preview: .failure(.passcodeRequired))
         await model.resolvePasted(url)
-        XCTAssertTrue(model.isPasscodeSheetShown)
+        XCTAssertTrue(model.isPasscodePromptShown)
         XCTAssertEqual(model.passcodeNeeded, PasscodePrompt(target: .link(url), wasRejected: false))
         XCTAssertEqual(model.probeError, "This recording needs a passcode. Choose Enter passcode.")
     }
@@ -66,7 +66,7 @@ final class PasscodePromptTests: XCTestCase {
         XCTAssertEqual(engine.passcodeCalls.setCalls.map(\.passcode), ["secret"])
         XCTAssertEqual(engine.passcodeCalls.setCalls.map(\.url), [url])
         XCTAssertEqual(engine.previewedURLs, [url, url])
-        XCTAssertFalse(model.isPasscodeSheetShown)
+        XCTAssertFalse(model.isPasscodePromptShown)
         XCTAssertNil(model.passcodeNeeded)
         XCTAssertNil(model.probeError)
     }
@@ -76,12 +76,12 @@ final class PasscodePromptTests: XCTestCase {
         await model.resolvePasted(url)
         engine.stubPreview(.failure(.passcodeRejected))
         await model.submitPasscode("nope")
-        XCTAssertTrue(model.isPasscodeSheetShown)
+        XCTAssertTrue(model.isPasscodePromptShown)
         XCTAssertEqual(model.passcodeNeeded?.wasRejected, true)
         XCTAssertFalse(model.isProbing)
         engine.stubPreview(.failure(.passcodeRejected))
         await model.submitPasscode("nope again")
-        XCTAssertTrue(model.isPasscodeSheetShown)
+        XCTAssertTrue(model.isPasscodePromptShown)
         XCTAssertEqual(model.passcodeNeeded?.wasRejected, true)
         XCTAssertFalse(model.isProbing)
     }
@@ -92,7 +92,7 @@ final class PasscodePromptTests: XCTestCase {
         engine.stubPreview(.success(clip))
         await model.submitPasscode("   ")
         XCTAssertTrue(engine.passcodeCalls.setCalls.isEmpty)
-        XCTAssertTrue(model.isPasscodeSheetShown)
+        XCTAssertTrue(model.isPasscodePromptShown)
         await model.submitPasscode("  p\n")
         XCTAssertEqual(engine.passcodeCalls.setCalls.map(\.passcode), ["p"])
     }
@@ -102,7 +102,7 @@ final class PasscodePromptTests: XCTestCase {
         let id = UUID()
         addFailedRow(model, id: id, errorClass: .passcodeRejected)
         await model.handleRowAction(id, action: .enterPasscode)
-        XCTAssertTrue(model.isPasscodeSheetShown)
+        XCTAssertTrue(model.isPasscodePromptShown)
         XCTAssertEqual(
             model.passcodeNeeded,
             PasscodePrompt(target: .job(id), wasRejected: true)
@@ -125,7 +125,7 @@ final class PasscodePromptTests: XCTestCase {
         await model.submitPasscode(" p ")
         XCTAssertEqual(engine.passcodeCalls.retryCalls.map(\.id), [id])
         XCTAssertEqual(engine.passcodeCalls.retryCalls.map(\.passcode), ["p"])
-        XCTAssertFalse(model.isPasscodeSheetShown)
+        XCTAssertFalse(model.isPasscodePromptShown)
         XCTAssertNil(model.passcodeNeeded)
     }
 
@@ -133,7 +133,7 @@ final class PasscodePromptTests: XCTestCase {
         let (model, _) = makeModel(preview: .failure(.passcodeRequired))
         await model.resolvePasted(url)
         model.cancelPasscodePrompt()
-        XCTAssertFalse(model.isPasscodeSheetShown)
+        XCTAssertFalse(model.isPasscodePromptShown)
         XCTAssertEqual(model.passcodeNeeded?.target, .link(url))
     }
 
@@ -143,6 +143,6 @@ final class PasscodePromptTests: XCTestCase {
         engine.stubPreview(.success(clip))
         await model.resolvePasted("https://example.com/other")
         XCTAssertNil(model.passcodeNeeded)
-        XCTAssertFalse(model.isPasscodeSheetShown)
+        XCTAssertFalse(model.isPasscodePromptShown)
     }
 }

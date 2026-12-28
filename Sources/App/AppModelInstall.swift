@@ -44,20 +44,28 @@ extension AppModel {
     func offerToMoveIntoApplicationsIfNeeded() async {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         guard bundleURL.lastPathComponent == "MediaGrabber.app", !canReplaceItself else { return }
+        await moveIntoApplications()
+    }
+
+    func moveIntoApplications() async {
         let confirmed = await confirm(AppModelDialogs.moveToApplicationsConfirmation())
         guard confirmed else { return }
+        // Every tool path is dead once the bundle moves, so the quit must be settled first.
+        guard await quitCoordinator.agreeToQuit() else { return }
         let destination = InstallLocation.destination(
             bundleURL: bundleURL,
             userApplications: locations.userApplications,
             systemApplicationsWritable: FileManager.default.isWritableFile(atPath: "/Applications")
         )
         do {
-            try InstallLocation.move(bundleURL: bundleURL, to: destination)
+            try moveBundle(bundleURL, destination)
         } catch InstallMoveError.destinationExists {
-            _ = await notice(title: "Already in Applications", message: InstallLocation.alreadyThereMessage)
+            quitCoordinator.withdrawAgreement()
+            _ = await confirm(AppModelDialogs.alreadyInApplicationsNotice())
             return
         } catch {
-            _ = await notice(title: "Couldn't move MediaGrabber", message: InstallLocation.moveFailedMessage)
+            quitCoordinator.withdrawAgreement()
+            _ = await confirm(AppModelDialogs.moveFailedNotice())
             return
         }
         await relaunch(bundlePath: destination.path)
@@ -65,10 +73,8 @@ extension AppModel {
 
     func uninstall() async {
         let snapshot = await engine.currentSnapshot()
-        let titles = UninstallCopy.activeTitles(jobs: snapshot.jobs.map {
-            UninstallJob(title: $0.title, url: $0.url, state: $0.state)
-        })
-        let confirmed = await confirm(AppModelDialogs.uninstallConfirmation(activeTitles: titles))
+        let unfinished = UninstallCopy.unfinishedCount(snapshot.jobs.map(\.state))
+        let confirmed = await confirm(AppModelDialogs.uninstallConfirmation(unfinished: unfinished))
         guard confirmed else { return }
         stopConsumer()
         let effects = LiveUninstallEffects(
@@ -84,11 +90,11 @@ extension AppModel {
             AppTermination.request()
         case .needsManualRemoval:
             revealSink.reveal([bundleURL])
-            _ = await notice(title: UninstallCopy.manualTitle, message: UninstallCopy.manualMessage)
+            _ = await confirm(AppModelDialogs.uninstallIncompleteNotice())
             quitCoordinator.abandonWithoutSaving()
             AppTermination.request()
         case .failed:
-            _ = await notice(title: UninstallCopy.failedTitle, message: UninstallCopy.failedMessage)
+            _ = await confirm(AppModelDialogs.uninstallFailedNotice())
             // The engine and saving are already stopped, so only a fresh launch works again.
             quitCoordinator.abandonWithoutSaving()
             await relaunch(bundlePath: bundleURL.path)
@@ -100,13 +106,10 @@ extension AppModel {
         do {
             try relaunchApp(bundlePath)
         } catch {
+            quitCoordinator.withdrawAgreement()
             await log.log(.relaunchFailed(error: error.localizedDescription))
-            _ = await notice(title: InstallLocation.relaunchFailedTitle, message: InstallLocation.relaunchFailedMessage)
+            _ = await confirm(AppModelDialogs.relaunchFailedNotice())
         }
-    }
-
-    private func notice(title: String, message: String) async -> Bool {
-        await confirm(AppModelDialogs.okNotice(title: title, message: message))
     }
 }
 

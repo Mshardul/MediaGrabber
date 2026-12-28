@@ -63,6 +63,10 @@ extension LogEvent {
             ["job_id": jobID.uuidString]
         case let .showLogTargetMissing(jobID):
             ["job_id": jobID.uuidString]
+        case let .revealFileMissing(file):
+            ["file": file]
+        case .downloadPageOpenFailed:
+            [:]
         case let .jobLogWriteFailed(_, error):
             ["error": error]
         case let .jobDuplicateSubmitPrompted(existing):
@@ -91,7 +95,8 @@ extension LogEvent {
             [:]
         case .shieldNoFreePort:
             [:]
-        case let .playerClientFetchFailed(error), let .pluginCopyFailed(error), let .relaunchFailed(error):
+        case let .playerClientFetchFailed(error), let .pluginCopyFailed(error), let .relaunchFailed(error),
+             let .diagnosticsShareFailed(error):
             ["error": error]
         }
     }

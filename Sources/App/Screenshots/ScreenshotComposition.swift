@@ -60,7 +60,6 @@
                 revealSink: DummyRevealSink(),
                 openURLSink: DummyOpenURLSink(),
                 appUpdating: IdleAppUpdating(),
-                shieldInstaller: makeShieldInstaller(world: world),
                 bundleURL: bundleURL,
                 persistence: nil,
                 columnConfig: .default,
@@ -72,16 +71,10 @@
 
         private static func makeInstaller(locations: AppLocations, world: DummyWorld) -> OnboardingInstaller {
             OnboardingInstaller(
-                locations: locations,
+                log: LogWriter(directory: locations.logs),
                 probe: DummyEnvironmentProbe(world: world),
-                makeCanaryProbe: { _ in DummyMetadataProbe(world: world) },
-                shieldInstaller: makeShieldInstaller(world: world),
-                isShieldInstalled: { world.shieldInstalled }
+                makeCanaryProbe: { _ in DummyMetadataProbe(world: world) }
             )
-        }
-
-        private static func makeShieldInstaller(world: DummyWorld) -> ShieldInstaller {
-            ShieldInstaller(tools: .live(), fileExists: { _ in world.shieldInstalled })
         }
     }
 #endif

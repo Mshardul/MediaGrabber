@@ -18,6 +18,23 @@ final class PotProviderProcessTests: XCTestCase {
         XCTAssertTrue(runner.launches.isEmpty)
     }
 
+    func testEnsureMissingWithoutTheBundledPlugin() async {
+        let runner = FakeProcessRunner()
+        runner.perRunDelay = .seconds(60)
+        let provider = PotProviderProcess(
+            installer: PotInstallerFixtures.bgutil(hasPlugin: false),
+            runner: runner,
+            pinger: FakePinger(true),
+            tuning: .default,
+            log: nil
+        )
+        await provider.ensure()
+        let status = await provider.status
+        await provider.stop()
+        XCTAssertEqual(status, .missing)
+        XCTAssertTrue(runner.launches.isEmpty)
+    }
+
     func testEnsureRunningWhenPingSucceeds() async {
         let runner = FakeProcessRunner()
         runner.perRunDelay = .seconds(60)

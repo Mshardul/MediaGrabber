@@ -27,6 +27,8 @@ extension DownloadEngine {
                 signInAdvice: advice
             )
         }
+        // A halted queue schedules nothing, so the summary takes the current limit itself.
+        rateLimiter.setPreferencesCap(cap)
         return QueueSnapshot(
             jobs: jobSnapshots,
             revision: revision,
