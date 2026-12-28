@@ -19,3 +19,24 @@ line_length:
 identifier_name:
   min_length: 2
   excluded: [id, ok, to]
+custom_rules:
+  # Avoids the deprecated SourceKit matching for custom rules.
+  default_execution_mode: swiftsyntax
+  manual_font:
+    included: "Sources/App/.*\\.swift"
+    excluded: "Sources/App/(Theme|Controls)/.*"
+    regex: '\.font\(|\bFont\.(system|custom|largeTitle|title[23]?|headline|subheadline|body|callout|footnote|caption2?)\b|Image\(\s*systemName:|\b(body|mono|display)Font\(|NSFont\(\s*(name|descriptor):|\.(systemFont|monospacedSystemFont|monospacedDigitSystemFont|boldSystemFont)\('
+    message: "Use .textRole, theme.nsFont or Icon"
+    severity: error
+  literal_colour:
+    included: "Sources/App/.*\\.swift"
+    excluded: "Sources/App/(Theme|Controls)/.*"
+    regex: '\bColor\(\s*(\.sRGB|hex:|red:|white:|hue:)|\bColor\.(black|white|red|green|blue|gray|orange|yellow|pink|purple|primary|secondary|accentColor)\b|NSColor\(\s*(hex:|srgbRed:|white:|red:|calibrated|deviceRed:)|NSColor\.(?!clear\b|palette\b)[a-z]\w*|(foregroundStyle|foregroundColor|tint|fill|stroke|background)\(\s*\.(black|white|red|green|blue|gray|orange|yellow|pink|purple|primary|secondary)\b|[?:]\s*\.(black|white|red|green|blue|gray|orange|yellow|pink|purple|primary|secondary)\b'
+    message: "Use a palette token"
+    severity: error
+  manual_button_style:
+    included: "Sources/App/.*\\.swift"
+    excluded: "Sources/App/(Theme|Controls)/.*"
+    regex: '\.buttonStyle\('
+    message: "Use .appButton, .chipButton or .rowButton"
+    severity: error
