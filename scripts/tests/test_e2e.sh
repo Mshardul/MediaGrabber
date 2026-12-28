@@ -87,7 +87,7 @@ echo "=== Testing e2e.sh removes built app after interrupt ==="
 new_sandbox
 make_app "$SANDBOX_REPO/build"
 ready="$SANDBOX_DIR/ready"
-sandbox_fake "run.sh" $'#!/usr/bin/env bash\ntouch "'"$ready"'"\nexec sleep 30'
+sandbox_fake "run.sh" $'#!/usr/bin/env bash\n'"$(sandbox_ready_then_sleep "$ready")"
 status=0
 sandbox_interrupt "$ready" bash "$SANDBOX_REPO/scripts/make/e2e.sh" >"$work/output" 2>&1 || status=$?
 [ "$status" -eq 130 ] || fail "expected status 130 after Ctrl-C, got $status: $(cat "$work/output")"

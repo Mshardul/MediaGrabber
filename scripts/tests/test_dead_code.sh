@@ -113,7 +113,7 @@ ok "built app removed after periphery failure"
 echo "=== Testing built app removed after interrupt ==="
 new_sandbox
 ready="$SANDBOX_DIR/ready"
-fake_periphery "touch '$ready'; exec sleep 30"
+fake_periphery "$(sandbox_ready_then_sleep "$ready")"
 status=0
 sandbox_interrupt "$ready" bash "$SANDBOX_REPO/scripts/make/dead-code.sh" >"$work/output" 2>&1 || status=$?
 [ "$status" -eq 130 ] || fail "expected status 130 after Ctrl-C, got $status: $(cat "$work/output")"

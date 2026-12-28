@@ -2,11 +2,11 @@ import Foundation
 
 extension DownloadEngine {
     func launchDownload(id: UUID) {
-        if let job = jobs.first(where: { $0.id == id }) {
-            job.runID = UUID()
-        }
+        // Named here, not in the task, which may first run after a newer launch.
+        let runID = UUID()
+        jobs.first { $0.id == id }?.runID = runID
         childTasks[id] = Task { [weak self] in
-            await self?.performDownload(id: id)
+            await self?.performDownload(id: id, runID: runID)
         }
     }
 
@@ -30,9 +30,12 @@ extension DownloadEngine {
         }
     }
 
-    func performDownload(id: UUID) async {
-        let runID = jobs.first(where: { $0.id == id })?.runID
-        guard let prepared = await prepareDownload(id: id) else {
+    func performDownload(id: UUID, runID: UUID) async {
+        guard isCurrentRun(id, runID), let prepared = await prepareDownload(id: id) else {
+            return
+        }
+        guard isCurrentRun(id, runID) else {
+            removeInfoFile(prepared.infoFile)
             return
         }
         let started = ContinuousClock.now
@@ -56,15 +59,13 @@ extension DownloadEngine {
         if let error = prepared.jobLog.writeError {
             reportJobLogFailure(id, error)
         }
-        if let file = prepared.infoFile {
-            try? FileManager.default.removeItem(at: file)
-        }
+        removeInfoFile(prepared.infoFile)
         let integrity = await runIntegrityCheck(
             id: id, result: result, runner: prepared.runner,
             ffprobeURL: prepared.ffprobeURL,
             ffprobeIsExecutable: prepared.ffprobeIsExecutable
         )
-        guard jobs.first(where: { $0.id == id })?.runID == runID else {
+        guard isCurrentRun(id, runID) else {
             return
         }
         recordExit(
@@ -77,6 +78,16 @@ extension DownloadEngine {
             extractedZeroCookies: outcome.extractedZeroCookies,
             sawAudioOnly: outcome.sawAudioOnly
         )
+    }
+
+    private func isCurrentRun(_ id: UUID, _ runID: UUID) -> Bool {
+        jobs.first { $0.id == id }?.runID == runID
+    }
+
+    private func removeInfoFile(_ file: URL?) {
+        if let file {
+            try? FileManager.default.removeItem(at: file)
+        }
     }
 
     private func reportJobLogFailure(_ id: UUID, _ error: Error) {

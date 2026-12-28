@@ -1,4 +1,5 @@
 #if DEBUG
+    import Foundation
     import GrabberKit
 
     @MainActor
@@ -11,22 +12,27 @@
         }
 
         private static var homePickers: [SceneSpec] {
+            // Resolution is only offered for video, and the seeded default is audio.
+            var resolution = runway("popover-home-resolution", hooks: ["picker.home.Resolution"])
+            resolution.prepare = { $0.model.prefs.defaultMediaType = .video }
             let onVideo = [
                 ("popover-type", "picker.Type"),
-                ("popover-home-resolution", "picker.home.Resolution"),
                 ("popover-language", "picker.Language"),
                 ("popover-save-to", "picker.Save to")
             ].map { name, hook in
                 runway(name, hooks: [hook])
             }
             // The audio format picker only exists once the runway is set to audio.
-            return onVideo + [runway("popover-format", hooks: ["home.audio", "picker.Format"])]
+            return [resolution] + onVideo + [runway("popover-format", hooks: ["home.audio", "picker.Format"])]
         }
 
         private static var preferencePickers: [SceneSpec] {
-            [
+            // File naming sits below the fold of the tour's usual window.
+            var fileNaming = preferences("popover-file-naming", .downloads, hook: "picker.File naming")
+            fileNaming.size = CGSize(width: ScreenshotTour.windowSize.width, height: 920)
+            return [
                 preferences("popover-prefs-resolution", .downloads, hook: "picker.prefs.Resolution"),
-                preferences("popover-file-naming", .downloads, hook: "picker.File naming"),
+                fileNaming,
                 preferences("popover-browser", .cookies, hook: "picker.Browser"),
                 preferences("popover-profile", .cookies, hook: "picker.Profile")
             ]

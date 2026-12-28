@@ -64,6 +64,11 @@ sandbox_interrupt() {
     "$SANDBOX_SOURCE_ROOT/.venv/bin/python" -I -B "$SANDBOX_SOURCE_ROOT/scripts/tests/lib/interrupt.py" "$@"
 }
 
+# One process signals ready and sleeps, so Ctrl-C cannot land between two commands.
+sandbox_ready_then_sleep() {
+    printf "exec perl -e 'open F, q(>), shift or die; close F; sleep 30' '%s'" "$1"
+}
+
 sandbox_fake() {
     local name="$1"
     local body="$2"
