@@ -69,7 +69,7 @@ stateDiagram-v2
 | `.probing` → `.queued` | probe succeeded | `recordProbeResult(.success)` | Writes title/extractor/duration. `defer` runs `evaluateSchedule()`, so the job can go straight to `.running`. |
 | `.probing` → `.failed` | probe failed (non-launch error) | `recordProbeResult(.failure)` | `MetadataError` maps: `.network → .networkDown`, `.botCheck → .botCheck`, `.clientRefused → .sabrGated`, `.hostBlocked → .rateLimited`, others → `.unknown`. Before the failure is recorded, `probeWithClientFailover` retries a YouTube `.botCheck` or `.clientRefused` probe on the next player client (one try per client in `PlayerClientRotation.sequence`, at most four, spaced by the metadata token bucket); any other failure is terminal at once. There is no auto-retry from a probe after that. |
 | `.probing` → `.queued` (+ `.depMissing` halt) | probe hit `launch failed:` / exit 127 | `recordProbeResult` → `haltForDepMissing` | The whole scheduler halts until `revalidate()` removes `.depMissing`. |
-| `.probing` → `.waitingForNetwork` | network went offline | `applyNetworkChange(false)` → `parkForNetworkLoss` | Cancels `probeTask`, `probeInFlight = false`, adds the `.networkDown` halt. |
+| `.probing` → `.waitingForNetwork` | network went offline | `applyNetworkChange(false)` → `parkForNetworkLoss` (stream or `recheckNetwork`) | Cancels `probeTask`, `probeInFlight = false`, adds the `.networkDown` halt. |
 | `.probing` → `.cancelled` | user cancels | `cancel` (`.probing` arm) → `markCancelled` | Cancels `probeTask` first. |
 | `.running` → `.completed` | process exit 0 and integrity check did not fail | `recordExit` → `completeIfClean` | Sets `actualQuality`, `integrityVerdict`, `outputFiles`, `finishedAt`. Fires `RatePolicyEvent.cleanSuccess` for the host (`recordCleanSuccessFor`). |
 | `.running` → `.failed` | error is not auto-retryable, **or** `attempt >= maxAutoRetries` | `recordExit` → `routeFailure` | Auto-retryable classes: `.rateLimited, .networkDown, .incomplete, .unknown, .botCheck, .sabrGated, .formatsMissing`. `strikeHostIfRateLimited` runs first regardless. Integrity `.failed` also lands here. |
@@ -78,12 +78,12 @@ stateDiagram-v2
 | `.running` → `.cooldown(until:)` (auto-retry, host rate) | `.rateLimited`, budget left, host has a cooldown deadline, **no** sibling already cooling for that host | `reQueueForHostRate` | `attempt += 1`, `state = .cooldown(deadline)`, `cooldownUntil = deadline`, `deferStart(id, until: deadline)`. **At most one `.cooldown` job per host** — the rest stay `.queued`. Logs `jobDeferred(.hostCooldown)`. |
 | `.running` → `.cancelled` | process reported `wasCancelled`, or user cancels a running job | `recordExit` (`wasCancelled` arm) — the tail of `cancel` on `.running`, which cancels the child task first | Exits during `shutdown()` are ignored by `recordExit` and `recordProbeResult`, so quitting never cancels or fails a job. |
 | `.running` → `.paused` | user pauses | `pause` | Cancels `childTasks[id]`, frees the slot via `evaluateSchedule`. |
-| `.running` → `.waitingForNetwork` | network went offline | `parkForNetworkLoss` | Cancels the child task, `progress = nil`, adds the `.networkDown` halt. The SIGTERM'd job's own `recordExit` bails on `guard state == .running`. |
+| `.running` → `.waitingForNetwork` | network went offline | `parkForNetworkLoss` (stream or `recheckNetwork`) | Cancels the child task, `progress = nil`, adds the `.networkDown` halt. The SIGTERM'd job's own `recordExit` bails on `guard state == .running`. |
 | `.running` → `.queued` (eviction) | another job Force Started while the cap was full and this was the oldest running job | `forceStart` | Victim moves to the tail, `progress = nil`; its child task is cancelled. |
 | `.running` → `.queued` (+ `.depMissing`) | download child reported `launch failed:` / exit 127 | `recordExit` → `haltForDepMissing` | — |
 | `.paused` → `.queued` | user resumes | `resume` | Re-appends the job at the tail, clears progress/size. |
 | `.paused` → `.cancelled` | user cancels | `cancel` → `markCancelled` | — |
-| `.waitingForNetwork` → `.queued` | network came back online | `applyNetworkChange(true)` → `resumeFromNetwork` | Removes the `.networkDown` halt (any other halt stays), every parked job → `.queued` at the tail, then `evaluateSchedule`. |
+| `.waitingForNetwork` → `.queued` | network came back online | `applyNetworkChange(true)` → `resumeFromNetwork`, from the network monitor's stream or from `recheckNetwork` (Check again) | Removes the `.networkDown` halt (any other halt stays), every parked job → `.queued` at the tail, then `evaluateSchedule`. |
 | `.cooldown(until:)` → `.queued` | cooldown deadline elapsed | `fireDueDeferrals` → `resumeIfCooldownElapsed` | Guard `until <= now`. `cooldownUntil = nil`, then `evaluateSchedule`. One dormant `deferralTask` sleeps to the earliest deadline. |
 | `.cooldown(until:)` → `.running` | user Force Start | `forceStart` | `.cooldown → .queued` inline first (clears `cooldownUntil`, `cancelDeferral`), then the normal eviction + launch path. |
 | `.failed(ErrorClass)` → `.queued` | user Restart | `retry` | Offered only when `errorClass.presentation.offeredActions` contains `.retry`. Clears `finishedAt`/`progress`/`sizeBytes`/`integrityVerdict`/`actualQuality` and `burnedPlayerClients`, moves to the tail. **Always** `attempt = 0` and deletes part files — no smart-resume exception, even for a transient error with a live `.part` on disk (deliberate: Restart always starts fresh, including the first player client). |
@@ -194,7 +194,7 @@ All go through `RateLimiter`, which wraps `RatePolicy.next`:
 | `.cleanSuccess` | `recordCleanSuccess` | `recordCleanSuccessFor` | from `completeIfClean` — only on a genuinely clean `.completed` download. |
 | `.userReset` | `resetCircuit` / `resetAllCircuits` | engine circuit-reset intents | Only when the host is `.circuitOpen`; applies `RatePolicy.next(..., .userReset)` then drops the entry when the result is `.normal`. |
 
-User reset comes from the warning banner's "Retry now" and the host-rate popover's per-host / "Retry all" buttons → `AppModel.resetCircuit` / `resetAllCircuits` → engine → `afterRateReset()` (bump + `evaluateSchedule`).
+User reset comes from two places: the warning banner's "Retry now" (`AppModel.resetAllCircuits` → `resetAllCircuits`) and a paused site's "Retry now" in the Connection dialog (`AppModel.run(.retrySite)` → `resetCircuit`). Both end in `afterRateReset()` (bump + `evaluateSchedule`).
 
 `recordStrike` side effects (per host): that host's `adaptiveCap = 1`, `cleanStreak = 0`, `strikeLoweredCap = true`, `lastErrorKey[host] = key`.
 
@@ -202,14 +202,15 @@ User reset comes from the warning banner's "Retry now" and the host-rate popover
 
 1. **`blockedHostIDs` / `blockedProbeHostIDs`** — a `.queued` job (or a job needing a probe) whose host is `rateLimiter.blocked` is excluded from the scheduler. `blocked`: `.normal → false`, `.cooldown → until > now`, `.circuitOpen → always true`. Host-at-cap jobs are unioned into the same blocked set via `hostCapBlockedIDs` (per-host adaptive slot pressure).
 2. **`reQueueForHostRate`** — on a `.rateLimited` retryable failure, exactly one job per host goes `.cooldown(deadline)`; the rest stay `.queued` and are held out by `blockedHostIDs`. If the host is already `.circuitOpen` (no cooldown deadline), the job goes `.queued` and is held the same way.
-   - **Host wake:** each `evaluateSchedule` ends with `ensureHostCooldownWakes`. For a host with a `.queued` job, a cooldown deadline still ahead and no `.cooldown` job, it defers a per-host wake id to that deadline, so a job held by `blockedHostIDs` or `blockedProbeHostIDs` is looked at again when the cooldown ends, however and whenever it became `.queued`.
+   - **Host wake:** each `evaluateSchedule` ends with `ensureHostCooldownWakes`. For a host with a cooldown deadline still ahead and no `.cooldown` job, it defers a per-host wake id to that deadline, so a job held by `blockedHostIDs` or `blockedProbeHostIDs` is looked at again when the cooldown ends, however and whenever it became `.queued`. Every fired deferral sends a new snapshot, so an ended cooldown leaves the summary even when no job moves.
 3. **`effectiveQueueHalt()`** derives the `.circuitOpen` queue halt (see §1).
 4. **`preview` / `previewPlaylist`** return `.failure(.hostBlocked)` when the host is blocked — the probe never launches.
 5. **Adaptive concurrency** (per-`RateHost` on `RateLimiter`; prefs cap is global):
    - Untouched hosts start at `min(max(1, adaptiveConcurrencyStart), preferencesCap)` — default start **2**.
    - Each clean success bumps that host's `cleanStreak`; at `cleanStreakToRaise` (default **5**) that host's `adaptiveCap += 1` (capped at the preferences cap) and the streak resets.
    - A strike drops that host's `adaptiveCap` to 1 immediately.
-   - `concurrencyReducedToOne(for:)` drives `HostRateDisplayState.concurrencyReducedToOne`.
+   - `concurrencyReducedToOne(for:)` drives `HostRateDisplayState.concurrencyReducedToOne`. It turns true when a strike lowers the cap from above 1, stays true through later strikes, and clears when a clean streak raises the cap.
+   - `displaySummary` lists a host that is cooling down, circuit-open or reduced to one. A reduced host that is not waiting is reported as `.normal`.
    - Scheduler global ceiling is the preferences `cap`; a host's own adaptive cap limits how many of that host's downloads may run concurrently. `effectiveCap` equals the prefs `cap` (Force Start eviction uses the same global ceiling).
 6. **`fragmentCount(for:)`** — host `.normal` → `concurrentFragmentsNormal` (4), otherwise `concurrentFragmentsThrottled` (1): a gentler yt-dlp `-N` for any host under pressure.
 
@@ -237,7 +238,7 @@ User reset comes from the warning banner's "Retry now" and the host-rate popover
 
 ## 3. Shield status (`ShieldStatus`) — the bot-check helper
 
-`ShieldStatus` — `Sources/GrabberKit/PotProvider/ShieldStatus.swift`: `.running(port:)` · `.down` · `.missing`. Owned by the `PotProviderProcess` actor.
+`ShieldStatus` — `Sources/GrabberKit/PotProvider/ShieldStatus.swift`: `.running(port:)` · `.down` · `.missing` · `.restarting`. Owned by the `PotProviderProcess` actor.
 
 ```mermaid
 stateDiagram-v2
@@ -245,15 +246,20 @@ stateDiagram-v2
 
     missing --> running : ensure() launched the child and the ping passed
     down --> running : ensure() launched the child and the ping passed
-    running --> running : restart()
 
-    missing --> missing : plugin not installed (resolveServerLaunch was nil)
-    running --> down : no free port in 4416-4426
-    running --> down : ping failed after launch
+    missing --> missing : server or plugin files missing (resolveServerLaunch was nil)
+    down --> missing : server or plugin files missing
+    missing --> down : no free port in 4416-4426, or ping failed after launch
+
+    running --> down : ensure() found no free port, or the new child failed its ping
     running --> down : stop() (user or shutdown)
-    running --> down : child exited unexpectedly
 
-    down --> running : auto-restart after potRestartBackoffSeconds
+    running --> restarting : restart(), or the child exited unexpectedly
+    down --> restarting : restart()
+    missing --> restarting : restart()
+    restarting --> running : new child passed the ping (after potRestartBackoffSeconds when it had exited)
+    restarting --> down : no free port, ping failed, or stop()
+    restarting --> missing : server or plugin files missing
 ```
 
 `DownloadEngine.shieldStatus` mirrors the actor's value; it is refreshed in `preview` / `previewPlaylist` / `ensureShield` / `restartShield` / `shutdown` and carried in `QueueSnapshot.shieldStatus`. The engine also follows `PotProviding.statusChanges`, so a helper that dies or recovers on its own updates the snapshot at once. `makeContext` sets `potBaseURL` only when the status is `.running` **and** the host is YouTube. A dead shield does **not** halt the queue — YouTube jobs run without POT and may fail with `.botCheck`, which is auto-retryable.

@@ -31,7 +31,7 @@
         {% if issue.action %}<div class="issue-action">{{ button(issue.action, "main" if issue.level in ("blocked", "problem") else "standard", "compact", busy=busy and loop.first) }}</div>{% endif %}
       </li>
       {% else %}
-      <li>{{ mark("healthy") }}<div><b>Everything’s working here.</b></div></li>
+      <li>{{ mark("healthy") }}<div><b>No problems found.</b></div></li>
       {% endfor %}
     </ul>
   </div>
@@ -39,7 +39,7 @@
 {%- endmacro %}
 
 {% macro alert(level, text, action=none) -%}
-<div class="alert" role="status">
+<div class="alert{% if level in ("blocked", "problem") %} stays{% endif %}" role="status">
   {{ mark(level) }}<p>{{ text }}</p>{{ icon_button("close", "Close") }}
   {% if action %}<div class="alert-action">{{ button(action, size="compact") }}</div>{% endif %}
 </div>

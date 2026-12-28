@@ -175,7 +175,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - A cleared problem raises a new alert; earlier alerts are not edited (mg-216).
 - Every alert sits 16pt from the right edge, whatever its length (mg-242).
 - Cooldown and site wording is plain and true (mg-240, mg-241).
-- A healthy chip's dialog says everything there is working (mg-243).
+- A healthy chip's dialog says "No problems found." (mg-243).
 - Popups restyled include the passcode panel (mg-227).
 - Missing check files: Problem level, with alert and `Download again`; replaces Warning (mg-257, 127).
 - Logo ring: equal share per download; unknown progress counts as zero until it finishes (mg-247, 129).
@@ -399,3 +399,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Failure wording, 28 Dec 2026 (339): one problem has one sentence under the paste field, on the row and in the notification; it names no site and ends "try again". The mockups show the listed sentences.
 - Icons, 28 Dec 2026 (340): no system symbol or text glyph stands in for an icon. Added: a chain link with a pointer for the drag-a-link hint, two facing wedges for an unsorted column, and solid minus and plus for steppers. The hand drawings are rejected, as a hand does not read at 13px.
 - Learn more button, 28 Dec 2026 (341): the text arrow becomes the drawn open icon, after the words.
+- Health and dialogs, 28 Dec 2026 (342): a list that cannot be saved offers Show file, not Try again; chips stay neutral until the first check; hidden untimed alerts return; the save-failed quit and share-failed dialogs have set wording.
+- Long alerts and uninstall count, 29 Dec 2026 (343): an alert that stays wraps its text in full, a timed one stays one line; the uninstall line counts "1 unfinished download stops" or "N unfinished downloads stop".
+- Health sentences, 29 Dec 2026 (344): the unsaved-list sentence is "Move the old file, then reopen MediaGrabber."; a damaged copy names every missing part, with a combined second sentence when the file checker and the YouTube check are both missing.
+- Failure next steps, 29 Dec 2026 (345): a download page that cannot be opened offers Copy link on an alert that stays; a failed diagnostics share says to use Copy report instead.

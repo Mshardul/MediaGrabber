@@ -233,7 +233,7 @@ Each theme answers the pointer, a press and the keyboard in its own character. D
   - **About** — the tab rail (§4.8: The Product / The Person). Selecting a rail row updates the app's current page state directly (e.g. `.preferences(.diagnostics)`), so the rail's own selection and the page's content can never drift apart.
 - **Health strip** — below the brand row. One small utility-face chip per **issue category**. Every category chip is always visible, healthy or not, and its dot shows the most severe thing it holds.
   - **Issues dialog** — clicking a chip opens a centred dialog listing everything in that category, warnings included. Each entry says in plain words what is wrong and has its action buttons under that text, aligned right. Order: severity first, then newest first.
-  - **Healthy** — a healthy chip's dialog says everything in that category is working. Cooldown and site wording is plain, true for any mix of paused and cooling sites, and free of technical terms.
+  - **Healthy** — a healthy chip's dialog says _"No problems found."_ Cooldown and site wording is plain, true for any mix of paused and cooling sites, and free of technical terms.
   - **Actions** live in the dialog (restart the YouTube check, retry a paused site, and so on). While an action runs, its button and the chip show a busy state and cannot be pressed again (static under `prefers-reduced-motion`). A failed action raises an alert with the reason, which opens the Notifications pane, and the issue stays listed.
 - **Drop** — the whole window accepts a dragged link on every page. The highlight shows while the link is over it; on the drop the border flashes once (static under `prefers-reduced-motion`) and the app opens Grab and checks the link.
 - **Problems** — there is no banner. A new **Blocked** or **Problem** issue raises one untimed alert that opens the Notifications pane (§4.4); when it clears, a new timed alert says so and the earlier one is not changed. Warnings raise no alert.
@@ -265,7 +265,11 @@ Each level differs in shape and colour. Its colours are their own tokens, apart 
 | Storage | Can't save to _Folder_ | The folder is missing or locked. Choose another folder. | Blocked | Choose folder |
 | Storage | _The download list_ couldn't be saved | MediaGrabber couldn't write to its own data, so recent changes may be lost if it quits. Try again. | Problem | Try again |
 
-The title is the alert text; the sentence is shown in the chip dialog. A damaged copy is one issue, however many parts are missing: Blocked when the downloader or main media tool is missing, otherwise Problem. Its sentence is at most two short ones: what is missing and what that means. The dialog's Download again button is the action, so the sentence does not repeat it: "The downloader and the YouTube check are missing. Downloads can't start."; only the YouTube check: "The YouTube check is missing. YouTube downloads may fail."; only the file checker: "The file checker is missing. Finished files can't be checked." The subject of the last title is the list, the history or the column layout, as the code names it today. Its cause-specific wording is a separate ticket (mg-256).
+When an unreadable list could not be copied, Storage lists a Problem titled _The download list isn't being saved_, with the sentence _"Move the old file, then reopen MediaGrabber."_ and **Show file**; there is no Try again, as it could not work.
+
+Until the first check has run, a chip shows a neutral busy state and cannot be pressed.
+
+The title is the alert text; the sentence is shown in the chip dialog. A damaged copy is one issue, however many parts are missing: Blocked when the downloader or main media tool is missing, otherwise Problem. Its sentence is at most two short ones: what is missing and what that means. The dialog's Download again button is the action, so the sentence does not repeat it: "The downloader and the YouTube check are missing. Downloads can't start."; only the YouTube check: "The YouTube check is missing. YouTube downloads may fail."; only the file checker: "The file checker is missing. Finished files can't be checked." Every missing part is named, in this order: the downloader, the media tools, the file checker, the YouTube check ("The media tools are missing. Downloads can't start."). When only the file checker and the YouTube check are missing, the second sentence is "Finished files can't be checked, and YouTube downloads may fail." The subject of the last title is the list, the history or the column layout, as the code names it today. Its cause-specific wording is a separate ticket (mg-256).
 
 ### 4.2 Home
 
@@ -419,7 +423,7 @@ Opens from **Grab all N**, after the choices on Home are set, and **before** any
 
 An alert is a one-off event. It has two homes: a popup at the bottom right, and the floating **Notifications pane**.
 
-- **Popup** — bottom right, sliding in from the right and stacked, **newest on top**. 360pt wide: one line of text, with an optional action under it, right-aligned; every alert can be closed by hand. At most three show at once. Every alert sits 16pt from the window's right edge, whatever its length.
+- **Popup** — bottom right, sliding in from the right and stacked, **newest on top**. 360pt wide: the text, one line in a timed alert and wrapped in full in an untimed one, with an optional action under it, right-aligned; every alert can be closed by hand. At most three show at once; an untimed alert pushed out by newer ones returns when a slot frees, and a timed alert's time starts when it is shown. Every alert sits 16pt from the window's right edge, whatever its length.
 - **Notifications pane** — a floating card over the right side of the window, 400pt wide, 16pt from the top, right and bottom edges; the page behind keeps its place. The title bar's **Notifications** bell opens and closes it (§4.1), and a close button inside hides it; it never changes the page. Its head has the title, a count line (`N kept`), **Clear all** and the close button; with nothing kept there is no count line and no Clear all. Rows are split by hairlines, newest first: the level mark, the text with when it happened under it, and the action button at the right on the same line. The list scrolls under the head. Empty, it uses the oracle orb (§4.2.5) with **No notifications**.
 - **No read state** — alerts are not marked read or unread. They are kept in memory until **Clear all** or until the app quits; a relaunch starts empty and nothing is saved.
 - **Bell badge** — a count of the alerts the pane holds, in the worst level among them (Blocked, then Problem) or neutral when none is a problem; none when empty. Counts cap at 99 and read `99+` from 100.
@@ -428,12 +432,12 @@ An alert is a one-off event. It has two homes: a popup at the bottom right, and 
 - **Leaving** — a closed or expired popup stays in the pane until **Clear all**.
 - **Issue alerts** carry **View**, which opens that chip's dialog, never the issue's own fix: an alert is not edited when the issue clears, so a fix button on it could be stale. A failed download's alert carries **Restart**.
 - **Level mark** — each alert starts with the mark of §4.1: the issue's level, a Problem mark for a failed download, a Warning mark for a notice, or the Healthy check for a cleared problem and a saved download.
-- **Timed** alerts leave the screen after about 4s. **Untimed** alerts stay on screen until closed by hand; both stay in the pane.
+- **Timed** alerts leave the screen after about 4s. **Untimed** alerts stay on screen until closed by hand; both stay in the pane. When the download page cannot be opened, the alert reads _"Couldn't open the download page."_ with **Copy link** and is untimed.
 - A playlist raises one summary alert and one summary notification, not one per video. VoiceOver announces each new alert once.
 - **Unreadable download list** — its alert is untimed, with **Show copy** or **Show file**. When no copy could be made, Storage also lists a Problem while changes go unsaved.
 - **Failed saves** — a Storage Problem with **Try again** and its alert; there is no separate dialog. The wording names the true cause and place: the list, history and column layout are kept in the app's data, not the download folder.
 - **Questions are not alerts** — anything that needs an answer stays a centred dialog (§4.9).
-- **Fire for:** a saved download (`<title> saved` + `Reveal`, timed), a failed download (`Couldn't save <title>` + `Restart`, untimed), a playlist summary, a failed fix from a chip's dialog (the reason), a new Blocked or Problem issue, and again when it clears (untimed on the way in, timed on the way out; §4.1). Warnings raise none. A row also keeps its own reason and the Inactive rail badge.
+- **Fire for:** a saved download (`<title> saved` + `Reveal`, timed), a failed download (`Couldn't save <title>` + `Restart`, untimed), a playlist summary (`<playlist>: N videos saved` + `Reveal`, timed, when none failed), a failed fix from a chip's dialog (the reason), a new Blocked or Problem issue, and again when it clears (untimed on the way in, timed on the way out; §4.1). Warnings raise none. A row also keeps its own reason and the Inactive rail badge.
 - **Native notifications** — while the app is in the **background**, macOS notifies for each new Blocked or Problem issue, each saved download and each failed download; a playlist sends one summary. A click opens that chip's dialog or reveals the file. The **Notify in the background** switch in Preferences → Downloads turns them all off. When macOS has turned notifications off for the app, the first notification of a launch that cannot be sent raises a timed Warning alert, _"macOS is blocking MediaGrabber's notifications."_, with **Open System Settings**. A cleared problem and a failed fix do not notify natively. In the foreground the same events are in-app alerts only.
 
 ### 4.5 Onboarding
@@ -667,16 +671,18 @@ In a question, the title asks and the message gives only the consequence. A mess
 | Cancel selected | error | Cancel selected downloads? | Unfinished downloads stop. Saved files stay. | Keep downloading · Cancel downloads |
 | Reset settings | error | Reset settings? | Preferences reset. Downloads and columns stay. | Cancel · Reset |
 | Quit | error | Quit MediaGrabber? | Unfinished downloads stay in your list for next time. | Cancel · Quit anyway |
-| Uninstall | error | Uninstall MediaGrabber? | App data is deleted; downloads stay. _N_ unfinished stop. | Cancel · Uninstall |
+| Save failed before quit | warning | Couldn't save before quitting | Quitting now loses your latest changes. | Cancel · Quit anyway |
+| Uninstall | error | Uninstall MediaGrabber? | App data is deleted; downloads stay. _N_ unfinished downloads stop. (_1 unfinished download stops._) | Cancel · Uninstall |
 | File moved | warning | File moved | The file is no longer at that location. | OK |
 | Log unavailable | warning | Log unavailable | This download's log is no longer available. | OK |
 | Bad incoming link | warning | Couldn't open that link | The link was missing or not a web address. | OK |
 | Already in Applications | warning | Already in Applications | Quit this copy and open the one in Applications. | OK |
 | Move failed | warning | Couldn't move MediaGrabber | Drag it into your Applications folder. | OK |
 | Uninstall failed | warning | Couldn't remove MediaGrabber | Its data couldn't be deleted, so it's still installed. | OK |
+| Share failed | warning | Couldn't share the diagnostics | The file to share couldn't be created. Use Copy report instead. | OK |
 | Uninstall incomplete | warning | One step left | App data is gone. Move the app to the Trash. | OK |
 
-The uninstall message drops its last sentence when nothing is unfinished. Every row above is drawn in `docs/mockups/screens/dialog.html` and its sibling pages, except the passcode (Home → Problems).
+The uninstall message drops its last sentence when nothing is unfinished. The save-failed quit dialog keeps each failure's own sentence in its Details disclosure. Every row above is drawn in `docs/mockups/screens/dialog.html` and its sibling pages, except the passcode (Home → Problems).
 
 - **Already listed** (the match is active, waiting or paused) inverts the fill: **Cancel** is filled and rightmost, so Return does not download twice.
 - **Try again** replaces it when the match is failed or cancelled; **Restart** restarts that row, adding no second one.

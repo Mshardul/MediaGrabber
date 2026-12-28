@@ -713,7 +713,17 @@ _NOT_SAVED = _issue(
     "Try again",
 )
 
+_UNREAD = _issue(
+    "storage",
+    "problem",
+    6,
+    "The download list isn't being saved",
+    "Move the old file, then reopen MediaGrabber.",
+    "Show file",
+)
+
 HEALTH_SAMPLES = {
+    "unread-list": (_UNREAD,),
     "healthy": (),
     "one": (_CHECK_STOPPED,),
     "several": (
@@ -751,6 +761,7 @@ class DialogSpec:
     message: str
     buttons: tuple
     dont_ask: bool = False
+    details: str = ""
 
 
 _CANCEL = ("Cancel", "standard")
@@ -846,9 +857,16 @@ DIALOGS = {
             (_CANCEL, ("Quit anyway", "danger")),
         ),
         DialogSpec(
+            "warning",
+            "Couldn't save before quitting",
+            "Quitting now loses your latest changes.",
+            (_CANCEL, ("Quit anyway", "main")),
+            details="Couldn't save your download list.",
+        ),
+        DialogSpec(
             "error",
             "Uninstall MediaGrabber?",
-            _UNINSTALL + " 3 unfinished stop.",
+            _UNINSTALL + " 3 unfinished downloads stop.",
             (_CANCEL, ("Uninstall", "danger")),
         ),
         DialogSpec(
@@ -887,6 +905,12 @@ DIALOGS = {
             "warning",
             "Couldn't remove MediaGrabber",
             "Its data couldn't be deleted, so it's still installed.",
+            (("OK", "main"),),
+        ),
+        DialogSpec(
+            "warning",
+            "Couldn't share the diagnostics",
+            "The file to share couldn't be created. Use Copy report instead.",
             (("OK", "main"),),
         ),
         DialogSpec(

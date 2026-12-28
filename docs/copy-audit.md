@@ -17,9 +17,9 @@ Sentences changed for plain language, plus the sign-in and probe sentences that 
 | Alert | macOS blocks notifications | macOS is blocking MediaGrabber's notifications. | yes | yes | yes | Open System Settings |
 | Alert | Report copied | Report copied | yes | yes | yes | none |
 | Notifications pane | Empty | No notifications | yes | yes | yes | none |
-| Toast | YouTube check restart failed | Couldn't restart the YouTube check. | yes | yes | yes | The health chip stays |
-| Health chip | Helper running | YouTube check · on | yes | yes | yes | none |
-| Health chip | Helper down | YouTube check · offline | yes | yes | yes | Restart |
+| Alert | YouTube check restart failed | Couldn't restart the YouTube check. | yes | yes | yes | The health chip stays |
+| Alert | Check again finds no connection | Still offline. | yes | yes | yes | Check again |
+| Alert | Download again can't open the page | Couldn't open the download page. | yes | yes | yes | Copy link |
 | Tools chip | Files missing | This copy of MediaGrabber is damaged | yes | yes | yes | Download again |
 | Banner | Helper down | The YouTube check stopped working. Some YouTube downloads may fail or be lower quality. | yes | yes | yes | Restart |
 | Diagnostics | Downloader row | Downloader | yes | yes | yes | none |
@@ -29,12 +29,12 @@ Sentences changed for plain language, plus the sign-in and probe sentences that 
 | Probe | Cooling | This site is cooling down. Try again in m:ss. | kept | yes | yes | Wait |
 | Probe | Paused | This site is paused. Choose Retry now to continue. | kept | yes | yes | Retry now |
 | Preferences | Only these sites, empty list | Cookies go nowhere until you add a site. | yes | yes | yes | A later failure can add the site |
-| Dialog | Add a site | Use your signed-in browser for YouTube? | yes | yes | yes | Use sign-in |
-| Quit | Downloader missing | Downloads are paused — the downloader needs reinstalling. Quit anyway? | yes | yes | yes | Quit |
-| Launch | App is outside Applications | It can't update itself from this location. Your downloads stay where they are. | yes | yes | yes | Move |
-| Updates / About | App is outside Applications | Move MediaGrabber into Applications before it can update itself. | yes | yes | yes | Move on next launch |
-| Preferences | Uninstall | Remove MediaGrabber and everything it saved? Your downloaded files stay where they are. | yes | yes | yes | Uninstall |
-| Preferences | Uninstall, Trash refused | Everything MediaGrabber saved is gone. Move the app to the Trash yourself. | yes | yes | yes | Reveal in Finder |
+| Dialog | Add a site | MediaGrabber will use your browser sign-in for YouTube. | yes | yes | yes | Use sign-in |
+| Quit | Quit with downloads unfinished or paused | Unfinished downloads stay in your list for next time. | yes | yes | yes | Quit |
+| Launch | App is outside Applications | It can't update itself from where it is now. | yes | yes | yes | Move |
+| Updates / About | App is outside Applications | Move MediaGrabber into Applications before it can update itself. | yes | yes | yes | Move to Applications, in the Tools chip |
+| Preferences | Uninstall | App data is deleted; downloads stay. N unfinished downloads stop. (one: download stops) | yes | yes | yes | Uninstall |
+| Preferences | Uninstall, Trash refused | App data is gone. Move the app to the Trash. | yes | yes | yes | Reveal in Finder |
 
 Dialogs cover download again, already queued, file moved, log unavailable, grab this link, couldn't open that link, start this now, remove, cancel playlist, clear sorting, an update is available, and cancel selected. Onboarding steps are Paste a link, Pick a format, and Press Grab. Diagnostics lists the Downloader and Media tools versions as plain facts, and says Not checked yet and Run a health check or copy a report for support.
 
@@ -45,7 +45,7 @@ One problem has one sentence, whatever the site, VPN or sign-in setting. It name
 | Problem | Sentence | Shows at |
 | --- | --- | --- |
 | Request refused (bot check) | The site didn't accept this request. Wait a while or turn off any VPN, then try again. | both |
-| YouTube check stopped or not set up | This download couldn't be verified. Fix the check at the top of the window, then try again. | both |
+| YouTube check stopped or missing | This download couldn't be verified. Fix the check at the top of the window, then try again. | both |
 | Private | This video is private. It needs a browser sign-in with access, then try again. | both |
 | Age-restricted | This video is age-restricted. It needs a browser sign-in that can watch it, then try again. | both |
 | Removed | This video is no longer available. Open it in your browser to check. | both |

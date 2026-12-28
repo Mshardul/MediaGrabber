@@ -190,6 +190,7 @@ svg.mark{width:var(--icon-size);height:var(--icon-size);--tone-a:var(--level);--
 .alerts{position:absolute;right:var(--edge-gap);bottom:var(--edge-gap);z-index:6;display:flex;flex-direction:column;gap:var(--sp-2);width:var(--alert-w)}
 .alert{position:relative;z-index:5;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--sp-1) var(--sp-3);padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);background:var(--popup-bg);border:var(--bw-structure) solid var(--stroke);border-radius:var(--r-control);box-shadow:var(--popup-shadow)}
 .alert p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-small)}
+.alert.stays p{white-space:normal}
 .alert-action{grid-column:2 / 4;justify-self:end}
 .alert-list{display:flex;flex-direction:column;gap:var(--sp-2);max-height:calc(var(--window-h) / 2);margin-right:calc(var(--sp-2) * -1);padding:0 var(--sp-2) var(--sp-2) 0;overflow:auto}
 .popup-demo{display:flex;align-items:flex-start;gap:var(--sp-8);min-height:0;flex:1;padding:var(--sp-5) var(--sp-5) var(--edge-gap)}

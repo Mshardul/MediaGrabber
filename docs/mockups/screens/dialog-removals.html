@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Dialogs: Removals and stops</title>
-<link rel="stylesheet" href="../tokens.css?v=88f2fa00f5">
-<link rel="stylesheet" href="../screens.css?v=88f2fa00f5">
-<script src="../screens.js?v=88f2fa00f5"></script>
+<link rel="stylesheet" href="../tokens.css?v=aa4ff94ae2">
+<link rel="stylesheet" href="../screens.css?v=aa4ff94ae2">
+<script src="../screens.js?v=aa4ff94ae2"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
-<script src="../help.js?v=88f2fa00f5" defer></script>
+<script src="../help.js?v=aa4ff94ae2" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -261,10 +261,16 @@
     <p class="dialog-message">Unfinished downloads stay in your list for next time.</p>
   </div>
   <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Quit anyway</span></button></footer>
+</div></div><div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Couldn&#39;t save before quitting">
+  <header class="dialog-head type-warning"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-warning"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-warning"/></svg><h3>Couldn&#39;t save before quitting</h3></header>
+  <div class="dialog-body">
+    <p class="dialog-message">Quitting now loses your latest changes.</p>
+<details><summary>Details</summary><p class="dialog-message">Couldn&#39;t save your download list.</p></details>  </div>
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label">Quit anyway</span></button></footer>
 </div></div><div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Uninstall MediaGrabber?">
   <header class="dialog-head type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-error"/></svg><h3>Uninstall MediaGrabber?</h3></header>
   <div class="dialog-body">
-    <p class="dialog-message">App data is deleted; downloads stay. 3 unfinished stop.</p>
+    <p class="dialog-message">App data is deleted; downloads stay. 3 unfinished downloads stop.</p>
   </div>
   <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Uninstall</span></button></footer>
 </div></div><div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Uninstall MediaGrabber?">

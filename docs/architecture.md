@@ -18,12 +18,14 @@ flowchart TB
         RS[RowStore / RowModel]
         HC[HealthController]
         BR[BannerResolver]
+        AC[AlertCenter]
         Views[HomeView / MainWindow / PreferencesView / Table]
     end
 
     subgraph Kit["GrabberKit (headless)"]
         DE[("DownloadEngine (actor)")]
         SCH[Scheduler — pure]
+        HB[HealthIssueBuilder / HealthTracker — pure]
         RL[RateLimiter + RatePolicy]
         MP[("MetadataProbe (actor)")]
         PR[ProcessRunner]
@@ -40,6 +42,9 @@ flowchart TB
     AM --> RS
     AM --> HC
     AM --> BR
+    AM --> AC
+    HC --> HB
+    Views --> AC
     AM -->|preview / submit / retry / cancel| DE
     DE --> SCH
     DE --> RL
@@ -59,6 +64,7 @@ flowchart TB
 
 | component | shape | responsibility |
 | --- | --- | --- |
+| Health core | pure values and functions | `HealthIssueBuilder` turns `HealthInputs` into every current `HealthIssue`; `HealthTracker` orders them by severity then newest and reports which appeared and cleared. It probes nothing itself. `GrabberKit/Health/`. |
 | `DownloadEngine` | `actor` | Owns `[DownloadJob]`, revision counter, queue halt, deferrals, rate limiter, network/shield status; the only writer of job state. `Sources/GrabberKit/Download/DownloadEngine.swift` + extensions (`+Launch`, `+Mutations`, `+State`, `+RateControl`, `+Deferral`, `+Preview`, `+Retry`, `+Helpers`). |
 | `Scheduler` | pure `enum` | `nextDownloads` / `nextProbe` over a `SchedulerInput` value — no engine state, no side effects. `Download/Scheduler.swift`. |
 | `RateLimiter` + `RatePolicy` | `struct` + pure `enum` | Per-host `RateState` machine + the global adaptive-concurrency cap. State machine detail: `docs/state-flow.md` §2. `RateLimiting/`. |
@@ -80,7 +86,8 @@ flowchart TB
 | `AppModel` | `@MainActor @Observable` | The app's view-model. Split across `AppModel.swift` (core, consumer loop), `AppModelPlaylist.swift`, `AppModelRowActions.swift`, `AppModelDialogs.swift`, `AppModel+Banner.swift`, `AppModelIncomingLink.swift`. |
 | `RowStore` / `RowModel` | `@MainActor @Observable` | Converts `QueueEvent` into filtered, sorted, diffed UI rows. `App/Rows/`. |
 | `AppUpdating` | protocol | Wraps Sparkle: automatic-check toggle, Check for Updates…, disabled with an explanation when the app runs from a place it cannot replace itself (`InstallLocation`). `App/About/`. |
-| `HealthController` | `@MainActor @Observable` | Derives `HealthChip`s (shield / online / host-rate) from `QueueSnapshot`. `App/Chrome/`. |
+| `HealthController` | `@MainActor @Observable` | Holds `HealthInputs` (online, host rates, YouTube check, tool report, install location, unsaved list), rebuilds the issue list and the four chips, and marks an issue busy while its fix runs. `AppModel.run(_:for:)` runs the fixes the chip dialog (`IssuesDialog`) offers. `App/Chrome/`. |
+| `AlertCenter` | `@MainActor @Observable` | Keeps every alert until it is closed or times out; `AlertHost` shows the newest three, above any dialog. `App/Alerts/`. |
 | `BannerResolver` | pure functions | Priority-resolves the one banner shown, if any (`depMissing > networkDown > circuitOpen > potProviderDown`). `App/Chrome/BannerResolver.swift`. |
 
 ### 1.2 Request path — paste to download
@@ -133,7 +140,6 @@ flowchart LR
     RC -->|.snapshot, revision gate| RS[RowStore.apply]
     RC -->|.snapshot| HC[HealthController.update]
     RC -->|.snapshot| BR[AppModel+Banner.recomputeBanner]
-    RC -->|.snapshot| HR[hostRateSummary]
     RC -->|.progress, revision gate| RSP[RowStore — patch progress only]
 ```
 
@@ -187,7 +193,7 @@ classDiagram
     EngineDependencies --> NetworkPathMonitoring
 ```
 
-`MediaGrabberApp.init()` builds the whole graph in dependency order: `Preferences` → `OnboardingInstaller` → resolve `ytDlpURL` → `LogWriter` → `Persistence` (needs `log`) → `EngineDependencies.live(...)` (needs `ytDlpURL`, `log`, `persistence`) → `DownloadEngine(dependencies:preferences:)` → `AppModel(engine:prefs:log:persistence:columnConfig:)`. The `IncomingLinkController` is built last, holding `AppModel` strongly as its `IncomingLinkHome`; `AppModel` holds it back only as `@ObservationIgnored weak var` — the one deliberate weak edge, breaking what would otherwise be a retain cycle.
+`MediaGrabberApp.init()` builds the whole graph in dependency order: `Preferences` → resolve `ytDlpURL` → `LogWriter` → `OnboardingInstaller` (needs `log`) → `Persistence` (needs `log`) → `EngineDependencies.live(...)` (needs `ytDlpURL`, `log`, `persistence`) → `DownloadEngine(dependencies:preferences:)` → `AppModel(engine:prefs:log:persistence:columnConfig:)`. The `IncomingLinkController` is built last, holding `AppModel` strongly as its `IncomingLinkHome`; `AppModel` holds it back only as `@ObservationIgnored weak var` — the one deliberate weak edge, breaking what would otherwise be a retain cycle.
 
 `AppModelConfirmer` (the `Confirming` seam `QuitCoordinator` uses) is constructed inside `AppModel.init` holding `weak var model: AppModel?`, set to `self` only after `AppModel` finishes initializing — a two-step construction to avoid capturing a not-yet-valid `self`.
 
@@ -261,7 +267,7 @@ Every mutation bumps `revision` (an actor-isolated `UInt64` counter) before emit
 
 ### 2.6 Process / child-process rules
 
-`ProcessRunner` is the **only** place `Foundation.Process` is touched — every other spawn (metadata probe, shield server, onboarding installs) goes through the same `ProcessRunning` seam, but each owner builds its own `ProcessLaunch`; `DownloadEngine` is the sole caller of the actual **download** argument builder, so there is exactly one code path that can start a yt-dlp download.
+`ProcessRunner` is the **only** place `Foundation.Process` is touched — every other spawn (metadata probe, shield server) goes through the same `ProcessRunning` seam, but each owner builds its own `ProcessLaunch`; `DownloadEngine` is the sole caller of the actual **download** argument builder, so there is exactly one code path that can start a yt-dlp download.
 
 Each spawned process is drained by two dedicated background threads (one per pipe) doing blocking reads, each feeding a line splitter into the `AsyncStream<ProcessLine>`; the stream only finishes once **both** readers hit EOF, so a race between stdout and stderr closing at different times can never drop output. A third thread waits on the process and publishes the exit result. Cancelling the awaiting Task sends `SIGTERM` (`Process.terminate()`) and the resulting `ProcessResult.wasCancelled` flag is how the engine tells "we killed it" apart from "it genuinely failed" — see `docs/state-flow.md`'s `.running → .waitingForNetwork` / `.cancelled` rows for where that distinction matters.
 
