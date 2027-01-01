@@ -82,7 +82,7 @@ extension AppModel {
         model picker: PlaylistPickerModel,
         overrides: RunwayOverrides
     ) async -> Bool {
-        let entries = picker.dump.entries.filter { picker.checked.contains($0.playlistIndex) }
+        let entries = picker.dump.entries.filter { picker.submitted.contains($0.playlistIndex) }
         guard !entries.isEmpty else { return false }
 
         let existingGroupID = existingPlaylistGroupID(for: picker.dump)

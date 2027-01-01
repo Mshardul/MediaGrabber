@@ -49,7 +49,7 @@ public final class OnboardingInstaller {
         guard canProceedToHome, let ytDlpPath else {
             return .pending
         }
-        switch await makeCanaryProbe(ytDlpPath).probe(CanaryProbe.url) {
+        switch await makeCanaryProbe(ytDlpPath).check(CanaryProbe.url) {
         case .success:
             onCheckFinished?(true)
             return .done

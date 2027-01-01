@@ -14,8 +14,9 @@ for, directly from the site.
 or the Dock icon, the Services or Share menu, the mediagrabber:// link scheme,
 or the clipboard, the downloader asks that site for the title and available
 formats.
-- Setup check. The first-run check and Diagnostics → Run check read a public
-test video on archive.org to confirm downloading works.
+- Setup check. The first-run check and Diagnostics → Run check read the page
+of a public test video on archive.org, to confirm the downloader can reach a
+site and find its media tools. Nothing is downloaded.
 - App update check. If "Check for updates automatically" is on, the app reads
 the latest release from GitHub when it opens and about once a day.
 MediaGrabber → Check for Updates… does the same when you choose it. A new
@@ -55,6 +56,10 @@ What is stored on your Mac
 - The result and time of the last Diagnostics check.
 - The download list and history (queue.json, history.json) in
 ~/Library/Application Support/MediaGrabber/: links, titles and folders.
+- Files of unfinished downloads, in ~/Library/Application
+Support/MediaGrabber/Working/, or in a hidden .MediaGrabber folder inside a
+download folder on another drive. A failed download's files are cleared after
+the time set in Preferences → Downloads.
 - Logs in ~/Library/Logs/MediaGrabber/:
   - app.log — structured JSON Lines, one event per line (app launch and the
 downloader version in use, each link check with the YouTube client tried, its

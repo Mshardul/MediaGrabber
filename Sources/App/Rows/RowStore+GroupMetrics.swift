@@ -50,7 +50,7 @@ extension RowStore {
         switch state {
         case .queued, .paused, .probing, .running, .cooldown, .waitingForNetwork:
             true
-        default:
+        case .awaitingNameChoice, .completed, .cancelled, .failed:
             false
         }
     }

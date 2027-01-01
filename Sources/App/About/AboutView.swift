@@ -50,7 +50,7 @@ struct AboutView: View {
                 .centredPage()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .task {
+        .onAppear {
             if model == nil {
                 model = makeModel()
             }
@@ -59,13 +59,11 @@ struct AboutView: View {
 
     @ViewBuilder
     private var tabBody: some View {
-        if let model {
-            switch selectedTab {
-            case .about:
-                AboutTabView(model: model)
-            case .developer:
-                DeveloperView()
-            }
+        switch selectedTab {
+        case .about:
+            AboutTabView(model: model ?? makeModel())
+        case .developer:
+            DeveloperView()
         }
     }
 
@@ -175,7 +173,7 @@ private struct AboutTabView: View {
             subtitle: "Opens Diagnostics, where you can send a report.",
             trailing: AnyView(
                 textButton("Report a problem") {
-                    appModel.page = .preferences(.diagnostics)
+                    appModel.showDiagnostics()
                 }
             ),
             showsDivider: false

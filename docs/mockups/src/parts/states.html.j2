@@ -1,21 +1,21 @@
 {# One control in one state, for the interaction states grid. #}
-{% from "parts/controls.html.j2" import icon %}
+{% from "parts/controls.html.j2" import icon, button, icon_button, text_link, check, segment %}
 {% from "parts/health.html.j2" import mark %}
 
 {% macro state_control(kind, state) -%}
-{% set extra = (" is-" ~ state) if state != "rest" else "" %}
-{% if kind == "main" %}<button type="button" class="btn btn-main size-standard{{ extra }}"><span class="btn-label">Grab</span></button>
-{% elif kind == "standard" %}<button type="button" class="btn btn-standard size-standard{{ extra }}"><span class="btn-label">Cancel</span></button>
-{% elif kind == "destructive" %}<button type="button" class="btn btn-danger size-standard{{ extra }}"><span class="btn-label">Remove</span></button>
-{% elif kind == "text" %}<button type="button" class="btn btn-plain size-standard{{ extra }}"><span class="btn-label">Skip</span></button>
-{% elif kind == "icon" %}<button type="button" class="btn btn-standard btn-icon size-compact{{ extra }}" aria-label="Pause">{{ icon("pause") }}</button>
-{% elif kind == "chip-healthy" %}<button type="button" class="chip lv-healthy{{ extra }}">{{ icon("connection") }}<span>Connection</span>{{ mark("healthy") }}</button>
-{% elif kind == "chip-problem" %}<button type="button" class="chip lv-problem{{ extra }}">{{ icon("tools") }}<span>Tools</span>{{ mark("problem") }}</button>
-{% elif kind == "field" %}<span class="field-input{{ extra }}">Paste a link</span>
-{% elif kind == "check" %}<span class="check{{ extra }}" aria-checked="true">{{ icon("check") }}</span>
-{% elif kind == "segment" %}<div class="segment{{ extra }}" role="radiogroup"><span role="radio" aria-checked="true">Video</span><span role="radio" aria-checked="false">Audio</span></div>
-{% elif kind == "menu" %}<ul class="popover-list"><li class="{{ extra|trim }}"><span>Menu row</span></li></ul>
-{% elif kind == "list" %}<ul class="rail"><li class="{{ extra|trim }}"><span>List row</span></li></ul>
-{% elif kind == "link" %}<button type="button" class="text-link{{ extra }}">What’s new</button>
+{% set extra = ("is-" ~ state) if state != "rest" else "" %}
+{% if kind == "main" %}{{ button("Grab", "main", classes=extra) }}
+{% elif kind == "standard" %}{{ button("Cancel", classes=extra) }}
+{% elif kind == "destructive" %}{{ button("Remove", "danger", classes=extra) }}
+{% elif kind == "text" %}{{ button("Skip", "plain", classes=extra) }}
+{% elif kind == "icon" %}{{ icon_button("pause", "Pause", style="standard", classes=extra) }}
+{% elif kind == "chip-healthy" %}<button type="button" class="chip lv-healthy {{ extra }}">{{ icon("connection") }}<span>Connection</span>{{ mark("healthy") }}</button>
+{% elif kind == "chip-problem" %}<button type="button" class="chip lv-problem {{ extra }}">{{ icon("tools") }}<span>Tools</span>{{ mark("problem") }}</button>
+{% elif kind == "field" %}<span class="field-input truncate {{ extra }}">Paste a link</span>
+{% elif kind == "check" %}<span class="check {{ extra }}" aria-checked="true">{{ icon("check") }}</span>
+{% elif kind == "segment" %}{{ segment(("Video", "Audio"), "Video", classes=extra) }}
+{% elif kind == "menu" %}<ul class="popover-list"><li class="{{ extra }}"><span>Menu row</span></li></ul>
+{% elif kind == "list" %}<ul class="rail"><li class="{{ extra }}"><span>List row</span></li></ul>
+{% elif kind == "link" %}{{ text_link("What’s new", classes=extra) }}
 {% endif %}
 {%- endmacro %}

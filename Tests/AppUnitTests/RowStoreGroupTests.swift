@@ -112,6 +112,33 @@ final class RowStoreGroupTests: XCTestCase {
         XCTAssertEqual(store.groups.first?.rollupFraction ?? -1, 0.5, accuracy: 0.0001)
     }
 
+    func test_downloadingChipDropsAFinishedChildAndKeepsTheGroup() {
+        let store = RowStore()
+        store.applyGroups([group(id: groupID)])
+        store.apply(.snapshot(queueSnapshot([
+            snap(1, state: .running, playlistGroupID: groupID, playlistIndex: 1),
+            snap(2, state: .running, playlistGroupID: groupID, playlistIndex: 2)
+        ])))
+        store.activeChip = .downloading
+        XCTAssertEqual(visibleItemIDs(store.visibleItems), [
+            "g-\(groupID)",
+            "j-\(jobID(1).uuidString)",
+            "j-\(jobID(2).uuidString)"
+        ])
+
+        store.apply(.snapshot(queueSnapshot([
+            snap(1, state: .completed, playlistGroupID: groupID, playlistIndex: 1),
+            snap(2, state: .running, playlistGroupID: groupID, playlistIndex: 2)
+        ])))
+
+        XCTAssertEqual(store.activeChip, .downloading)
+        XCTAssertEqual(visibleItemIDs(store.visibleItems), [
+            "g-\(groupID)",
+            "j-\(jobID(2).uuidString)"
+        ])
+        XCTAssertEqual(store.groups.first?.completedCount, 1)
+    }
+
     func test_progressTicksOnlyChangeGroupWhenCrossingTenPercentBucket() {
         let store = RowStore()
         store.applyGroups([group(id: groupID)])

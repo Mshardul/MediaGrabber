@@ -30,9 +30,13 @@ stateDiagram-v2
     probing --> waitingForNetwork : network went offline
     probing --> cancelled : user cancels
 
-    running --> completed : exit 0, integrity not failed
+    running --> completed : exit 0, file checked and published
+    running --> awaitingNameChoice : file checked, name taken, no answer
+    awaitingNameChoice --> completed : Replace or Keep both
+    awaitingNameChoice --> cancelled : Skip
+    awaitingNameChoice --> [*] : remove
     running --> failed : error not auto-retryable, or budget exhausted
-    running --> failed : integrity verdict .failed
+    running --> failed : file unplayable, unchecked or not publishable
     running --> queued : auto-retry (backoff or host-rate re-queue)
     running --> cooldown : auto-retry, host has a cooldown deadline
     running --> cancelled : process reported cancelled / user cancels
@@ -71,7 +75,9 @@ stateDiagram-v2
 | `.probing` → `.queued` (+ `.depMissing` halt) | probe hit `launch failed:` / exit 127 | `recordProbeResult` → `haltForDepMissing` | The whole scheduler halts until `revalidate()` removes `.depMissing`. |
 | `.probing` → `.waitingForNetwork` | network went offline | `applyNetworkChange(false)` → `parkForNetworkLoss` (stream or `recheckNetwork`) | Cancels `probeTask`, `probeInFlight = false`, adds the `.networkDown` halt. |
 | `.probing` → `.cancelled` | user cancels | `cancel` (`.probing` arm) → `markCancelled` | Cancels `probeTask` first. |
-| `.running` → `.completed` | process exit 0 and integrity check did not fail | `recordExit` → `completeIfClean` | Sets `actualQuality`, `integrityVerdict`, `outputFiles`, `finishedAt`. Fires `RatePolicyEvent.cleanSuccess` for the host (`recordCleanSuccessFor`). |
+| `.running` → `.completed` | process exit 0, the file passes the check and is published | `finishDownload` → `recordExit` → `complete` | `markSaved` stores the receipt, `outputFiles`, `actualQuality` and `finishedAt`; the working folder goes once the receipt is on disk. Fires `RatePolicyEvent.cleanSuccess` for the host (`recordCleanSuccessFor`). |
+| `.running` → `.awaitingNameChoice` | the file passes the check, its name is taken and there is no answer for it | `recordExit` → `awaitNameChoice` | Holds no slot. Saved across launches. No Cancel, and batch cancels skip it. |
+| `.awaitingNameChoice` → `.completed` / `.cancelled` | Replace or Keep both / Skip | `resolveNameClash` | Publishes the kept file without downloading; Skip discards it. |
 | `.running` → `.failed` | error is not auto-retryable, **or** `attempt >= maxAutoRetries` | `recordExit` → `routeFailure` | Auto-retryable classes: `.rateLimited, .networkDown, .incomplete, .unknown, .botCheck, .sabrGated, .formatsMissing`. `strikeHostIfRateLimited` runs first regardless. Integrity `.failed` also lands here. |
 | `.running` → `.queued` (auto-retry, backoff) | auto-retryable non-rate error, budget left | `routeFailure` → `reQueueForBackoff` | `attempt += 1`, `state = .queued`, `cooldownUntil = now + Backoff.delay(attempt, retryAfter:)`. Held out of the scheduler by `deferredIDs` until the deferral fires. |
 | `.running` → `.queued` (auto-retry, host rate) | `.rateLimited`, budget left, a sibling on the same host is already cooling, or the host is `.circuitOpen` | `routeFailure` → `reQueueForHostRate` | `attempt += 1`, `state = .queued`. Held out by `blockedHostIDs` while `rateLimiter.blocked(host)`. |
@@ -86,9 +92,9 @@ stateDiagram-v2
 | `.waitingForNetwork` → `.queued` | network came back online | `applyNetworkChange(true)` → `resumeFromNetwork`, from the network monitor's stream or from `recheckNetwork` (Check again) | Removes the `.networkDown` halt (any other halt stays), every parked job → `.queued` at the tail, then `evaluateSchedule`. |
 | `.cooldown(until:)` → `.queued` | cooldown deadline elapsed | `fireDueDeferrals` → `resumeIfCooldownElapsed` | Guard `until <= now`. `cooldownUntil = nil`, then `evaluateSchedule`. One dormant `deferralTask` sleeps to the earliest deadline. |
 | `.cooldown(until:)` → `.running` | user Force Start | `forceStart` | `.cooldown → .queued` inline first (clears `cooldownUntil`, `cancelDeferral`), then the normal eviction + launch path. |
-| `.failed(ErrorClass)` → `.queued` | user Restart | `retry` | Offered only when `errorClass.presentation.offeredActions` contains `.retry`. Clears `finishedAt`/`progress`/`sizeBytes`/`integrityVerdict`/`actualQuality` and `burnedPlayerClients`, moves to the tail. **Always** `attempt = 0` and deletes part files — no smart-resume exception, even for a transient error with a live `.part` on disk (deliberate: Restart always starts fresh, including the first player client). |
-| `.cancelled` → `.queued` | user Restart | `retry` | Same `retry` path as failed — always `attempt = 0`, deletes part files, moves to the tail. |
-| `.failed(ErrorClass)` → `.queued` | user Restart with sign-in | `retryWithCookies` | Offered when `signInAdvice` is `.suggest` (no browser chosen, or Only these sites and this host is not on the list). With a browser already chosen and the host unlisted, confirming adds the host and then calls `retryWithCookies`. That requires `SignInPolicy.fixableBySignIn`, sets `attempt = 0`, clears `burnedPlayerClients`, and deletes part files. Cookies are attached only when `SignInScopePolicy.sendsCookies` is true for that host. |
+| `.failed(ErrorClass)` → `.queued` | user Restart | `retry` | Offered only when `errorClass.presentation.offeredActions` contains `.retry`. Clears `finishedAt`/`progress`/`sizeBytes`/`integrityVerdict`/`actualQuality` and `burnedPlayerClients`, moves to the tail. **Always** `attempt = 0`, starting again from the first player client. Partial files in the working folder are kept, except after an unplayable file; a file that could not be checked is checked again without downloading. |
+| `.cancelled` → `.queued` | user Restart | `retry` | Same `retry` path as failed — always `attempt = 0`, moves to the tail; Cancel has already deleted the working folder. |
+| `.failed(ErrorClass)` → `.queued` | user Restart with sign-in | `retryWithCookies` | Offered when `signInAdvice` is `.suggest` (no browser chosen, or Only these sites and this host is not on the list). With a browser already chosen and the host unlisted, confirming adds the host and then calls `retryWithCookies`. That requires `SignInPolicy.fixableBySignIn`, sets `attempt = 0`, and clears `burnedPlayerClients`. Cookies are attached only when `SignInScopePolicy.sendsCookies` is true for that host. |
 | any terminal → _(evicted)_ | terminal-job count exceeds 200 | `enforceTerminalCap` | Oldest-`finishedAt` terminal jobs beyond 200 are dropped from memory and their job log deleted. |
 
 **Retry gates** — `Sources/GrabberKit/Download/FailurePresentation.swift`. `.retry` is offered for every error class; a passcode failure offers Enter passcode as well. `.retryWithCookies` is never offered by the class alone: `DownloadEngine.availableActions` adds it when `SignInPolicy` returns `.suggest`, and also when the scope is Only these sites, a browser is chosen, and this host is not on the list. `.suggest` is age-restricted or private on any host, or a YouTube bot-check, when cookies were not sent for that host. When cookies were sent, the advice is `.checkBrowser` and no restart action is added. `.failed(.private)` also offers Restart with sign-in when cookies were not sent for that host.
@@ -115,7 +121,8 @@ A `.queued` job is either schedulable now, or **deferred** — it carries a futu
 | --- | --- |
 | `.queued` | cancel, **forceStart** (only when not immediately schedulable), remove, openInBrowser — **no pause** |
 | `.probing` | cancel, remove, openInBrowser |
-| `.running` | pause, cancel, remove, openInBrowser, showLog |
+| `.running` | pause (not while finishing), cancel, remove, openInBrowser, showLog |
+| `.awaitingNameChoice` | chooseName, remove, openInBrowser, showLog |
 | `.paused` | resume, cancel, remove, openInBrowser, showLog |
 | `.waitingForNetwork` | cancel, remove, openInBrowser, showLog — **no forceStart** |
 | `.cooldown` | **forceStart**, cancel, remove, openInBrowser, showLog |

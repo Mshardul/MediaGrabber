@@ -4,46 +4,12 @@ import GrabberKit
 
 @MainActor
 extension DownloadsGridController {
-    // Spare width goes to Title so the table spans its container; scrolling appears only when columns truly don't fit.
-    func canRefreshLiveCells(for state: DownloadsGridSyncState) -> Bool {
-        guard state.scrollToRowID == nil else { return false }
-        guard !tableView.tableColumns.isEmpty else { return false }
-        return visibleColumns == state.visibleColumns
-            && columnConfig == state.columnConfig
-            && selectedJobIDs == state.selectedJobIDs
-            && selectionAnchorID == state.selectionAnchorID
-            && visibleChildOrder == state.visibleChildOrder
-            && items == state.items
-            && paintedRows == RowPaint.paints(of: state.items)
-    }
-
-    func refreshLiveColumns() {
-        guard tableView.numberOfRows == items.count else {
-            tableView.reloadData()
-            return
-        }
-        var columns = IndexSet()
-        for (index, column) in tableView.tableColumns.enumerated() {
-            guard let columnID = DownloadsGridColumns.columnID(from: column.identifier) else { continue }
-            switch columnID {
-            case .progress, .speed, .eta, .size:
-                columns.insert(index)
-            default:
-                break
-            }
-        }
-        guard !columns.isEmpty else { return }
-        tableView.reloadData(
-            forRowIndexes: IndexSet(integersIn: 0 ..< items.count),
-            columnIndexes: columns
-        )
-    }
-
     @objc
     func viewportDidScroll() {
         tableView.repinAllRows()
     }
 
+    // Spare width goes to Title so the table spans its container; scrolling appears only when columns truly don't fit.
     func fillViewportWithTitle() {
         let titleIdentifier = DownloadsGridColumns.identifier(for: .title)
         guard let title = tableView.tableColumn(withIdentifier: titleIdentifier) else { return }
@@ -114,9 +80,10 @@ extension DownloadsGridController {
         guard let columnID = DownloadsGridColumns.columnID(from: column.identifier) else { return }
         guard ColumnMetrics.isResizable(columnID) else { return }
 
+        let context = presentationContext
         let samples = items.compactMap { item -> String? in
             guard case .child = item else { return nil }
-            return displayText(for: item, column: columnID)
+            return GridCellPresenter.content(for: item, column: .data(columnID), context: context).measuredText
         }
         let fitted = ColumnMetrics.autoFitWidth(
             sampleStrings: samples,

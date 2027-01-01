@@ -23,7 +23,7 @@ extension AppModel {
             for id in ids {
                 await handleRowAction(id, action: action)
             }
-        case .reveal, .openInBrowser, .showLog, .retryWithCookies, .enterPasscode:
+        case .reveal, .openInBrowser, .showLog, .retryWithCookies, .enterPasscode, .chooseName:
             break
         }
     }
@@ -38,7 +38,12 @@ extension AppModel {
     private func batchRemove(ids: [UUID], snapshots: [JobSnapshot]) async {
         let targets = snapshots.filter { ids.contains($0.id) }
         if targets.contains(where: needsRemoveConfirm) {
-            let confirmed = await confirm(AppModelDialogs.removeConfirmation(count: ids.count))
+            let waiting = targets.count { $0.state == .awaitingNameChoice }
+            let confirmed = await confirm(
+                ids.count == 1 && waiting == 1
+                    ? AppModelDialogs.deleteWaitingConfirmation()
+                    : AppModelDialogs.removeConfirmation(count: ids.count, waiting: waiting)
+            )
             guard confirmed else { return }
         }
         for id in ids {

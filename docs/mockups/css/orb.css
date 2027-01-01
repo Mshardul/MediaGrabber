@@ -1,0 +1,7 @@
+/* The orb and its message. */
+/* Oracle orb with its message */
+.orb-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-1);min-height:0;padding:var(--page-pad-y) var(--page-gutter);text-align:center}
+.orb{position:relative;flex:none;width:var(--orb-size);height:var(--orb-size)}
+.orb canvas{position:absolute;inset:0;width:100%;height:100%}
+.orb-state p{max-width:var(--prose-max-w);color:var(--dim)}
+.orb-actions{display:flex;gap:var(--sp-2);margin-top:var(--sp-3)}

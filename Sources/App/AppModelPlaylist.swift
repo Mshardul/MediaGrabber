@@ -117,8 +117,19 @@ extension AppModel {
             force: picker.warnings[entry.playlistIndex] != nil,
             prefetched: RequestBuilder.prefetch(from: entry),
             playlistGroupID: groupID,
-            playlistIndex: entry.playlistIndex
+            playlistIndex: entry.playlistIndex,
+            nameChoice: picker.nameChoice(for: entry.playlistIndex)
         )
+    }
+
+    func filesHere(in dump: PlaylistDump, overrides: RunwayOverrides) async -> Set<Int> {
+        await PlaylistPickerModel.filesHere(dump.entries.map {
+            ListedVideo(
+                index: $0.playlistIndex,
+                title: $0.title,
+                request: RequestBuilder.build(from: $0, prefs: prefs, overrides: overrides)
+            )
+        })
     }
 
     func loadPlaylistGroups(for snapshot: QueueSnapshot) {

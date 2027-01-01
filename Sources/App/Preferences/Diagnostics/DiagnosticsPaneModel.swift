@@ -58,7 +58,7 @@ final class DiagnosticsPaneModel {
         var passed = false
         // Built per run, so a tool that appeared since the pane opened is used.
         if let path = report.ytDlp?.path,
-           case .success = await appModel.makeCanaryProbe(path).probe(CanaryProbe.url)
+           case .success = await appModel.makeCanaryProbe(path).check(CanaryProbe.url)
         {
             passed = true
         }

@@ -38,12 +38,14 @@ extension AppModel {
         case .openInBrowser: openInBrowser(jobID: id)
         case .retry: await engine.retry(id)
         case .showLog: await showLog(jobID: id)
-        case .retryWithCookies, .enterPasscode: presentFixPrompt(for: id, action: action)
+        case .chooseName, .retryWithCookies, .enterPasscode: presentPrompt(for: id, action: action)
         }
     }
 
-    private func presentFixPrompt(for id: UUID, action: RowAction) {
-        if action == .enterPasscode {
+    private func presentPrompt(for id: UUID, action: RowAction) {
+        if action == .chooseName {
+            chooseName(id)
+        } else if action == .enterPasscode {
             presentPasscodePrompt(forJob: id)
         } else if prefs.signInScope == .listedSites, !prefs.cookiesFromBrowser.isNone {
             Task { await confirmAddingSignInSite(id) }
@@ -137,7 +139,10 @@ extension AppModel {
     private func confirmedRemove(_ id: UUID) async {
         guard let row = rowStore.rows.first(where: { $0.id == id }) else { return }
         if needsRemoveConfirm(row.snapshot) {
-            let confirmed = await confirm(AppModelDialogs.removeConfirmation(count: 1))
+            let waiting = row.snapshot.state == .awaitingNameChoice
+            let confirmed = await confirm(
+                waiting ? AppModelDialogs.deleteWaitingConfirmation() : AppModelDialogs.removeConfirmation(count: 1)
+            )
             guard confirmed else { return }
         }
         await removeRow(id)
@@ -226,7 +231,7 @@ private extension JobState {
         switch self {
         case .queued, .paused, .probing, .running, .cooldown, .waitingForNetwork:
             true
-        default:
+        case .awaitingNameChoice, .completed, .cancelled, .failed:
             false
         }
     }

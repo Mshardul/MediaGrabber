@@ -6,7 +6,7 @@ public enum SubmitResult: Sendable, Equatable {
 }
 
 public enum PersistedState: Sendable, Equatable, Codable {
-    case queued, paused, completed, cancelled
+    case queued, paused, completed, cancelled, awaitingNameChoice
     case failed(reason: String)
 }
 

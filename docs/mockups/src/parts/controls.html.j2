@@ -7,33 +7,41 @@
 {%- endfor -%}
 {%- endmacro %}
 
-{% macro button(label, style="standard", size="standard", disabled=false, busy=false, lead=none, trail=none) -%}
-<button type="button" class="btn btn-{{ style }} size-{{ size }}"{% if disabled or busy %} disabled{% endif %}>{% if busy %}<span class="spinner"></span>{% endif %}{% if lead %}{{ icon(lead) }}{% endif %}<span class="btn-label">{{ label }}</span>{% if trail %}{{ icon(trail) }}{% endif %}</button>
+{% macro button(label, style="standard", size="standard", disabled=false, busy=false, lead=none, trail=none, classes="", attrs={}) -%}
+<button type="button" class="btn btn-{{ style }} size-{{ size }}{% if classes %} {{ classes }}{% endif %}"{% for name, value in attrs.items() %} {{ name }}="{{ value }}"{% endfor %}{% if disabled or busy %} disabled{% endif %}>{% if busy %}<span class="spinner"></span>{% endif %}{% if lead %}{{ icon(lead) }}{% endif %}<span class="btn-label truncate">{{ label }}</span>{% if trail %}{{ icon(trail) }}{% endif %}</button>
 {%- endmacro %}
 
-{% macro text_link(label) -%}
-<button type="button" class="text-link">{{ label }}</button>
+{% macro text_link(label, classes="") -%}
+<button type="button" class="text-link{% if classes %} {{ classes }}{% endif %}">{{ label }}</button>
 {%- endmacro %}
 
-{% macro icon_button(name, label, size="compact", style="plain") -%}
-<button type="button" class="btn btn-{{ style }} btn-icon size-{{ size }}" title="{{ label }}" aria-label="{{ label }}">{{ icon(name) }}</button>
+{% macro icon_button(name, label, size="compact", style="plain", disabled=false, classes="") -%}
+<button type="button" class="btn btn-{{ style }} btn-icon size-{{ size }}{% if classes %} {{ classes }}{% endif %}" title="{{ label }}" aria-label="{{ label }}"{% if disabled %} disabled{% endif %}>{{ icon(name) }}</button>
 {%- endmacro %}
 
 {% macro picker(label, lead=none, kind="") -%}
-<button type="button" class="picker{% if kind %} picker-{{ kind }}{% endif %}" title="{{ label }}">{% if lead %}<span class="lead">{{ icon(lead) }}</span>{% endif %}<span class="btn-label{% if kind == 'icon' %} sr-only{% endif %}">{{ label }}</span>{{ icon("disclosure-open") }}</button>
+<button type="button" class="picker{% if kind %} picker-{{ kind }}{% endif %}" title="{{ label }}">{% if lead %}<span class="lead">{{ icon(lead) }}</span>{% endif %}<span class="btn-label truncate{% if kind == 'icon' %} sr-only{% endif %}">{{ label }}</span>{{ icon("disclosure-open") }}</button>
 {%- endmacro %}
 
-{% macro segment(options, selected) -%}
-<div class="segment" role="radiogroup">
+{% macro segment(options, selected, role="radiogroup", label="", classes="", checked=none) -%}
+<div class="segment{% if classes %} {{ classes }}{% endif %}" role="{{ role }}"{% if checked is not none %} aria-checked="{{ 'true' if checked else 'false' }}"{% endif %}{% if label %} aria-label="{{ label }}"{% endif %}>
   {% for option in options %}
-  <span role="radio" aria-checked="{{ 'true' if option == selected else 'false' }}">{{ option }}</span>
+  <span class="truncate"{% if role == "radiogroup" %} role="radio"{% endif %} aria-checked="{{ 'true' if option == selected else 'false' }}">{{ option }}</span>
   {% endfor %}
 </div>
 {%- endmacro %}
 
+{# The shell of every popup list; the caller draws what sits under the caption. #}
+{% macro popover_shell(caption, classes="", role="dialog", label="", foot=none, foot_class="popover-foot") -%}
+<div class="popover surface{% if classes %} {{ classes }}{% endif %}" role="{{ role }}" aria-label="{{ label or caption }}">
+  <p class="popover-caption kicker">{{ caption }}</p>
+  {{ caller() }}
+  {% if foot %}<div class="{{ foot_class }}">{{ button(foot, size="compact") }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
 {% macro popover(caption, rows, selected) -%}
-<div class="popover" role="listbox" aria-label="{{ caption }}">
-  <p class="popover-caption">{{ caption }}</p>
+{% call popover_shell(caption, role="listbox") %}
   <ul class="popover-list">
     {% for title, subtitle in rows %}
     <li role="option" aria-selected="{{ 'true' if title == selected else 'false' }}">
@@ -42,7 +50,15 @@
     </li>
     {% endfor %}
   </ul>
-</div>
+{% endcall %}
+{%- endmacro %}
+
+{% macro thumb(classes="") -%}
+<span class="thumb{% if classes %} {{ classes }}{% endif %}">{{ icon("picture") }}</span>
+{%- endmacro %}
+
+{% macro bar(value, label=true, still=false) -%}
+<span class="bar progress-{{ value }}{% if still %} still{% endif %}"{% if label %} role="progressbar" aria-valuenow="{{ value }}"{% endif %}><i></i></span>
 {%- endmacro %}
 
 {% macro check(state, label) -%}

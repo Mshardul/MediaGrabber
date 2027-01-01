@@ -2,7 +2,7 @@
 {% from "parts/table.html.j2" import toolbar, heading, row, group %}
 {% set screen_id = "playlist-group-failed" %}
 {% set title = "Group with failed and cancelled videos" %}
-{% set caption = "Failed and cancelled videos are counted separately, each with its own status icon." %}
+{% set caption = "Failed videos are added to the playlist row's count; each video row keeps its own status icon." %}
 {% set tickets = ["mg-019", "mg-328"] %}
 {% call window(progress=62) %}
 <div class="window-body">

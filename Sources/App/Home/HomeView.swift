@@ -274,7 +274,7 @@ extension HomeView {
     }
 
     private func addPlaylistSelection() async {
-        guard let playlistPickerModel, playlistPickerModel.selectedCount > 0 else { return }
+        guard let playlistPickerModel, !playlistPickerModel.submitted.isEmpty else { return }
         let queued = await appModel.addPlaylistSelection(model: playlistPickerModel, overrides: runwayOverrides)
         guard queued else { return }
         appModel.hasGrabbedOnce = true
@@ -293,6 +293,12 @@ extension HomeView {
             existing: existingPlaylistRows,
             showPlaylistBanner: showsPlaylistBanner(for: dump)
         )
+        let overrides = runwayOverrides
+        Task {
+            let here = await appModel.filesHere(in: dump, overrides: overrides)
+            guard playlistPickerModel?.dump == dump else { return }
+            playlistPickerModel?.filesHere = here
+        }
     }
 
     private var existingPlaylistRows: [(url: String, completed: Bool)] {

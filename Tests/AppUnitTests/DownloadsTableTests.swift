@@ -134,7 +134,7 @@ final class DownloadsTableTests: XCTestCase {
             case .showLog:
                 XCTAssertTrue(completedEnabled, "\(action)")
                 XCTAssertFalse(queuedEnabled, "\(action)")
-            case .resume, .retry, .retryWithCookies, .enterPasscode:
+            case .resume, .retry, .retryWithCookies, .enterPasscode, .chooseName:
                 XCTAssertFalse(queuedEnabled, "\(action)")
                 XCTAssertFalse(completedEnabled, "\(action)")
             }

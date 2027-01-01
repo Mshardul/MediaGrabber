@@ -34,6 +34,23 @@ public struct DownloadRequest: Codable, Sendable, Equatable {
         self.audioLanguage = audioLanguage
     }
 
+    // The extension the finished file will have, when the choice fixes it.
+    public var expectedExtension: String? {
+        switch kind {
+        case .video: container
+        case let .audio(format): format.rawValue
+        }
+    }
+
+    // The finished file's name, known before anything is downloaded; a format with folders keeps them.
+    public func expectedName(for fields: MediaFields) -> String? {
+        guard let expectedExtension else { return nil }
+        return FilenameTemplate.render(
+            FilenameTemplate.validOrStandard(filenameTemplate), fields: fields, kind: kind,
+            audioLanguage: audioLanguage, fileExtension: expectedExtension
+        )
+    }
+
     enum CodingKeys: String, CodingKey {
         case url, destFolder, kind, container, filenameTemplate, audioLanguage
     }

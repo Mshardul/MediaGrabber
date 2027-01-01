@@ -29,6 +29,9 @@ final class ConcurrencyLimitTests: XCTestCase {
                 ytDlp: .fixed(Fix.ytDlp),
                 jobLogDir: Fix.scratchLogDir(),
                 cookieBrowsers: TestLocations.make().browsers,
+                locations: TestLocations.make(),
+                ffprobeURL: Fix.ffprobe,
+                ffprobeIsExecutable: { _ in true },
                 networkMonitor: FakeNetworkMonitor()
             ),
             preferences: preferences

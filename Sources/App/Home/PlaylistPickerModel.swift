@@ -7,6 +7,34 @@ struct PlaylistPickerModel: Equatable {
     var filter: String
     var warnings: [Int: PlaylistRowWarning]
     var showPlaylistBanner: Bool
+    var filesHere: Set<Int> = []
+    var filesHereChoice = NameChoice.keepBoth
+
+    // Videos to add: skipping leaves out the ones whose file is already here.
+    var submitted: Set<Int> {
+        filesHereChoice == .skip ? checked.subtracting(filesHere) : checked
+    }
+
+    var showsFilesHereChoice: Bool {
+        !checked.isDisjoint(with: filesHere)
+    }
+
+    func nameChoice(for index: Int) -> NameChoice? {
+        filesHere.contains(index) ? filesHereChoice : nil
+    }
+
+    // A listing has no uploader or date, so a format that needs them marks nothing.
+    static func filesHere(_ listed: [ListedVideo]) async -> Set<Int> {
+        await Task.detached {
+            Set(listed.filter { item in
+                guard !item.title.isEmpty,
+                      FilenameTemplate.isKnownFromListing(item.request.filenameTemplate),
+                      let name = item.request.expectedName(for: MediaFields(title: item.title, id: ""))
+                else { return false }
+                return FileManager.default.fileExists(atPath: item.request.destFolder.appendingPathComponent(name).path)
+            }.map(\.index))
+        }.value
+    }
 
     init(
         dump: PlaylistDump,
@@ -120,6 +148,12 @@ struct PlaylistPickerModel: Equatable {
         formatter.countStyle = .file
         return formatter.string(fromByteCount: Int64(bytes))
     }
+}
+
+struct ListedVideo: Sendable {
+    let index: Int
+    let title: String
+    let request: DownloadRequest
 }
 
 enum PlaylistRowWarning: Equatable {

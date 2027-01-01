@@ -1,0 +1,35 @@
+/* Title bar, logo and health chips. */
+/* Title bar */
+.titlebar{flex:none;display:flex;align-items:center;gap:var(--sp-4);height:var(--titlebar-h);padding:0 var(--sp-4) 0 var(--sp-5);background:var(--bar-bg);color:var(--bar-text);border-bottom:var(--bw-structure) solid var(--stroke)}
+.lights{display:flex;gap:var(--sp-2);margin-right:var(--sp-2)}
+.lights i{width:var(--light-size);height:var(--light-size);border-radius:50%;background:var(--light-close)}
+.lights i:nth-child(2){background:var(--light-minimise)}
+.lights i:nth-child(3){background:var(--light-zoom)}
+.brand{display:flex;align-items:center;gap:var(--sp-3);font:var(--w-display) var(--fs-brand) var(--font-display);white-space:nowrap}
+.nav-cluster{display:flex;align-items:center;gap:var(--sp-2);margin-left:auto}
+.nav{display:flex;gap:var(--sp-1)}
+.nav-sep{width:var(--bw-small);height:var(--sp-4);background:currentColor;opacity:.35}
+.bell{position:relative;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;width:var(--btn-h-compact);height:var(--btn-h-compact);border-radius:var(--r-chip);background:none;color:inherit}
+.bell.on{background:var(--bar-on-bg);color:var(--bar-on-text)}
+.bell .badge{position:absolute;top:0;left:55%;background:var(--panel-solid)}
+.nav span{display:flex;align-items:center;justify-content:center;width:var(--btn-h-compact);height:var(--btn-h-compact);border-radius:var(--r-chip)}
+.nav span.on{background:var(--bar-on-bg);color:var(--bar-on-text)}
+.window.inactive .lights i{background:var(--light-off)}
+:root[data-theme="tapedeck"] .titlebar svg.icon{--tone-a:currentColor;--tone-b:var(--ring-a);--panel-solid:var(--brand)}
+:root[data-theme="tapedeck"] :is(.nav span.on,.bell.on) svg.icon{--tone-b:var(--accent-2);--panel-solid:var(--panel)}
+.window.inactive .titlebar > :not(.lights),.window.inactive .chips > *{opacity:.45}
+
+/* Logo, with the overall progress ring while anything downloads */
+.logo{position:relative;flex:none;width:var(--logo-size);height:var(--logo-size)}
+.logo-ball,.logo-shine{position:absolute;inset:var(--logo-inset);border-radius:50%}
+.logo-ball{background:var(--logo-fill);box-shadow:var(--logo-edge)}
+.logo-shine{background:var(--logo-shine)}
+.logo.downloading .logo-ball{animation:spin 6s linear infinite}
+.logo-ring{position:absolute;inset:var(--ring-inset);border-radius:50%;background:conic-gradient(from 0deg,var(--ring-a),var(--ring-b) var(--progress),var(--ring-track) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--ring-thickness)),black calc(100% - var(--ring-thickness-edge)));mask:radial-gradient(farthest-side,transparent calc(100% - var(--ring-thickness)),black calc(100% - var(--ring-thickness-edge)))}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Health chips */
+.chips{flex:none;display:flex;gap:var(--sp-2);padding:var(--sp-2) var(--sp-5);border-bottom:var(--bw-structure) solid var(--stroke)}
+.chip{display:flex;align-items:center;gap:var(--sp-2);height:var(--chip-h);padding:0 var(--sp-3);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-pill);background:var(--panel);color:var(--text);font:var(--fs-data) var(--font-mono);white-space:nowrap;cursor:pointer}
+.chip:not(.lv-healthy){border-color:var(--level);box-shadow:0 0 0 var(--hair-w) var(--level)}
+.chip:disabled{cursor:default;opacity:.7}

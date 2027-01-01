@@ -8,7 +8,7 @@ Run through this list before every release, in order.
 
 3. Uninstall from a read-only copy: copy the app to a read-only volume, run **Preferences → Advanced → Uninstall…**, confirm removal, and confirm no `MediaGrabber.app` remains.
 
-4. `make e2e`: every check prints `ok`; afterwards no `MediaGrabber.app` remains under `build/`.
+4. `make e2e`: the merge tests pass and every check prints `ok`; afterwards no `MediaGrabber.app` remains under `build/`. In the built app, one saved download plays with picture and sound, and a YouTube video saved at 1080p plays.
 
 5. Release notes present: `release-notes/X.Y.Z.md` exists and describes the release in plain words.
 

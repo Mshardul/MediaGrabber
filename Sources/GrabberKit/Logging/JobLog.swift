@@ -5,6 +5,8 @@ final class JobLog: @unchecked Sendable {
     private let request: DownloadRequest
     private let ytDlpVersion: String
     private let playerClient: String?
+    private let command: [String]
+    private let cookieSource: String?
     private let fileURL: URL
     private var handle: FileHandle?
     // The first write that failed; the launcher reports it once the transcript is closed.
@@ -15,8 +17,12 @@ final class JobLog: @unchecked Sendable {
         request: DownloadRequest,
         ytDlpVersion: String,
         playerClient: String? = nil,
+        command: [String] = [],
+        cookieSource: String? = nil,
         dir: URL
     ) {
+        self.command = command
+        self.cookieSource = cookieSource
         self.request = request
         self.ytDlpVersion = ytDlpVersion
         self.playerClient = playerClient
@@ -33,6 +39,9 @@ final class JobLog: @unchecked Sendable {
         request: \(LogRedaction.redact(Self.describe(request)))
         started: \(ISO8601DateFormatter().string(from: Date()))
         yt-dlp: \(ytDlpVersion)
+        ffmpeg: \(ManagedTools.ffmpegVersion)
+        command: \(LogRedaction.redact(command.joined(separator: " ")))
+        cookies: \(cookieSource ?? "none")
         player_client: \(playerClient ?? "-")
         ----
         """

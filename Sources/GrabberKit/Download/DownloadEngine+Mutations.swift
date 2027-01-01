@@ -72,20 +72,14 @@ extension DownloadEngine {
         if job.sizeBytes == nil, let total = progress.totalBytes {
             job.sizeBytes = total
         }
-        bump()
-        emitProgress([id: progress])
-    }
-
-    func recordOutputPath(_ id: UUID, _ url: URL) {
-        guard let job = jobs.first(where: { $0.id == id }) else { return }
-        guard !job.capturedOutputPaths.contains(url) else { return }
-        job.capturedOutputPaths.append(url)
+        pendingProgress[id] = progress
+        publishProgressWhenDue()
     }
 
     func recordExit(
         _ id: UUID,
         _ result: ProcessResult,
-        integrity: IntegrityResult?,
+        finished: FinishedDownload?,
         lastError: ErrorClass?,
         launchFailed: Bool,
         cookiesRequested: Bool = false,
@@ -115,7 +109,13 @@ extension DownloadEngine {
             finishTerminal()
             return
         }
-        if result.exitCode == 0, completeIfClean(job, integrity: integrity) {
+        if result.exitCode == 0 {
+            switch finished {
+            case let .published(receipt): complete(job, receipt: receipt)
+            case .awaitingChoice: awaitNameChoice(job)
+            case let .failed(errorClass): routeFailure(job, id: id, errorClass: errorClass)
+            case nil: routeFailure(job, id: id, errorClass: lastError ?? .unfinishedFile)
+            }
             return
         }
 
@@ -129,33 +129,23 @@ extension DownloadEngine {
         routeFailure(job, id: id, errorClass: errorClass)
     }
 
-    private func completeIfClean(_ job: DownloadJob, integrity: IntegrityResult?) -> Bool {
-        if let quality = integrity?.actualQuality {
-            job.actualQuality = quality
-        }
-        job.integrityVerdict = integrity?.verdict
-        if case .failed = integrity?.verdict {
-            return false
-        }
-        job.outputFiles = finalizedOutputFiles(for: job)
-        sealCompletedDownload(job)
-        job.state = .completed
-        job.finishedAt = .now
+    // The download is whole and holds no slot; only its name is open.
+    private func awaitNameChoice(_ job: DownloadJob) {
+        job.state = .awaitingNameChoice
+        job.isFinishing = false
+        job.pendingChoice = nil
         dropPasscode(for: job)
         recordCleanSuccessFor(job)
         finishTerminal()
-        return true
     }
 
-    private func sealCompletedDownload(_ job: DownloadJob) {
-        if let bytes = Self.measuredBytes(job.outputFiles) {
-            job.sizeBytes = bytes
-        }
-        job.progress = Progress(
-            fraction: 1,
-            downloadedBytes: job.sizeBytes ?? job.progress?.downloadedBytes ?? 0,
-            totalBytes: job.sizeBytes ?? job.progress?.totalBytes
-        )
+    private func complete(_ job: DownloadJob, receipt: Receipt) {
+        markSaved(job, receipt: receipt)
+        dropPasscode(for: job)
+        recordCleanSuccessFor(job)
+        finishTerminal()
+        let id = job.id
+        Task { await removeWorkFolderOnceSaved(id) }
     }
 
     private func routeFailure(_ job: DownloadJob, id: UUID, errorClass: ErrorClass) {
@@ -278,27 +268,10 @@ extension DownloadEngine {
         if result.exitCode != 0, cookiesRequested, extractedZeroCookies {
             return .cookieReadFailed
         }
-        return classifyExit(
-            result: result,
-            lastError: lastError,
-            kind: hint.kind,
-            sawAudioOnly: hint.sawAudioOnly
-        )
-    }
-
-    private func classifyExit(
-        result: ProcessResult,
-        lastError: ErrorClass?,
-        kind: DownloadKind,
-        sawAudioOnly: Bool
-    ) -> ErrorClass {
-        if result.exitCode == 0 {
-            return .incomplete
-        }
         return Self.resolvedExitClass(
-            kind: kind,
+            kind: hint.kind,
             lastError: lastError,
-            sawAudioOnly: sawAudioOnly,
+            sawAudioOnly: hint.sawAudioOnly,
             exitCode: Int(result.exitCode)
         )
     }

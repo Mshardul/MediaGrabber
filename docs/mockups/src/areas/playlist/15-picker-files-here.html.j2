@@ -1,0 +1,6 @@
+{% from "parts/playlist.html.j2" import picker_window %}
+{% set screen_id = "playlist-picker-files-here" %}
+{% set title = "Files already here" %}
+{% set caption = "Videos whose file is already in the folder are marked, and one choice covers them all." %}
+{% set tickets = ["mg-363"] %}
+{{ picker_window(data.PICKER_FILES_HERE) }}

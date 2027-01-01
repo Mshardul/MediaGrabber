@@ -80,15 +80,13 @@ final class RowModel: Identifiable {
         recomputeAll(queuePosition: queuePosition)
     }
 
-    // Returns true if anything changed; any field can be shown, sorted or filtered by.
-    @discardableResult
     func patch(
         _ next: JobSnapshot,
         queuePosition: Int?,
         maxAutoRetries: Int = 5,
         rate: HostRateDisplayState? = nil,
         shieldStatus: ShieldStatus = .missing
-    ) -> Bool {
+    ) {
         let changed = snapshot != next
             || self.queuePosition != queuePosition
             || self.maxAutoRetries != maxAutoRetries
@@ -102,7 +100,6 @@ final class RowModel: Identifiable {
         if changed {
             recomputeAll(queuePosition: queuePosition)
         }
-        return changed
     }
 
     func patchProgress(fraction progress: DownloadProgress) {

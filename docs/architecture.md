@@ -1,6 +1,6 @@
 # Architecture — HLD and LLD
 
-What's shipped through Phase 9 (add flows). Two targets: `GrabberKit` (headless, no SwiftUI, `Sources/GrabberKit/`) and `MediaGrabber` (SwiftUI app, `Sources/App/`).
+How the pieces fit. Two targets: `GrabberKit` (headless, no SwiftUI, `Sources/GrabberKit/`) and `MediaGrabber` (SwiftUI app, `Sources/App/`).
 
 Pairs with [`docs/state-flow.md`](state-flow.md) — that doc owns the job / per-host-rate / shield **state machines** in full (every transition, every trigger); this doc does not repeat them, only shows where they sit in the bigger picture. Revisit both together when a phase changes a component boundary or adds a state.
 
@@ -74,7 +74,11 @@ flowchart TB
 | `LogWriter` / `JobLog` | — | Structured `LogEvent` stream + one raw transcript file per job. `Logging/`. |
 | `PotProviderProcess` | `actor` | Owns the bot-check "shield" child process. State machine detail: `docs/state-flow.md` §3. `PotProvider/`. |
 | `CookieResolver` | pure `struct` | Resolves the chosen browser to a yt-dlp argument; resolves to nothing when no browser is chosen. `Cookies/`. |
+| `ProxyAddress` | pure `enum` | Accepts a proxy with a scheme and host, or a host and port. `Model/ProxyAddress.swift`. |
+| `EngineDiagnostics` | `Sendable` value | Helper port, client order and last detected client, read by Diagnostics. `Download/EngineDiagnostics.swift`. |
 | `ManagedTools` | `struct` | The one answer to "where is this tool": `yt-dlp`, `ffmpeg`, `ffprobe` and `node` all resolve to the bundled copy. No `PATH` or Homebrew lookup anywhere. `Tools/`. |
+| `WorkFolderSweep` | pure `enum` | Deletes job working folders that no job owns, or that belong to a failed job past the retention period; uninstall removes them all. `Download/`. |
+| `MediaToolsReport` | pure `struct` | Reads which ffmpeg, ffprobe and JavaScript runtime yt-dlp found during the setup check. `Onboarding/`. |
 | `AppFootprint` + uninstall flow | `enum` + effects | One list of everything the app writes outside its bundle; Preferences → Advanced → Uninstall removes it, then trashes the app, with no persistence flush in between. `App/`. |
 | `SignInPolicy` | pure `enum` | Decides from error class, host and whether a browser is chosen whether a failure earns a sign-in suggestion. `Cookies/`. |
 
@@ -89,6 +93,9 @@ flowchart TB
 | `HealthController` | `@MainActor @Observable` | Holds `HealthInputs` (online, host rates, YouTube check, tool report, install location, unsaved list), rebuilds the issue list and the four chips, and marks an issue busy while its fix runs. `AppModel.run(_:for:)` runs the fixes the chip dialog (`IssuesDialog`) offers. `App/Chrome/`. |
 | `AlertCenter` | `@MainActor @Observable` | Keeps every alert until it is closed or times out; `AlertHost` shows the newest three, above any dialog. `App/Alerts/`. |
 | `BannerResolver` | pure functions | Priority-resolves the one banner shown, if any (`depMissing > networkDown > circuitOpen > potProviderDown`). `App/Chrome/BannerResolver.swift`. |
+| `LastCheckStore` | `@MainActor` struct | Saves and loads the last Diagnostics check. `App/Preferences/Diagnostics/`. |
+| `DiagnosticsFacts` | value | Builds every Diagnostics row and the copied report from live health, sign-in and engine facts. `App/Preferences/Diagnostics/`. |
+| `MediaOpening` | protocol | Lists players for video or audio and opens a file in one of them. `App/Sharing/`. |
 
 ### 1.2 Request path — paste to download
 
@@ -143,7 +150,7 @@ flowchart LR
     RC -->|.progress, revision gate| RSP[RowStore — patch progress only]
 ```
 
-`DownloadEngine` emits two kinds of `QueueEvent` on one `AsyncStream`: `.snapshot(QueueSnapshot)` (full job list + `revision` + queue halt + host-rate summary + online + shield status, after every structural mutation) and `.progress([UUID: Progress], revision:)` (a delta map, much higher frequency, no full rebuild). Both consumers gate on `revision >= lastRevision` to drop stale or duplicate events — the coalescing mechanism that keeps a fast-progressing download from thrashing the UI. `RowStore` further only recomputes its visible/sorted list when something sort- or bucket-relevant actually changed; `RowModel.patch` diffs field-by-field so unaffected derived strings (`statusText`, `speedText`) are not recomputed on every tick.
+`DownloadEngine` emits two kinds of `QueueEvent` on one `AsyncStream`: `.snapshot(QueueSnapshot)` (full job list + `revision` + queue halt + host-rate summary + online + shield status, after every structural mutation) and `.progress([UUID: Progress], revision:)` (a delta map, no full rebuild). The engine keeps the latest progress of each running download and publishes them together at most twice a second; snapshots are not held back. Both consumers gate on `revision >= lastRevision` to drop stale or duplicate events. A snapshot always recomputes the visible list so a finished job leaves the Downloading rail; a progress event recomputes it only when a Progress, ETA or Size sort or a 10% bucket changed. A Progress or ETA sort holds its order and re-orders on every sixth progress event, and at once on a header click, a filter change, an added or removed download or a state change. `RowStore.revision` rises on every change, which is how the grid learns of it. The grid inserts, removes and moves rows by id, then shows fresh content in the cells that exist; a cell redraws only when its `CellContent` or the theme differs.
 
 `AppModel.runConsumer()` is a `for await event in engine.events` loop; if the stream ever ends it logs, sleeps, and does a hard resync from `engine.currentSnapshot()` — a self-healing reconnect rather than a crash.
 
@@ -155,7 +162,9 @@ Live/transient states clamp to `.queued` on write (`.running`, `.probing`, `.wai
 
 ### 1.5 Config path
 
-`Preferences` is `@Observable`, backed directly by `UserDefaults`. The engine holds a live reference and reads it **at the point of use**, not cached — `cap` reads `preferences.maxConcurrentDownloads` on every scheduling pass, and `launchDownload` reads `proxyURL` / `forceIPv4` / `speedLimitKBps` / `cookiesFromBrowser` at the moment a process is spawned. A preference change therefore applies to the next scheduling pass or the next launched job, never retroactively to a process already running.
+`Preferences` is `@Observable`, backed directly by `UserDefaults`. The engine holds a live reference and reads it **at the point of use**, not cached — `cap` reads `preferences.maxConcurrentDownloads` on every scheduling pass, and `launchDownload` reads `proxyURL` / `forceIPv4` / `effectiveSpeedLimitKBps` / `cookiesFromBrowser` at the moment a process is spawned. A changed parallel-download limit is applied at once through `DownloadEngine.applyConcurrencyLimit()`. A preference change therefore applies to the next scheduling pass or the next launched job, never retroactively to a process already running.
+
+`ProxyAddress` checks a typed proxy before it is saved. `LastCheckStore` keeps the result and time of the last Diagnostics check. `EngineDiagnostics` is the engine's report of helper port, client order and the client of the most recent link check. `MediaOpening` lists the Mac's video and audio players and opens a saved file in the chosen one.
 
 `EngineTuning` is a separate, mostly-static surface (rate-limit thresholds, backoff ladder, fragment counts, metadata-probe limits), resolved once from environment variables via `EngineTuning.resolved()` and threaded through `EngineDependencies.tuning`. See `docs/state-flow.md` §2 for its fields and defaults.
 
@@ -264,6 +273,8 @@ Every mutation bumps `revision` (an actor-isolated `UInt64` counter) before emit
 | `SubmitResult` | `.queued(UUID)` or `.duplicateExists(existing:wasCompleted:)`. |
 | `PersistedJob` | `Codable` disk projection of a job; live states clamp to `.queued` on write. |
 | `RateState` / `HostRateDisplayState` | Per-host rate machine state and its UI-safe display projection — full detail in `docs/state-flow.md` §2. |
+| `EngineDiagnostics` | Helper port, client order and last detected client for Diagnostics. |
+| `LastCheck` | Saved result and time of the last Diagnostics or onboarding check. |
 
 ### 2.6 Process / child-process rules
 

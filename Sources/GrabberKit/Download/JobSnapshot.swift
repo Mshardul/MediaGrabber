@@ -7,6 +7,7 @@ public enum JobState: Sendable, Equatable {
     case paused
     case waitingForNetwork
     case cooldown(until: Date)
+    case awaitingNameChoice
     case completed
     case cancelled
     case failed(ErrorClass)
@@ -14,8 +15,8 @@ public enum JobState: Sendable, Equatable {
 
 public enum IntegrityVerdict: Sendable, Equatable {
     case passed
-    case failed(reason: String)
-    case skipped(reason: String)
+    case unplayable
+    case couldNotCheck(toolsMissing: Bool)
 }
 
 public enum QueueHaltReason: Sendable, Equatable {
@@ -27,10 +28,10 @@ public enum QueueHaltReason: Sendable, Equatable {
 public enum RowAction: Sendable, Hashable, CaseIterable {
     case pause, resume, cancel, remove, forceStart, reveal, openInBrowser
     // Gated: the engine never puts these in a job's action set yet.
-    case retry, retryWithCookies, enterPasscode, showLog
+    case retry, retryWithCookies, enterPasscode, showLog, chooseName
 
     public static let displayOrder: [RowAction] = [
-        .pause, .resume, .cancel, .forceStart, .retry, .retryWithCookies, .enterPasscode,
+        .chooseName, .pause, .resume, .cancel, .forceStart, .retry, .retryWithCookies, .enterPasscode,
         .reveal, .openInBrowser, .remove, .showLog
     ]
 }
@@ -62,6 +63,8 @@ public struct JobSnapshot: Sendable, Equatable, Identifiable {
     public let availableActions: Set<RowAction>
     public let probeWaitUntil: Date?
     public let signInAdvice: SignInAdvice
+    public let isFinishing: Bool
+    public let nameClash: String?
 
     public init(
         id: UUID,
@@ -88,7 +91,9 @@ public struct JobSnapshot: Sendable, Equatable, Identifiable {
         integrityVerdict: IntegrityVerdict?,
         availableActions: Set<RowAction>,
         probeWaitUntil: Date? = nil,
-        signInAdvice: SignInAdvice = .none
+        signInAdvice: SignInAdvice = .none,
+        isFinishing: Bool = false,
+        nameClash: String? = nil
     ) {
         self.id = id
         self.url = url
@@ -115,5 +120,7 @@ public struct JobSnapshot: Sendable, Equatable, Identifiable {
         self.availableActions = availableActions
         self.probeWaitUntil = probeWaitUntil
         self.signInAdvice = signInAdvice
+        self.isFinishing = isFinishing
+        self.nameClash = nameClash
     }
 }

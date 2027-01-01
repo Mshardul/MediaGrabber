@@ -1,11 +1,11 @@
 {% from "parts/controls.html.j2" import icon %}
 {% set screen_id = "icons-link" %}
-{% set title = "Link and page icons (locked)" %}
+{% set title = "Link and page icons" %}
 {% set caption = "Each drawing large, then at the size it is used. Switch theme and palette above." %}
 {% set tickets = ["mg-010"] %}
 <div class="icon-sheet">
   <section class="icon-group">
-    <h3>Links and pages</h3>
+    <h3 class="kicker">Links and pages</h3>
     <ul>
       {% for name, label in (("github", "GitHub"), ("linkedin", "LinkedIn"), ("portfolio", "Portfolio"), ("mail", "Email"), ("pulse", "Diagnostics"), ("person", "Person")) %}
       <li class="icon-tile">

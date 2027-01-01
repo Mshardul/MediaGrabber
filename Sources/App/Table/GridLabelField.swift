@@ -12,9 +12,24 @@ final class VerticallyCenteredTextFieldCell: NSTextFieldCell {
     }
 }
 
-final class GridLabelField: NSTextField {
+final class GridLabelField: NSTextField, GridCell {
+    var shown: (content: CellContent, appearance: CellAppearance)?
+    var send: ((GridIntent) -> Void)?
+
     override static var cellClass: AnyClass? {
         get { VerticallyCenteredTextFieldCell.self }
         set {}
+    }
+
+    func draw(_ content: CellContent, tokens: DownloadsGridTokens) {
+        guard case let .text(string, tip) = content else {
+            stringValue = ""
+            toolTip = nil
+            return
+        }
+        font = tokens.cell
+        textColor = tokens.dim
+        stringValue = string
+        toolTip = tip
     }
 }

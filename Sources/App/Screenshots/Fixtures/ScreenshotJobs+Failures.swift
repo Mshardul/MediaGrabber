@@ -10,6 +10,7 @@
                 .cookieReadFailed, .geoBlocked, .private, .unavailable, .ageRestricted, .networkDown,
                 .diskFull, .permissionDenied, .incomplete, .depMissing, .potProviderDown,
                 .passcodeRequired, .passcodeRejected, .forbidden, .accessDenied,
+                .mediaToolsUnavailable, .unfinishedFile, .fileCheckFailed, .nameTooLong, .destinationUnavailable,
                 .unknown(raw: "The site returned an unexpected response.")
             ]
             return classes.enumerated().map { offset, errorClass in

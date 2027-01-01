@@ -18,7 +18,10 @@ final class EngineHaltTests: XCTestCase {
                 ytDlp: .fixed(Fix.ytDlp),
                 jobLogDir: Fix.scratchLogDir(),
                 cookieBrowsers: TestLocations.make().browsers,
-                debugFlags: EngineDebugFlags(concurrencyCapOverride: 2)
+                locations: TestLocations.make(),
+                debugFlags: EngineDebugFlags(concurrencyCapOverride: 2),
+                ffprobeURL: Fix.ffprobe,
+                ffprobeIsExecutable: { _ in true }
             ),
             preferences: Preferences(
                 defaults: UserDefaults(suiteName: UUID().uuidString)!,

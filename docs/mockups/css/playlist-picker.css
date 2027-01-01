@@ -1,0 +1,26 @@
+/* The playlist picker. */
+/* Playlist picker: flat rows in a fixed-width card */
+.playlist-picker{display:flex;flex-direction:column;gap:var(--sp-3);width:var(--picker-w);max-height:calc(var(--window-h) - var(--sp-8) * 2);padding:var(--sp-5);border-radius:var(--r-card)}
+.playlist-picker header p{font-size:var(--fs-small);color:var(--dim)}
+.picker-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);border:var(--bw-small) solid var(--warn);border-radius:var(--r-control);background:var(--panel-hi);color:var(--warn);font:600 var(--fs-small) var(--font-body)}
+.picker-banner p{padding-top:var(--sp-1)}
+.picker-tools{display:flex;align-items:center;gap:var(--sp-2)}
+.picker-filter{flex:1;min-width:0;height:var(--btn-h-standard);padding:0 var(--sp-3);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-control);background:var(--panel);font-size:var(--fs-small);line-height:calc(var(--btn-h-standard) - var(--line-w))}
+.picker-filter.placeholder{color:var(--faint)}
+/* The list is sized by the full set of videos, so the card keeps its height while the filter changes */
+.picker-list{display:grid;flex:0 1 auto;min-height:0}
+.picker-list > *{grid-area:1 / 1}
+.picker-sizer{visibility:hidden;overflow:hidden;pointer-events:none;list-style:none;border:var(--bw-small) solid transparent}
+.picker-rows{min-height:0;overflow:auto;border:var(--bw-small) solid var(--stroke);border-radius:var(--r-control);list-style:none}
+.picker-rows li,.picker-sizer li{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--btn-h-large);padding:var(--sp-1) var(--sp-3);border-bottom:var(--bw-small) solid var(--hair)}
+.picker-rows li:last-child,.picker-sizer li:last-child{border-bottom:0}
+.picker-rows .thumb,.picker-sizer .thumb{width:var(--thumb-w);height:var(--thumb-h)}
+.picker-name{flex:1;min-width:0}
+.picker-note{flex:none;font:var(--fs-th) var(--font-mono);color:var(--warn)}
+.picker-data{flex:none;min-width:var(--picker-data-min-w);text-align:right;font:var(--fs-data) var(--font-mono);color:var(--dim)}
+.picker-size{min-width:var(--picker-size-min-w)}
+.playlist-picker footer{display:flex;flex-direction:column;gap:var(--sp-3)}
+.playlist-picker footer p{font-size:var(--fs-small);color:var(--dim)}
+.playlist-picker footer div{display:flex;justify-content:flex-end;gap:var(--sp-2)}
+
+.picker-tools > span{white-space:nowrap}

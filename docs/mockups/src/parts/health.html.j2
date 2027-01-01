@@ -1,5 +1,6 @@
 {# Health chips, their issues dialog and the alerts that report them. #}
 {% from "parts/controls.html.j2" import icon, button, icon_button %}
+{% from "parts/dialog.html.j2" import card %}
 
 {% macro mark(level) -%}
 {%- for theme, theme_name, palettes in data.THEMES -%}
@@ -19,10 +20,12 @@
 {%- endmacro %}
 
 {% macro issues_dialog(sample, category, busy=false) -%}
+<div class="scrim">{{ issues_card(sample, category, busy) }}</div>
+{%- endmacro %}
+
+{% macro issues_card(sample, category, busy=false) -%}
 {% set name = dict(data.CATEGORIES)[category] %}
-<div class="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="{{ name }}">
-    <header class="dialog-head">{{ mark(data.worst_level(sample, category)) }}<h3>{{ name }}</h3>{{ icon_button("close", "Close") }}</header>
+{% call card(name, mark(data.worst_level(sample, category)), trail=icon_button("close", "Close")) %}
     <ul class="issues">
       {% for issue in data.sorted_issues(sample, category) %}
       <li>
@@ -34,13 +37,12 @@
       <li>{{ mark("healthy") }}<div><b>No problems found.</b></div></li>
       {% endfor %}
     </ul>
-  </div>
-</div>
+{% endcall %}
 {%- endmacro %}
 
 {% macro alert(level, text, action=none) -%}
-<div class="alert{% if level in ("blocked", "problem") %} stays{% endif %}" role="status">
-  {{ mark(level) }}<p>{{ text }}</p>{{ icon_button("close", "Close") }}
+<div class="alert surface{% if level in ("blocked", "problem") %} stays{% endif %}" role="status">
+  {{ mark(level) }}<p class="truncate">{{ text }}</p>{{ icon_button("close", "Close") }}
   {% if action %}<div class="alert-action">{{ button(action, size="compact") }}</div>{% endif %}
 </div>
 {%- endmacro %}
@@ -54,8 +56,8 @@
 
 {# The Notifications pane floats over the right side of the window; Clear all shows only with something to clear. #}
 {% macro pane_shell(subtitle, clearable=true) -%}
-<aside class="notif-pane" aria-label="Notifications">
-  <header class="pane-head"><div><h2>Notifications</h2>{% if subtitle %}<p>{{ subtitle }}</p>{% endif %}</div>{{ icon_button("close", "Close") }}</header>
+<aside class="notif-pane surface" aria-label="Notifications">
+  <header class="pane-head"><div><h2 class="section-title">Notifications</h2>{% if subtitle %}<p>{{ subtitle }}</p>{% endif %}</div>{{ icon_button("close", "Close") }}</header>
   {% if clearable %}<div class="pane-tools">{{ button("Clear all", "plain", "compact") }}</div>{% endif %}
   {{ caller() }}
 </aside>
@@ -64,10 +66,14 @@
 {# Every alert kept, newest first. #}
 {% macro notifications_pane(rows) -%}
 {% call pane_shell(rows | length ~ " kept") %}
-  <ul class="log-list">
-    {% for level, text, action, when in rows %}
-    <li class="log-row">{{ mark(level) }}<div><b>{{ text }}</b><p>{{ when }}</p></div>{% if action %}{{ button(action, "standard", "compact") }}{% endif %}</li>
-    {% endfor %}
-  </ul>
+  {{ log_list(rows) }}
 {% endcall %}
+{%- endmacro %}
+
+{% macro log_list(rows) -%}
+<ul class="log-list">
+  {% for level, text, action, when in rows %}
+  <li class="log-row">{{ mark(level) }}<div><b>{{ text }}</b><p>{{ when }}</p></div>{% if action %}{{ button(action, "standard", "compact") }}{% endif %}</li>
+  {% endfor %}
+</ul>
 {%- endmacro %}

@@ -40,8 +40,13 @@ extension View {
                     appModel.resolveConfirmation(confirmed, suppressFutures: suppress)
                 }
                 .id(request.id)
-            } else {
+            } else if appModel.isPasscodePromptShown {
                 PasscodeDialog(appModel: appModel)
+            } else if let prompt = appModel.nameClash {
+                NameClashDialog(prompt: prompt) { choice in
+                    Task { await appModel.answerNameClash(choice) }
+                }
+                .id(prompt.jobID)
             }
         }
     }

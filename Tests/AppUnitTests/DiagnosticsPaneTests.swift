@@ -175,4 +175,27 @@ final class DiagnosticsPaneTests: XCTestCase {
         await share.value
         XCTAssertNil(spy.sharedData)
     }
+
+    func test_failedCheck_writesARedactedProbeLine() async throws {
+        let locations = TestLocations.make()
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let missing = ToolInfo(
+            path: locations.applicationSupport.appendingPathComponent("missing-yt-dlp"),
+            version: "0"
+        )
+        let app = AppModel(
+            engine: FakeEngine(),
+            prefs: Preferences(defaults: defaults, downloadsFolder: locations.downloads),
+            log: LogWriter(directory: locations.logs),
+            locations: locations,
+            defaults: defaults,
+            suppression: UserDefaultsSuppressionStore(defaults: defaults),
+            envProbe: FakeEnvironmentProbe(EnvironmentReport(ytDlp: missing, ffmpeg: missing, ffprobe: missing)),
+            appUpdating: IdleAppUpdating()
+        )
+        await makeModel(app).runCheck()
+        XCTAssertTrue(try AppModelTestHelpers.logContainsEvent("probe.process", in: locations.logs))
+        let log = try String(contentsOf: locations.logs.appendingPathComponent("app.log"), encoding: .utf8)
+        XCTAssertFalse(log.contains(locations.home.path), log)
+    }
 }

@@ -1,0 +1,32 @@
+/* Icons and health marks. */
+/* Icons: one sprite per theme, with the heavier stroke in Tape Deck */
+svg.icon,svg.mark{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.icon{width:var(--icon-size);height:var(--icon-size)}
+.choices .grab svg.icon{width:var(--icon-size-grab);height:var(--icon-size-grab)}
+.au-line,.au-fill,.au-fill-b,.au-detail{fill:none;stroke-width:1.75}
+.au-line,.au-fill{stroke:var(--tone-a,var(--accent))}
+.au-fill{fill:color-mix(in srgb,var(--tone-a,var(--accent)) 18%,transparent)}
+.au-detail{stroke:var(--tone-b,var(--accent-2))}
+.au-fill-b{stroke:var(--tone-b,var(--accent-2));fill:color-mix(in srgb,var(--tone-b,var(--accent-2)) 18%,transparent)}
+.au-bold{stroke-width:2.2}
+.au-dot-b{fill:var(--tone-b,var(--accent-2));stroke:none}
+.au-dot{fill:var(--tone-a,var(--accent));stroke:none}
+.btn-main svg.icon{--tone-a:var(--on-accent);--tone-b:var(--on-accent)}
+.td-a,.td-b,.td-p{stroke:none}
+.td-eo{fill-rule:evenodd}
+.td-a{fill:var(--tone-a,var(--accent-ink))}
+.td-b{fill:var(--tone-b,var(--accent-2))}
+.td-p{fill:var(--panel-solid)}
+.td-sa,.td-sb,.td-sp{fill:none;stroke-width:3}
+.td-sa{stroke:var(--tone-a,var(--accent-ink))}
+.td-sb{stroke:var(--tone-b,var(--accent-2))}
+.td-sp{stroke:var(--panel-solid);stroke-width:2.4}
+:root[data-theme="aurora"] :is(.row-actions,.selection,.icon-big,.rail,.status,.nav,.bell,.chips,.dialog-head,.thead,.caret,.picker,.tinted-links) svg.icon{filter:drop-shadow(0 0 var(--icon-glow-r) color-mix(in srgb,var(--accent) 45%,transparent))}
+:root[data-theme="aurora"] .only-tapedeck,:root[data-theme="tapedeck"] .only-aurora{display:none}
+:root[data-theme="tapedeck"] svg.icon{stroke-width:2.6}
+
+/* Health levels differ in shape and colour */
+.lv-blocked{--level:var(--blocked)} .lv-problem{--level:var(--problem)}
+.lv-warning{--level:var(--warning)} .lv-healthy{--level:var(--healthy)}
+svg.mark{width:var(--icon-size);height:var(--icon-size);--tone-a:var(--level);--tone-b:var(--level)}
+:root[data-theme="aurora"] svg.mark{filter:drop-shadow(0 0 var(--icon-glow-r) color-mix(in srgb,var(--level) 45%,transparent))}

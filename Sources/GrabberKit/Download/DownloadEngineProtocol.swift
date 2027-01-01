@@ -21,6 +21,7 @@ public protocol DownloadEngineProtocol: Sendable {
     func retryWithPasscode(_ id: UUID, passcode: String) async
     func cancel(_ id: UUID) async
     func remove(_ id: UUID) async
+    func resolveNameClash(_ id: UUID, _ choice: NameChoice) async
     func forceStart(_ id: UUID) async
     func willForceStartEvict(_ id: UUID) async -> Bool
     func resetCircuit(_ host: RateHost) async
@@ -68,8 +69,12 @@ public struct EngineDependencies: Sendable {
 
     public var jobLogDir: URL
     public var cookieBrowsers: BrowserLocations
+    // Where working folders and their registry live.
+    public var locations: AppLocations
+    public var ytDlpIsExecutable: @Sendable (URL) -> Bool
     public var debugFlags: EngineDebugFlags
     public var tuning: EngineTuning
+    public var ffmpegURL: URL?
     public var ffprobeURL: URL?
     // Injected so a test can drive the integrity path without a real ffprobe on disk.
     public var ffprobeIsExecutable: @Sendable (URL) -> Bool
@@ -81,6 +86,8 @@ public struct EngineDependencies: Sendable {
     public var potProvider: any PotProviding
     public var playerClientOrder: any PlayerClientOrdering
     public var nodeURL: URL?
+    // Injected so a test never fills the user's Trash.
+    public var trash: @Sendable (URL) throws -> Void
 
     public init(
         runner: ProcessRunning,
@@ -92,8 +99,11 @@ public struct EngineDependencies: Sendable {
         ytDlpVersion: String = "unknown",
         jobLogDir: URL,
         cookieBrowsers: BrowserLocations,
+        locations: AppLocations,
+        ytDlpIsExecutable: @escaping @Sendable (URL) -> Bool = { _ in true },
         debugFlags: EngineDebugFlags = .init(),
         tuning: EngineTuning = .default,
+        ffmpegURL: URL? = nil,
         ffprobeURL: URL? = nil,
         ffprobeIsExecutable: @escaping @Sendable (URL) -> Bool = { url in
             FileManager.default.isExecutableFile(atPath: url.path)
@@ -104,8 +114,12 @@ public struct EngineDependencies: Sendable {
         networkMonitor: (any NetworkPathMonitoring)? = nil,
         potProvider: any PotProviding = MissingPotProvider(),
         playerClientOrder: any PlayerClientOrdering = BundledPlayerClientOrder(),
-        nodeURL: URL? = nil
+        nodeURL: URL? = nil,
+        trash: @escaping @Sendable (URL) throws -> Void = { url in
+            try FileManager.default.trashItem(at: url, resultingItemURL: nil)
+        }
     ) {
+        self.trash = trash
         self.runner = runner
         self.fileManager = fileManager
         self.probe = probe
@@ -115,8 +129,11 @@ public struct EngineDependencies: Sendable {
         self.ytDlpVersion = ytDlpVersion
         self.jobLogDir = jobLogDir
         self.cookieBrowsers = cookieBrowsers
+        self.locations = locations
+        self.ytDlpIsExecutable = ytDlpIsExecutable
         self.debugFlags = debugFlags
         self.tuning = tuning
+        self.ffmpegURL = ffmpegURL
         self.ffprobeURL = ffprobeURL
         self.ffprobeIsExecutable = ffprobeIsExecutable
         self.log = log
@@ -163,8 +180,12 @@ public struct EngineDependencies: Sendable {
             ytDlp: ytDlp,
             jobLogDir: locations.jobLogs,
             cookieBrowsers: locations.browsers,
+            locations: locations,
+            ytDlpIsExecutable: { FileManager.default.isExecutableFile(atPath: $0.path) },
             debugFlags: debugFlags,
             tuning: tuning,
+            // Passed even when missing, so yt-dlp reports it instead of using whatever is on the PATH.
+            ffmpegURL: ManagedTools.live().ffmpegURL,
             ffprobeURL: ffprobeURL ?? Self.locateFfprobe(),
             log: log,
             persistence: persistence ?? NoopPersisting(),
@@ -200,6 +221,10 @@ public struct NoopPersisting: QueuePersisting {
     }
 
     public func disableWrites() {}
+    public var didLoadCleanly: Bool {
+        true
+    }
+
     public func loadQueue() -> [PersistedJob] {
         []
     }

@@ -24,7 +24,7 @@
   --column-w:760px; --column-w-wide:960px; --page-gutter:var(--sp-6); --page-pad-y:var(--sp-5); --card-pad-x:var(--sp-5); --page-content-w:calc(var(--column-w) - var(--page-gutter) * 2); --field-h:34px;
 }
 
-/* Sizes by role: screens.css and the pages use these names, never a raw length */
+/* Sizes by role: the stylesheets and pages use these names, never a raw length */
 :root{
   --sp-0:2px;
   --hair-w:1px; --line-w:2px; --drop-w:3px; --underline-offset:3px;
@@ -39,7 +39,7 @@
   --ring-thickness:3px; --ring-thickness-edge:2.5px;
   --badge-min-w:18px; --badge-lh:16px; --th-filter-size:18px; --check-mixed-w:8px;
   --thumb-row-w:36px; --thumb-row-h:22px; --picker-data-min-w:40px; --picker-size-min-w:64px;
-  --bar-h:6px; --rollup-bar-w:120px; --child-tick-w:14px;
+  --bar-h:6px; --child-tick-w:14px;
   --popover-max-w:340px; --popover-max-h:360px; --filter-pop-min-w:200px; --columns-pop-w:260px;
   --prose-max-w:54ch;
   --number-field-w:96px; --stepper-value-min-w:32px;
@@ -164,7 +164,7 @@
 :root{--orb-size:380px; --orb-size-empty:420px; --orb-size-empty-narrow:380px; --orb-size-empty-wide:520px; --orb-size-onboarding:420px; --orb-size-onboarding-wide:520px}
 
 /* Playlist picker and downloads table */
-:root{--picker-w:560px; --check-size:16px; --row-h:40px; --head-h:34px; --group-h:52px; --spine-x:24px; --child-indent:44px;
+:root{--picker-w:560px; --check-size:16px; --row-h:40px; --head-h:34px; --spine-x:24px; --child-indent:44px;
   --col-progress:92px; --col-speed:80px; --col-eta:56px; --col-quality:100px; --col-size:72px; --col-menu:44px; --col-check:40px; --col-title-min:260px}
 
 /* Home */
@@ -174,7 +174,7 @@
 :root{--orb-size-help:250px; --orb-size-help-narrow:230px; --orb-size-help-wide:340px; --help-scene-w-wide:1100px; --help-bubble-w:420px; --help-slide:400ms}
 
 /* About and Developer */
-:root{--orb-size-about:200px; --orb-size-about-narrow:190px; --orb-size-about-wide:280px; --prefs-control-w:240px; --prefs-row-h:52px; --prefs-tile:30px; --portrait-size:128px; --portrait-ring-size:260px}
+:root{--orb-size-about:200px; --orb-size-about-narrow:190px; --orb-size-about-wide:280px; --index-column:260px; --prefs-control-w:240px; --prefs-row-h:52px; --prefs-tile:30px; --portrait-size:128px; --portrait-ring-size:260px}
 
 /* Palette swatches: each palette's accent pair, drawn whichever palette is active */
 :root{

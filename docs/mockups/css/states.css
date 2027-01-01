@@ -1,0 +1,9 @@
+/* The interaction states grid. */
+/* Interaction states page: each control family at rest, hover, focus, pressed and disabled */
+.states-grid{display:grid;grid-template-columns:max-content repeat(5,1fr);align-items:center;gap:var(--sp-3) var(--sp-5);padding:var(--sp-5);background:var(--panel-solid);color:var(--text);border:var(--bw-structure) solid var(--stroke);border-radius:var(--r-window)}
+.states-head,.states-row{font:var(--fs-kicker) var(--font-mono);color:var(--dim)}
+.states-cell{display:flex;align-items:center}
+.states-cell .btn:not(.btn-icon,.btn-plain),.states-cell .field-input,.states-cell .segment,.states-cell .popover-list,.states-cell .rail{width:100%}
+.states-cell .field-input{display:block;padding:0 var(--sp-3);line-height:calc(var(--btn-h-standard) - var(--line-w));background:var(--panel);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-control)}
+.states-cell .rail{padding:0;border:0}
+.is-disabled{opacity:.45;pointer-events:none}

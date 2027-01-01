@@ -35,7 +35,7 @@ Screens say what a thing is (a main button, a section heading, failure text). On
 
 ## Sources of truth
 
-Behaviour and values come from [design-system.md](../../design-system.md): type §3.2, buttons §3.5, interaction states §3.8, tokens §5. Values it does not give come from `docs/mockups/tokens.css` and `docs/mockups/screens.css`, and are then written into the design system, so the two agree.
+Behaviour and values come from [design-system.md](../../design-system.md): type §3.2, buttons §3.5, interaction states §3.8, tokens §5. Values it does not give come from `docs/mockups/tokens.css` and the stylesheets under `docs/mockups/css/`, and are then written into the design system, so the two agree.
 
 ## Approaches
 

@@ -10,6 +10,7 @@ enum RowStatusText {
         case .paused: "Paused"
         case .waitingForNetwork: "Waiting for network"
         case .cooldown: "Cooling down"
+        case .awaitingNameChoice: "Needs a choice"
         case .completed: "Saved"
         case .cancelled: "Cancelled"
         case .failed: "Failed"
@@ -42,6 +43,8 @@ enum RowRemarkText {
             } else {
                 ""
             }
+        case .awaitingNameChoice:
+            "A file with this name is already here."
         case .running, .paused, .completed, .cancelled:
             ""
         }

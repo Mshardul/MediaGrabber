@@ -5,14 +5,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Preferences: Downloads</title>
-<link rel="stylesheet" href="../tokens.css?v=98b381a3f8">
-<link rel="stylesheet" href="../screens.css?v=98b381a3f8">
-<script src="../screens.js?v=98b381a3f8"></script>
+<link rel="stylesheet" href="../tokens.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/base.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/review.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/window.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/titlebar.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/rail.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/buttons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/alerts.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/popover.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/orb.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/layout.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/notifications.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/home.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/controls.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/playlist-picker.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/table.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/row-actions.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/about.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/interaction.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/states.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog-gallery.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/onboarding.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/columns.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/help.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/preferences.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icon-sheet.css?v=1406710bc8">
+<script src="../screens.js?v=1406710bc8"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
-<script src="../help.js?v=98b381a3f8" defer></script>
+<script src="../help.js?v=1406710bc8" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -245,9 +271,9 @@
 </div>
 <div class="window-body">
 <ul class="rail prefs-rail has-icons">
-  <li class="rail-caption">General</li>
-<li class="on" aria-current="true" title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption">Network &amp; sign-in</li>
-<li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sign-in"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sign-in"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption">System</li>
+  <li class="rail-caption kicker">General</li>
+<li class="on" aria-current="true" title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption kicker">Network &amp; sign-in</li>
+<li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sign-in"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sign-in"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption kicker">System</li>
 <li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
 <div class="content page-pane prefs-page">
   <header class="page-head">
@@ -256,76 +282,83 @@
   <div class="prefs-rows"><section class="prefs-group">
 <h3>Downloading</h3><p class="prefs-note">Simultaneous downloads drop on their own if a site rate-limits you. Some failures aren&#39;t retried.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span>
-  <b class="prefs-label">Downloads folder</b>
-  <div class="prefs-control"><button type="button" class="picker" title="~/Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">~/Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Downloads folder</b>
+  <div class="prefs-control"><button type="button" class="picker" title="~/Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label truncate">~/Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lanes"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lanes"/></svg></span>
-  <b class="prefs-label">Simultaneous downloads</b>
+  <b class="prefs-label truncate">Simultaneous downloads</b>
   <div class="prefs-control"><span class="stepper" role="group" aria-label="Simultaneous downloads"><button type="button" aria-label="Fewer"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-minus"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-minus"/></svg></button><b>3</b><button type="button" aria-label="More"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-plus"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-plus"/></svg></button></span></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span>
-  <b class="prefs-label">Automatic retries</b>
+  <b class="prefs-label truncate">Automatic retries</b>
   <div class="prefs-control"><span class="stepper" role="group" aria-label="Automatic retries"><button type="button" aria-label="Fewer"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-minus"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-minus"/></svg></button><b>2</b><button type="button" aria-label="More"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-plus"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-plus"/></svg></button></span></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-clipboard"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-clipboard"/></svg></span>
-  <b class="prefs-label">Clipboard detection</b>
+  <b class="prefs-label truncate">Clipboard detection</b>
   <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Clipboard detection">
-  <span aria-checked="true">On</span><span aria-checked="false">Off</span>
+  <span class="truncate" aria-checked="true">On</span>
+  <span class="truncate" aria-checked="false">Off</span>
 </div></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span>
+  <b class="prefs-label truncate">Keep unfinished files</b>
+  <div class="prefs-control"><button type="button" class="picker" title="30 days"><span class="btn-label truncate">30 days</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div></div>
 </section><section class="prefs-group">
 <h3>Format</h3><p class="prefs-note">Video falls back to the highest quality available if the exact height isn&#39;t offered.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span>
-  <b class="prefs-label">Media type</b>
+  <b class="prefs-label truncate">Media type</b>
   <div class="prefs-control"><div class="segment" role="radiogroup">
-  <span role="radio" aria-checked="true">Last used</span>
-  <span role="radio" aria-checked="false">Video</span>
-  <span role="radio" aria-checked="false">Audio</span>
+  <span class="truncate" role="radio" aria-checked="true">Last used</span>
+  <span class="truncate" role="radio" aria-checked="false">Video</span>
+  <span class="truncate" role="radio" aria-checked="false">Audio</span>
 </div></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span>
-  <b class="prefs-label">Video quality</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Last used"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">Last used</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Video quality</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Last used"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label truncate">Last used</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span>
-  <b class="prefs-label">Audio language</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Last used"><span class="btn-label">Last used</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Audio language</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Last used"><span class="btn-label truncate">Last used</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-audio"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-audio"/></svg></span>
-  <b class="prefs-label">Audio format</b>
+  <b class="prefs-label truncate">Audio format</b>
   <div class="prefs-control"><div class="segment" role="radiogroup">
-  <span role="radio" aria-checked="true">Last used</span>
-  <span role="radio" aria-checked="false">M4A</span>
-  <span role="radio" aria-checked="false">MP3</span>
+  <span class="truncate" role="radio" aria-checked="true">Last used</span>
+  <span class="truncate" role="radio" aria-checked="false">M4A</span>
+  <span class="truncate" role="radio" aria-checked="false">MP3</span>
 </div></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
-  <b class="prefs-label">Filename format</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Title"><span class="btn-label">Title</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Filename format</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Title"><span class="btn-label truncate">Title</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div></div>
 </section><section class="prefs-group">
 <h3>Notifications</h3><p class="prefs-note">Tell me when a download finishes or fails, or an issue needs attention, while MediaGrabber is in the background.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></span>
-  <b class="prefs-label">Notify in the background</b>
+  <b class="prefs-label truncate">Notify in the background</b>
   <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Notify in the background">
-  <span aria-checked="true">On</span><span aria-checked="false">Off</span>
+  <span class="truncate" aria-checked="true">On</span>
+  <span class="truncate" aria-checked="false">Off</span>
 </div></div>
 </div></div>
 </section><section class="prefs-group">
 <h3>After downloading</h3>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pointer"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pointer"/></svg></span>
-  <b class="prefs-label">Open on double-click</b>
+  <b class="prefs-label truncate">Open on double-click</b>
   <div class="prefs-control"><div class="segment" role="switch" aria-checked="false" aria-label="Open on double-click">
-  <span aria-checked="false">On</span><span aria-checked="true">Off</span>
+  <span class="truncate" aria-checked="false">On</span>
+  <span class="truncate" aria-checked="true">Off</span>
 </div></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span>
-  <b class="prefs-label">Video player</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Default app"><span class="btn-label">Default app</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Video player</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Default app"><span class="btn-label truncate">Default app</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-audio"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-audio"/></svg></span>
-  <b class="prefs-label">Audio player</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Default app"><span class="btn-label">Default app</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Audio player</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Default app"><span class="btn-label truncate">Default app</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div></div>
 </section>
 </div>
@@ -365,9 +398,9 @@
 </div>
 <div class="window-body">
 <ul class="rail prefs-rail has-icons">
-  <li class="rail-caption">General</li>
-<li class="on" aria-current="true" title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption">Network &amp; sign-in</li>
-<li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sign-in"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sign-in"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption">System</li>
+  <li class="rail-caption kicker">General</li>
+<li class="on" aria-current="true" title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption kicker">Network &amp; sign-in</li>
+<li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sign-in"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sign-in"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption kicker">System</li>
 <li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
 <div class="content page-pane prefs-page">
   <header class="page-head">
@@ -376,84 +409,91 @@
   <div class="prefs-rows"><section class="prefs-group">
 <h3>Downloading</h3><p class="prefs-note">Simultaneous downloads drop on their own if a site rate-limits you. Some failures aren&#39;t retried.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span>
-  <b class="prefs-label">Downloads folder</b>
-  <div class="prefs-control"><button type="button" class="picker" title="~/Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">~/Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Downloads folder</b>
+  <div class="prefs-control"><button type="button" class="picker" title="~/Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label truncate">~/Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lanes"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lanes"/></svg></span>
-  <b class="prefs-label">Simultaneous downloads</b>
+  <b class="prefs-label truncate">Simultaneous downloads</b>
   <div class="prefs-control"><span class="stepper" role="group" aria-label="Simultaneous downloads"><button type="button" aria-label="Fewer"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-minus"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-minus"/></svg></button><b>3</b><button type="button" aria-label="More"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-plus"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-plus"/></svg></button></span></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span>
-  <b class="prefs-label">Automatic retries</b>
+  <b class="prefs-label truncate">Automatic retries</b>
   <div class="prefs-control"><span class="stepper" role="group" aria-label="Automatic retries"><button type="button" aria-label="Fewer"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-minus"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-minus"/></svg></button><b>2</b><button type="button" aria-label="More"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-plus"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-plus"/></svg></button></span></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-clipboard"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-clipboard"/></svg></span>
-  <b class="prefs-label">Clipboard detection</b>
+  <b class="prefs-label truncate">Clipboard detection</b>
   <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Clipboard detection">
-  <span aria-checked="true">On</span><span aria-checked="false">Off</span>
+  <span class="truncate" aria-checked="true">On</span>
+  <span class="truncate" aria-checked="false">Off</span>
 </div></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span>
+  <b class="prefs-label truncate">Keep unfinished files</b>
+  <div class="prefs-control"><button type="button" class="picker" title="30 days"><span class="btn-label truncate">30 days</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div></div>
-</section><section class="prefs-group">
+</section><section class="prefs-group" data-scroll-here>
 <h3>Format</h3><p class="prefs-note">Video falls back to the highest quality available if the exact height isn&#39;t offered.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span>
-  <b class="prefs-label">Media type</b>
+  <b class="prefs-label truncate">Media type</b>
   <div class="prefs-control"><div class="segment" role="radiogroup">
-  <span role="radio" aria-checked="true">Last used</span>
-  <span role="radio" aria-checked="false">Video</span>
-  <span role="radio" aria-checked="false">Audio</span>
+  <span class="truncate" role="radio" aria-checked="true">Last used</span>
+  <span class="truncate" role="radio" aria-checked="false">Video</span>
+  <span class="truncate" role="radio" aria-checked="false">Audio</span>
 </div></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span>
-  <b class="prefs-label">Video quality</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Last used"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">Last used</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Video quality</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Last used"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label truncate">Last used</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span>
-  <b class="prefs-label">Audio language</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Last used"><span class="btn-label">Last used</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Audio language</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Last used"><span class="btn-label truncate">Last used</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-audio"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-audio"/></svg></span>
-  <b class="prefs-label">Audio format</b>
+  <b class="prefs-label truncate">Audio format</b>
   <div class="prefs-control"><div class="segment" role="radiogroup">
-  <span role="radio" aria-checked="true">Last used</span>
-  <span role="radio" aria-checked="false">M4A</span>
-  <span role="radio" aria-checked="false">MP3</span>
+  <span class="truncate" role="radio" aria-checked="true">Last used</span>
+  <span class="truncate" role="radio" aria-checked="false">M4A</span>
+  <span class="truncate" role="radio" aria-checked="false">MP3</span>
 </div></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
-  <b class="prefs-label">Filename format</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Custom…"><span class="btn-label">Custom…</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Filename format</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Custom…"><span class="btn-label truncate">Custom…</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
-  <b class="prefs-label">Insert a field</b>
-  <div class="prefs-control"><span class="insert-buttons"><button type="button" class="btn btn-standard size-compact"><span class="btn-label">Title</span></button><button type="button" class="btn btn-standard size-compact"><span class="btn-label">Channel</span></button><button type="button" class="btn btn-standard size-compact"><span class="btn-label">Date</span></button></span></div>
+  <b class="prefs-label truncate">Insert a field</b>
+  <div class="prefs-control"><span class="insert-buttons"><button type="button" class="btn btn-standard size-compact"><span class="btn-label truncate">Title</span></button><button type="button" class="btn btn-standard size-compact"><span class="btn-label truncate">Channel</span></button><button type="button" class="btn btn-standard size-compact"><span class="btn-label truncate">Date</span></button></span></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
-  <b class="prefs-label">Custom format</b>
-  <div class="prefs-control"><div class="prefs-field"><span class="field-input">%(title)s</span><span class="field-suffix">.%(ext)s</span></div></div>
+  <b class="prefs-label truncate">Custom format</b>
+  <div class="prefs-control"><div class="prefs-field"><span class="field-input truncate">%(title)s</span><span class="field-suffix">.%(ext)s</span></div></div>
 </div></div>
 </section><section class="prefs-group">
 <h3>Notifications</h3><p class="prefs-note">Tell me when a download finishes or fails, or an issue needs attention, while MediaGrabber is in the background.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></span>
-  <b class="prefs-label">Notify in the background</b>
+  <b class="prefs-label truncate">Notify in the background</b>
   <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Notify in the background">
-  <span aria-checked="true">On</span><span aria-checked="false">Off</span>
+  <span class="truncate" aria-checked="true">On</span>
+  <span class="truncate" aria-checked="false">Off</span>
 </div></div>
 </div></div>
 </section><section class="prefs-group">
 <h3>After downloading</h3>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pointer"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pointer"/></svg></span>
-  <b class="prefs-label">Open on double-click</b>
+  <b class="prefs-label truncate">Open on double-click</b>
   <div class="prefs-control"><div class="segment" role="switch" aria-checked="false" aria-label="Open on double-click">
-  <span aria-checked="false">On</span><span aria-checked="true">Off</span>
+  <span class="truncate" aria-checked="false">On</span>
+  <span class="truncate" aria-checked="true">Off</span>
 </div></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span>
-  <b class="prefs-label">Video player</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Default app"><span class="btn-label">Default app</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Video player</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Default app"><span class="btn-label truncate">Default app</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-audio"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-audio"/></svg></span>
-  <b class="prefs-label">Audio player</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Default app"><span class="btn-label">Default app</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Audio player</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Default app"><span class="btn-label truncate">Default app</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div></div>
 </section>
 </div>
@@ -493,9 +533,9 @@
 </div>
 <div class="window-body">
 <ul class="rail prefs-rail has-icons">
-  <li class="rail-caption">General</li>
-<li class="on" aria-current="true" title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption">Network &amp; sign-in</li>
-<li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sign-in"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sign-in"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption">System</li>
+  <li class="rail-caption kicker">General</li>
+<li class="on" aria-current="true" title="Downloads"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="rail-label">Downloads</span></li><li title="Appearance"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span><span class="rail-label">Appearance</span></li>  <li class="rail-caption kicker">Network &amp; sign-in</li>
+<li title="Network"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span><span class="rail-label">Network</span></li><li title="Sign-in &amp; cookies"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sign-in"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sign-in"/></svg></span><span class="rail-label">Sign-in &amp; cookies</span></li>  <li class="rail-caption kicker">System</li>
 <li title="Updates"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><span class="rail-label">Updates</span></li><li title="Licenses"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span><span class="rail-label">Licenses</span></li><li title="Advanced"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg></span><span class="rail-label">Advanced</span></li><li title="Diagnostics"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pulse"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pulse"/></svg></span><span class="rail-label">Diagnostics</span></li></ul>
 <div class="content page-pane prefs-page">
   <header class="page-head">
@@ -504,92 +544,99 @@
   <div class="prefs-rows"><section class="prefs-group">
 <h3>Downloading</h3><p class="prefs-note">Simultaneous downloads drop on their own if a site rate-limits you. Some failures aren&#39;t retried.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span>
-  <b class="prefs-label">Downloads folder</b>
-  <div class="prefs-control"><button type="button" class="picker" title="~/Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">~/Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Downloads folder</b>
+  <div class="prefs-control"><button type="button" class="picker" title="~/Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label truncate">~/Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lanes"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lanes"/></svg></span>
-  <b class="prefs-label">Simultaneous downloads</b>
+  <b class="prefs-label truncate">Simultaneous downloads</b>
   <div class="prefs-control"><span class="stepper" role="group" aria-label="Simultaneous downloads"><button type="button" aria-label="Fewer"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-minus"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-minus"/></svg></button><b>3</b><button type="button" aria-label="More"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-plus"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-plus"/></svg></button></span></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span>
-  <b class="prefs-label">Automatic retries</b>
+  <b class="prefs-label truncate">Automatic retries</b>
   <div class="prefs-control"><span class="stepper" role="group" aria-label="Automatic retries"><button type="button" aria-label="Fewer"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-minus"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-minus"/></svg></button><b>2</b><button type="button" aria-label="More"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-plus"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-plus"/></svg></button></span></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-clipboard"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-clipboard"/></svg></span>
-  <b class="prefs-label">Clipboard detection</b>
+  <b class="prefs-label truncate">Clipboard detection</b>
   <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Clipboard detection">
-  <span aria-checked="true">On</span><span aria-checked="false">Off</span>
+  <span class="truncate" aria-checked="true">On</span>
+  <span class="truncate" aria-checked="false">Off</span>
 </div></div>
+</div><div class="prefs-row">
+  <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span>
+  <b class="prefs-label truncate">Keep unfinished files</b>
+  <div class="prefs-control"><button type="button" class="picker" title="30 days"><span class="btn-label truncate">30 days</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div></div>
-</section><section class="prefs-group">
+</section><section class="prefs-group" data-scroll-here>
 <h3>Format</h3><p class="prefs-note">Video falls back to the highest quality available if the exact height isn&#39;t offered.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span>
-  <b class="prefs-label">Media type</b>
+  <b class="prefs-label truncate">Media type</b>
   <div class="prefs-control"><div class="segment" role="radiogroup">
-  <span role="radio" aria-checked="true">Last used</span>
-  <span role="radio" aria-checked="false">Video</span>
-  <span role="radio" aria-checked="false">Audio</span>
+  <span class="truncate" role="radio" aria-checked="true">Last used</span>
+  <span class="truncate" role="radio" aria-checked="false">Video</span>
+  <span class="truncate" role="radio" aria-checked="false">Audio</span>
 </div></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span>
-  <b class="prefs-label">Video quality</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Last used"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">Last used</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Video quality</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Last used"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label truncate">Last used</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span>
-  <b class="prefs-label">Audio language</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Last used"><span class="btn-label">Last used</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Audio language</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Last used"><span class="btn-label truncate">Last used</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-audio"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-audio"/></svg></span>
-  <b class="prefs-label">Audio format</b>
+  <b class="prefs-label truncate">Audio format</b>
   <div class="prefs-control"><div class="segment" role="radiogroup">
-  <span role="radio" aria-checked="true">Last used</span>
-  <span role="radio" aria-checked="false">M4A</span>
-  <span role="radio" aria-checked="false">MP3</span>
+  <span class="truncate" role="radio" aria-checked="true">Last used</span>
+  <span class="truncate" role="radio" aria-checked="false">M4A</span>
+  <span class="truncate" role="radio" aria-checked="false">MP3</span>
 </div></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
-  <b class="prefs-label">Filename format</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Custom…"><span class="btn-label">Custom…</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Filename format</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Custom…"><span class="btn-label truncate">Custom…</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
-  <b class="prefs-label">Insert a field</b>
-  <div class="prefs-control"><span class="insert-buttons"><button type="button" class="btn btn-standard size-compact"><span class="btn-label">Title</span></button><button type="button" class="btn btn-standard size-compact"><span class="btn-label">Channel</span></button><button type="button" class="btn btn-standard size-compact"><span class="btn-label">Date</span></button></span></div>
+  <b class="prefs-label truncate">Insert a field</b>
+  <div class="prefs-control"><span class="insert-buttons"><button type="button" class="btn btn-standard size-compact"><span class="btn-label truncate">Title</span></button><button type="button" class="btn btn-standard size-compact"><span class="btn-label truncate">Channel</span></button><button type="button" class="btn btn-standard size-compact"><span class="btn-label truncate">Date</span></button></span></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-log"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-log"/></svg></span>
-  <b class="prefs-label">Custom format</b>
-  <div class="prefs-control"><div class="prefs-field invalid"><span class="field-input">%(titel)s</span><span class="field-suffix">.%(ext)s</span></div></div>
+  <b class="prefs-label truncate">Custom format</b>
+  <div class="prefs-control"><div class="prefs-field invalid"><span class="field-input truncate">%(titel)s</span><span class="field-suffix">.%(ext)s</span></div></div>
 </div></div>
 </section><section class="prefs-group">
 <h3>Notifications</h3><p class="prefs-note">Tell me when a download finishes or fails, or an issue needs attention, while MediaGrabber is in the background.</p>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></span>
-  <b class="prefs-label">Notify in the background</b>
+  <b class="prefs-label truncate">Notify in the background</b>
   <div class="prefs-control"><div class="segment" role="switch" aria-checked="true" aria-label="Notify in the background">
-  <span aria-checked="true">On</span><span aria-checked="false">Off</span>
+  <span class="truncate" aria-checked="true">On</span>
+  <span class="truncate" aria-checked="false">Off</span>
 </div></div>
 </div></div>
 </section><section class="prefs-group">
 <h3>After downloading</h3>  <div class="prefs-card"><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pointer"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pointer"/></svg></span>
-  <b class="prefs-label">Open on double-click</b>
+  <b class="prefs-label truncate">Open on double-click</b>
   <div class="prefs-control"><div class="segment" role="switch" aria-checked="false" aria-label="Open on double-click">
-  <span aria-checked="false">On</span><span aria-checked="true">Off</span>
+  <span class="truncate" aria-checked="false">On</span>
+  <span class="truncate" aria-checked="true">Off</span>
 </div></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span>
-  <b class="prefs-label">Video player</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Default app"><span class="btn-label">Default app</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Video player</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Default app"><span class="btn-label truncate">Default app</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div><div class="prefs-row">
   <span class="prefs-tile"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-audio"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-audio"/></svg></span>
-  <b class="prefs-label">Audio player</b>
-  <div class="prefs-control"><button type="button" class="picker" title="Default app"><span class="btn-label">Default app</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <b class="prefs-label truncate">Audio player</b>
+  <div class="prefs-control"><button type="button" class="picker" title="Default app"><span class="btn-label truncate">Default app</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
 </div></div>
 </section>
 </div>
 </div>
 </div>
 <div class="alerts"><div class="alert-list">
-<div class="alert stays" role="status">
-  <svg class="mark lv-problem only-aurora" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#aurora-level-problem"/></svg><svg class="mark lv-problem only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#tapedeck-level-problem"/></svg><p>The custom format has an unknown field.</p><button type="button" class="btn btn-plain btn-icon size-compact" title="Close" aria-label="Close"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-close"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-close"/></svg></button>
+<div class="alert surface stays" role="status">
+  <svg class="mark lv-problem only-aurora" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#aurora-level-problem"/></svg><svg class="mark lv-problem only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#tapedeck-level-problem"/></svg><p class="truncate">The custom format has an unknown field.</p><button type="button" class="btn btn-plain btn-icon size-compact" title="Close" aria-label="Close"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-close"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-close"/></svg></button>
 </div></div></div>
 </div>
 </figure>

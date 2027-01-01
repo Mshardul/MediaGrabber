@@ -5,14 +5,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Orb</title>
-<link rel="stylesheet" href="../tokens.css?v=98b381a3f8">
-<link rel="stylesheet" href="../screens.css?v=98b381a3f8">
-<script src="../screens.js?v=98b381a3f8"></script>
+<link rel="stylesheet" href="../tokens.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/base.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/review.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/window.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/titlebar.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/rail.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/buttons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/alerts.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/popover.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/orb.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/layout.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/notifications.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/home.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/controls.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/playlist-picker.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/table.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/row-actions.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/about.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/interaction.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/states.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog-gallery.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/onboarding.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/columns.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/help.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/preferences.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icon-sheet.css?v=1406710bc8">
+<script src="../screens.js?v=1406710bc8"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
-<script src="../help.js?v=98b381a3f8" defer></script>
+<script src="../help.js?v=1406710bc8" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -235,7 +261,7 @@
 </div>
 <div class="orb-state">
   <div class="orb" data-mood="waiting" aria-hidden="true"></div>
-  <h3>Whatever you need</h3>
+  <h3 class="section-title">Whatever you need</h3>
   <p>Paste a link above and MediaGrabber fetches it for you.</p>
 </div>
 
@@ -272,9 +298,9 @@
 </div>
 <div class="orb-state">
   <div class="orb" data-mood="resting" aria-hidden="true"></div>
-  <h3>Nothing is downloading</h3>
+  <h3 class="section-title">Nothing is downloading</h3>
   <p>Downloads in progress show up here.</p>
-  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Grab a link</span></button></div>
+  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Grab a link</span></button></div>
 </div>
 
 </div>
@@ -310,9 +336,9 @@
 </div>
 <div class="orb-state">
   <div class="orb" data-mood="clouded" aria-hidden="true"></div>
-  <h3>No downloads match</h3>
+  <h3 class="section-title">No downloads match</h3>
   <p>Your column filters hide every download here.</p>
-  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Clear filters</span></button></div>
+  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Clear filters</span></button></div>
 </div>
 
 </div>
@@ -348,7 +374,7 @@
 </div>
 <div class="orb-state">
   <div class="orb" data-mood="searching" aria-hidden="true"></div>
-  <h3>Looking for it…</h3>
+  <h3 class="section-title">Looking for it…</h3>
   <p>Checking your link.</p>
 </div>
 
@@ -385,7 +411,7 @@
 </div>
 <div class="orb-state">
   <div class="orb" data-mood="drag" aria-hidden="true"></div>
-  <h3>Drop it in</h3>
+  <h3 class="section-title">Drop it in</h3>
   <p>Let go and MediaGrabber checks the link.</p>
 </div>
 

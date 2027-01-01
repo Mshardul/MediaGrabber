@@ -38,6 +38,18 @@ final class PlaylistSavedSummaryTests: XCTestCase {
         XCTAssertEqual(finished(group(completed: 2, unfinished: 1), group(completed: 2)), [])
     }
 
+    func test_summaryWaitsForAVideoThatNeedsAName() {
+        let held = PlaylistSavedSummary.finished(
+            previous: [group(completed: 1, unfinished: 1)], current: [group(completed: 2)], waiting: [id]
+        )
+        let answered = PlaylistSavedSummary.finished(
+            previous: [group(completed: 2)], current: [group(completed: 2)], wasWaiting: [id]
+        )
+
+        XCTAssertTrue(held.isEmpty)
+        XCTAssertEqual(answered.map(\.id), [id])
+    }
+
     func test_groupAbsentBeforeIsNotReturned() {
         XCTAssertEqual(finished(nil, group(completed: 3)), [])
     }

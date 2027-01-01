@@ -48,6 +48,7 @@ extension RowAction {
         case .openInBrowser: .open
         case .remove: .trash
         case .showLog: .log
+        case .chooseName: .question
         }
     }
 
@@ -64,6 +65,7 @@ extension RowAction {
         case .openInBrowser: "Open in browser"
         case .remove: "Remove"
         case .showLog: "Show log"
+        case .chooseName: "Choose"
         }
     }
 }

@@ -26,7 +26,7 @@ extension AppModel {
     }
 
     var isQuestionPresented: Bool {
-        pendingConfirmation != nil || isPasscodePromptShown
+        pendingConfirmation != nil || isPasscodePromptShown || nameClash != nil
     }
 
     var isDialogPresented: Bool {

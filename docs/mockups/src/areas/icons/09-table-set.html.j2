@@ -1,11 +1,11 @@
 {% from "parts/controls.html.j2" import icon %}
 {% set screen_id = "icons-table" %}
-{% set title = "Table control icons (locked)" %}
+{% set title = "Table control icons" %}
 {% set caption = "Each drawing large, then at the size it is used. Switch theme and palette above." %}
 {% set tickets = ["mg-010"] %}
 <div class="icon-sheet">
   <section class="icon-group">
-    <h3>Table controls</h3>
+    <h3 class="kicker">Table controls</h3>
     <ul>
       {% for name, label in (("sort-up", "Sort up"), ("sort-down", "Sort down"), ("sort-neutral", "Unsorted"), ("disclosure-closed", "Closed"), ("disclosure-open", "Open and pickers"), ("filter", "Filter"), ("columns", "Columns"), ("grip", "Drag grip")) %}
       <li class="icon-tile">

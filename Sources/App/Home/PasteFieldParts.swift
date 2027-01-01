@@ -113,11 +113,16 @@ struct ResolvedLinkDetails: View {
 
     private func filenameForCurrentSelection(_ meta: MediaMetadata, kind: DownloadKind) -> String? {
         let audioLanguage = audioLanguageFromTrackID(meta, selectedTrackID)
-        return FilenameTemplate.apply(
-            appModel.prefs.filenameTemplate,
-            metadata: meta,
+        let fileExtension = switch kind {
+        case .video: "mp4"
+        case let .audio(format): format.rawValue
+        }
+        return FilenameTemplate.render(
+            FilenameTemplate.validOrStandard(appModel.prefs.filenameTemplate),
+            fields: MediaFields(metadata: meta),
             kind: kind,
-            audioLanguage: audioLanguage
+            audioLanguage: audioLanguage,
+            fileExtension: fileExtension
         )
     }
 }

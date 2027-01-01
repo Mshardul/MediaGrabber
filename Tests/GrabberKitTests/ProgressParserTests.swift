@@ -73,27 +73,6 @@ final class ProgressParserTests: XCTestCase {
         )
     }
 
-    func test_captureOutputPath_downloadDestination() {
-        let url = ProgressParser.captureOutputPath(
-            from: "[download] Destination: /tmp/RASTAFARIANESIMO.mp4"
-        )
-        XCTAssertEqual(url?.path, "/tmp/RASTAFARIANESIMO.mp4")
-    }
-
-    func test_captureOutputPath_mergerDestination() {
-        let url = ProgressParser.captureOutputPath(
-            from: #"[Merger] Merging formats into "/tmp/Clip.mp4""#
-        )
-        XCTAssertEqual(url?.path, "/tmp/Clip.mp4")
-    }
-
-    func test_captureOutputPath_extractAudio() {
-        let url = ProgressParser.captureOutputPath(
-            from: "[ExtractAudio] Destination: /tmp/mg.m4a"
-        )
-        XCTAssertEqual(url?.path, "/tmp/mg.m4a")
-    }
-
     // MARK: - stderr classification
 
     func test_stderr_networkError() {
@@ -123,6 +102,49 @@ final class ProgressParserTests: XCTestCase {
     func test_stderr_nonError_returnsNil() {
         XCTAssertNil(
             ProgressParser.classifyStderr("[info] Downloading 1 format(s): 137+140")
+        )
+    }
+
+    func test_postprocessingErrorIsNotUnknown() {
+        XCTAssertEqual(
+            ProgressParser.classifyStderr("ERROR: Postprocessing: Conversion failed!"), .unfinishedFile
+        )
+        XCTAssertEqual(
+            ProgressParser.classifyStderr(
+                "ERROR: Postprocessing: ffprobe and ffmpeg not found. Please install or provide the path"
+            ),
+            .mediaToolsUnavailable
+        )
+        XCTAssertEqual(
+            ProgressParser.classifyStderr(
+                "ERROR: You have requested merging of multiple formats but ffmpeg is not installed."
+            ),
+            .mediaToolsUnavailable
+        )
+    }
+
+    func test_fileNameTooLongIsNameTooLong() {
+        XCTAssertEqual(
+            ProgressParser.classifyStderr("ERROR: unable to open for writing: [Errno 63] File name too long"),
+            .nameTooLong
+        )
+    }
+
+    func test_unableToRenameIsNotPermission() {
+        XCTAssertEqual(
+            ProgressParser.classifyStderr("ERROR: Unable to rename file: [Errno 2] No such file or directory"),
+            .unfinishedFile
+        )
+    }
+
+    func test_warningWithA429DoesNotSetTheError() {
+        XCTAssertNil(ProgressParser.classifyStderr("WARNING: unable to fetch thumbnail: HTTP Error 429"))
+    }
+
+    func test_unableToDownloadWithNetworkSignatureStillCounts() {
+        XCTAssertEqual(
+            ProgressParser.classifyStderr("WARNING: Unable to download webpage: Failed to resolve 'x'"),
+            .networkDown
         )
     }
 

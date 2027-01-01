@@ -251,7 +251,7 @@ extension RowStore {
     }
 
     private func rowSortValue(_ row: RowModel, column: ColumnID) -> BlockSortValue? {
-        if let key = sortKey(row, column: column) {
+        if let key = orderingKey(row.id, column: column, current: sortKey(row, column: column)) {
             return .number(key)
         }
         return switch column {
@@ -309,7 +309,8 @@ extension RowStore {
     }
 
     private func groupSortValue(_ block: GroupBlock, column: ColumnID) -> BlockSortValue? {
-        if let number = groupNumericSortValue(block, column: column) {
+        let current = groupNumericSortValue(block, column: column)
+        if let number = orderingKey(block.group.id, column: column, current: current) {
             return .number(number)
         }
         if let string = groupStringSortValue(block.group, column: column) {

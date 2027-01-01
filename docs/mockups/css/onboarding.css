@@ -1,0 +1,9 @@
+/* The onboarding takeover. */
+/* Onboarding: the large orb, a headline, a status line and buttons */
+.onboarding-view{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);padding:var(--page-pad-y) var(--page-gutter);text-align:center}
+.onboarding-title{font:var(--w-display) var(--fs-onboarding)/1.05 var(--font-display);color:var(--headline)}
+.onboarding-status{max-width:var(--prose-max-w);color:var(--dim);white-space:pre-line;min-height:var(--onboarding-status-h)}
+.onboarding-buttons{display:flex;gap:var(--sp-3);margin-top:var(--sp-4)}
+.onboarding-view .orb{--orb-size:var(--orb-size-onboarding)}
+.window.narrow .onboarding-view .orb{--orb-size:var(--orb-size-onboarding-narrow)}
+.window.wide .onboarding-view .orb{--orb-size:var(--orb-size-onboarding-wide)}

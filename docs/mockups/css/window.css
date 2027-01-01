@@ -1,0 +1,11 @@
+/* The app window and its body. */
+/* App window */
+.window{position:relative;display:flex;flex-direction:column;width:var(--window-w);height:var(--window-h);overflow:hidden;background:var(--panel-solid);color:var(--text);border:var(--bw-structure) solid var(--stroke);border-radius:var(--r-window);box-shadow:var(--elev-window);font:var(--fs-body)/1.6 var(--font-body)}
+.window.narrow{width:var(--window-w-narrow)}
+.window.wide{width:var(--window-w-wide);height:var(--window-h-wide)}
+.window.narrow .dialog{width:var(--dialog-w-compact)}
+.window.wide .dialog{width:var(--dialog-w-wide)}
+
+.window.tall{height:calc(var(--window-h) * 2.75)}
+.window:has(.sentences){height:auto}
+.window-body{position:relative;flex:1;display:flex;min-height:0}

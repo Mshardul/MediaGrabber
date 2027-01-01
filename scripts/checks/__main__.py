@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from checks.comments import check_comments
 from checks.files import Language, select
+from checks.mockups import check_mockups, mockup_paths
 from checks.output import CheckResult, render, write_log, write_summary
 from checks.repo import GitError, GitRepo, Repo, Scope
 from checks.report import ReportItem, build_report
@@ -79,11 +80,22 @@ def _report(repo: Repo, scope: Scope, base: str | None) -> tuple[list[ReportItem
 
 def _check(args: argparse.Namespace, root: Path, repo: Repo, executor: Exec) -> tuple[str, int]:
     mode = _MODES[args.mode]
-    selection = select(repo.paths(mode.scope), root)
+    changed = repo.paths(mode.scope)
+    selection = select(changed, root)
     ran = run_tools(selection, root, mode.fix, executor)
+    pages = mockup_paths(changed)
+    if pages:
+        built = check_mockups(root, mode.fix, executor)
+        ran.findings += built.findings
+        ran.edited = sorted({*ran.edited, *built.edited})
+        ran.broken += built.broken
+        ran.log += built.log
     # Read after the tools, so that line numbers match the files a fix has rewritten.
     found, checked = _text_checks(selection, root)
     report, note = _report(repo, mode.scope, args.summary_base)
+    # A mockup page or stylesheet is checked here though no language tool reads it.
+    counted = {path for language in _CHECKED_LANGUAGES for path in selection[language]}
+    checked += len(set(pages) - counted)
     result = CheckResult(ran.findings + found, ran.edited, ran.broken, ran.log + note, checked)
     log_path = Path("build/logs") / f"checks-{args.mode}.log"
     write_log(root / log_path, result, report)

@@ -1,33 +1,42 @@
 {# The one card every dialog uses: header with type icon and title, body with message and optional field, buttons. #}
 {% from "parts/controls.html.j2" import icon, button, check %}
 
+{# `buttons` holds (label, style) or (label, style, disabled); the caller draws the body. #}
+{% macro card(title, lead, kind="", trail="", buttons=[]) -%}
+<div class="dialog surface" role="dialog" aria-modal="true" aria-label="{{ title }}">
+  <header class="dialog-head{% if kind %} type-{{ kind }}{% endif %}">{{ lead }}<h3>{{ title }}</h3>{{ trail }}</header>
+  {{ caller() }}
+  {% if buttons %}
+  <footer class="dialog-buttons">{% for spec in buttons %}{{ button(spec[0], spec[1], disabled=spec|length > 2 and spec[2]) }}{% endfor %}</footer>
+  {% endif %}
+</div>
+{%- endmacro %}
+
 {% macro question_card(spec) -%}
-<div class="dialog" role="dialog" aria-modal="true" aria-label="{{ spec.title }}">
-  <header class="dialog-head type-{{ spec.kind }}">{{ icon("dialog-" ~ spec.kind) }}<h3>{{ spec.title }}</h3></header>
+{% call card(spec.title, icon("dialog-" ~ spec.kind), spec.kind, buttons=spec.buttons) %}
   <div class="dialog-body">
-    <p class="dialog-message">{{ spec.message }}</p>
+    <p class="dialog-message truncate">{{ spec.message }}</p>
     {% if spec.details %}<details><summary>Details</summary><p class="dialog-message">{{ spec.details }}</p></details>{% endif %}
     {% if spec.dont_ask %}<label class="dialog-ask">{{ check("false", "Don't ask again") }}<span>Don't ask again</span></label>{% endif %}
   </div>
-  <footer class="dialog-buttons">{% for label, style in spec.buttons %}{{ button(label, style) }}{% endfor %}</footer>
-</div>
+{% endcall %}
 {%- endmacro %}
 
 {% macro gallery(name) -%}
 <div class="dialog-gallery">
-  {% for spec in data.DIALOGS[name] %}<div class="dialog-stage">{{ question_card(spec) }}</div>{% endfor %}
+  {% for spec in data.DIALOGS[name] %}<div class="dialog-stage"><p class="dialog-when">{{ spec.when }}</p>{{ question_card(spec) }}</div>{% endfor %}
 </div>
 {%- endmacro %}
 
 {% macro dialog(kind, title, message, buttons) -%}
+{# Held first: inside the card call, caller() would mean the card's own. #}
+{% set extra = caller() %}
 <div class="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="{{ title }}">
-    <header class="dialog-head type-{{ kind }}">{{ icon("dialog-" ~ kind) }}<h3>{{ title }}</h3></header>
-    <div class="dialog-body">
-      <p class="dialog-message">{{ message }}</p>
-      {{ caller() }}
-    </div>
-    <footer class="dialog-buttons">{% for label, style, disabled in buttons %}{{ button(label, style, disabled=disabled) }}{% endfor %}</footer>
+{% call card(title, icon("dialog-" ~ kind), kind, buttons=buttons) %}
+  <div class="dialog-body">
+    <p class="dialog-message truncate">{{ message }}</p>
+    {{ extra }}
   </div>
+{% endcall %}
 </div>
 {%- endmacro %}

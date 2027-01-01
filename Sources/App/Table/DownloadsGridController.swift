@@ -20,7 +20,6 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
     let tableView = GridTableView()
 
     var items: [VisibleItem] = []
-    var paintedRows: [RowPaint] = []
     var visibleColumns: [ColumnID] = []
     var columnConfig = ColumnConfig.default
     var selectedJobIDs: Set<UUID> = []
@@ -47,12 +46,18 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
     var onRowReorder: ((Int, Int) -> Void)?
     var onOpenRow: ((UUID) -> Void)?
 
-    var keyboardFocusRow = -1
+    // Kept by id, so an inserted row does not move focus to another download.
+    var keyboardFocusID: VisibleItem.ID?
     var countdownTask: Task<Void, Never>?
     let failurePopover = NSPopover()
 
     var rootView: NSView {
         scrollView
+    }
+
+    var keyboardFocusRow: Int {
+        guard let keyboardFocusID else { return -1 }
+        return items.firstIndex { $0.id == keyboardFocusID } ?? -1
     }
 
     var allVisibleChildrenSelected: Bool {
@@ -80,9 +85,13 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
     }
 
     func sync(_ state: DownloadsGridSyncState) {
-        let columnsChanged = visibleColumns != state.visibleColumns
+        let previousAppearance = appearance
+        let previousColumns = visibleColumns
+        let previousConfig = columnConfig
+        let previousSelection = selectedJobIDs
+        let wasAllSelected = allVisibleChildrenSelected
+        let previousFocusRow = keyboardFocusRow
 
-        items = state.items
         visibleColumns = state.visibleColumns
         columnConfig = state.columnConfig
         selectedJobIDs = state.selectedJobIDs
@@ -92,20 +101,35 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
         tokens = DownloadsGridTokens.make(theme: theme)
         filterValueProvider = state.filterValueProvider
 
-        if columnsChanged || tableView.tableColumns.isEmpty {
+        let reload = tableView.tableColumns.isEmpty || previousColumns != visibleColumns
+            || previousAppearance != appearance
+        var rowsMoved = true
+        var redrawn = IndexSet()
+        if reload {
+            items = state.items
             rebuildColumns()
             applyResolvedWidths()
-        } else {
-            applyResolvedWidths()
             refreshSelectionHeaderTitle()
-            refreshHeaderCells()
+            tableView.reloadData()
+        } else {
+            if previousConfig != columnConfig {
+                applyResolvedWidths()
+                refreshHeaderCells()
+            }
+            if wasAllSelected != allVisibleChildrenSelected {
+                refreshSelectionHeaderTitle()
+                tableView.headerView?.needsDisplay = true
+            }
+            rowsMoved = applyMembership(state.items)
+            redrawn = refreshVisibleCells()
         }
-        // RowModel mutates in place; reload each sync so progress/status stay fresh.
-        clampKeyboardFocus()
-        paintedRows = RowPaint.paints(of: items)
-        tableView.reloadData()
-        applySelectionHighlight()
-        refreshKeyboardChrome()
+        clampKeyboardFocus(previousRow: previousFocusRow)
+        if rowsMoved || previousSelection != selectedJobIDs {
+            applySelectionHighlight()
+        }
+        if rowsMoved || redrawn.contains(keyboardFocusRow) {
+            refreshKeyboardChrome()
+        }
         updateCountdownTimer()
         if let scrollToRowID = state.scrollToRowID {
             scrollToJob(scrollToRowID)
@@ -212,62 +236,6 @@ final class DownloadsGridController: NSObject, NSTableViewDataSource, NSTableVie
             }
             return false
         }
-    }
-
-    private func handleRowDoubleClick(row: Int, column: Int, flags: NSEvent.ModifierFlags) {
-        guard let id = childJobID(at: row), !isSelectionColumn(column),
-              flags.isDisjoint(with: [.command, .shift])
-        else { return }
-        onOpenRow?(id)
-    }
-
-    func handleRowClick(row: Int, column: Int, flags: NSEvent.ModifierFlags) {
-        guard let id = childJobID(at: row) else { return }
-
-        if isSelectionColumn(column) || flags.contains(.command) {
-            toggleSelection(of: id)
-            return
-        }
-
-        if flags.contains(.shift) {
-            let next = RowSelection.rangeSelecting(
-                from: selectionAnchorID,
-                to: id,
-                visibleChildOrder: visibleChildOrder,
-                replacing: selectedJobIDs
-            )
-            onSetSelectedJobIDs?(next, selectionAnchorID ?? id)
-            return
-        }
-
-        onSetSelectedJobIDs?([id], id)
-    }
-
-    func childJobID(at row: Int) -> UUID? {
-        guard row >= 0, row < items.count else { return nil }
-        guard case let .child(model) = items[row] else { return nil }
-        return model.id
-    }
-
-    private func isSelectionColumn(_ column: Int) -> Bool {
-        guard column >= 0, column < tableView.tableColumns.count else { return false }
-        return tableView.tableColumns[column].identifier
-            == DownloadsGridColumns.selectionIdentifier
-    }
-
-    func toggleSelection(of id: UUID) {
-        let next = RowSelection.toggle(id, in: selectedJobIDs)
-        onSetSelectedJobIDs?(next, anchorAfterToggle(id, in: next))
-    }
-
-    func anchorAfterToggle(_ id: UUID, in next: Set<UUID>) -> UUID? {
-        if next.contains(id) {
-            return id
-        }
-        if let current = selectionAnchorID, next.contains(current) {
-            return current
-        }
-        return next.first
     }
 
     func isHeaderRow(_ row: Int) -> Bool {

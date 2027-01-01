@@ -10,7 +10,7 @@ final class EngineRetryIntentTests: XCTestCase {
         _ probe: FakeMetadataProbe,
         clock: FakeClock,
         maxAutoRetries: Int = 1,
-        ffprobeURL: URL? = nil
+        ffprobeURL: URL? = EngineFixture.ffprobe
     ) -> DownloadEngine {
         let prefs = Preferences(
             defaults: UserDefaults(suiteName: UUID().uuidString)!,
@@ -26,6 +26,7 @@ final class EngineRetryIntentTests: XCTestCase {
                 ytDlp: .fixed(Fix.ytDlp),
                 jobLogDir: Fix.scratchLogDir(),
                 cookieBrowsers: TestLocations.make().browsers,
+                locations: TestLocations.make(),
                 debugFlags: EngineDebugFlags(concurrencyCapOverride: 1),
                 ffprobeURL: ffprobeURL,
                 ffprobeIsExecutable: { _ in true }
@@ -38,13 +39,12 @@ final class EngineRetryIntentTests: XCTestCase {
         collector.latestSnapshot()?.jobs.first { $0.id == id }
     }
 
-    private func destWithPart(stem: String) -> (URL, URL) {
-        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mg-retry-\(UUID().uuidString)", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let part = dir.appendingPathComponent("\(stem).f137.mp4.part")
-        FileManager.default.createFile(atPath: part.path, contents: Data("partial".utf8))
-        return (dir, part)
+    // What the downloader would have left in the job's working folder.
+    private func leavePart(_ runner: FakeProcessRunner) throws -> URL {
+        let folder = try XCTUnwrap(runner.launches.first?.currentDirectoryURL)
+        let part = folder.appendingPathComponent("download.f137.mp4.part")
+        XCTAssertTrue(FileManager.default.createFile(atPath: part.path, contents: Data("partial".utf8)))
+        return part
     }
 
     // Drives a job to terminal .failed, past the single-retry budget.
@@ -59,10 +59,9 @@ final class EngineRetryIntentTests: XCTestCase {
         return id
     }
 
-    // UI "Restart" is always fresh (attempt = 0), even for a transient failure with a resumable .part file.
-    func test_retryPath_networkDownWithPart_resetsAttemptDeletesPart() async {
+    // UI "Restart" restores the full budget and keeps what was already downloaded.
+    func test_retryPath_networkDownWithPart_resetsAttemptKeepsPart() async throws {
         let clock = FakeClock(now: Date(timeIntervalSince1970: 0))
-        let (dir, part) = destWithPart(stem: "Clip")
         let runner = FakeProcessRunner()
         runner.script(
             .stderr(
@@ -77,10 +76,11 @@ final class EngineRetryIntentTests: XCTestCase {
         let engine = engine(runner, probe, clock: clock)
         let collector = EventCollector(engine.events)
 
-        let id = await failedJob(engine, collector, clock, request: Fix.request(destFolder: dir))
+        let id = await failedJob(engine, collector, clock, request: Fix.request())
         XCTAssertEqual(job(collector, id)?.state, .failed(.networkDown))
         let attemptBefore = job(collector, id)?.attempt ?? -1
         XCTAssertGreaterThan(attemptBefore, 0)
+        let part = try leavePart(runner)
 
         await engine.setCap(0)
         await engine.retry(id)
@@ -88,12 +88,11 @@ final class EngineRetryIntentTests: XCTestCase {
 
         XCTAssertEqual(after?.attempt, 0, "restart always resets attempt")
         XCTAssertEqual(after?.state, .queued)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: part.path), ".part deleted")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: part.path), ".part kept")
     }
 
-    func test_retryPath_rateLimited_resetsAttemptDeletesPart() async {
+    func test_retryPath_rateLimited_resetsAttemptKeepsPart() async throws {
         let clock = FakeClock(now: Date(timeIntervalSince1970: 0))
-        let (dir, part) = destWithPart(stem: "Clip")
         let runner = FakeProcessRunner()
         runner.script(.stderr("ERROR: HTTP Error 429", exitCode: 1), forPathEndingIn: "yt-dlp")
         let probe = FakeMetadataProbe()
@@ -101,8 +100,9 @@ final class EngineRetryIntentTests: XCTestCase {
         let engine = engine(runner, probe, clock: clock)
         let collector = EventCollector(engine.events)
 
-        let id = await failedJob(engine, collector, clock, request: Fix.request(destFolder: dir))
+        let id = await failedJob(engine, collector, clock, request: Fix.request())
         XCTAssertEqual(job(collector, id)?.state, .failed(.rateLimited()))
+        let part = try leavePart(runner)
 
         await engine.setCap(0)
         await engine.retry(id)
@@ -110,35 +110,24 @@ final class EngineRetryIntentTests: XCTestCase {
 
         XCTAssertEqual(after?.attempt, 0, "retry restores the full budget")
         XCTAssertEqual(after?.state, .queued)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: part.path), ".part deleted")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: part.path), ".part kept")
     }
 
-    func test_retryPath_incompleteWithNoPart_usesRetryClearsIntegrityFields() async {
+    func test_retryPath_unplayableClearsIntegrityFields() async {
         let clock = FakeClock(now: Date(timeIntervalSince1970: 0))
-        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mg-retry-\(UUID().uuidString)", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let short = dir.appendingPathComponent("Clip.mp4")
-        FileManager.default.createFile(atPath: short.path, contents: Data("x".utf8))
         let runner = FakeProcessRunner()
-        runner.script(
-            Fix.completingScript([.stdout("[download] Destination: \(short.path)")]),
-            forPathEndingIn: "yt-dlp"
-        )
+        runner.script(Fix.completingScript(), forPathEndingIn: "yt-dlp")
         runner.script(
             .stdout("{\"format\":{\"duration\":\"5\"},\"streams\":[]}", exitCode: 0),
             forPathEndingIn: "ffprobe"
         )
         let probe = FakeMetadataProbe()
         probe.result(FakeMetadataProbe.success(title: "Clip", durationSeconds: 600))
-        let engine = engine(
-            runner, probe, clock: clock,
-            ffprobeURL: URL(fileURLWithPath: "/sentinel/ffprobe")
-        )
+        let engine = engine(runner, probe, clock: clock)
         let collector = EventCollector(engine.events)
 
-        let id = await failedJob(engine, collector, clock, request: Fix.request(destFolder: dir))
-        XCTAssertEqual(job(collector, id)?.state, .failed(.incomplete))
+        let id = await failedJob(engine, collector, clock, request: Fix.request())
+        XCTAssertEqual(job(collector, id)?.state, .failed(.unfinishedFile))
         XCTAssertNotNil(job(collector, id)?.integrityVerdict)
 
         await engine.setCap(0)

@@ -5,14 +5,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Icons</title>
-<link rel="stylesheet" href="../tokens.css?v=98b381a3f8">
-<link rel="stylesheet" href="../screens.css?v=98b381a3f8">
-<script src="../screens.js?v=98b381a3f8"></script>
+<link rel="stylesheet" href="../tokens.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/base.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/review.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/window.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/titlebar.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/rail.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/buttons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/alerts.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/popover.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/orb.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/layout.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/notifications.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/home.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/controls.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/playlist-picker.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/table.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/row-actions.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/about.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/interaction.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/states.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog-gallery.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/onboarding.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/columns.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/help.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/preferences.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icon-sheet.css?v=1406710bc8">
+<script src="../screens.js?v=1406710bc8"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
-<script src="../help.js?v=98b381a3f8" defer></script>
+<script src="../help.js?v=1406710bc8" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -205,11 +231,11 @@
 <main class="doc-main">
 <h1 class="doc-title">Icons</h1>
 <figure class="screen" id="icons-home">
-  <figcaption><b>Home icons (locked)</b>Every Home icon, drawn once per theme: large, as a button, and greyed. Switch theme and palette above.</figcaption>
+  <figcaption><b>Home icons</b>Every Home icon, drawn once per theme: large, as a button, and greyed. Switch theme and palette above.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-010">Planned · mg-010</span> </p>
 <div class="icon-sheet">
   <section class="icon-group">
-    <h3>Flow</h3>
+    <h3 class="kicker">Flow</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pause"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pause"/></svg></span>
@@ -229,7 +255,7 @@
     </ul>
   </section>
   <section class="icon-group">
-    <h3>Recovery</h3>
+    <h3 class="kicker">Recovery</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span>
@@ -249,7 +275,7 @@
     </ul>
   </section>
   <section class="icon-group">
-    <h3>Queue</h3>
+    <h3 class="kicker">Queue</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-force-start"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-force-start"/></svg></span>
@@ -259,7 +285,7 @@
     </ul>
   </section>
   <section class="icon-group">
-    <h3>About this video</h3>
+    <h3 class="kicker">About this video</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-reveal"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-reveal"/></svg></span>
@@ -279,17 +305,17 @@
     </ul>
   </section>
   <section class="icon-group">
-    <h3>Remove</h3>
+    <h3 class="kicker">Remove</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-trash"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-trash"/></svg></span>
-        <span class="icon-pair"><button type="button" class="btn btn-standard btn-icon size-compact act-danger" title="Remove" aria-label="Remove"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-trash"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-trash"/></svg></button><button type="button" class="btn btn-standard btn-icon size-compact act-danger" title="Remove" aria-label="Remove" disabled><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-trash"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-trash"/></svg></button></span>
+        <span class="icon-pair"><button type="button" class="btn btn-standard btn-icon size-compact  act-danger" title="Remove" aria-label="Remove"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-trash"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-trash"/></svg></button><button type="button" class="btn btn-standard btn-icon size-compact  act-danger" title="Remove" aria-label="Remove" disabled><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-trash"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-trash"/></svg></button></span>
         <span class="icon-label">Remove</span>
       </li>
     </ul>
   </section>
   <section class="icon-group">
-    <h3>Rail</h3>
+    <h3 class="kicker">Rail</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-all"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-all"/></svg></span>
@@ -314,7 +340,7 @@
     </ul>
   </section>
   <section class="icon-group">
-    <h3>Other</h3>
+    <h3 class="kicker">Other</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grab"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grab"/></svg></span>
@@ -331,11 +357,11 @@
 </div>
 </figure>
 <figure class="screen" id="icons-status">
-  <figcaption><b>Row status and level icons (locked)</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
+  <figcaption><b>Row status and level icons</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-010">Planned · mg-010</span> </p>
 <div class="icon-sheet">
   <section class="icon-group">
-    <h3>Row status</h3>
+    <h3 class="kicker">Row status</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big status st-queued"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-queued"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-queued"/></svg></span>
@@ -380,7 +406,7 @@
     </ul>
   </section>
   <section class="icon-group">
-    <h3>Levels</h3>
+    <h3 class="kicker">Levels</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg></span>
@@ -407,11 +433,11 @@
 </div>
 </figure>
 <figure class="screen" id="icons-title-bar">
-  <figcaption><b>Title bar icons (locked)</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
+  <figcaption><b>Title bar icons</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-010">Planned · mg-010</span> </p>
 <div class="icon-sheet">
   <section class="icon-group">
-    <h3>Pages and bell</h3>
+    <h3 class="kicker">Pages and bell</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
@@ -441,7 +467,7 @@
     </ul>
   </section>
   <section class="icon-group">
-    <h3>Health chips</h3>
+    <h3 class="kicker">Health chips</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg></span>
@@ -468,11 +494,11 @@
 </div>
 </figure>
 <figure class="screen" id="icons-dialog">
-  <figcaption><b>Dialog header icons (locked)</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
+  <figcaption><b>Dialog header icons</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-010">Planned · mg-010</span> </p>
 <div class="icon-sheet">
   <section class="icon-group">
-    <h3>Dialog headers</h3>
+    <h3 class="kicker">Dialog headers</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big type-info"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-info"/></svg></span>
@@ -494,11 +520,11 @@
 </div>
 </figure>
 <figure class="screen" id="icons-table">
-  <figcaption><b>Table control icons (locked)</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
+  <figcaption><b>Table control icons</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-010">Planned · mg-010</span> </p>
 <div class="icon-sheet">
   <section class="icon-group">
-    <h3>Table controls</h3>
+    <h3 class="kicker">Table controls</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sort-up"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sort-up"/></svg></span>
@@ -545,11 +571,11 @@
 </div>
 </figure>
 <figure class="screen" id="icons-choice">
-  <figcaption><b>Choice and field icons (locked)</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
+  <figcaption><b>Choice and field icons</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-010">Planned · mg-010</span> </p>
 <div class="icon-sheet">
   <section class="icon-group">
-    <h3>Choices and fields</h3>
+    <h3 class="kicker">Choices and fields</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span>
@@ -620,17 +646,12 @@
   </section>
 </div>
 </figure>
-<figure class="screen" id="icons-coming-soon">
-  <figcaption><b>Coming soon</b>The remaining icon sets for both themes will be shown here.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-010">Planned · mg-010</span> </p>
-<p class="pending">Coming soon. Icons elsewhere in these mockups are placeholders.</p>
-</figure>
 <figure class="screen" id="icons-link">
-  <figcaption><b>Link and page icons (locked)</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
+  <figcaption><b>Link and page icons</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-010">Planned · mg-010</span> </p>
 <div class="icon-sheet">
   <section class="icon-group">
-    <h3>Links and pages</h3>
+    <h3 class="kicker">Links and pages</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-github"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-github"/></svg></span>
@@ -667,11 +688,11 @@
 </div>
 </figure>
 <figure class="screen" id="icons-row">
-  <figcaption><b>Preferences row icons (locked)</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
+  <figcaption><b>Preferences row icons</b>Each drawing large, then at the size it is used. Switch theme and palette above.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-010">Planned · mg-010</span> </p>
 <div class="icon-sheet">
   <section class="icon-group">
-    <h3>Settings</h3>
+    <h3 class="kicker">Settings</h3>
     <ul>
       <li class="icon-tile">
         <span class="icon-big"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-lanes"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-lanes"/></svg></span>

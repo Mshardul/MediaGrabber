@@ -12,12 +12,6 @@ final class EngineIntentsTests: XCTestCase {
         return dir
     }
 
-    private func writePart(_ dir: URL, stem: String = "Clip") throws -> URL {
-        let url = dir.appendingPathComponent("\(stem).mp4.part")
-        try Data("partial".utf8).write(to: url)
-        return url
-    }
-
     private func engineWithLogSink(
         runner: FakeProcessRunner,
         probe: FakeMetadataProbe,
@@ -31,7 +25,10 @@ final class EngineIntentsTests: XCTestCase {
             ytDlp: .fixed(Fix.ytDlp),
             jobLogDir: Fix.scratchLogDir(),
             cookieBrowsers: TestLocations.make().browsers,
+            locations: TestLocations.make(),
             debugFlags: EngineDebugFlags(concurrencyCapOverride: cap),
+            ffprobeURL: Fix.ffprobe,
+            ffprobeIsExecutable: { _ in true },
             deleteJobLog: onDeleteLog
         )
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
@@ -107,7 +104,7 @@ final class EngineIntentsTests: XCTestCase {
     func test_resumedJobResetsSizeBytesOnFreshSpawn() async {
         let runner = FakeProcessRunner()
         runner.script(
-            Fix.completingScript([Fix.progressLine(" 50.0%", total: "4242")]),
+            .init(lines: [Fix.progressLine(" 50.0%", total: "4242")], staysRunning: true),
             forPathEndingIn: "yt-dlp"
         )
         let probe = FakeMetadataProbe()
@@ -116,16 +113,17 @@ final class EngineIntentsTests: XCTestCase {
         let collector = EventCollector(engine.events)
 
         let id = await submitJob(engine, Fix.request())
-        await expectState(collector, id) { $0 == .completed }
+        await expectState(collector, id) { $0 == .running }
 
-        // The completion snapshot carries the process's reported total.
-        XCTAssertEqual(collector.latestSnapshot()?.jobs.first { $0.id == id }?.sizeBytes, 4242)
+        // While running, the row carries the process's reported total.
+        let size = await reportedSize(engine, id)
+        XCTAssertEqual(size, 4242)
+        await engine.cancel(id)
     }
 
-    func test_cancelRunningJob_keepsPartAndLog() async throws {
+    func test_cancelRunningJob_keepsLog() async throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
-        let part = try writePart(dir)
 
         let runner = FakeProcessRunner()
         runner.perRunDelay = .seconds(30)
@@ -144,15 +142,13 @@ final class EngineIntentsTests: XCTestCase {
         await expectState(collector, id) { $0 == .cancelled }
 
         XCTAssertEqual(runner.cancelledCount, 1)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: part.path))
         XCTAssertTrue(logDeleted.read { $0.isEmpty })
         XCTAssertNotNil(collector.latestSnapshot()?.jobs.first { $0.id == id })
     }
 
-    func test_removeRunningJob_deletesPartAndLog_leavesList() async throws {
+    func test_removeRunningJob_stopsItAndDeletesLog_leavesList() async throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
-        let part = try writePart(dir)
 
         let runner = FakeProcessRunner()
         runner.perRunDelay = .seconds(30)
@@ -171,34 +167,8 @@ final class EngineIntentsTests: XCTestCase {
         try? await Task.sleep(for: .milliseconds(30))
 
         XCTAssertEqual(runner.cancelledCount, 1)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: part.path))
         XCTAssertEqual(logDeleted.read { $0 }, [id])
         XCTAssertNil(collector.latestSnapshot()?.jobs.first { $0.id == id })
-    }
-
-    func test_removeJob_keepsPartFilesOfAnotherJobWithSharedPrefix() async throws {
-        let dir = try tempDir()
-        defer { try? FileManager.default.removeItem(at: dir) }
-        let ownPart = dir.appendingPathComponent("Intro.mp4.part")
-        let otherPart = dir.appendingPathComponent("Intro to Swift.mp4.part")
-        try Data("partial".utf8).write(to: ownPart)
-        try Data("partial".utf8).write(to: otherPart)
-
-        let runner = FakeProcessRunner()
-        runner.perRunDelay = .seconds(30)
-        runner.script(Fix.completingScript(), forPathEndingIn: "yt-dlp")
-        let probe = FakeMetadataProbe()
-        probe.result(FakeMetadataProbe.success(title: "Intro"))
-        let engine = Fix.engine(runner: runner, probe: probe, cap: 1)
-        let collector = EventCollector(engine.events)
-
-        let id = await submitJob(engine, Fix.request(destFolder: dir))
-        _ = await collector.waitForState(id) { $0 == .running }
-        await engine.remove(id)
-        try? await Task.sleep(for: .milliseconds(30))
-
-        XCTAssertFalse(FileManager.default.fileExists(atPath: ownPart.path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: otherPart.path))
     }
 
     func test_removeTerminalJob_leavesList() async {

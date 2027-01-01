@@ -1,0 +1,15 @@
+/* Page panes, sheets and the centred column. */
+/* Sheet that lays controls out side by side for review */
+.sheet{flex:1;overflow:auto;padding:var(--page-pad-y) var(--page-gutter)}
+.sheet table{border-collapse:separate;border-spacing:var(--sp-2) var(--sp-3);margin:0 auto}
+.sheet th{font:var(--fs-th) var(--font-mono);letter-spacing:var(--tracking);text-transform:uppercase;color:var(--dim);text-align:left}
+
+/* A page pane beside the rail: a head, then rows */
+.page-pane{display:flex;flex-direction:column;min-height:0;padding:var(--page-pad-y) var(--page-gutter) 0}
+.page-head{display:flex;flex:none;align-items:flex-start;justify-content:space-between;gap:var(--sp-4);padding-bottom:var(--sp-3);border-bottom:var(--bw-small) solid var(--hair)}
+.page-head h2{font:var(--w-display) var(--fs-page-title)/1.2 var(--font-display);color:var(--headline)}
+.page-head p{margin-top:var(--sp-1);color:var(--dim)}
+
+/* Centred pages share one column width */
+.page-column{width:100%;max-width:var(--column-w);margin:0 auto;padding:var(--page-pad-y) var(--page-gutter)}
+.window.wide .page-column{max-width:var(--column-w-wide)}

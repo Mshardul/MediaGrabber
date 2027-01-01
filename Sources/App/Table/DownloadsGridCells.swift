@@ -3,27 +3,41 @@ import GrabberKit
 
 @MainActor
 extension DownloadsGridController {
-    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        guard let tableColumn, row >= 0, row < items.count else { return nil }
-        let item = items[row]
-        let identifier = tableColumn.identifier
-
-        if identifier == DownloadsGridColumns.selectionIdentifier {
-            return selectionCell(for: item, tableView: tableView)
-        }
-
-        guard let columnID = DownloadsGridColumns.columnID(from: identifier) else { return nil }
-
-        switch item {
-        case let .header(group):
-            return groupHeaderCell(for: group, column: columnID, tableView: tableView)
-        case let .child(rowModel):
-            return childCell(for: rowModel, column: columnID, tableView: tableView)
-        }
+    var appearance: CellAppearance {
+        CellAppearance(kind: theme.kind, palette: theme.palette)
     }
 
-    func tableView(_: NSTableView, didAdd rowView: NSTableRowView, forRow _: Int) {
+    var presentationContext: PresentationContext {
+        PresentationContext(
+            selectedJobIDs: selectedJobIDs,
+            showThumbnail: visibleColumns.contains(.thumbnail),
+            now: .now
+        )
+    }
+
+    func gridColumn(for tableColumn: NSTableColumn) -> GridColumn? {
+        if tableColumn.identifier == DownloadsGridColumns.selectionIdentifier {
+            return .selection
+        }
+        return DownloadsGridColumns.columnID(from: tableColumn.identifier).map(GridColumn.data)
+    }
+
+    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+        guard let tableColumn, row >= 0, row < items.count,
+              let column = gridColumn(for: tableColumn)
+        else { return nil }
+        let content = GridCellPresenter.content(for: items[row], column: column, context: presentationContext)
+        let cell = makeCell(for: content, in: tableView)
+        cell.send = { [weak self] intent in
+            self?.perform(intent)
+        }
+        cell.show(content, appearance: appearance, tokens: tokens)
+        return cell
+    }
+
+    func tableView(_: NSTableView, didAdd rowView: NSTableRowView, forRow row: Int) {
         rowView.needsLayout = true
+        refreshKeyboardChrome(row: row, focusRow: keyboardFocusRow)
     }
 
     func tableView(_: NSTableView, heightOfRow row: Int) -> CGFloat {
@@ -42,249 +56,70 @@ extension DownloadsGridController {
         return view
     }
 
-    private func selectionCell(for item: VisibleItem, tableView: NSTableView) -> NSView {
-        switch item {
-        case let .header(group):
-            return disclosureCell(for: group, tableView: tableView)
-        case let .child(row):
-            let boxID = NSUserInterfaceItemIdentifier("sel-box")
-            let field = (tableView.makeView(withIdentifier: boxID, owner: nil) as? GridCheckboxField)
-                ?? makeCheckboxField(identifier: boxID)
-            let selected = selectedJobIDs.contains(row.id)
-            field.stringValue = selected ? "☑" : "☐"
-            field.alignment = .center
-            field.setAccessibilityLabel(selected ? "Selected" : "Not selected")
-            field.setAccessibilityRole(.checkBox)
-            let toggleAction = NSAccessibilityCustomAction(name: selected ? "Deselect" : "Select") { [weak self] in
-                self?.toggleSelection(of: row.id)
-                return true
-            }
-            field.setAccessibilityCustomActions([toggleAction])
-            return field
+    private func perform(_ intent: GridIntent) {
+        switch intent {
+        case let .row(id, action):
+            onAction?(id, action)
+        case let .group(id, action):
+            onPlaylistGroupAction?(id, action)
+        case let .toggleSelection(id):
+            toggleSelection(of: id)
+        case let .setCollapsed(id, collapsed):
+            onTogglePlaylistGroupCollapsed?(id, collapsed)
         }
     }
 
-    private func disclosureCell(for group: PlaylistGroup, tableView: NSTableView) -> NSView {
-        let button = tableView.makeView(
-            withIdentifier: NSUserInterfaceItemIdentifier("disclosure"),
-            owner: nil
-        ) as? GridFocusButton ?? makeIconButton(identifier: "disclosure")
-        let disclosure = group.isCollapsed ? "Expand \(group.title)" : "Collapse \(group.title)"
-        let kind: IconKind = group.isCollapsed ? .disclosureClosed : .disclosureOpen
-        button.image = IconImage.make(kind, theme: tokens.iconTheme, size: .extraSmall)
-        button.setAccessibilityLabel(disclosure)
-        button.target = self
-        button.action = #selector(toggleGroupCollapsed(_:))
-        button.tag = items.firstIndex { item in
-            if case let .header(candidate) = item {
-                return candidate.id == group.id
-            }
-            return false
-        } ?? -1
-        return button
-    }
-
-    private func childCell(
-        for row: RowModel,
-        column: ColumnID,
-        tableView: NSTableView
-    ) -> NSView {
-        switch column {
+    private func makeCell(for content: CellContent, in tableView: NSTableView) -> any GridCell {
+        switch content {
+        case .empty, .text:
+            reused("text-cell", in: tableView, make: makeLabel)
         case .title:
-            titleCell(for: row, tableView: tableView)
+            reused("title-cell", in: tableView) { GridTitleCellView() }
         case .status:
-            statusCell(for: row, tableView: tableView)
+            reused("status-cell", in: tableView) { GridStatusCellView() }
         case .progress:
-            progressCell(for: row, tableView: tableView)
+            reused("progress-cell", in: tableView) { GridProgressCellView() }
         case .actions:
-            actionsCell(for: row, tableView: tableView)
-        default:
-            textCell(for: row, column: column, tableView: tableView)
+            reused("actions-cell", in: tableView) { GridActionsCellView() }
+        case .checkbox:
+            reused("sel-box", in: tableView, make: makeCheckboxField)
+        case .disclosure:
+            reused("disclosure", in: tableView) { GridDisclosureButton(frame: .zero) }
+        case .groupTitle:
+            reused("group-title", in: tableView) { GridGroupTitleCellView() }
+        case .groupActions:
+            reused("group-actions", in: tableView) { GridGroupActionsCellView() }
         }
     }
 
-    private func textCell(
-        for row: RowModel,
-        column: ColumnID,
-        tableView: NSTableView
-    ) -> NSView {
-        let field = reusedLabel(
-            identifier: NSUserInterfaceItemIdentifier("text-\(column.rawValue)"),
-            in: tableView
-        )
-        applyTextStyle(field, font: tokens.cell, color: tokens.dim)
-        field.stringValue = TablePresentation.cellText(for: row, column: column)
-        field.toolTip = column == .title ? (row.snapshot.title ?? "") : nil
-        return field
-    }
-
-    private func titleCell(for row: RowModel, tableView: NSTableView) -> NSView {
-        let cell = tableView.makeView(
-            withIdentifier: NSUserInterfaceItemIdentifier("title-cell"),
-            owner: nil
-        ) as? GridTitleCellView ?? GridTitleCellView()
-        cell.identifier = NSUserInterfaceItemIdentifier("title-cell")
-        cell.apply(
-            title: row.snapshot.title ?? "",
-            state: row.snapshot.state,
-            tokens: tokens,
-            thumbnailURL: row.snapshot.thumbnailURL,
-            showThumbnail: visibleColumns.contains(.thumbnail),
-            detail: row.failureReason
-        )
-        return cell
-    }
-
-    private func statusCell(for row: RowModel, tableView: NSTableView) -> NSView {
-        let cell = tableView.makeView(
-            withIdentifier: NSUserInterfaceItemIdentifier("status-cell"),
-            owner: nil
-        ) as? GridStatusCellView ?? GridStatusCellView()
-        cell.identifier = NSUserInterfaceItemIdentifier("status-cell")
-        cell.apply(
-            text: TablePresentation.statusDisplay(for: row),
-            state: row.snapshot.state,
-            remark: TablePresentation.remarkDisplay(for: row),
-            tokens: tokens
-        )
-        return cell
-    }
-
-    private func progressCell(for row: RowModel, tableView: NSTableView) -> NSView {
-        let cell = tableView.makeView(
-            withIdentifier: NSUserInterfaceItemIdentifier("progress-cell"),
-            owner: nil
-        ) as? GridProgressCellView ?? GridProgressCellView()
-        cell.identifier = NSUserInterfaceItemIdentifier("progress-cell")
-        cell.apply(
-            fraction: TablePresentation.progressFraction(for: row.snapshot).map { CGFloat($0) },
-            tokens: tokens
-        )
-        return cell
-    }
-
-    private func actionsCell(for row: RowModel, tableView: NSTableView) -> NSView {
-        let cell = tableView.makeView(
-            withIdentifier: NSUserInterfaceItemIdentifier("actions-cell"),
-            owner: nil
-        ) as? GridActionsCellView ?? GridActionsCellView()
-        cell.identifier = NSUserInterfaceItemIdentifier("actions-cell")
-        cell.apply(
-            available: row.snapshot.availableActions,
-            tokens: tokens,
-            onAction: { [weak self] action in
-                self?.onAction?(row.id, action)
-            }
-        )
-        return cell
-    }
-
-    private func groupHeaderCell(
-        for group: PlaylistGroup,
-        column: ColumnID,
-        tableView: NSTableView
-    ) -> NSView {
-        switch column {
-        case .title:
-            return groupTitleCell(for: group, tableView: tableView)
-        case .actions:
-            return groupActionsCell(for: group, tableView: tableView)
-        default:
-            let field = reusedLabel(
-                identifier: NSUserInterfaceItemIdentifier("group-empty"),
-                in: tableView
-            )
-            field.stringValue = ""
-            return field
+    private func reused<Cell: GridCell>(
+        _ name: String,
+        in tableView: NSTableView,
+        make: () -> Cell
+    ) -> Cell {
+        let identifier = NSUserInterfaceItemIdentifier(name)
+        if let cell = tableView.makeView(withIdentifier: identifier, owner: nil) as? Cell {
+            return cell
         }
-    }
-
-    private func groupTitleCell(for group: PlaylistGroup, tableView: NSTableView) -> NSView {
-        let cell = tableView.makeView(
-            withIdentifier: NSUserInterfaceItemIdentifier("group-title"),
-            owner: nil
-        ) as? GridGroupTitleCellView ?? GridGroupTitleCellView()
-        cell.identifier = NSUserInterfaceItemIdentifier("group-title")
-        cell.apply(group: group, tokens: tokens)
+        let cell = make()
+        cell.identifier = identifier
         return cell
     }
 
-    private func groupActionsCell(for group: PlaylistGroup, tableView: NSTableView) -> NSView {
-        let cell = tableView.makeView(
-            withIdentifier: NSUserInterfaceItemIdentifier("group-actions"),
-            owner: nil
-        ) as? GridGroupActionsCellView ?? GridGroupActionsCellView()
-        cell.identifier = NSUserInterfaceItemIdentifier("group-actions")
-        cell.apply(
-            group: group,
-            tokens: tokens,
-            onAction: { [weak self] action in
-                self?.onPlaylistGroupAction?(group.id, action)
-            }
-        )
-        return cell
-    }
-
-    func displayText(for item: VisibleItem, column: ColumnID) -> String {
-        switch item {
-        case let .header(group):
-            guard column == .title || column == visibleColumns.first else { return "" }
-            return "\(group.title) · \(group.totalCount) items · \(group.completedCount) done"
-        case let .child(row):
-            if column == .actions {
-                return "…"
-            }
-            return TablePresentation.cellText(for: row, column: column)
-        }
-    }
-
-    private func reusedLabel(
-        identifier: NSUserInterfaceItemIdentifier,
-        in tableView: NSTableView
-    ) -> NSTextField {
-        (tableView.makeView(withIdentifier: identifier, owner: nil) as? NSTextField)
-            ?? makeLabel(identifier: identifier)
-    }
-
-    private func makeCheckboxField(identifier: NSUserInterfaceItemIdentifier) -> GridCheckboxField {
+    private func makeCheckboxField() -> GridCheckboxField {
         let field = GridCheckboxField(labelWithString: "")
-        field.identifier = identifier
         field.drawsBackground = false
         field.isBordered = false
         return field
     }
 
-    private func makeLabel(identifier: NSUserInterfaceItemIdentifier) -> NSTextField {
+    private func makeLabel() -> GridLabelField {
         let field = GridLabelField(labelWithString: "")
-        field.identifier = identifier
         field.lineBreakMode = .byTruncatingTail
         field.drawsBackground = false
         field.isBordered = false
         field.isEditable = false
         field.isSelectable = false
         return field
-    }
-
-    private func applyTextStyle(_ field: NSTextField, font: NSFont, color: NSColor) {
-        field.font = font
-        field.textColor = color
-        field.drawsBackground = false
-    }
-
-    private func makeIconButton(identifier: String) -> GridFocusButton {
-        let button = GridFocusButton(frame: .zero)
-        button.identifier = NSUserInterfaceItemIdentifier(identifier)
-        button.isBordered = false
-        button.imagePosition = .imageOnly
-        button.setButtonType(.momentaryChange)
-        button.focusRingType = .default
-        return button
-    }
-
-    @objc
-    private func toggleGroupCollapsed(_ sender: NSButton) {
-        let row = sender.tag
-        guard row >= 0, row < items.count, case let .header(group) = items[row] else { return }
-        onTogglePlaylistGroupCollapsed?(group.id, !group.isCollapsed)
     }
 }

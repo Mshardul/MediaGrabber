@@ -99,6 +99,19 @@ final class YouTubeErrorClassificationTests: XCTestCase {
         )
     }
 
+    func testLocalToolFailureNotOverriddenByAudioOnly() {
+        for failure in [ErrorClass.unfinishedFile, .mediaToolsUnavailable] {
+            XCTAssertEqual(
+                DownloadEngine.resolvedExitClass(
+                    kind: .video(maxHeight: 1080),
+                    lastError: failure,
+                    sawAudioOnly: true
+                ),
+                failure
+            )
+        }
+    }
+
     func testSabrGatedNotOverriddenByAudioOnly() {
         XCTAssertEqual(
             DownloadEngine.resolvedExitClass(

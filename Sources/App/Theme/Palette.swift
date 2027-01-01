@@ -1,7 +1,7 @@
 import GrabberKit
 import SwiftUI
 
-struct PaletteTokens {
+struct PaletteTokens: Equatable {
     let ground: Color
     let panelSolid: Color
     let panel: Color

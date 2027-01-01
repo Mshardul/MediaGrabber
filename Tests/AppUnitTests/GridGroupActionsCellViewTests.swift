@@ -19,7 +19,12 @@ final class GridGroupActionsCellViewTests: XCTestCase {
             revision: 1, queueHalt: nil, hostRateSummary: [:], isOnline: true
         )))
         let cell = GridGroupActionsCellView(frame: .zero)
-        try cell.apply(group: XCTUnwrap(store.groups.first), tokens: .aurora) { _ in }
+        let content = try GridCellPresenter.content(
+            for: .header(XCTUnwrap(store.groups.first)),
+            column: .data(.actions),
+            context: PresentationContext(selectedJobIDs: [], showThumbnail: false, now: .now)
+        )
+        cell.draw(content, tokens: .aurora)
         return buttons(in: cell).filter(\.isEnabled).map(\.title)
     }
 

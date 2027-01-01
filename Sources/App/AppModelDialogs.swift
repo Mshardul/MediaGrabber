@@ -78,14 +78,27 @@ enum AppModelDialogs {
         )
     }
 
-    static func removeConfirmation(count: Int) -> ConfirmationRequest {
+    static func removeConfirmation(count: Int, waiting: Int = 0) -> ConfirmationRequest {
         ConfirmationRequest(
             title: count > 1 ? "Remove \(count) downloads?" : "Remove this download?",
-            message: "Saved files stay. Partial files and logs are deleted.",
+            message: waiting > 0
+                ? UninstallCopy.waitingMessage(count: waiting)
+                : "Saved files stay. Partial files and logs are deleted.",
             confirmTitle: "Remove",
             cancelTitle: "Cancel",
             isDestructive: true,
-            suppressionKey: count > 1 ? nil : "remove-download"
+            // Losing a finished download is never silenced.
+            suppressionKey: count > 1 || waiting > 0 ? nil : "remove-download"
+        )
+    }
+
+    static func deleteWaitingConfirmation() -> ConfirmationRequest {
+        ConfirmationRequest(
+            title: "Delete this download?",
+            message: "You'll lose this new video. It still needs a name.",
+            confirmTitle: "Delete",
+            cancelTitle: "Keep",
+            isDestructive: true
         )
     }
 
@@ -155,10 +168,12 @@ enum AppModelDialogs {
         notice("Couldn't share the diagnostics", "The file to share couldn't be created. Use Copy report instead.")
     }
 
-    static func uninstallConfirmation(unfinished: Int) -> ConfirmationRequest {
+    static func uninstallConfirmation(unfinished: Int, waiting: Int = 0) -> ConfirmationRequest {
         ConfirmationRequest(
             title: UninstallCopy.confirmTitle,
-            message: UninstallCopy.message(unfinishedCount: unfinished),
+            message: waiting > 0
+                ? UninstallCopy.waitingMessage(count: waiting)
+                : UninstallCopy.message(unfinishedCount: unfinished),
             confirmTitle: UninstallCopy.confirmButton,
             cancelTitle: "Cancel",
             isDestructive: true

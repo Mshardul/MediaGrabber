@@ -21,6 +21,8 @@ public protocol QueuePersisting: Sendable {
     func savePlaylistGroups(_ groups: [PersistedPlaylistGroup])
     func flushNow() async -> [String]
     func disableWrites()
+    // False once a saved list was present but could not be read.
+    var didLoadCleanly: Bool { get }
     func loadQueue() -> [PersistedJob]
     func loadHistory() -> [PersistedJob]
     func loadPlaylistGroups() -> [PersistedPlaylistGroup]
@@ -33,8 +35,9 @@ public final class Persistence: QueuePersisting {
     static let retryDelay: TimeInterval = 30
 
     private enum Store: CaseIterable {
-        case queue
+        // The order of writing.
         case history
+        case queue
         case columns
     }
 
@@ -56,6 +59,12 @@ public final class Persistence: QueuePersisting {
     private let loadFailed = Locked<(@Sendable (QueueLoadNotice) -> Void)?>(nil)
     private let loadFailureReported = Locked(false)
     private let queueFileProtected = Locked(false)
+    private let loadDamaged = Locked(false)
+    private let historyIDs = Locked<Set<UUID>>([])
+
+    public var didLoadCleanly: Bool {
+        !loadDamaged.read { $0 }
+    }
 
     public func reportSaveFailure(_ handler: @escaping @Sendable (String) -> Void) {
         saveFailed.mutate { $0 = handler }
@@ -156,8 +165,13 @@ public final class Persistence: QueuePersisting {
             return state.unsaved
         }
         var failed: Set<Store> = []
-        for store in Store.allCases where stores.contains(store) {
-            if await !write(store) {
+        let order = writingOrder()
+        for store in order where stores.contains(store) {
+            // With the queue unsaved, history keeps the only copy of a restarted job.
+            let mustWait = store == .history && order.first == .queue && failed.contains(.queue)
+            if mustWait {
+                failed.insert(store)
+            } else if await !write(store) {
                 failed.insert(store)
             }
         }
@@ -180,7 +194,11 @@ public final class Persistence: QueuePersisting {
         case .history:
             guard let jobs = latest.read({ $0.history }) else { return true }
             let file = HistoryFile(schemaVersion: Self.schemaVersion, jobs: jobs)
-            return await writer.write(file, to: "history.json")
+            let written = await writer.write(file, to: "history.json")
+            if written {
+                historyIDs.mutate { $0 = Set(jobs.map(\.id)) }
+            }
+            return written
         case .columns:
             guard let config = latest.read({ $0.columns }) else { return true }
             let file = ColumnsFile(schemaVersion: Self.schemaVersion, config: config)
@@ -210,22 +228,9 @@ public final class Persistence: QueuePersisting {
     }
 
     public func loadHistory() -> [PersistedJob] {
-        loadJobs(name: "history.json", HistoryFile.self)
-    }
-
-    public func loadColumns() -> ColumnConfig? {
-        let url = dir.appendingPathComponent("columns.json")
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        guard let file = try? JSONDecoder().decode(ColumnsFile.self, from: data) else {
-            emit(.persistenceCorrupt(file: "columns.json"))
-            return nil
-        }
-        if file.schemaVersion > Self.schemaVersion {
-            emit(.persistenceSchemaAhead(file: "columns.json"))
-            return nil
-        }
-        emit(.persistenceLoaded(file: "columns.json", count: file.config.visibleColumns.count))
-        return file.config
+        let jobs = loadJobs(name: "history.json", HistoryFile.self)
+        historyIDs.mutate { $0 = Set(jobs.map(\.id)) }
+        return jobs
     }
 
     public func loadPlaylistGroups() -> [PersistedPlaylistGroup] {
@@ -257,6 +262,7 @@ public final class Persistence: QueuePersisting {
     }
 
     private func setAside(_ url: URL, cause: QueueLoadNotice.Cause) {
+        loadDamaged.mutate { $0 = true }
         let copy = UnreadableFileBackup.preserve(url)
         if copy == nil {
             queueFileProtected.mutate { $0 = true }
@@ -285,12 +291,19 @@ public final class Persistence: QueuePersisting {
 
     private func loadJobs<F: SchemaVersioned>(name: String, _: F.Type) -> [PersistedJob] {
         let url = dir.appendingPathComponent(name)
-        guard let data = try? Data(contentsOf: url) else { return [] }
-        guard let file = try? JSONDecoder().decode(F.self, from: data) else {
+        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
+        guard let data = try? Data(contentsOf: url), let file = try? JSONDecoder().decode(F.self, from: data)
+        else {
+            loadDamaged.mutate { $0 = true }
+            // The next save replaces the file, so its bytes are kept first.
+            if UnreadableFileBackup.preserve(url) == nil {
+                emit(.persistenceWriteFailed(file: name, error: "no backup of the unreadable file could be made"))
+            }
             emit(.persistenceCorrupt(file: name))
             return []
         }
         if file.schemaVersion > Self.schemaVersion {
+            loadDamaged.mutate { $0 = true }
             emit(.persistenceSchemaAhead(file: name))
             return []
         }
@@ -301,7 +314,9 @@ public final class Persistence: QueuePersisting {
     private func emit(_ event: LogEvent) {
         Task { await log.log(event) }
     }
+}
 
+extension Persistence {
     static func cappedHistory(_ jobs: [PersistedJob]) -> [PersistedJob] {
         Array(
             jobs
@@ -319,46 +334,27 @@ protocol SchemaVersioned: Decodable {
 extension QueueFile: SchemaVersioned {}
 extension HistoryFile: SchemaVersioned {}
 
-// MARK: - The actor that owns file IO and the per-file failures
+// MARK: - Write order and the column layout
 
 extension Persistence {
-    actor Writer {
-        private let dir: URL
-        private let log: LogWriter
-        private let saveFailed: Locked<(@Sendable (String) -> Void)?>
-        private var lastWritten: [String: Data] = [:]
-        private(set) var failures: [String: String] = [:]
+    // A restarted job is written to its new file before it leaves the old one, so a crash cannot drop it.
+    private func writingOrder() -> [Store] {
+        let queued = Set((latest.read { $0.queue } ?? []).map(\.id))
+        return historyIDs.read { $0 }.isDisjoint(with: queued) ? Store.allCases : [.queue, .history, .columns]
+    }
 
-        init(dir: URL, log: LogWriter, saveFailed: Locked<(@Sendable (String) -> Void)?>) {
-            self.dir = dir
-            self.log = log
-            self.saveFailed = saveFailed
+    public func loadColumns() -> ColumnConfig? {
+        let url = dir.appendingPathComponent("columns.json")
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        guard let file = try? JSONDecoder().decode(ColumnsFile.self, from: data) else {
+            emit(.persistenceCorrupt(file: "columns.json"))
+            return nil
         }
-
-        func write(_ value: some Encodable, to name: String) async -> Bool {
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-            do {
-                let data = try encoder.encode(value)
-                if data != lastWritten[name] || failures[name] != nil {
-                    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-                    try data.write(to: dir.appendingPathComponent(name), options: .atomic)
-                    lastWritten[name] = data
-                }
-            } catch {
-                let isNew = failures[name] == nil
-                let sentence = SaveFailureNotice.sentence(file: name, error: error)
-                failures[name] = sentence
-                await log.log(.persistenceWriteFailed(file: name, error: "\(error)"))
-                if isNew {
-                    saveFailed.read { $0 }?(sentence)
-                }
-                return false
-            }
-            if failures.removeValue(forKey: name) != nil {
-                await log.log(.persistenceRecovered(file: name))
-            }
-            return true
+        if file.schemaVersion > Self.schemaVersion {
+            emit(.persistenceSchemaAhead(file: "columns.json"))
+            return nil
         }
+        emit(.persistenceLoaded(file: "columns.json", count: file.config.visibleColumns.count))
+        return file.config
     }
 }

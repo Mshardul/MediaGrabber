@@ -25,9 +25,9 @@ final class JobStateIconTests: XCTestCase {
     @MainActor
     func test_statusCell_showsTheStateIcon_andASpinnerWhileRunning() {
         let cell = GridStatusCellView()
-        cell.apply(text: "Saved", state: .completed, remark: "", tokens: .aurora)
+        cell.draw(.status(text: "Saved", state: .completed, remark: ""), tokens: .aurora)
         XCTAssertEqual(cell.cueIcon, .stateCompleted)
-        cell.apply(text: "Downloading", state: .running, remark: "", tokens: .aurora)
+        cell.draw(.status(text: "Downloading", state: .running, remark: ""), tokens: .aurora)
         XCTAssertNil(cell.cueIcon)
     }
 }

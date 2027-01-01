@@ -5,14 +5,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Chrome: App update</title>
-<link rel="stylesheet" href="../tokens.css?v=98b381a3f8">
-<link rel="stylesheet" href="../screens.css?v=98b381a3f8">
-<script src="../screens.js?v=98b381a3f8"></script>
+<link rel="stylesheet" href="../tokens.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/base.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/review.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/window.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/titlebar.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/rail.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/buttons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/alerts.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/popover.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/orb.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/layout.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/notifications.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/home.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/controls.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/playlist-picker.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/table.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/row-actions.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/about.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/interaction.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/states.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog-gallery.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/onboarding.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/columns.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/help.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/preferences.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icon-sheet.css?v=1406710bc8">
+<script src="../screens.js?v=1406710bc8"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
-<script src="../help.js?v=98b381a3f8" defer></script>
+<script src="../help.js?v=1406710bc8" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -212,108 +238,6 @@
 </header>
 <main class="doc-main">
 <h1 class="doc-title">Chrome: App update</h1>
-<figure class="screen" id="update-checking">
-  <figcaption><b>Update window, checking</b>Looking for a newer version, with Cancel.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-253">Planned · mg-253</span> </p>
-<div class="window">
-  <div class="titlebar">
-  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
-</span><span>MediaGrabber</span></span>
-  <div class="nav-cluster">
-    <nav class="nav">
-      <span class="on" aria-current="page" role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
-      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
-      <span role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
-      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
-    </nav>
-    <span class="nav-sep" role="separator"></span>
-    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
-  </div>
-</div>
-  <div class="chips">
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sign-in"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sign-in"/></svg><span>Sign-in</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-</div>
-<div class="window-body"><ul class="rail has-icons">
-  <li title="Grab"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grab"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grab"/></svg></span><span class="rail-label">Grab</span></li>
-  <li class="rail-divider" role="separator"></li>
-  <li class="on" aria-current="true" title="All"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-all"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-all"/></svg></span><span class="rail-label">All</span></li>
-  <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-downloading"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-downloading"/></svg></span><span class="rail-label">Downloading</span></li>
-  <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-done"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-done"/></svg></span><span class="rail-label">Done</span></li>
-  <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-inactive"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-inactive"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
-</ul><div class="content"></div></div>
-<div class="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Checking for updates">
-    <header class="dialog-head type-info"><span class="status st-probing" role="img" title="Probing" aria-label="Probing"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-probing"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-probing"/></svg></span><h3>Checking for updates</h3></header>
-    <div class="dialog-body">
-      <p class="dialog-message">Looking for a newer version.</p>
-    </div>
-    <footer class="dialog-buttons">
-<button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button>
-    </footer>
-  </div>
-</div>
-
-</div>
-</figure>
-<figure class="screen" id="update-current">
-  <figcaption><b>Update window, up to date</b>The same window answers the About link when nothing is new.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-253">Planned · mg-253</span> </p>
-<div class="window">
-  <div class="titlebar">
-  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
-</span><span>MediaGrabber</span></span>
-  <div class="nav-cluster">
-    <nav class="nav">
-      <span class="on" aria-current="page" role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
-      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
-      <span role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
-      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
-    </nav>
-    <span class="nav-sep" role="separator"></span>
-    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
-  </div>
-</div>
-  <div class="chips">
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sign-in"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sign-in"/></svg><span>Sign-in</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-</div>
-<div class="window-body"><ul class="rail has-icons">
-  <li title="Grab"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grab"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grab"/></svg></span><span class="rail-label">Grab</span></li>
-  <li class="rail-divider" role="separator"></li>
-  <li class="on" aria-current="true" title="All"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-all"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-all"/></svg></span><span class="rail-label">All</span></li>
-  <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-downloading"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-downloading"/></svg></span><span class="rail-label">Downloading</span></li>
-  <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-done"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-done"/></svg></span><span class="rail-label">Done</span></li>
-  <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-inactive"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-inactive"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
-</ul><div class="content"></div></div>
-<div class="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="You&#39;re up to date">
-    <header class="dialog-head type-info"><span class="status st-completed" role="img" title="Saved" aria-label="Saved"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-completed"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-completed"/></svg></span><h3>You&#39;re up to date</h3></header>
-    <div class="dialog-body">
-      <p class="dialog-message">MediaGrabber 1.0.0 is the latest version.</p>
-    </div>
-    <footer class="dialog-buttons">
-<button type="button" class="btn btn-main size-standard"><span class="btn-label">OK</span></button>
-    </footer>
-  </div>
-</div>
-
-</div>
-</figure>
 <figure class="screen" id="update-found">
   <figcaption><b>Update window, an update found</b>The new version, its size and a link to what changed; Skip, Later or Update.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-253">Planned · mg-253</span> </p>
@@ -351,223 +275,72 @@
   <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-done"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-done"/></svg></span><span class="rail-label">Done</span></li>
   <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-inactive"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-inactive"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
 </ul><div class="content"></div></div>
-<div class="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="MediaGrabber 1.4 is ready">
-    <header class="dialog-head type-info"><span class="status st-update"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><h3>MediaGrabber 1.4 is ready</h3></header>
+<div class="scrim"><div class="dialog surface" role="dialog" aria-modal="true" aria-label="MediaGrabber 1.4 is ready">
+  <header class="dialog-head type-info"><span class="status st-update"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><h3>MediaGrabber 1.4 is ready</h3></header>
     <div class="dialog-body">
-      <p class="dialog-message">You have 1.0.0. The update is 38 MB.</p>
+    <p class="dialog-message truncate">You have 1.0.0. The update is 38 MB.</p>
 <p><button type="button" class="text-link">What’s new in 1.4</button></p>
-    </div>
-    <footer class="dialog-buttons">
-<button type="button" class="btn btn-plain size-standard"><span class="btn-label">Skip</span></button><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Later</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label">Update</span></button>
-    </footer>
   </div>
-</div>
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-plain size-standard"><span class="btn-label truncate">Skip</span></button><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Later</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Update</span></button></footer>
+</div></div>
 
 </div>
 </figure>
-<figure class="screen" id="update-busy">
-  <figcaption><b>Update window, downloads running</b>Unfinished downloads stay in the list when the app relaunches.</figcaption>
+<figure class="screen" id="update-cards">
+  <figcaption><b>The other update states</b>The same window, over the dimmed app as above.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-253">Planned · mg-253</span> </p>
-<div class="window">
-  <div class="titlebar">
-  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
-</span><span>MediaGrabber</span></span>
-  <div class="nav-cluster">
-    <nav class="nav">
-      <span class="on" aria-current="page" role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
-      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
-      <span role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
-      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
-    </nav>
-    <span class="nav-sep" role="separator"></span>
-    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
-  </div>
-</div>
-  <div class="chips">
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sign-in"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sign-in"/></svg><span>Sign-in</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-</div>
-<div class="window-body"><ul class="rail has-icons">
-  <li title="Grab"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grab"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grab"/></svg></span><span class="rail-label">Grab</span></li>
-  <li class="rail-divider" role="separator"></li>
-  <li class="on" aria-current="true" title="All"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-all"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-all"/></svg></span><span class="rail-label">All</span></li>
-  <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-downloading"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-downloading"/></svg></span><span class="rail-label">Downloading</span></li>
-  <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-done"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-done"/></svg></span><span class="rail-label">Done</span></li>
-  <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-inactive"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-inactive"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
-</ul><div class="content"></div></div>
-<div class="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="MediaGrabber 1.4 is ready">
-    <header class="dialog-head type-info"><span class="status st-update"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><h3>MediaGrabber 1.4 is ready</h3></header>
+<div class="dialog-gallery">
+  <div class="dialog-stage"><p class="dialog-when">Looking for a newer version.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="Checking for updates">
+  <header class="dialog-head type-info"><span class="status st-probing" role="img" title="Probing" aria-label="Probing"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-probing"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-probing"/></svg></span><h3>Checking for updates</h3></header>
     <div class="dialog-body">
-      <p class="dialog-message">Unfinished downloads stay in your list for next time.</p>
-<p><button type="button" class="text-link">What’s new in 1.4</button></p>
-    </div>
-    <footer class="dialog-buttons">
-<button type="button" class="btn btn-plain size-standard"><span class="btn-label">Skip</span></button><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Later</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label">Update</span></button>
-    </footer>
+    <p class="dialog-message truncate">Looking for a newer version.</p>
   </div>
-</div>
 
-</div>
-</figure>
-<figure class="screen" id="update-downloading">
-  <figcaption><b>Update window, downloading</b>Progress while the update downloads, with Cancel.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-253">Planned · mg-253</span> </p>
-<div class="window">
-  <div class="titlebar">
-  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
-</span><span>MediaGrabber</span></span>
-  <div class="nav-cluster">
-    <nav class="nav">
-      <span class="on" aria-current="page" role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
-      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
-      <span role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
-      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
-    </nav>
-    <span class="nav-sep" role="separator"></span>
-    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
-  </div>
-</div>
-  <div class="chips">
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sign-in"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sign-in"/></svg><span>Sign-in</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-</div>
-<div class="window-body"><ul class="rail has-icons">
-  <li title="Grab"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grab"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grab"/></svg></span><span class="rail-label">Grab</span></li>
-  <li class="rail-divider" role="separator"></li>
-  <li class="on" aria-current="true" title="All"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-all"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-all"/></svg></span><span class="rail-label">All</span></li>
-  <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-downloading"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-downloading"/></svg></span><span class="rail-label">Downloading</span></li>
-  <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-done"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-done"/></svg></span><span class="rail-label">Done</span></li>
-  <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-inactive"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-inactive"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
-</ul><div class="content"></div></div>
-<div class="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Downloading 1.4">
-    <header class="dialog-head type-info"><span class="status st-running" role="img" title="Downloading" aria-label="Downloading"><span class="logo downloading"><span class="logo-ball"></span><span class="logo-shine"></span></span></span><h3>Downloading 1.4</h3></header>
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Cancel</span></button></footer>
+</div></div>
+  <div class="dialog-stage"><p class="dialog-when">Nothing newer.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="You&#39;re up to date">
+  <header class="dialog-head type-info"><span class="status st-completed" role="img" title="Saved" aria-label="Saved"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-completed"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-completed"/></svg></span><h3>You&#39;re up to date</h3></header>
     <div class="dialog-body">
-      <p class="dialog-message">21 MB of 38 MB.</p>
+    <p class="dialog-message truncate">MediaGrabber 1.0.0 is the latest version.</p>
+  </div>
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">OK</span></button></footer>
+</div></div>
+  <div class="dialog-stage"><p class="dialog-when">Update found while downloads run.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="MediaGrabber 1.4 is ready">
+  <header class="dialog-head type-info"><span class="status st-update"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-restart"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-restart"/></svg></span><h3>MediaGrabber 1.4 is ready</h3></header>
+    <div class="dialog-body">
+    <p class="dialog-message truncate">Unfinished downloads stay in your list for next time.</p>
+<p><button type="button" class="text-link">What’s new in 1.4</button></p>
+  </div>
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-plain size-standard"><span class="btn-label truncate">Skip</span></button><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Later</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Update</span></button></footer>
+</div></div>
+  <div class="dialog-stage"><p class="dialog-when">The update is downloading.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="Downloading 1.4">
+  <header class="dialog-head type-info"><span class="status st-running" role="img" title="Downloading" aria-label="Downloading"><span class="logo downloading"><span class="logo-ball"></span><span class="logo-shine"></span>
+</span></span><h3>Downloading 1.4</h3></header>
+    <div class="dialog-body">
+    <p class="dialog-message truncate">21 MB of 38 MB.</p>
 <span class="bar progress-60"><i></i></span>
-    </div>
-    <footer class="dialog-buttons">
-<button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button>
-    </footer>
   </div>
-</div>
 
-</div>
-</figure>
-<figure class="screen" id="update-installing">
-  <figcaption><b>Update window, installing</b>No buttons while the app prepares to relaunch.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-253">Planned · mg-253</span> </p>
-<div class="window">
-  <div class="titlebar">
-  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
-</span><span>MediaGrabber</span></span>
-  <div class="nav-cluster">
-    <nav class="nav">
-      <span class="on" aria-current="page" role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
-      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
-      <span role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
-      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
-    </nav>
-    <span class="nav-sep" role="separator"></span>
-    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
-  </div>
-</div>
-  <div class="chips">
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sign-in"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sign-in"/></svg><span>Sign-in</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-</div>
-<div class="window-body"><ul class="rail has-icons">
-  <li title="Grab"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grab"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grab"/></svg></span><span class="rail-label">Grab</span></li>
-  <li class="rail-divider" role="separator"></li>
-  <li class="on" aria-current="true" title="All"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-all"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-all"/></svg></span><span class="rail-label">All</span></li>
-  <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-downloading"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-downloading"/></svg></span><span class="rail-label">Downloading</span></li>
-  <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-done"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-done"/></svg></span><span class="rail-label">Done</span></li>
-  <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-inactive"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-inactive"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
-</ul><div class="content"></div></div>
-<div class="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Installing 1.4">
-    <header class="dialog-head type-info"><span class="status st-cooldown" role="img" title="Cooling down" aria-label="Cooling down"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-cooldown"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-cooldown"/></svg></span><h3>Installing 1.4</h3></header>
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Cancel</span></button></footer>
+</div></div>
+  <div class="dialog-stage"><p class="dialog-when">About to relaunch: no buttons.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="Installing 1.4">
+  <header class="dialog-head type-info"><span class="status st-cooldown" role="img" title="Cooling down" aria-label="Cooling down"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-cooldown"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-cooldown"/></svg></span><h3>Installing 1.4</h3></header>
     <div class="dialog-body">
-      <p class="dialog-message">MediaGrabber will relaunch in a moment.</p>
-<span class="bar progress-100"><i></i></span>    </div>
-    <footer class="dialog-buttons">
-    </footer>
-  </div>
-</div>
+    <p class="dialog-message truncate">MediaGrabber will relaunch in a moment.</p>
+<span class="bar progress-100"><i></i></span>  </div>
 
-</div>
-</figure>
-<figure class="screen" id="update-failed">
-  <figcaption><b>Update window, failed</b>The plain reason and a way to try again.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-253">Planned · mg-253</span> </p>
-<div class="window">
-  <div class="titlebar">
-  <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span class="brand"><span class="logo"><span class="logo-ball"></span><span class="logo-shine"></span>
-</span><span>MediaGrabber</span></span>
-  <div class="nav-cluster">
-    <nav class="nav">
-      <span class="on" aria-current="page" role="link" title="Home" aria-label="Home"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-home"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-home"/></svg></span>
-      <span role="link" title="Preferences" aria-label="Preferences"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-gear"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-gear"/></svg></span>
-      <span role="link" title="Help" aria-label="Help"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-question"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-question"/></svg></span>
-      <span role="link" title="About" aria-label="About"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-info"/></svg></span>
-    </nav>
-    <span class="nav-sep" role="separator"></span>
-    <button type="button" class="bell" title="Notifications" aria-label="Notifications" aria-pressed="false"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-bell"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-bell"/></svg></button>
-  </div>
-</div>
-  <div class="chips">
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-sign-in"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-sign-in"/></svg><span>Sign-in</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-  <button type="button" class="chip lv-healthy">
-    <svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-storage"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-storage"/></svg><span>Storage</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg>  </button>
-</div>
-<div class="window-body"><ul class="rail has-icons">
-  <li title="Grab"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grab"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grab"/></svg></span><span class="rail-label">Grab</span></li>
-  <li class="rail-divider" role="separator"></li>
-  <li class="on" aria-current="true" title="All"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-all"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-all"/></svg></span><span class="rail-label">All</span></li>
-  <li title="Downloading"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-downloading"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-downloading"/></svg></span><span class="rail-label">Downloading</span></li>
-  <li title="Done"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-done"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-done"/></svg></span><span class="rail-label">Done</span></li>
-  <li title="Inactive"><span class="rail-icon"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-rail-inactive"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-rail-inactive"/></svg></span><span class="rail-label">Inactive</span><span class="badge">2</span></li>
-</ul><div class="content"></div></div>
-<div class="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Couldn&#39;t update">
-    <header class="dialog-head type-info"><span class="status st-failed" role="img" title="Failed" aria-label="Failed"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-failed"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-failed"/></svg></span><h3>Couldn&#39;t update</h3></header>
+</div></div>
+  <div class="dialog-stage"><p class="dialog-when">The update failed.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="Couldn&#39;t update">
+  <header class="dialog-head type-info"><span class="status st-failed" role="img" title="Failed" aria-label="Failed"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-state-failed"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-state-failed"/></svg></span><h3>Couldn&#39;t update</h3></header>
     <div class="dialog-body">
-      <p class="dialog-message">Check your connection, then try again.</p>
-    </div>
-    <footer class="dialog-buttons">
-<button type="button" class="btn btn-standard size-standard"><span class="btn-label">Close</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label">Try again</span></button>    </footer>
+    <p class="dialog-message truncate">Check your connection, then try again.</p>
   </div>
-</div>
 
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Close</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Try again</span></button></footer>
+</div></div>
 </div>
 </figure>
 </main>

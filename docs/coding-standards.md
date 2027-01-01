@@ -70,6 +70,19 @@ Use this when writing code and when reviewing it. The must-follow rules are in [
 - Is every new suppression, setting change or dependency approved by the user?
 - Do the traps below apply to the change?
 
+## Mockups
+
+The pages under `docs/mockups/` follow the rules above and these. `check.py` enforces them, except where marked.
+
+- **No styling in markup:** no `style` or presentation attributes and no `<style>` block.
+- **No raw values:** colours and lengths are named in `tokens.css`.
+- **One stylesheet per component** under `css/`, listed in `build.py` in link order.
+- **Shared looks are classes:** `.surface`, `.truncate`, `.section-title` and `.kicker` in `css/base.css`; a component adds only what differs. `.kicker` repeats are not checked.
+- **One template per component:** pages call the macros in `src/parts/` and never write a component's markup by hand. Vary it through arguments or `caller()`, adding an argument only when a page needs it (not checked).
+- **No unused classes** in the stylesheets.
+
+`make check` runs `check.py` when a file under `docs/mockups/` changed, and `make fix` rebuilds the pages first.
+
 ## Swift
 
 - A `GrabberKit` type the app uses is declared `public`, as is every member the app calls; without it the type is `internal` and the app does not compile. A `GrabberKit` file never imports `GrabberKit`. Build with `make test` after adding or moving a type.

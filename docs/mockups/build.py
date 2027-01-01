@@ -105,10 +105,43 @@ def load_areas(env):
     return built
 
 
+# Linked in this order, so a later file wins a tie.
+STYLESHEETS = (
+    "base",
+    "review",
+    "window",
+    "icons",
+    "titlebar",
+    "rail",
+    "buttons",
+    "dialog",
+    "alerts",
+    "popover",
+    "orb",
+    "layout",
+    "notifications",
+    "home",
+    "controls",
+    "playlist-picker",
+    "table",
+    "row-actions",
+    "about",
+    "interaction",
+    "states",
+    "dialog-gallery",
+    "onboarding",
+    "columns",
+    "help",
+    "preferences",
+    "icon-sheet",
+)
+
+
 def asset_version():
     """A short hash of the shared files, so a browser fetches them again whenever they change."""
     digest = hashlib.sha256()
-    for name in ("tokens.css", "screens.css", "screens.js", "help.js"):
+    sheets = [f"css/{name}.css" for name in STYLESHEETS]
+    for name in ("tokens.css", *sheets, "screens.js", "help.js", "index.js"):
         digest.update((ROOT / name).read_bytes())
     return digest.hexdigest()[:10]
 
@@ -120,6 +153,7 @@ def render():
     shared = {
         "marker": Markup(MARKER),
         "asset_version": asset_version(),
+        "stylesheets": STYLESHEETS,
         "areas": data.AREAS,
         "built": built,
         "themes": data.THEMES,

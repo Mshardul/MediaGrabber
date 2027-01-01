@@ -4,7 +4,8 @@ import SwiftUI
 
 struct DownloadsGridView: NSViewRepresentable {
     @Bindable var store: RowStore
-    var liveDisplayTick: Int
+    // Unused in the body; a new value is what makes SwiftUI call updateNSView.
+    var revision: UInt64
     @Binding var columnConfig: ColumnConfig
     @Binding var scrollToRowID: UUID?
     let onAction: (UUID, RowAction) -> Void
@@ -42,12 +43,6 @@ struct DownloadsGridView: NSViewRepresentable {
             theme: theme,
             filterValueProvider: { store.filterChoices(for: $0) }
         )
-        if liveDisplayTick != context.coordinator.paintedTick, controller.canRefreshLiveCells(for: state) {
-            context.coordinator.paintedTick = liveDisplayTick
-            controller.refreshLiveColumns()
-            return
-        }
-        context.coordinator.paintedTick = liveDisplayTick
         controller.sync(state)
     }
 
@@ -112,7 +107,6 @@ struct DownloadsGridView: NSViewRepresentable {
     @MainActor
     final class Coordinator {
         let controller = DownloadsGridController()
-        var paintedTick = 0
         #if DEBUG
             var filterHookTokens: [String: UUID] = [:]
         #endif

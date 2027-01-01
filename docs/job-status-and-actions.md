@@ -6,23 +6,24 @@ This document describes the final look of the app for job status, Home rail filt
 **Owner:** Phase 11 (Home manager chrome).  
 **As-shipped engine transitions (today’s code):** `state-flow.md`.
 
-## 1. The nine states (unchanged engine enum)
+## 1. The ten states
 
-`JobState`: `queued` · `probing` · `running` · `paused` · `waitingForNetwork` · `cooldown(until:)` · `completed` · `cancelled` · `failed(ErrorClass)`
+`JobState`: `queued` · `probing` · `running` · `paused` · `waitingForNetwork` · `cooldown(until:)` · `awaitingNameChoice` · `completed` · `cancelled` · `failed(ErrorClass)`
 
 Row UI shows these **1:1** (plain-language aliases only). No invented display statuses (`retrying`, host-`cooling down` on a `.queued` job, etc.). Extra detail → **Remark**.
 
-| Engine              | Row label           |
-| ------------------- | ------------------- |
-| `queued`            | Queued              |
-| `probing`           | Probing             |
-| `running`           | Downloading         |
-| `paused`            | Paused              |
-| `waitingForNetwork` | Waiting for network |
-| `cooldown`          | Cooling down        |
-| `completed`         | Saved               |
-| `cancelled`         | Cancelled           |
-| `failed`            | Failed              |
+| Engine               | Row label           |
+| -------------------- | ------------------- |
+| `queued`             | Queued              |
+| `probing`            | Probing             |
+| `running`            | Downloading         |
+| `paused`             | Paused              |
+| `waitingForNetwork`  | Waiting for network |
+| `cooldown`           | Cooling down        |
+| `awaitingNameChoice` | Needs a choice      |
+| `completed`          | Saved               |
+| `cancelled`          | Cancelled           |
+| `failed`             | Failed              |
 
 **Status column:** kept in Columns menu; **hidden by default** (rail is the everyday filter; column is optional). Labels stay 1:1 with the table above — never free text.
 
@@ -30,7 +31,7 @@ Row UI shows these **1:1** (plain-language aliases only). No invented display st
 
 | Rail | Includes |
 | --- | --- |
-| **Downloading** | probing, running, queued, paused, waitingForNetwork, cooldown |
+| **Downloading** | probing, running, queued, paused, waitingForNetwork, cooldown, awaitingNameChoice |
 | **Done** | completed |
 | **Inactive** | failed, cancelled |
 | **All** | everything |
@@ -56,7 +57,10 @@ stateDiagram-v2
     probing --> waitingForNetwork : offline
     probing --> cancelled : Cancel
 
-    running --> completed : exit 0
+    running --> completed : verified and\npublished
+    running --> awaitingNameChoice : name taken,\nno answer yet
+    awaitingNameChoice --> completed : Replace or\nnew name
+    awaitingNameChoice --> cancelled : Skip
     running --> failed : give up /\nbudget exhausted
     running --> queued : auto-retry\n(backoff / host block)
     running --> cooldown : auto-retry\n(host cooldown seat)
@@ -80,15 +84,19 @@ stateDiagram-v2
 
     completed --> [*] : Remove
     cancelled --> [*] : Remove
+    awaitingNameChoice --> [*] : Remove
     failed --> [*] : Remove
 ```
 
 ### Notes
 
-- **Cancel** = abandon → `cancelled` (terminal). Same meaning from every non-terminal state that offers it. Wire Cancel on `cooldown` and `waitingForNetwork` (today: advertised, no-op).
+- **Cancel** = abandon → `cancelled` (terminal). Same meaning from every non-terminal state that offers it. A download that Needs a choice is complete, so it does not offer it. Wire Cancel on `cooldown` and `waitingForNetwork` (today: advertised, no-op).
 - **Cancel on cooldown (Option A):** job → `cancelled`; clear that job’s deferral only. **Host `RateState` unchanged** — siblings stay gated until the host clock expires.
-- **Remove** = delete the job entry from persistence (queue/history projection) plus part files and job log — not “cancel then keep in history.”
+- **Remove** = delete the job entry from persistence (queue/history projection) plus working files and job log — not “cancel then keep in history.”
 - **Restart** from `failed` / `cancelled` → `queued` with **`attempt = 0`**. The sign-in variant is offered only when no browser is chosen and a sign-in can fix the failure (age-restricted, private, YouTube bot-check). **Not Resume.** No Restart on Saved.
+- **Saved** means the file was verified and delivered. A file moved or deleted later leaves the job Saved.
+- **Needs a choice:** the file is downloaded and verified and waits for Skip, Replace or Keep both. It holds no download slot and never downloads again. Skip → `cancelled`. It offers no Cancel, and batch cancels leave it alone. Remove always asks, since the download is not yet in the folder.
+- **Finishing:** from the start of post-processing until delivery, `running` offers no Pause, and a lost network or Force start leaves the job alone.
 - **Resume** only from `paused`.
 - **Force start** from `queued` when not immediately schedulable, or from `cooldown` (not from `waitingForNetwork`). Eviction → oldest running job back to `queued`; **no Remark** on victim or forced job for that event. Confirm when eviction will happen (§6).
 - Auto-retry landing in `queued` (deferred) vs `cooldown` is an engine detail; row status stays honest. Backoff / host clock → Remark.
@@ -96,7 +104,7 @@ stateDiagram-v2
 
 ## 3b. Playlist group (second diagram)
 
-UI already has expand/collapse (`isCollapsed` + disclosure caret). Group header shows rollup + group actions. Show the group when any child matches the selected rail.
+UI already has expand/collapse (`isCollapsed` + disclosure caret). The playlist row shows rollup + group actions. Show the group when any child matches the selected rail.
 
 Group actions **compose** the single-job verbs — they do not invent new `JobState`s.
 
@@ -125,29 +133,30 @@ stateDiagram-v2
 | **Pause all** | `running` only | each → `paused` |
 | **Restart failed** | `failed` + `cancelled` | each → `queued`, `attempt = 0` |
 | **Cancel all** | queued, paused, probing, running, cooldown, waitingForNetwork | each → `cancelled` (confirm first) |
-| **Collapse / Expand** | header only | hide/show children; header + rollup remain |
+| **Collapse / Expand** | playlist row only | hide/show children; playlist row + rollup remain |
 
 ## 4. Actions per state (single job)
 
-Each video row's three-dot menu lists every video-level action; those not offered in the current state are disabled. A playlist header's menu does the same for the group-level actions. In the table below, ✓ means enabled.
+Each video row's three-dot menu lists every video-level action; those not offered in the current state are disabled. A playlist row's menu does the same for the group-level actions. In the table below, ✓ means enabled.
 
-| State | Pause | Resume | Cancel | Force start | Restart | Restart with sign-in | Enter passcode | Reveal | Remove | Open | Log |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `queued` | — | — | ✓ | when blocked | — | — | — | — | ✓ | ✓ | — |
-| `probing` | — | — | ✓ | — | — | — | — | — | ✓ | ✓ | — |
-| `running` | ✓ | — | ✓ | — | — | — | — | — | ✓ | ✓ | ✓ |
-| `paused` | — | ✓ | ✓ | — | — | — | — | — | ✓ | ✓ | ✓ |
-| `waitingForNetwork` | — | — | ✓ | — | — | — | — | — | ✓ | ✓ | ✓ |
-| `cooldown` | — | — | ✓ | ✓ | — | — | — | — | ✓ | ✓ | ✓ |
-| `completed` | — | — | — | — | — | — | — | ✓ | ✓ | ✓ | ✓ |
-| `cancelled` | — | — | — | — | ✓ | — | — | — | ✓ | ✓ | ✓ |
-| `failed` | — | — | — | — | ✓ | when offered | when needed | — | ✓ | ✓ | ✓ |
+| State | Pause | Resume | Cancel | Force start | Restart | Restart with sign-in | Enter passcode | Choose file name | Reveal | Remove | Open | Log |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `queued` | — | — | ✓ | when blocked | — | — | — | — | — | ✓ | ✓ | — |
+| `probing` | — | — | ✓ | — | — | — | — | — | — | ✓ | ✓ | — |
+| `running` | ✓ | — | ✓ | — | — | — | — | — | — | ✓ | ✓ | ✓ |
+| `paused` | — | ✓ | ✓ | — | — | — | — | — | — | ✓ | ✓ | ✓ |
+| `waitingForNetwork` | — | — | ✓ | — | — | — | — | — | — | ✓ | ✓ | ✓ |
+| `cooldown` | — | — | ✓ | ✓ | — | — | — | — | — | ✓ | ✓ | ✓ |
+| `awaitingNameChoice` | — | — | — | — | — | — | — | ✓ | — | ✓ | ✓ | ✓ |
+| `completed` | — | — | — | — | — | — | — | — | ✓ | ✓ | ✓ | ✓ |
+| `cancelled` | — | — | — | — | ✓ | — | — | — | — | ✓ | ✓ | ✓ |
+| `failed` | — | — | — | — | ✓ | when offered | when needed | — | — | ✓ | ✓ | ✓ |
 
 ### Locked semantics
 
 | Decision | Rule |
 | --- | --- |
-| **Remove** | Deletes the entry from the engine’s job list and persistence (`queue.json` / `history.json` projections), part files, and the job log. |
+| **Remove** | Deletes the entry from the engine’s job list and persistence (`queue.json` / `history.json` projections), its working files, and the job log. The finished download stays. |
 | **Cancel** | Keeps an entry in history as `cancelled`. Distinct from Remove. On cooldown: Option A (host rate unchanged). |
 | **Restart** | Always fresh (`attempt = 0`). From `failed` and `cancelled` only. **No Restart on Saved.** |
 | **Log** | Offered on `cooldown` and `waitingForNetwork`. Logging must be proper for user inspection and later debugging. |
@@ -180,6 +189,7 @@ Status = plain label only. Remark = short detail; **empty** when nothing useful.
 | `paused` | empty |
 | `waitingForNetwork` | `No connection` |
 | `cooldown` | `Try again in 1:00` (countdown OK) |
+| `awaitingNameChoice` | `A file with this name is already here.` |
 | `completed` | empty |
 | `cancelled` | empty |
 | `failed` | Failure sentence only (no `Failed —` prefix) |
@@ -194,7 +204,7 @@ Remark surfaces via hover + keyboard focus; optional Columns-menu column; a11y n
 | --- | --- |
 | **Cancel all** (playlist / batch) | Yes |
 | **Cancel** (single) | No |
-| **Remove** | Yes when non-terminal, or when Saved with file present (optional suppress for one row; several rows always ask) |
+| **Remove** | Yes when non-terminal, or when Saved with file present (optional suppress for one row; several rows always ask, and a download that Needs a choice always asks) |
 | **Force start** (no eviction) | No |
 | **Force start** (will evict) | Yes — _Start this now? The oldest download in progress will go back to the queue._ Confirm **Start now** |
 | **Restart** / **Restart with sign-in** | No |
@@ -227,7 +237,7 @@ Batch actions use the **same** verbs and eligibility as single-row / playlist gr
 ## 9. Rail × state (quick check)
 
 ```text
-Downloading ── probing, running, queued, paused, waitingForNetwork, cooldown
+Downloading ── probing, running, queued, paused, waitingForNetwork, cooldown, awaitingNameChoice
 Done ────────── completed
 Inactive ────── failed, cancelled
 All ─────────── ∪

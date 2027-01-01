@@ -10,6 +10,15 @@ public final class FakeQueuePersisting: QueuePersisting, @unchecked Sendable {
         var flushes = 0
         var flushFailures: [String] = []
         var cannedPlaylistGroups: [PersistedPlaylistGroup] = []
+        var loadedCleanly = true
+    }
+
+    public var didLoadCleanly: Bool {
+        box.read { $0.loadedCleanly }
+    }
+
+    public func stubDamagedLoad() {
+        box.mutate { $0.loadedCleanly = false }
     }
 
     private let box = LockedBox(State())

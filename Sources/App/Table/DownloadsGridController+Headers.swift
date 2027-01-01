@@ -60,7 +60,7 @@ extension DownloadsGridController {
         let header = GridHeaderCell()
         header.stringValue = ColumnMetrics.title(for: columnID)
         header.tokens = tokens
-        header.showsSort = ColumnMetrics.supportsSort(columnID)
+        header.showsSort = columnID.supportsSort
         header.showsFilter = ColumnMetrics.supportsFilter(columnID)
         applySortFilterState(to: header, columnID: columnID)
         return header

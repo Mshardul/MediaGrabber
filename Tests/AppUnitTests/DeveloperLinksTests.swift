@@ -15,5 +15,9 @@ final class DeveloperLinksTests: XCTestCase {
             DeveloperLinks.license,
             URL(string: "https://github.com/Mshardul/MediaGrabber/blob/main/LICENSE")!
         )
+        XCTAssertEqual(
+            DeveloperLinks.problemReport,
+            URL(string: "https://github.com/Mshardul/MediaGrabber/issues/new?template=problem-report.yml")!
+        )
     }
 }

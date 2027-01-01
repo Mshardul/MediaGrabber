@@ -5,14 +5,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Dialogs: Questions</title>
-<link rel="stylesheet" href="../tokens.css?v=98b381a3f8">
-<link rel="stylesheet" href="../screens.css?v=98b381a3f8">
-<script src="../screens.js?v=98b381a3f8"></script>
+<link rel="stylesheet" href="../tokens.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/base.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/review.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/window.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/titlebar.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/rail.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/buttons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/alerts.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/popover.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/orb.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/layout.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/notifications.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/home.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/controls.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/playlist-picker.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/table.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/row-actions.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/about.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/interaction.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/states.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog-gallery.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/onboarding.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/columns.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/help.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/preferences.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icon-sheet.css?v=1406710bc8">
+<script src="../screens.js?v=1406710bc8"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
-<script src="../help.js?v=98b381a3f8" defer></script>
+<script src="../help.js?v=1406710bc8" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -211,62 +237,90 @@
 <h1 class="doc-title">Dialogs: Questions</h1>
 <figure class="screen" id="dialogs-links">
   <figcaption><b>Matching links</b>A link already in the list: finished, still going, or failed.</figcaption>
-  <p class="screen-planned"><span class="planned" data-ticket="mg-289">Planned · mg-289</span> </p>
+  <p class="screen-planned"><span class="planned" data-ticket="mg-289">Planned · mg-289</span> <span class="planned" data-ticket="mg-355">Planned · mg-355</span> </p>
 <div class="dialog-gallery">
-<div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Download again?">
+<div class="dialog-stage"><p class="dialog-when">You add a link you already downloaded.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="Download again?">
   <header class="dialog-head type-info"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-info"/></svg><h3>Download again?</h3></header>
-  <div class="dialog-body">
-    <p class="dialog-message">You&#39;ve already downloaded this.</p>
+    <div class="dialog-body">
+    <p class="dialog-message truncate">You&#39;ve already downloaded this.</p>
   </div>
-  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label">Download again</span></button></footer>
-</div></div><div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Already in your list">
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Cancel</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Download again</span></button></footer>
+</div></div><div class="dialog-stage"><p class="dialog-when">A running download&#39;s file name is already taken.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="A file with this name is already here">
+  <header class="dialog-head type-info"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-info"/></svg><h3>A file with this name is already here</h3></header>
+    <div class="dialog-body">
+    <p class="dialog-message truncate">Replace moves “Rain on the har…n hours.mp4” to the Trash.</p>
+  </div>
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-plain size-standard"><span class="btn-label truncate">Skip</span></button><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Replace</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Keep both</span></button></footer>
+</div></div><div class="dialog-stage"><p class="dialog-when">File name taken, on a drive with no Trash.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="A file with this name is already here">
+  <header class="dialog-head type-info"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-info"/></svg><h3>A file with this name is already here</h3></header>
+    <div class="dialog-body">
+    <p class="dialog-message truncate">Replace deletes “Rain on the har…n hours.mp4”.</p>
+  </div>
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-plain size-standard"><span class="btn-label truncate">Skip</span></button><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Replace</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Keep both</span></button></footer>
+</div></div><div class="dialog-stage"><p class="dialog-when">You remove a download that still needs a name.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="Delete this download?">
+  <header class="dialog-head type-error"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-error"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-error"/></svg><h3>Delete this download?</h3></header>
+    <div class="dialog-body">
+    <p class="dialog-message truncate">You&#39;ll lose this new video. It still needs a name.</p>
+  </div>
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Delete</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Keep</span></button></footer>
+</div></div><div class="dialog-stage"><p class="dialog-when">You add a link that is still in progress.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="Already in your list">
   <header class="dialog-head type-info"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-info"/></svg><h3>Already in your list</h3></header>
-  <div class="dialog-body">
-    <p class="dialog-message">This link hasn&#39;t finished downloading.</p>
+    <div class="dialog-body">
+    <p class="dialog-message truncate">This link hasn&#39;t finished downloading.</p>
   </div>
-  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Download again</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label">Cancel</span></button></footer>
-</div></div><div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Try this one again?">
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Download again</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Cancel</span></button></footer>
+</div></div><div class="dialog-stage"><p class="dialog-when">You add a link that failed or was cancelled.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="Try this one again?">
   <header class="dialog-head type-info"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-info"/></svg><h3>Try this one again?</h3></header>
-  <div class="dialog-body">
-    <p class="dialog-message">It&#39;s in your list but didn&#39;t finish.</p>
+    <div class="dialog-body">
+    <p class="dialog-message truncate">It&#39;s in your list but didn&#39;t finish.</p>
   </div>
-  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label">Restart</span></button></footer>
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Cancel</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Restart</span></button></footer>
 </div></div></div>
 </figure>
 <figure class="screen" id="dialogs-sign-in">
   <figcaption><b>Sign-in for a site</b>A site that can use your browser sign-in.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-279">Planned · mg-279</span> </p>
 <div class="dialog-gallery">
-<div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Use sign-in for this site?">
+<div class="dialog-stage"><p class="dialog-when">A site not on your sign-in list needs sign-in.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="Use sign-in for this site?">
   <header class="dialog-head type-info"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-info"/></svg><h3>Use sign-in for this site?</h3></header>
-  <div class="dialog-body">
-    <p class="dialog-message">MediaGrabber will use your browser sign-in for Vimeo.</p>
+    <div class="dialog-body">
+    <p class="dialog-message truncate">MediaGrabber will use your browser sign-in for Vimeo.</p>
   </div>
-  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Not now</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label">Use sign-in</span></button></footer>
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Not now</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Use sign-in</span></button></footer>
 </div></div></div>
 </figure>
 <figure class="screen" id="dialogs-actions">
   <figcaption><b>Actions</b>Starting one now, clearing a sort and moving the app.</figcaption>
   <p class="screen-planned"><span class="planned" data-ticket="mg-015">Planned · mg-015</span> </p>
 <div class="dialog-gallery">
-<div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Start this now?">
+<div class="dialog-stage"><p class="dialog-when">You force start with all download slots busy.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="Start this now?">
   <header class="dialog-head type-info"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-info"/></svg><h3>Start this now?</h3></header>
-  <div class="dialog-body">
-    <p class="dialog-message">The oldest active download goes back to the queue.</p>
+    <div class="dialog-body">
+    <p class="dialog-message truncate">The oldest active download goes back to the queue.</p>
   </div>
-  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label">Start now</span></button></footer>
-</div></div><div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Clear sorting?">
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Cancel</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Start now</span></button></footer>
+</div></div><div class="dialog-stage"><p class="dialog-when">You drag a row while the table is sorted.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="Clear sorting?">
   <header class="dialog-head type-info"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-info"/></svg><h3>Clear sorting?</h3></header>
-  <div class="dialog-body">
-    <p class="dialog-message">Moving rows turns off sorting.</p>
+    <div class="dialog-body">
+    <p class="dialog-message truncate">Moving rows turns off sorting.</p>
   </div>
-  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label">Move rows</span></button></footer>
-</div></div><div class="dialog-stage"><div class="dialog" role="dialog" aria-modal="true" aria-label="Move MediaGrabber to Applications?">
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Cancel</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Move rows</span></button></footer>
+</div></div><div class="dialog-stage"><p class="dialog-when">You open the app from outside Applications.</p><div class="dialog surface" role="dialog" aria-modal="true" aria-label="Move MediaGrabber to Applications?">
   <header class="dialog-head type-info"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-info"/></svg><h3>Move MediaGrabber to Applications?</h3></header>
-  <div class="dialog-body">
-    <p class="dialog-message">It can&#39;t update itself from where it is now.</p>
+    <div class="dialog-body">
+    <p class="dialog-message truncate">Move it to get the updates that keep downloads working.</p>
   </div>
-  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Not now</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label">Move</span></button></footer>
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Not now</span></button><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Move</span></button></footer>
 </div></div></div>
 </figure>
 </main>

@@ -1,0 +1,29 @@
+/* The dialog card and the chip issues list. */
+/* Dialog card over a dimmed window */
+.scrim{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:color-mix(in srgb,var(--ground) 60%,transparent)}
+.dialog{display:flex;flex-direction:column;width:var(--dialog-w);max-height:calc(var(--window-h) - var(--sp-8) * 2);border-radius:var(--r-card)}
+.dialog-head{display:flex;align-items:center;gap:var(--sp-3);min-height:calc(var(--btn-h-compact) + var(--sp-3) * 2);padding:var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-5);border-bottom:var(--bw-small) solid var(--hair)}
+.dialog-head > svg.mark{width:var(--icon-size-head);height:var(--icon-size-head)}
+.dialog-head h3{flex:1;font:var(--w-display) var(--fs-dialog-title) var(--font-display);color:var(--headline)}
+.issues{overflow:auto;list-style:none}
+.issues li{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:var(--sp-2) var(--sp-3);padding:var(--sp-3) var(--sp-5);border-bottom:var(--bw-small) solid var(--hair)}
+.issues li:last-child{border-bottom:0}
+.issues li > div{min-width:0}
+.issues li > svg.mark{margin-top:var(--mark-nudge)}
+.issues .issue-action{grid-column:2;justify-self:end}
+.issues p{font-size:var(--fs-small);line-height:1.5;color:var(--dim)}
+
+/* Shared dialog card: header, divider, body, divider, buttons at the right */
+.dialog-body{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-4) var(--sp-5);overflow:auto}
+.dialog-body > .dialog-message{color:var(--dim)}
+.dialog-body .bar{width:auto}
+.dialog-longtext{white-space:pre-wrap;font-size:var(--fs-small);color:var(--dim)}
+.status.st-update{color:var(--accent-2)}
+.status svg.icon{width:var(--mark-size-inline);height:var(--mark-size-inline)}
+.dialog-head > svg.icon,.dialog-head .status svg.icon{width:var(--icon-size-head);height:var(--icon-size-head)}
+.dialog-head > :is(svg,.status){position:relative;top:var(--icon-nudge)}
+.type-info > svg.icon{--tone-a:var(--accent-ink);--tone-b:var(--accent-2)}
+.dialog-field{display:flex;align-items:center;height:var(--btn-h-standard);padding:0 var(--sp-3);background:var(--panel);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-control);color:var(--faint)}
+.dialog > .dialog-buttons{display:flex;flex:none;justify-content:flex-end;gap:var(--sp-2);padding:var(--sp-3) var(--sp-5);border-top:var(--bw-small) solid var(--hair)}
+
+.dialog > .dialog-buttons > .btn-plain:first-child{margin-right:auto}

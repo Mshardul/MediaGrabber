@@ -278,8 +278,26 @@ enum GridCheckboxDrawing {
     }
 }
 
-final class GridCheckboxField: NSTextField {
+final class GridCheckboxField: NSTextField, GridCell {
+    var shown: (content: CellContent, appearance: CellAppearance)?
+    var send: ((GridIntent) -> Void)?
+
     override func draw(_: NSRect) {
         GridCheckboxDrawing.draw(in: bounds, on: stringValue == "\u{2611}", tokens: GridHeaderCell.sharedTokens)
+    }
+
+    func draw(_ content: CellContent, tokens _: DownloadsGridTokens) {
+        guard case let .checkbox(jobID, selected) = content else { return }
+        stringValue = selected ? "☑" : "☐"
+        alignment = .center
+        setAccessibilityLabel(selected ? "Selected" : "Not selected")
+        setAccessibilityRole(.checkBox)
+        setAccessibilityCustomActions([
+            NSAccessibilityCustomAction(name: selected ? "Deselect" : "Select") { [weak self] in
+                self?.send?(.toggleSelection(jobID))
+                return true
+            }
+        ])
+        needsDisplay = true
     }
 }

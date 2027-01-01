@@ -69,6 +69,16 @@ public enum LogEvent: Sendable {
     case shieldNoFreePort
     case playerClientFetchFailed(error: String)
     case pluginCopyFailed(error: String)
+    case filenameFormatReplaced(format: String)
+    case publishFailed(jobID: UUID, error: String)
+    case workFolderCleanupFailed(jobID: UUID, error: String)
+    case uncheckedRecordFailed(jobID: UUID, error: String)
+    case nameChoiceMade(jobID: UUID, choice: String)
+    case fileVerified(jobID: UUID, verdict: String)
+    case filePublished(jobID: UUID, path: String)
+    case workFolderSwept(jobID: UUID, reason: String)
+    case workFolderSweepFailed(error: String)
+    case workFolderListRebuilt
 
     var key: String {
         switch self {
@@ -125,6 +135,16 @@ public enum LogEvent: Sendable {
         case .shieldNoFreePort: "shield.no_free_port"
         case .playerClientFetchFailed: "player_clients.fetch_failed"
         case .pluginCopyFailed: "shield.plugin_copy_failed"
+        case .filenameFormatReplaced: "filename.format_replaced"
+        case .publishFailed: "job.publish_failed"
+        case .workFolderCleanupFailed: "job.work_folder_cleanup_failed"
+        case .uncheckedRecordFailed: "job.unchecked_record_failed"
+        case .nameChoiceMade: "job.name_choice"
+        case .fileVerified: "job.file_verified"
+        case .filePublished: "job.file_published"
+        case .workFolderSwept: "job.work_folder_swept"
+        case .workFolderSweepFailed: "job.work_folder_sweep_failed"
+        case .workFolderListRebuilt: "job.work_folder_list_rebuilt"
         }
     }
 
@@ -151,6 +171,9 @@ public enum LogEvent: Sendable {
              .adaptiveConcurrencyChanged, .networkPathChanged, .hostBlockOverridden: .scheduler
         case .shieldStarted, .shieldExited, .shieldRestarted, .shieldMissing, .shieldNoFreePort: .deps
         case .playerClientFetchFailed, .pluginCopyFailed, .toolsResolved: .deps
+        case .filenameFormatReplaced, .publishFailed, .workFolderCleanupFailed, .uncheckedRecordFailed,
+             .nameChoiceMade, .fileVerified, .filePublished, .workFolderSwept, .workFolderSweepFailed,
+             .workFolderListRebuilt: .engine
         }
     }
 
@@ -171,6 +194,9 @@ public enum LogEvent: Sendable {
         case let .revealTargetMissing(jobID): jobID
         case let .showLogTargetMissing(jobID): jobID
         case let .jobLogWriteFailed(jobID, _): jobID
+        case let .publishFailed(jobID, _), let .workFolderCleanupFailed(jobID, _),
+             let .uncheckedRecordFailed(jobID, _), let .nameChoiceMade(jobID, _): jobID
+        case let .fileVerified(jobID, _), let .filePublished(jobID, _), let .workFolderSwept(jobID, _): jobID
         case let .hostBlockOverridden(_, jobID): jobID
         case .playlistEnqueued: nil
         default: nil

@@ -16,6 +16,8 @@ app="$build_dir/Build/Products/$CONFIG/$APP_NAME.app"
 trap 'cd "$repo_root" && make --no-print-directory drop-build-app DERIVED="$DERIVED"' EXIT
 
 cd "$repo_root"
+# Before the build: the test run drops the built app when it ends.
+make --no-print-directory test ONLY=GrabberKitTests/DownloadMergeTests
 make build CONFIG="$CONFIG"
 if [ ! -d "$app" ]; then
     echo "app not found: $app" >&2

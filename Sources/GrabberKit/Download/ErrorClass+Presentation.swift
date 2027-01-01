@@ -23,6 +23,11 @@ public extension ErrorClass {
         case .potProviderDown: "pot_provider_down"
         case .passcodeRequired: "passcode_required"
         case .passcodeRejected: "passcode_rejected"
+        case .mediaToolsUnavailable: "media_tools_unavailable"
+        case .unfinishedFile: "unfinished_file"
+        case .fileCheckFailed: "file_check_failed"
+        case .nameTooLong: "name_too_long"
+        case .destinationUnavailable: "destination_unavailable"
         case .unknown: "unknown"
         }
     }

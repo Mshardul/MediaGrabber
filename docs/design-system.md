@@ -191,7 +191,7 @@ The `warning` glyph is reused for the "limit still settling" alert (§4.4) — n
 
 Every page laid out as one centred column (the Grab view, About, Developer, Help and later pages of the same kind) uses the same width: 760pt at most with 30pt padding each side, so 700pt of content in the default window. It narrows with the window. Cards in dialogs and the playlist picker keep their own widths.
 
-Page sizes come from named role tokens in `tokens.css`, never from numbers in a page rule: `--page-gutter` (30pt, side padding of every page), `--page-pad-y` (22pt, top and bottom padding), `--column-w` (760pt including the gutters), `--page-content-w` (700pt, the content width), `--card-pad-x` (22pt, side padding of cards and dialog bands). Preferences is left-aligned beside its rail on the same gutter, with rows no wider than `--page-content-w`. Tables run the full width of the content area. Every other size (icons, strokes, nudges, control widths, radii of glows) is a role token in the same file; the mockup checker fails on any literal length in `screens.css`.
+Page sizes come from named role tokens in `tokens.css`, never from numbers in a page rule: `--page-gutter` (30pt, side padding of every page), `--page-pad-y` (22pt, top and bottom padding), `--column-w` (760pt including the gutters), `--page-content-w` (700pt, the content width), `--card-pad-x` (22pt, side padding of cards and dialog bands). Preferences is left-aligned beside its rail on the same gutter, with rows no wider than `--page-content-w`. Tables run the full width of the content area. Every other size (icons, strokes, nudges, control widths, radii of glows) is a role token in the same file; the mockup checker fails on any literal length in the mockup stylesheets under `css/`.
 
 ### 3.7 Window sizes
 
@@ -258,7 +258,7 @@ Each level differs in shape and colour. Its colours are their own tokens, apart 
 | Sign-in | No _Browser_ profile found | Choose another browser to use its sign-in. | Problem | Choose browser |
 | Tools | This copy of MediaGrabber is damaged | See below | Blocked or Problem | Download again |
 | Tools | YouTube check stopped | Some YouTube downloads may fail or be lower quality. | Problem | Restart |
-| Tools | MediaGrabber can't update itself here | Move it into Applications to keep it up to date. Your downloads stay where they are. | Warning | Move to Applications |
+| Tools | MediaGrabber can't update itself here | Move it to get the updates that keep downloads working. Your downloads stay where they are. | Warning | Move to Applications |
 | Tools | A new version is ready | MediaGrabber _1.4_ is ready to install. | Warning | View update |
 | Tools | YouTube check restarting | It stopped unexpectedly and is starting again. | Warning | none |
 | Storage | Disk is full | Free some space so downloads can continue. | Blocked | Show folder |
@@ -341,24 +341,24 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 
 **Layout:** the shared **left rail** (§4.1) + table body (not top filter chips), with no paste field above it.
 
-- **Rail** — `All · Downloading · Done · Inactive`, each with its icon before the name. Inactive shows a count badge when > 0 (failed + cancelled). Every rail count caps at 99 and reads `99+` from 100, in the full and the icon-only rail alike; in the icon-only rail the badge starts at the icon's centre and grows rightward. Mapping: Downloading = probing, running, queued, paused, waitingForNetwork, cooldown; Done = completed; Inactive = failed, cancelled.
+- **Rail** — `All · Downloading · Done · Inactive`, each with its icon before the name. Inactive shows a count badge when > 0 (failed + cancelled). Every rail count caps at 99 and reads `99+` from 100, in the full and the icon-only rail alike; in the icon-only rail the badge starts at the icon's centre and grows rightward. Mapping: Downloading = probing, running, queued, paused, waitingForNetwork, cooldown, awaitingNameChoice; Done = completed; Inactive = failed, cancelled.
 - **`⊞ Columns` button** — opens a list of columns in the current order, each with a checkbox. Rows can be reordered there by dragging or by keyboard. **Reset columns** sits at the bottom (Preferences → Advanced keeps its own reset).
 - **Hidden rows** — while any column filter is active, the Columns-button row shows how many rows are shown (such as "2 of 40 shown") and **Clear filters**, beside any selection actions.
 
-**Columns:** one active sort at a time. Clicking a column's name cycles ascending → descending → off; there is no separate sort button. Only the sorted column shows an arrow (sort-asc or sort-desc, §3.4) beside a brighter name; any other sortable name shows a faint arrow on hover. The normal order is newest first (by **Added at**, hidden or not), and turning a sort off returns to it. **Status** kept but **hidden by default** (rail is the everyday filter); labels are the nine `JobState`s 1:1 (plain aliases). Detail → Remark.
+**Columns:** one active sort at a time. Clicking a column's name cycles ascending → descending → off; there is no separate sort button. Only the sorted column shows an arrow (sort-asc or sort-desc, §3.4) beside a brighter name; any other sortable name shows a faint arrow on hover. The normal order is newest first (by **Added at**, hidden or not), and turning a sort off returns to it. **Status** kept but **hidden by default** (rail is the everyday filter); labels are the ten `JobState`s 1:1 (plain aliases). Detail → Remark.
 
 | Column | Default | Hideable | Reorderable | Sort | Filter |
 | --- | --- | --- | --- | --- | --- |
 | Title | ✓ visible | no | **no (pinned first)** | yes | yes (text) |
 | Status | hidden | yes | yes | yes | yes (checklist) |
 | Progress | ✓ visible | yes | yes | yes | — |
-| Speed | ✓ visible | yes | yes | yes | — |
+| Speed | ✓ visible | yes | yes | no | — |
 | ETA | ✓ visible | yes | yes | yes | — |
 | Type | hidden | yes | yes | yes | yes (checklist — Audio / Video) |
 | Quality | ✓ visible | yes | yes | yes | yes (checklist — 1080p / 720p / … / m4a / mp3) |
 | Size | ✓ visible | yes | yes | yes | — |
 | Site | hidden | yes | yes | yes | yes (checklist) |
-| Remark | hidden | yes | yes | yes | — |
+| Remark | hidden | yes | yes | no | — |
 | Added at | hidden | yes | yes | yes | — |
 | Finished at | hidden | yes | yes | yes | — |
 | Duration | hidden | yes | yes | yes | — |
@@ -372,10 +372,11 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 - **Hiding a column** clears its filter and any sort chosen on it. The default Added at order is not cleared.
 - **Dragging rows** changes only the view, until the app closes; it does not change download order. It asks to clear sorting only when a sort has been chosen.
 - Quality sorts by resolution, not as text.
+- **Re-ordering:** live numbers refresh twice a second. A Progress or ETA sort re-orders every 3 seconds; other sorts follow a change as it happens. A click, an added or removed download and a state change re-order at once. Speed and Remark do not sort.
 - Column order, visibility, **widths**, and the active sort column + direction **persist** as a `ColumnConfig`; filters are cleared when the app reopens. They are held in `columns.json` (separate from `Preferences`; see spec §4). Checkbox column is not a `ColumnID` — fixed width, not in `columnWidths`.
 - A column whose data source is not yet populated (`Attempt`, `Client used`) shows an em-dash and still sorts; a checklist filter with only a "(none)" option is allowed.
 - Nil values always sort **last**, regardless of direction.
-- There is **no "Playlist" column** — a playlist's membership is shown by the group header + indented child rows + spine (§4.2.4), not a column.
+- There is **no "Playlist" column** — a playlist's membership is shown by the playlist row + indented child rows + spine (§4.2.4), not a column.
 - No per-row expansion. No detail view. The Actions column remains the primary per-row interaction model and stays visible while a multi-select is active.
 - **Default columns fit** the default window without sideways scrolling, with full headings and values.
 - **Selection column** (leading, fixed width, not a `ColumnID`) + ⌘-click / Shift-click over visible child order; header checkbox selects all currently visible children.
@@ -388,22 +389,24 @@ One table, newest at top. One **row per video** (a playlist contributes N rows, 
 
 **Cell treatments:**
 
-- _Title_ — in order: status icon, page picture (on by default, hideable from the Columns menu, where its row sits under Title and cannot be reordered), title, and a Video or Audio icon. The status icon differs in shape and colour per status, names it on hover and to VoiceOver, and is the motif spinner on an actively-downloading row; a row with no title yet shows its link; playlist children indented with the spine connector (§4.2.4); full title as hover tooltip when truncated.
+- _Title_ — in order: status icon, page picture (on by default, hideable from the Columns menu, where its row sits under Title and cannot be reordered), title, and a Video or Audio icon. The status icon differs in shape and colour per status, names it on hover and to VoiceOver, and is the motif spinner on an actively-downloading row; a row with no title yet shows its link; playlist children indented with the spine connector (§4.2.4); full title as hover tooltip when truncated. A row waiting for a name choice shows the warning level mark as its status icon.
+- _Status icon_ — hovering or focusing it names the status, followed by the short detail when there is one (_Cooling down · Try again in 1:00_); on a failed row it gives the reason instead.
 - _Remark_ (optional column / hover+focus) — queue `#N`, backoff / host rate, failure reason sentence — never invents a second status vocabulary.
 - _Status_ (optional column) — plain 1:1 label only; never free text.
-- _Progress_ — thin bar on every unfinished row that has made progress and can continue: `--bar-fill` while downloading, grey when not moving (paused, waiting for network, cooling down, queued again). Blank otherwise, failed and cancelled rows included.
+- _Progress_ — thin bar on every unfinished row that has made progress and can continue: `--bar-fill` while downloading, grey when not moving (paused, waiting for network, cooling down, waiting for a name choice, queued again). Blank otherwise, failed and cancelled rows included.
 - _Speed_, _ETA_ — utility face, `--dim`; blank on non-running rows.
 - _Type_ — `Audio` / `Video`. _Quality_ — what was actually downloaded (`1080p` … or `m4a` / `mp3`), never the requested value or an arrow; a dash until it is known. Both `--dim`.
 - _Size_ — known total; `--dim`; em-dash until known.
 - _Site_ — utility face, `--dim`.
-- _Actions_ — one three-dot button per row, opening a toolbar of icon buttons (glyphs per §3.4) in fixed slots, grouped by dividers: Pause, Resume, Cancel · Restart, Restart with sign-in, Enter passcode · Force start · Reveal, Open, Log · Remove. It holds every video-level action in `job-status-and-actions.md`; those not offered in the current state are greyed. A caption line under the icons names the hovered or focused action at once and, for a greyed one, says why. Remove takes the danger colour.
+- _Actions_ — one three-dot button per row, opening a toolbar of icon buttons (glyphs per §3.4) in fixed slots, grouped by dividers: Pause, Resume, Cancel · Restart, Restart with sign-in, Enter passcode, Choose file name · Force start · Reveal, Open, Log · Remove. It holds every video-level action in `job-status-and-actions.md`; those not offered in the current state are greyed. A caption line under the icons names the hovered or focused action at once and, for a greyed one, says why. Remove takes the danger colour. The row whose toolbar is open is highlighted, its three-dot button included.
 
 #### 4.2.4 Playlist group in the table
 
-- **Group header row** — spans the table above the playlist's videos. Contains, in order: a three-state checkbox in the table's checkbox column, a disclosure caret (collapses/expands the whole group), the playlist name, a rollup (item count, counts of done, failed, cancelled and in progress with zeros hidden, and a mini progress bar), and a three-dot button that opens the same toolbar of icon buttons as a video row, with the same caption line, holding the group-level actions (Pause all · Restart failed · Cancel all — see `job-status-and-actions.md` §3b), each enabled or disabled by what the group's videos allow. Video rows inside the group have their own toolbar of video-level actions. Background `--accent-2` at low alpha. Show the group when any child matches the selected rail.
+- **Playlist row** — an ordinary row above the playlist's videos: same height, columns, weight and background as any other. In order: a three-state checkbox; a disclosure caret where a video has its status icon (collapses/expands the group); the page picture; the playlist name; a progress bar in Progress; the count _N of M done_, or _N of M · K failed_ when any failed; and the three-dot button, opening the same toolbar and caption line as a video row with the group-level actions (Pause all · Restart failed · Cancel all — see `job-status-and-actions.md` §3b), each enabled or disabled by what the videos allow. Video rows inside keep their own video-level toolbar. Hovering the count lists the total and the done, failed, cancelled and in-progress counts with zeros hidden. Show the group when any child matches the selected rail.
+- The count uses the space of Speed and ETA, which a playlist has no value for. If they are apart or one is hidden it takes the first shown and truncates; if both are hidden it is on the name's hover.
 - **Child rows** — the playlist's videos, indented. A single **continuous vertical spine** runs down the left at the indent position. Each child has a short horizontal connector from the spine to its content.
 - **Row divider lines between children start _after_ the spine** (indented to align with content) — they never cross it, so the spine reads as one unbroken line.
-- **Collapsed** — children hidden; the header row remains, showing the rollup only.
+- **Collapsed** — children hidden; the playlist row remains.
 - This is a grouping row, not a detail view. Nothing expands per video.
 
 ### 4.3 Playlist picker (modal)
@@ -415,6 +418,7 @@ Opens from **Grab all N**, after the choices on Home are set, and **before** any
 - **Tools row** — `Select all` / `Select none` buttons; a filter-in-playlist text field (right). While a filter is active they read `Select all shown` / `Select none shown` and change only the shown videos.
 - **List** — scrollable, one row per video: checkbox · thumbnail · title (truncates) · duration · approximate size when known · optional **In queue** / **Already saved**. Whole row toggles.
 - **Card** — 560pt wide; rows are flat, separated by hairlines.
+- **Files already in the folder** — a video whose file is already in the chosen folder reads **File here**. When a checked video is marked, a row above the list reads _"Files already here"_ with a segment: **Keep both** (default) · **Replace** · **Skip**. It sets every marked video. A filename format that needs the channel or date marks nothing, since the playlist list does not carry them; clashes are then asked during the download.
 - **Defaults** — all checked except warned rows (those start unchecked). Select all can still check them. Checks are not remembered the next open.
 - **Footer** — the count line takes the full width, with `Cancel` · `Add M` right-aligned on the row below. The line is live: `M of N selected · K already in queue · ≈ H:MM:SS` (sum of known durations among checked; omit K when 0), plus the total approximate size of checked videos when known, and `S shown` while filtering. `Add M` is primary and disabled at 0. Never an invented size.
 - Only checked videos become table rows (as the group in §4.2.4). Unchecked are not added and not remembered.
@@ -438,7 +442,7 @@ An alert is a one-off event. It has two homes: a popup at the bottom right, and 
 - **Failed saves** — a Storage Problem with **Try again** and its alert; there is no separate dialog. The wording names the true cause and place: the list, history and column layout are kept in the app's data, not the download folder.
 - **Questions are not alerts** — anything that needs an answer stays a centred dialog (§4.9).
 - **Fire for:** a saved download (`<title> saved` + `Reveal`, timed), a failed download (`Couldn't save <title>` + `Restart`, untimed), a playlist summary (`<playlist>: N videos saved` + `Reveal`, timed, when none failed), a failed fix from a chip's dialog (the reason), a new Blocked or Problem issue, and again when it clears (untimed on the way in, timed on the way out; §4.1). Warnings raise none. A row also keeps its own reason and the Inactive rail badge.
-- **Native notifications** — while the app is in the **background**, macOS notifies for each new Blocked or Problem issue, each saved download and each failed download; a playlist sends one summary. A click opens that chip's dialog or reveals the file. The **Notify in the background** switch in Preferences → Downloads turns them all off. When macOS has turned notifications off for the app, the first notification of a launch that cannot be sent raises a timed Warning alert, _"macOS is blocking MediaGrabber's notifications."_, with **Open System Settings**. A cleared problem and a failed fix do not notify natively. In the foreground the same events are in-app alerts only.
+- **Native notifications** — while the app is in the **background**, macOS notifies for each new Blocked or Problem issue, each saved download, each failed download and each download that starts waiting for a file name (_"A download needs a choice"_); a playlist sends one summary. A click opens that chip's dialog or reveals the file. The **Notify in the background** switch in Preferences → Downloads turns them all off. When macOS has turned notifications off for the app, the first notification of a launch that cannot be sent raises a timed Warning alert, _"macOS is blocking MediaGrabber's notifications."_, with **Open System Settings**. A cleared problem and a failed fix do not notify natively. In the foreground the same events are in-app alerts only.
 
 ### 4.5 Onboarding
 
@@ -505,6 +509,7 @@ Rows per pane (control → backing field on `Preferences`, unless noted). A row 
 | Downloading | Simultaneous downloads | stepper 1–6 | `maxConcurrentDownloads` |
 | Downloading | Automatic retries | stepper 1–5 | `maxAutoRetries` |
 | Downloading | Clipboard detection | On/Off segment | `detectClipboardLinks` |
+| Downloading | Keep unfinished files | `SkinnedPicker` — 7 days / 15 days / 30 days / 90 days / Never, 30 days by default | `unfinishedFileRetentionDays` (0 = Never) |
 | Format (line: _"Video falls back to the highest quality available if the exact height isn't offered."_) | Media type | `SkinnedSegment` — Last used / Video / Audio | `defaultMediaType` |
 | Format | Video quality | `SkinnedPicker` — Last used / 2160p / 1440p / 1080p / 720p / 480p / Best available | `defaultVideoHeight` (`Int.max` = Best) |
 | Format | Audio language | `SkinnedPicker` — Last used / YouTube default / Original | `defaultAudioLanguagePolicy` |
@@ -585,7 +590,7 @@ The versions of the downloader and media tools are not shown in the app; the app
 | App data | App data | button **Show in Finder** | reveal `~/Library/Application Support/MediaGrabber` |
 | Reset (line: _"These don't touch your downloaded files."_) | Reset columns | button **Reset columns** | `columnConfig = .default` |
 | Reset | Reset settings | button **Reset settings…** (`--danger`), confirmation dialog | `Preferences.resetToDefaults()` |
-| Remove (line: _"Removes MediaGrabber and everything it saved. Your downloaded files stay where they are."_) | Uninstall MediaGrabber | button **Uninstall…** (`--danger`), confirmation dialog (§4.9) | `AppModel.uninstall()` |
+| Remove (line: _"Removes MediaGrabber and its list. You keep your files."_) | Uninstall MediaGrabber | button **Uninstall…** (`--danger`), confirmation dialog (§4.9) | `AppModel.uninstall()` |
 
 **Read** opens the bundled licence text in a dialog (§4.9): an info icon and the part's name as title, the licence name, the text in a scrolling body, then **Project page** (opens the project in the browser) and a filled **Close**. The same long-text dialog serves the Privacy statement (§4.8).
 
@@ -661,22 +666,24 @@ In a question, the title asks and the message gives only the consequence. A mess
 | Dialog | Type | Title | Message | Buttons (filled last) |
 | --- | --- | --- | --- | --- |
 | Passcode | info | Enter passcode | Enter the passcode the owner gave you. | Cancel · Continue |
+| Name already here | info | A file with this name is already here | Replace moves “_file name_” to the Trash. | Skip (text only, left) · Replace · **Keep both** |
+| Delete a waiting download | error | Delete this download? | You'll lose this new video. It still needs a name. | Delete · **Keep** |
 | Download again | info | Download again? | You've already downloaded this. | Cancel · Download again |
 | Already listed | info | Already in your list | This link hasn't finished downloading. | Download again · **Cancel** |
 | Try again | info | Try this one again? | It's in your list but didn't finish. | Cancel · Restart |
 | Force start | info | Start this now? | The oldest active download goes back to the queue. | Cancel · Start now |
 | Sign-in site | info | Use sign-in for this site? | MediaGrabber will use your browser sign-in for _site_. | Not now · Use sign-in |
 | Clear sorting | info | Clear sorting? | Moving rows turns off sorting. | Cancel · Move rows |
-| Move the app | info | Move MediaGrabber to Applications? | It can't update itself from where it is now. | Not now · Move |
-| Remove | error | Remove this download? / Remove _N_ downloads? | Saved files stay. Partial files and logs are deleted. | Cancel · Remove |
-| Cancel playlist | error | Cancel this playlist? | Unfinished videos stop. Saved files stay. | Keep downloading · Cancel downloads |
-| Cancel selected | error | Cancel selected downloads? | Unfinished downloads stop. Saved files stay. | Keep downloading · Cancel downloads |
+| Move the app | info | Move MediaGrabber to Applications? | Move it to get the updates that keep downloads working. | Not now · Move |
+| Remove | error | Remove this download? / Remove _N_ downloads? | You keep the files you already have. | Cancel · Remove |
+| Cancel playlist | error | Cancel this playlist? | Downloads stop. You keep the files you already have. | Keep downloading · Cancel downloads |
+| Cancel selected | error | Cancel selected downloads? | Downloads stop. You keep the files you already have. | Keep downloading · Cancel downloads |
 | Share diagnostics | info | Share these files? | Zipped into one file. (then each name and size) | Cancel · Share |
 | License missing | warning | Couldn't open the license | Its text is missing from this copy of MediaGrabber. | OK |
 | Reset settings | error | Reset settings? | Preferences reset. Downloads and columns stay. | Cancel · Reset |
 | Quit | error | Quit MediaGrabber? | Unfinished downloads stay in your list for next time. | Cancel · Quit anyway |
 | Save failed before quit | warning | Couldn't save before quitting | Quitting now loses your latest changes. | Cancel · Quit anyway |
-| Uninstall | error | Uninstall MediaGrabber? | App data is deleted; downloads stay. _N_ unfinished downloads stop. (_1 unfinished download stops._) | Cancel · Uninstall |
+| Uninstall | error | Uninstall MediaGrabber? | The app and its list go. You keep your files. With unfinished downloads: _N downloads stop. You keep your files._ (_1 download stops._) | Cancel · Uninstall |
 | File moved | warning | File moved | The file is no longer at that location. | OK |
 | Log unavailable | warning | Log unavailable | This download's log is no longer available. | OK |
 | Bad incoming link | warning | Couldn't open that link | The link was missing or not a web address. | OK |
@@ -688,6 +695,9 @@ In a question, the title asks and the message gives only the consequence. A mess
 
 The uninstall message drops its last sentence when nothing is unfinished. The save-failed quit dialog keeps each failure's own sentence in its Details disclosure. Every row above is drawn in `docs/mockups/screens/dialog.html` and its sibling pages, except the passcode (Home → Problems).
 
+- **Name already here** appears while the download runs, one at a time. Esc leaves the question for later: the row then offers **Choose file name**. On a drive without a Trash the message reads _"Replace deletes “file name”."_ A file name too long for the line is shortened in the middle, keeping its start and extension. The dialog is withdrawn when its job is cancelled, removed or fails.
+- **What stays and what goes** is told from the user's side: lead with what they lose, mention what they keep only to calm a real fear, name no folders, app states or internals (no "saved", "unsaved", "partial files", "logs" or "app data"), and when something complete would be lost, say how many. "Video" reads "file" for audio.
+- **A download waiting for its name** is complete, so Cancel does not apply to it: its row offers no Cancel and batch cancels leave it alone. Removing one asks **Delete a waiting download**. Removing several, or uninstalling, while one waits shows _"You'll lose 1 new video that still needs a name."_ as the message (_"You'll lose 2 new videos that still need names."_), in place of any other uninstall or remove line. **Don't ask again** never hides these warnings.
 - **Already listed** (the match is active, waiting or paused) inverts the fill: **Cancel** is filled and rightmost, so Return does not download twice.
 - **Try again** replaces it when the match is failed or cancelled; **Restart** restarts that row, adding no second one.
 - **Don't ask again** appears on removing a single row and on both cancel dialogs. Removing several rows always asks. **Reset settings** brings every suppressed question back.

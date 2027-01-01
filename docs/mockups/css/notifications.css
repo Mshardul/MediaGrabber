@@ -1,0 +1,10 @@
+/* The Notifications pane. */
+/* Notifications pane: floats over the right side of the window */
+.notif-pane{position:absolute;top:var(--edge-gap);right:var(--edge-gap);bottom:var(--edge-gap);z-index:6;display:flex;flex-direction:column;width:var(--pane-w);border-radius:var(--r-card)}
+.pane-head{display:flex;flex:none;align-items:flex-start;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-3) var(--sp-3) var(--sp-2) var(--sp-4)}
+.pane-head p{margin-top:var(--sp-0);font-size:var(--fs-small);color:var(--dim)}
+.pane-tools{display:flex;flex:none;justify-content:flex-end;gap:var(--sp-2);padding:0 var(--sp-3) var(--sp-2);border-bottom:var(--bw-small) solid var(--hair)}
+.log-list{flex:1;min-height:0;padding:0 var(--sp-4);list-style:none;overflow-y:auto}
+.log-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--sp-3);min-height:var(--btn-h-large);padding:var(--sp-3) 0;border-bottom:var(--bw-small) solid var(--hair)}
+.log-row b{font-weight:var(--w-strong)}
+.log-row p{font-size:var(--fs-small);color:var(--dim)}

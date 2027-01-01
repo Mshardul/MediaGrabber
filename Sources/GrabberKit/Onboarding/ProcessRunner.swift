@@ -25,23 +25,33 @@ extension ProcessLaunch {
     func stopping(withProcess parent: Int32) -> ProcessLaunch {
         let watchdog = """
         parent=$1; shift
-        "$@" & child=$!
-        # Asks first, then forces a child still running after two seconds.
+        # The shell's own job messages are dropped; the child keeps the real stderr.
+        exec 3>&2 2>/dev/null
+        child= stopped=
+        # Asks first, then forces a group still running after two seconds.
         stop_child() {
-            kill "$child" 2>/dev/null
+            stopped=1
+            [ -n "$child" ] || return 0
+            kill -- -"$child"
             tries=0
-            while kill -0 "$child" 2>/dev/null && [ "$tries" -lt 20 ]; do
+            while kill -0 -- -"$child" && [ "$tries" -lt 20 ]; do
                 sleep 0.1
                 tries=$((tries + 1))
             done
-            kill -9 "$child" 2>/dev/null
+            kill -9 -- -"$child"
         }
+        # Set before the child exists, so a stop in between is not lost.
         trap stop_child TERM INT
-        while kill -0 "$parent" 2>/dev/null && kill -0 "$child" 2>/dev/null; do
-            sleep 1 & wait $!
-        done
-        stop_child
-        wait "$child"
+        # A group of its own, so stopping reaches what the child started.
+        set -m
+        "$@" 2>&3 3>&- & child=$!
+        set +m
+        [ -z "$stopped" ] || stop_child
+        ( while kill -0 "$parent"; do sleep 1; done; kill $$ ) >/dev/null 3>&- & watcher=$!
+        wait "$child"; status=$?
+        if [ -n "$stopped" ]; then wait "$child"; status=$?; fi
+        kill "$watcher"
+        exit "$status"
         """
         var launch = self
         launch.executableURL = URL(fileURLWithPath: "/bin/sh")

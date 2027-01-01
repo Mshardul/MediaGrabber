@@ -26,7 +26,7 @@ final class ScreenshotDummyValuesTests: XCTestCase {
     func test_mixedCoversEveryJobState() {
         XCTAssertEqual(Set(mixed.map { stateName($0.state) }), [
             "queued", "probing", "running", "paused", "waitingForNetwork", "cooldown", "completed",
-            "cancelled", "failed"
+            "cancelled", "failed", "awaitingNameChoice"
         ])
     }
 
@@ -41,7 +41,8 @@ final class ScreenshotDummyValuesTests: XCTestCase {
             "rate_limited", "bot_check", "sabr_gated", "formats_missing", "cookie_read_failed", "geo_blocked",
             "private", "unavailable", "age_restricted", "network_down", "disk_full", "permission_denied",
             "incomplete", "dep_missing", "pot_provider_down", "passcode_required", "passcode_rejected", "unknown",
-            "forbidden", "access_denied"
+            "forbidden", "access_denied", "media_tools_unavailable", "unfinished_file", "file_check_failed",
+            "name_too_long", "destination_unavailable"
         ])
         XCTAssertEqual(Set(failed.map(\.1)).count, failed.count, "two failures read the same")
     }
@@ -50,11 +51,11 @@ final class ScreenshotDummyValuesTests: XCTestCase {
         let verdicts = mixed.compactMap(\.integrityVerdict).map { verdict in
             switch verdict {
             case .passed: "passed"
-            case .failed: "failed"
-            case .skipped: "skipped"
+            case .unplayable: "unplayable"
+            case .couldNotCheck: "unchecked"
             }
         }
-        XCTAssertEqual(Set(verdicts), ["passed", "failed", "skipped"])
+        XCTAssertEqual(Set(verdicts), ["passed", "unplayable", "unchecked"])
     }
 
     func test_mixedVariety() {
@@ -142,7 +143,7 @@ final class ScreenshotDummyValuesTests: XCTestCase {
 
         ScreenshotSettingsSeed.apply(to: seeded)
 
-        XCTAssertEqual(Preferences.ownedKeys.count, 28)
+        XCTAssertEqual(Preferences.ownedKeys.count, 29)
         for key in Preferences.ownedKeys where key != "mg.theme" && key != "mg.palette" {
             let changed = value(of: key, in: seeded)
             XCTAssertNotNil(changed, "no reading for \(key)")
@@ -180,6 +181,7 @@ final class ScreenshotDummyValuesTests: XCTestCase {
             "mg.defaultAudioFormat": { prefs.defaultAudioFormat },
             "mg.filenameTemplate": { prefs.filenameTemplate },
             "mg.maxAutoRetries": { prefs.maxAutoRetries },
+            "mg.unfinishedFileRetentionDays": { prefs.unfinishedFileRetentionDays },
             "mg.maxConcurrentDownloads": { prefs.maxConcurrentDownloads },
             "mg.verboseLogging": { prefs.verboseLogging },
             "mg.detectClipboardLinks": { prefs.detectClipboardLinks },
@@ -218,6 +220,7 @@ final class ScreenshotDummyValuesTests: XCTestCase {
         case .paused: "paused"
         case .waitingForNetwork: "waitingForNetwork"
         case .cooldown: "cooldown"
+        case .awaitingNameChoice: "awaitingNameChoice"
         case .completed: "completed"
         case .cancelled: "cancelled"
         case .failed: "failed"
@@ -229,7 +232,8 @@ final class ScreenshotDummyValuesTests: XCTestCase {
         switch errorClass {
         case .rateLimited, .botCheck, .sabrGated, .formatsMissing, .cookieReadFailed, .geoBlocked, .private,
              .unavailable, .ageRestricted, .networkDown, .diskFull, .permissionDenied, .accessDenied, .forbidden,
-             .incomplete, .depMissing, .potProviderDown, .passcodeRequired, .passcodeRejected, .unknown:
+             .incomplete, .depMissing, .potProviderDown, .passcodeRequired, .passcodeRejected, .unknown,
+             .mediaToolsUnavailable, .unfinishedFile, .fileCheckFailed, .nameTooLong, .destinationUnavailable:
             errorClass.key
         }
     }

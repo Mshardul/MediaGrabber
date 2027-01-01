@@ -94,7 +94,8 @@ enum TablePresentation {
             row.etaText.isEmpty ? "" : row.etaText
         case .actions:
             ""
-        default:
+        case .title, .thumbnail, .type, .quality, .size, .site, .addedAt, .finishedAt, .duration,
+             .destination, .attempt, .clientUsed:
             dataColumnText(for: row, column: column)
         }
     }
@@ -119,7 +120,7 @@ enum TablePresentation {
             row.formattedDuration
         case .destination, .attempt, .clientUsed:
             metadataColumnText(for: row, column: column)
-        default:
+        case .thumbnail, .status, .remark, .progress, .speed, .eta, .actions:
             emDash
         }
     }
@@ -132,7 +133,8 @@ enum TablePresentation {
             row.snapshot.attempt > 0 ? String(row.snapshot.attempt) : emDash
         case .clientUsed:
             row.snapshot.playerClientUsed ?? emDash
-        default:
+        case .title, .thumbnail, .status, .remark, .progress, .speed, .eta, .type, .quality, .size,
+             .site, .addedAt, .finishedAt, .duration, .actions:
             emDash
         }
     }
@@ -149,7 +151,7 @@ enum TablePresentation {
         switch snapshot.state {
         case .completed:
             1
-        case .running, .probing, .paused, .waitingForNetwork, .cooldown, .failed, .cancelled:
+        case .running, .probing, .paused, .waitingForNetwork, .cooldown, .awaitingNameChoice, .failed, .cancelled:
             snapshot.progress?.fraction
         case .queued:
             nil
@@ -165,10 +167,14 @@ enum TablePresentation {
         available.contains(action)
     }
 
-    private static func dateString(_ date: Date) -> String {
+    private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateStyle = .short
         formatter.timeStyle = .short
-        return formatter.string(from: date)
+        return formatter
+    }()
+
+    private static func dateString(_ date: Date) -> String {
+        dateFormatter.string(from: date)
     }
 }

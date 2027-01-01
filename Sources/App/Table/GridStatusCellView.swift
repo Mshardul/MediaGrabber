@@ -1,7 +1,9 @@
 import AppKit
 import GrabberKit
 
-final class GridStatusCellView: NSTableCellView {
+final class GridStatusCellView: NSTableCellView, GridCell {
+    var shown: (content: CellContent, appearance: CellAppearance)?
+    var send: ((GridIntent) -> Void)?
     private let stateIcon = NSImageView()
     private let spinner = OrbSpinnerView()
     private(set) var cueIcon: IconKind?
@@ -18,7 +20,8 @@ final class GridStatusCellView: NSTableCellView {
         setup()
     }
 
-    func apply(text: String, state: JobState, remark: String, tokens: DownloadsGridTokens) {
+    func draw(_ content: CellContent, tokens: DownloadsGridTokens) {
+        guard case let .status(text, state, remark) = content else { return }
         label.stringValue = text
         label.font = tokens.data
         label.textColor = tokens.statusTextColor(for: state)

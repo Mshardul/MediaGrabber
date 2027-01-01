@@ -7,10 +7,18 @@ enum ErrorSignatures {
         (.diskFull, [
             "no space left on device"
         ]),
+        (.nameTooLong, [
+            "file name too long"
+        ]),
+        (.mediaToolsUnavailable, [
+            "ffmpeg not found",
+            "ffprobe not found",
+            "ffprobe and ffmpeg not found",
+            "ffmpeg is not installed"
+        ]),
         (.permissionDenied, [
             "unable to open for writing",
-            "unable to create directory",
-            "unable to rename file"
+            "unable to create directory"
         ]),
         (.accessDenied, [
             "permission denied",
@@ -59,7 +67,17 @@ enum ErrorSignatures {
         ]),
         (.forbidden, [
             "HTTP Error 403"
+        ]),
+        (.unfinishedFile, [
+            "error: postprocessing:",
+            "unable to rename file"
         ])
+    ]
+
+    // yt-dlp reports a throttled download on a progress line, not as an error.
+    static let nonErrorLineSignatures = [
+        "below throttle limit",
+        "The download speed is below the minimum"
     ]
 
     // AND within a group, OR across groups; checked before `table` so a cookie-read error outranks the video state.

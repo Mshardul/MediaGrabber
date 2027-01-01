@@ -2,9 +2,13 @@ import Foundation
 import GrabberKit
 
 enum PreferenceFieldCommit {
-    static func filename(draft: String, saved: String) -> String {
+    static func filename(draft: String, saved: String) -> FieldCommit<String> {
         let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? saved : trimmed
+        guard !trimmed.isEmpty else { return .accepted(saved) }
+        return FilenameTemplate.isValid(trimmed)
+            ? .accepted(trimmed)
+            : .rejected(reason: "That filename format can't be used. Include %(title)s or %(id)s, "
+                + "use only listed fields, and end with .%(ext)s.")
     }
 
     static func proxy(draft: String) -> FieldCommit<String?> {

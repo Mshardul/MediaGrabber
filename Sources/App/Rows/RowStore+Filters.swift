@@ -44,8 +44,8 @@ extension RowStore {
 
     private func isDownloadingState(_ state: JobState) -> Bool {
         switch state {
-        case .queued, .probing, .running, .paused, .waitingForNetwork, .cooldown: true
-        default: false
+        case .queued, .probing, .running, .paused, .waitingForNetwork, .cooldown, .awaitingNameChoice: true
+        case .completed, .cancelled, .failed: false
         }
     }
 

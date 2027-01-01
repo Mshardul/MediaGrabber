@@ -10,8 +10,9 @@ final class EngineRetryTests: XCTestCase {
         _ probe: FakeMetadataProbe,
         clock: FakeClock,
         maxAutoRetries: Int = 3,
-        ffprobeURL: URL? = nil,
-        tuning: EngineTuning = .default
+        ffprobeURL: URL? = EngineFixture.ffprobe,
+        tuning: EngineTuning = .default,
+        jobLogDir: URL = EngineFixture.scratchLogDir()
     ) -> DownloadEngine {
         let defaults = UserDefaults(suiteName: UUID().uuidString)!
         let prefs = Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads)
@@ -23,8 +24,9 @@ final class EngineRetryTests: XCTestCase {
                 envProbe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
                 clock: clock,
                 ytDlp: .fixed(Fix.ytDlp),
-                jobLogDir: Fix.scratchLogDir(),
+                jobLogDir: jobLogDir,
                 cookieBrowsers: TestLocations.make().browsers,
+                locations: TestLocations.make(),
                 debugFlags: EngineDebugFlags(concurrencyCapOverride: 1),
                 tuning: tuning,
                 ffprobeURL: ffprobeURL,
@@ -38,18 +40,11 @@ final class EngineRetryTests: XCTestCase {
         collector.latestSnapshot()?.jobs.first { $0.id == id }
     }
 
-    // A real output file plus the Destination line, so finalized-file resolution finds something for IntegrityCheck.
-    private func requestWithRealOutput() -> (DownloadRequest, URL) {
-        let dir = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("mg-out-\(UUID().uuidString)", isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let file = dir.appendingPathComponent("Clip.mp4")
-        FileManager.default.createFile(atPath: file.path, contents: Data("x".utf8))
-        return (Fix.request(destFolder: dir), file)
-    }
-
-    private func completingScriptWritingFile(_ file: URL) -> FakeProcessRunner.Script {
-        Fix.completingScript([.stdout("[download] Destination: \(file.path)")])
+    private static func probeReport(duration: Int) -> FakeProcessRunner.Script {
+        .stdout(
+            "{\"format\":{\"duration\":\"\(duration)\"},\"streams\":["
+                + "{\"codec_type\":\"video\",\"height\":720},{\"codec_type\":\"audio\",\"codec_name\":\"aac\"}]}"
+        )
     }
 
     func test_autoRetryableExitDefersWithIncrementedAttempt() async {
@@ -115,71 +110,50 @@ final class EngineRetryTests: XCTestCase {
         XCTAssertEqual(job(collector, id)?.attempt, 0)
     }
 
-    func test_failedIntegrityTakesIncompleteRetryPath() async {
+    func test_passedCheckStoresActualQuality() async {
         let clock = FakeClock(now: Date(timeIntervalSince1970: 0))
-        let (request, file) = requestWithRealOutput()
         let runner = FakeProcessRunner()
-        runner.script(completingScriptWritingFile(file), forPathEndingIn: "yt-dlp")
-        runner.script(
-            .stdout(
-                "{\"format\":{\"duration\":\"5\"},"
-                    + "\"streams\":[{\"codec_type\":\"video\",\"height\":720}]}",
-                exitCode: 0
-            ),
-            forPathEndingIn: "ffprobe"
-        )
+        runner.script(Fix.completingScript(), forPathEndingIn: "yt-dlp")
+        runner.script(Self.probeReport(duration: 600), forPathEndingIn: "ffprobe")
         let probe = FakeMetadataProbe()
         probe.result(FakeMetadataProbe.success(title: "Clip", durationSeconds: 600))
-        let engine = engine(
-            runner, probe, clock: clock,
-            ffprobeURL: URL(fileURLWithPath: "/sentinel/ffprobe")
-        )
+        let engine = engine(runner, probe, clock: clock)
         let collector = EventCollector(engine.events)
 
-        let id = await submitJob(engine, request)
-        _ = await collector.waitForState(id) { $0 == .running }
-        _ = await collector.waitForState(id) { $0 == .queued }
-        XCTAssertEqual(job(collector, id)?.attempt, 1)
-    }
-
-    func test_skippedIntegrityCompletesAndStoresActualQuality() async {
-        // ffprobe present but returns a within-tolerance duration → .passed, quality stored.
-        let clock = FakeClock(now: Date(timeIntervalSince1970: 0))
-        let (request, file) = requestWithRealOutput()
-        let runner = FakeProcessRunner()
-        runner.script(completingScriptWritingFile(file), forPathEndingIn: "yt-dlp")
-        runner.script(
-            .stdout(
-                "{\"format\":{\"duration\":\"600\"},"
-                    + "\"streams\":[{\"codec_type\":\"video\",\"height\":720}]}",
-                exitCode: 0
-            ),
-            forPathEndingIn: "ffprobe"
-        )
-        let probe = FakeMetadataProbe()
-        probe.result(FakeMetadataProbe.success(title: "Clip", durationSeconds: 600))
-        let engine = engine(
-            runner, probe, clock: clock,
-            ffprobeURL: URL(fileURLWithPath: "/sentinel/ffprobe")
-        )
-        let collector = EventCollector(engine.events)
-
-        let id = await submitJob(engine, request)
+        let id = await submitJob(engine, Fix.request())
         await expectState(collector, id) { $0 == .completed }
         XCTAssertEqual(job(collector, id)?.actualQuality, "720p")
     }
 
-    func test_ffprobeAbsentCompletesWithNoIntegrityFailure() async {
-        let clock = FakeClock(now: Date(timeIntervalSince1970: 0))
-        let (request, file) = requestWithRealOutput()
+    func test_uncheckedLengthIsWrittenToTheJobLog() async throws {
+        let logDir = Fix.scratchLogDir()
         let runner = FakeProcessRunner()
-        runner.script(completingScriptWritingFile(file), forPathEndingIn: "yt-dlp")
+        runner.script(Fix.completingScript(), forPathEndingIn: "yt-dlp")
+        runner.script(Self.probeReport(duration: 600), forPathEndingIn: "ffprobe")
+        let probe = FakeMetadataProbe()
+        probe.result(FakeMetadataProbe.success(title: "Clip", durationSeconds: nil))
+        let engine = engine(
+            runner, probe, clock: FakeClock(now: Date(timeIntervalSince1970: 0)), jobLogDir: logDir
+        )
+        let collector = EventCollector(engine.events)
+
+        let id = await submitJob(engine, Fix.request())
+        await expectState(collector, id) { $0 == .completed }
+
+        let log = try String(contentsOf: logDir.appendingPathComponent("\(id.uuidString).log"), encoding: .utf8)
+        XCTAssertTrue(log.contains("Length not checked"), log)
+    }
+
+    func test_ffprobeAbsentFailsAsMediaToolsUnavailable() async {
+        let clock = FakeClock(now: Date(timeIntervalSince1970: 0))
+        let runner = FakeProcessRunner()
+        runner.script(Fix.completingScript(), forPathEndingIn: "yt-dlp")
         let probe = FakeMetadataProbe()
         probe.result(FakeMetadataProbe.success(title: "Clip", durationSeconds: 600))
         let engine = engine(runner, probe, clock: clock, ffprobeURL: nil)
         let collector = EventCollector(engine.events)
 
-        let id = await submitJob(engine, request)
-        await expectState(collector, id) { $0 == .completed }
+        let id = await submitJob(engine, Fix.request())
+        await expectState(collector, id) { $0 == .failed(.mediaToolsUnavailable) }
     }
 }

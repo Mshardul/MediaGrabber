@@ -61,6 +61,54 @@ final class ProcessLaunchLifetimeTests: XCTestCase {
         XCTAssertTrue(gone)
     }
 
+    func test_stoppingKillsGrandchild() async throws {
+        let withChild = ProcessLaunch(
+            executableURL: URL(fileURLWithPath: "/bin/sh"),
+            arguments: ["-c", "sleep 30 & echo $!; wait"]
+        )
+        let execution = ProcessRunner().run(withChild.stopping(withProcess: getpid()))
+        let result = Task { await execution.result() }
+        let found = await childID(execution)
+        let grandchild = try XCTUnwrap(found)
+
+        result.cancel()
+
+        let gone = await waitUntilGone(grandchild)
+        kill(grandchild, SIGKILL)
+        XCTAssertTrue(gone)
+    }
+
+    func test_watchdogWritesNothingToStderr() async {
+        let execution = ProcessRunner().run(longChild.stopping(withProcess: getpid()))
+        let result = Task { await execution.result() }
+        var errors: [String] = []
+        for await line in execution.lines {
+            switch line {
+            case .stdout: result.cancel()
+            case let .stderr(text): errors.append(text)
+            }
+        }
+        _ = await result.value
+        XCTAssertEqual(errors, [])
+    }
+
+    func test_theChildsExitCodeAndErrorsPassThrough() async {
+        let failing = ProcessLaunch(
+            executableURL: URL(fileURLWithPath: "/bin/sh"),
+            arguments: ["-c", "echo broken 1>&2; exit 3"]
+        )
+        let execution = ProcessRunner().run(failing.stopping(withProcess: getpid()))
+        var errors: [String] = []
+        for await line in execution.lines {
+            if case let .stderr(text) = line {
+                errors.append(text)
+            }
+        }
+        let code = await execution.result().exitCode
+        XCTAssertEqual(code, 3)
+        XCTAssertEqual(errors, ["broken"])
+    }
+
     func test_cancellingStillStopsTheChild() async throws {
         let execution = ProcessRunner().run(longChild.stopping(withProcess: getpid()))
         let result = Task { await execution.result() }

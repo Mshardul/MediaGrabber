@@ -1,0 +1,14 @@
+/* Native notification and in-app alerts. */
+/* Native notification, approximated: macOS draws the real one */
+.desktop{display:flex;flex-direction:column;align-items:flex-end;gap:var(--sp-2);width:var(--window-w);padding:var(--sp-6) var(--sp-5);background:color-mix(in srgb,var(--ground) 80%,var(--text));border-radius:var(--r-window)}
+.mac-notification{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--sp-3);width:var(--alert-w);padding:var(--sp-3);background:var(--popup-bg);border:var(--bw-small) solid var(--hair);border-radius:var(--r-card);box-shadow:var(--popup-shadow)}
+.mac-notification p{font-size:var(--fs-small);color:var(--dim)}
+.mac-time{align-self:start;font-size:var(--fs-kicker);color:var(--faint)}
+
+/* Alerts: slide in bottom right; the Notifications pane keeps them */
+.alerts{position:absolute;right:var(--edge-gap);bottom:var(--edge-gap);z-index:6;display:flex;flex-direction:column;gap:var(--sp-2);width:var(--alert-w)}
+.alert{position:relative;z-index:5;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--sp-1) var(--sp-3);padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);border-radius:var(--r-control)}
+.alert p{font-size:var(--fs-small)}
+.alert.stays p{white-space:normal}
+.alert-action{grid-column:2 / 4;justify-self:end}
+.alert-list{display:flex;flex-direction:column;gap:var(--sp-2);max-height:calc(var(--window-h) / 2);margin-right:calc(var(--sp-2) * -1);padding:0 var(--sp-2) var(--sp-2) 0;overflow:auto}

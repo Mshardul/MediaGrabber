@@ -16,23 +16,21 @@ extension DownloadsGridController {
         guard tableView.refusesFirstResponder != inert else { return }
         tableView.refusesFirstResponder = inert
         if inert {
-            keyboardFocusRow = -1
+            keyboardFocusID = nil
             refreshKeyboardChrome()
         }
     }
 
-    func clampKeyboardFocus() {
-        if items.isEmpty {
-            keyboardFocusRow = -1
-        } else if keyboardFocusRow >= items.count {
-            keyboardFocusRow = items.count - 1
-        }
+    // A focused row that has gone hands focus to the row now in its place.
+    func clampKeyboardFocus(previousRow: Int) {
+        guard keyboardFocusID != nil, keyboardFocusRow < 0 else { return }
+        keyboardFocusID = items.isEmpty ? nil : items[max(0, min(previousRow, items.count - 1))].id
     }
 
     // The focus box shows only when focus arrives by keyboard, not when the window picks the table at launch.
     func tableBecameFirstResponder() {
         if keyboardFocusRow < 0, !items.isEmpty, NSApp.currentEvent?.type == .keyDown {
-            keyboardFocusRow = 0
+            keyboardFocusID = items.first?.id
         }
         refreshKeyboardChrome()
     }
@@ -63,7 +61,7 @@ extension DownloadsGridController {
             delta: delta,
             rowCount: items.count
         ) else { return }
-        keyboardFocusRow = next
+        keyboardFocusID = items[next].id
         if extending {
             extendSelection(to: next)
         }
@@ -90,28 +88,32 @@ extension DownloadsGridController {
     }
 
     func refreshKeyboardChrome() {
-        let rowCount = tableView.numberOfRows
-        for row in 0 ..< rowCount {
-            let focused = row == keyboardFocusRow
-            if let rowView = tableView.rowView(atRow: row, makeIfNecessary: false) as? GridRowView {
-                if rowView.isKeyboardFocused != focused {
-                    rowView.isKeyboardFocused = focused
-                    rowView.needsDisplay = true
-                }
-                if focused {
-                    rowView.setAccessibilityLabel(accessibilitySummary(for: row))
-                }
+        let focusRow = keyboardFocusRow
+        tableView.enumerateAvailableRowViews { _, row in
+            self.refreshKeyboardChrome(row: row, focusRow: focusRow)
+        }
+    }
+
+    func refreshKeyboardChrome(row: Int, focusRow: Int) {
+        let focused = row == focusRow
+        if let rowView = tableView.rowView(atRow: row, makeIfNecessary: false) as? GridRowView {
+            if rowView.isKeyboardFocused != focused {
+                rowView.isKeyboardFocused = focused
+                rowView.needsDisplay = true
             }
-            for button in focusButtons(in: row, makeIfNecessary: focused) {
-                button.refusesFirstResponder = GridKeyView.refusesFirstResponder(
-                    enabled: button.isEnabled,
-                    rowIsKeyboardFocus: focused
-                )
-                button.focusRingType = .default
-                button.onTab = { [weak self, weak button] reverse in
-                    guard let self, let button else { return }
-                    tab(from: button, reverse: reverse)
-                }
+            if focused {
+                rowView.setAccessibilityLabel(accessibilitySummary(for: row))
+            }
+        }
+        for button in focusButtons(in: row, makeIfNecessary: focused) {
+            button.refusesFirstResponder = GridKeyView.refusesFirstResponder(
+                enabled: button.isEnabled,
+                rowIsKeyboardFocus: focused
+            )
+            button.focusRingType = .default
+            button.onTab = { [weak self, weak button] reverse in
+                guard let self, let button else { return }
+                tab(from: button, reverse: reverse)
             }
         }
     }

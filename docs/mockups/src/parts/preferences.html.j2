@@ -1,13 +1,13 @@
 {# Preferences: the grouped rail, the pane header and the one row layout every pane uses. #}
-{% from "parts/window.html.j2" import window %}
+{% from "parts/window.html.j2" import window, rail_item %}
 {% from "parts/controls.html.j2" import icon, button, picker, segment, text_link %}
 {% from "parts/health.html.j2" import mark, toasts %}
 
 {% macro prefs_rail(selected) -%}
 <ul class="rail prefs-rail has-icons">
   {% for caption, panes in data.PREFS_RAIL %}
-  <li class="rail-caption">{{ caption }}</li>
-  {% for pane in panes %}<li{% if pane == selected %} class="on" aria-current="true"{% endif %} title="{{ pane }}"><span class="rail-icon">{{ icon(data.RAIL_ICONS[pane]) }}</span><span class="rail-label">{{ pane }}</span></li>{% endfor %}
+  <li class="rail-caption kicker">{{ caption }}</li>
+  {% for pane in panes %}{{ rail_item(pane, pane == selected) }}{% endfor %}
   {% endfor %}
 </ul>
 {%- endmacro %}
@@ -30,9 +30,9 @@
 {% endcall %}
 {%- endmacro %}
 
-{% macro group(title=none, note=none) -%}
+{% macro group(title=none, note=none, focus=false) -%}
 {% set rows = caller() %}
-<section class="prefs-group">
+<section class="prefs-group"{% if focus %} data-scroll-here{% endif %}>
   {% if title %}<h3>{{ title }}</h3>{% endif %}
   {% if note %}<p class="prefs-note">{{ note }}</p>{% endif %}
   <div class="prefs-card">{{ rows }}</div>
@@ -42,15 +42,13 @@
 {% macro row(label, glyph) -%}
 <div class="prefs-row">
   <span class="prefs-tile">{{ icon(glyph) }}</span>
-  <b class="prefs-label">{{ label }}</b>
+  <b class="prefs-label truncate">{{ label }}</b>
   <div class="prefs-control">{{ caller() }}</div>
 </div>
 {%- endmacro %}
 
 {% macro onoff(on, label="") -%}
-<div class="segment" role="switch" aria-checked="{{ 'true' if on else 'false' }}" aria-label="{{ label }}">
-  <span aria-checked="{{ 'true' if on else 'false' }}">On</span><span aria-checked="{{ 'false' if on else 'true' }}">Off</span>
-</div>
+{{ segment(("On", "Off"), "On" if on else "Off", role="switch", label=label, checked=on) }}
 {%- endmacro %}
 
 {% macro stepper(value, label) -%}
@@ -58,7 +56,7 @@
 {%- endmacro %}
 
 {% macro field(value="", placeholder="", suffix=none, invalid=false, disabled=false) -%}
-<div class="prefs-field{% if invalid %} invalid{% endif %}{% if disabled %} disabled{% endif %}"{% if disabled %} aria-disabled="true"{% endif %}><span class="field-input{% if not value %} placeholder{% endif %}">{{ value or placeholder }}</span>{% if suffix %}<span class="field-suffix">{{ suffix }}</span>{% endif %}</div>
+<div class="prefs-field{% if invalid %} invalid{% endif %}{% if disabled %} disabled{% endif %}"{% if disabled %} aria-disabled="true"{% endif %}><span class="field-input truncate{% if not value %} placeholder{% endif %}">{{ value or placeholder }}</span>{% if suffix %}<span class="field-suffix">{{ suffix }}</span>{% endif %}</div>
 {%- endmacro %}
 
 {% macro fact(text, level=none) -%}
@@ -83,8 +81,9 @@
 {% call row("Simultaneous downloads", "lanes") %}{{ stepper(3, "Simultaneous downloads") }}{% endcall %}
 {% call row("Automatic retries", "restart") %}{{ stepper(2, "Automatic retries") }}{% endcall %}
 {% call row("Clipboard detection", "clipboard") %}{{ onoff(true, "Clipboard detection") }}{% endcall %}
+{% call row("Keep unfinished files", "folder") %}{{ picker("30 days") }}{% endcall %}
 {% endcall %}
-{% call group("Format", "Video falls back to the highest quality available if the exact height isn't offered.") %}
+{% call group("Format", "Video falls back to the highest quality available if the exact height isn't offered.", focus=custom is not none) %}
 {% call row("Media type", "video") %}{{ segment(("Last used", "Video", "Audio"), "Last used") }}{% endcall %}
 {% call row("Video quality", "quality") %}{{ picker("Last used", "quality") }}{% endcall %}
 {% call row("Audio language", "language") %}{{ picker("Last used") }}{% endcall %}
@@ -150,7 +149,7 @@
 {% macro updates_pane(found=false) -%}
 {% call group("Version") %}
 {% call row("MediaGrabber", "restart") %}
-<div class="prefs-field has-action"><span class="field-input">{{ data.APP_VERSION ~ " → " ~ data.UPDATE_VERSION if found else data.APP_VERSION }}</span>{{ button("Update" if found else "Check", "main" if found else "standard") }}</div>
+<div class="prefs-field has-action"><span class="field-input truncate">{{ data.APP_VERSION ~ " → " ~ data.UPDATE_VERSION if found else data.APP_VERSION }}</span>{{ button("Update" if found else "Check", "main" if found else "standard") }}</div>
 {% endcall %}
 {% endcall %}
 {% call group("Automatic updates") %}
@@ -172,7 +171,7 @@
 {% call row("Reset columns", "columns") %}{{ button("Reset columns") }}{% endcall %}
 {% call row("Reset settings", "restart") %}{{ button("Reset settings…", "danger") }}{% endcall %}
 {% endcall %}
-{% call group("Remove", "Removes MediaGrabber and everything it saved. Your downloaded files stay where they are.") %}
+{% call group("Remove", "Removes MediaGrabber and its list. You keep your files.") %}
 {% call row("Uninstall MediaGrabber", "trash") %}{{ button("Uninstall…", "danger") }}{% endcall %}
 {% endcall %}
 {%- endmacro %}
@@ -184,7 +183,7 @@
 {% call row(label, data.DIAGNOSTIC_ICONS.get(label, "pulse")) %}{% if not checked and label == "Last check" %}{{ fact("Not checked yet") }}{% else %}{{ fact(value, verdict) }}{% endif %}{% endcall %}
 {% endfor %}
 {% endcall %}
-<details class="diag-technical"{% if technical %} open{% endif %}><summary>Technical details</summary>
+<details class="diag-technical"{% if technical %} open data-scroll-here{% endif %}><summary>Technical details</summary>
 {% call group(none, "Always included in the copied report.") %}
 {% for label, value in data.DIAGNOSTIC_TECHNICAL %}{% call row(label, "tools") %}{{ fact(value) }}{% endcall %}{% endfor %}
 {% endcall %}

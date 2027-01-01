@@ -17,6 +17,7 @@
             prefs.defaultAudioFormat = .mp3
             prefs.filenameTemplate = "%(title)s - %(uploader)s.%(ext)s"
             prefs.maxAutoRetries = 3
+            prefs.unfinishedFileRetentionDays = 7
             prefs.maxConcurrentDownloads = 5
             prefs.verboseLogging = true
             prefs.detectClipboardLinks = false

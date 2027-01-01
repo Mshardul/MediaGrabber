@@ -5,14 +5,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Chrome: Interaction states</title>
-<link rel="stylesheet" href="../tokens.css?v=98b381a3f8">
-<link rel="stylesheet" href="../screens.css?v=98b381a3f8">
-<script src="../screens.js?v=98b381a3f8"></script>
+<link rel="stylesheet" href="../tokens.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/base.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/review.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/window.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/titlebar.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/rail.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/buttons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/alerts.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/popover.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/orb.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/layout.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/notifications.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/home.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/controls.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/playlist-picker.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/table.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/row-actions.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/about.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/interaction.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/states.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog-gallery.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/onboarding.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/columns.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/help.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/preferences.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icon-sheet.css?v=1406710bc8">
+<script src="../screens.js?v=1406710bc8"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
-<script src="../help.js?v=98b381a3f8" defer></script>
+<script src="../help.js?v=1406710bc8" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -217,65 +243,80 @@
 <div class="states-grid">
   <span></span>
 <p class="states-head">Rest</p><p class="states-head">Hover</p><p class="states-head">Keyboard focus</p><p class="states-head">Pressed</p><p class="states-head">Disabled</p>  <p class="states-row">Main button</p>
-<div class="states-cell"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Grab</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-main size-standard is-hover"><span class="btn-label">Grab</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-main size-standard is-focus"><span class="btn-label">Grab</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-main size-standard is-pressed"><span class="btn-label">Grab</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-main size-standard is-disabled"><span class="btn-label">Grab</span></button>
+<div class="states-cell"><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Grab</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-main size-standard is-hover"><span class="btn-label truncate">Grab</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-main size-standard is-focus"><span class="btn-label truncate">Grab</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-main size-standard is-pressed"><span class="btn-label truncate">Grab</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-main size-standard is-disabled"><span class="btn-label truncate">Grab</span></button>
 </div>  <p class="states-row">Standard button</p>
-<div class="states-cell"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-standard size-standard is-hover"><span class="btn-label">Cancel</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-standard size-standard is-focus"><span class="btn-label">Cancel</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-standard size-standard is-pressed"><span class="btn-label">Cancel</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-standard size-standard is-disabled"><span class="btn-label">Cancel</span></button>
+<div class="states-cell"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Cancel</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-standard size-standard is-hover"><span class="btn-label truncate">Cancel</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-standard size-standard is-focus"><span class="btn-label truncate">Cancel</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-standard size-standard is-pressed"><span class="btn-label truncate">Cancel</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-standard size-standard is-disabled"><span class="btn-label truncate">Cancel</span></button>
 </div>  <p class="states-row">Destructive button</p>
-<div class="states-cell"><button type="button" class="btn btn-danger size-standard"><span class="btn-label">Remove</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-danger size-standard is-hover"><span class="btn-label">Remove</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-danger size-standard is-focus"><span class="btn-label">Remove</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-danger size-standard is-pressed"><span class="btn-label">Remove</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-danger size-standard is-disabled"><span class="btn-label">Remove</span></button>
+<div class="states-cell"><button type="button" class="btn btn-danger size-standard"><span class="btn-label truncate">Remove</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-danger size-standard is-hover"><span class="btn-label truncate">Remove</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-danger size-standard is-focus"><span class="btn-label truncate">Remove</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-danger size-standard is-pressed"><span class="btn-label truncate">Remove</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-danger size-standard is-disabled"><span class="btn-label truncate">Remove</span></button>
 </div>  <p class="states-row">Text-only button</p>
-<div class="states-cell"><button type="button" class="btn btn-plain size-standard"><span class="btn-label">Skip</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-plain size-standard is-hover"><span class="btn-label">Skip</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-plain size-standard is-focus"><span class="btn-label">Skip</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-plain size-standard is-pressed"><span class="btn-label">Skip</span></button>
-</div><div class="states-cell"><button type="button" class="btn btn-plain size-standard is-disabled"><span class="btn-label">Skip</span></button>
+<div class="states-cell"><button type="button" class="btn btn-plain size-standard"><span class="btn-label truncate">Skip</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-plain size-standard is-hover"><span class="btn-label truncate">Skip</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-plain size-standard is-focus"><span class="btn-label truncate">Skip</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-plain size-standard is-pressed"><span class="btn-label truncate">Skip</span></button>
+</div><div class="states-cell"><button type="button" class="btn btn-plain size-standard is-disabled"><span class="btn-label truncate">Skip</span></button>
 </div>  <p class="states-row">Icon button</p>
-<div class="states-cell"><button type="button" class="btn btn-standard btn-icon size-compact" aria-label="Pause"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pause"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pause"/></svg></button>
-</div><div class="states-cell"><button type="button" class="btn btn-standard btn-icon size-compact is-hover" aria-label="Pause"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pause"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pause"/></svg></button>
-</div><div class="states-cell"><button type="button" class="btn btn-standard btn-icon size-compact is-focus" aria-label="Pause"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pause"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pause"/></svg></button>
-</div><div class="states-cell"><button type="button" class="btn btn-standard btn-icon size-compact is-pressed" aria-label="Pause"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pause"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pause"/></svg></button>
-</div><div class="states-cell"><button type="button" class="btn btn-standard btn-icon size-compact is-disabled" aria-label="Pause"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pause"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pause"/></svg></button>
+<div class="states-cell"><button type="button" class="btn btn-standard btn-icon size-compact" title="Pause" aria-label="Pause"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pause"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pause"/></svg></button>
+</div><div class="states-cell"><button type="button" class="btn btn-standard btn-icon size-compact is-hover" title="Pause" aria-label="Pause"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pause"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pause"/></svg></button>
+</div><div class="states-cell"><button type="button" class="btn btn-standard btn-icon size-compact is-focus" title="Pause" aria-label="Pause"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pause"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pause"/></svg></button>
+</div><div class="states-cell"><button type="button" class="btn btn-standard btn-icon size-compact is-pressed" title="Pause" aria-label="Pause"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pause"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pause"/></svg></button>
+</div><div class="states-cell"><button type="button" class="btn btn-standard btn-icon size-compact is-disabled" title="Pause" aria-label="Pause"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-pause"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-pause"/></svg></button>
 </div>  <p class="states-row">Chip, healthy</p>
-<div class="states-cell"><button type="button" class="chip lv-healthy"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg></button>
+<div class="states-cell"><button type="button" class="chip lv-healthy "><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg></button>
 </div><div class="states-cell"><button type="button" class="chip lv-healthy is-hover"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg></button>
 </div><div class="states-cell"><button type="button" class="chip lv-healthy is-focus"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg></button>
 </div><div class="states-cell"><button type="button" class="chip lv-healthy is-pressed"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg></button>
 </div><div class="states-cell"><button type="button" class="chip lv-healthy is-disabled"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-connection"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-connection"/></svg><span>Connection</span><svg class="mark lv-healthy only-aurora" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#aurora-level-healthy"/></svg><svg class="mark lv-healthy only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Healthy"><use href="#tapedeck-level-healthy"/></svg></button>
 </div>  <p class="states-row">Chip, with a problem</p>
-<div class="states-cell"><button type="button" class="chip lv-problem"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-problem only-aurora" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#aurora-level-problem"/></svg><svg class="mark lv-problem only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#tapedeck-level-problem"/></svg></button>
+<div class="states-cell"><button type="button" class="chip lv-problem "><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-problem only-aurora" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#aurora-level-problem"/></svg><svg class="mark lv-problem only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#tapedeck-level-problem"/></svg></button>
 </div><div class="states-cell"><button type="button" class="chip lv-problem is-hover"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-problem only-aurora" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#aurora-level-problem"/></svg><svg class="mark lv-problem only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#tapedeck-level-problem"/></svg></button>
 </div><div class="states-cell"><button type="button" class="chip lv-problem is-focus"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-problem only-aurora" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#aurora-level-problem"/></svg><svg class="mark lv-problem only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#tapedeck-level-problem"/></svg></button>
 </div><div class="states-cell"><button type="button" class="chip lv-problem is-pressed"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-problem only-aurora" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#aurora-level-problem"/></svg><svg class="mark lv-problem only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#tapedeck-level-problem"/></svg></button>
 </div><div class="states-cell"><button type="button" class="chip lv-problem is-disabled"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-tools"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-tools"/></svg><span>Tools</span><svg class="mark lv-problem only-aurora" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#aurora-level-problem"/></svg><svg class="mark lv-problem only-tapedeck" viewBox="0 0 24 24" role="img" aria-label="Problem"><use href="#tapedeck-level-problem"/></svg></button>
 </div>  <p class="states-row">Field</p>
-<div class="states-cell"><span class="field-input">Paste a link</span>
-</div><div class="states-cell"><span class="field-input is-hover">Paste a link</span>
-</div><div class="states-cell"><span class="field-input is-focus">Paste a link</span>
-</div><div class="states-cell"><span class="field-input is-pressed">Paste a link</span>
-</div><div class="states-cell"><span class="field-input is-disabled">Paste a link</span>
+<div class="states-cell"><span class="field-input truncate ">Paste a link</span>
+</div><div class="states-cell"><span class="field-input truncate is-hover">Paste a link</span>
+</div><div class="states-cell"><span class="field-input truncate is-focus">Paste a link</span>
+</div><div class="states-cell"><span class="field-input truncate is-pressed">Paste a link</span>
+</div><div class="states-cell"><span class="field-input truncate is-disabled">Paste a link</span>
 </div>  <p class="states-row">Checkbox</p>
-<div class="states-cell"><span class="check" aria-checked="true"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span>
+<div class="states-cell"><span class="check " aria-checked="true"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span>
 </div><div class="states-cell"><span class="check is-hover" aria-checked="true"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span>
 </div><div class="states-cell"><span class="check is-focus" aria-checked="true"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span>
 </div><div class="states-cell"><span class="check is-pressed" aria-checked="true"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span>
 </div><div class="states-cell"><span class="check is-disabled" aria-checked="true"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg></span>
 </div>  <p class="states-row">Segment</p>
-<div class="states-cell"><div class="segment" role="radiogroup"><span role="radio" aria-checked="true">Video</span><span role="radio" aria-checked="false">Audio</span></div>
-</div><div class="states-cell"><div class="segment is-hover" role="radiogroup"><span role="radio" aria-checked="true">Video</span><span role="radio" aria-checked="false">Audio</span></div>
-</div><div class="states-cell"><div class="segment is-focus" role="radiogroup"><span role="radio" aria-checked="true">Video</span><span role="radio" aria-checked="false">Audio</span></div>
-</div><div class="states-cell"><div class="segment is-pressed" role="radiogroup"><span role="radio" aria-checked="true">Video</span><span role="radio" aria-checked="false">Audio</span></div>
-</div><div class="states-cell"><div class="segment is-disabled" role="radiogroup"><span role="radio" aria-checked="true">Video</span><span role="radio" aria-checked="false">Audio</span></div>
+<div class="states-cell"><div class="segment" role="radiogroup">
+  <span class="truncate" role="radio" aria-checked="true">Video</span>
+  <span class="truncate" role="radio" aria-checked="false">Audio</span>
+</div>
+</div><div class="states-cell"><div class="segment is-hover" role="radiogroup">
+  <span class="truncate" role="radio" aria-checked="true">Video</span>
+  <span class="truncate" role="radio" aria-checked="false">Audio</span>
+</div>
+</div><div class="states-cell"><div class="segment is-focus" role="radiogroup">
+  <span class="truncate" role="radio" aria-checked="true">Video</span>
+  <span class="truncate" role="radio" aria-checked="false">Audio</span>
+</div>
+</div><div class="states-cell"><div class="segment is-pressed" role="radiogroup">
+  <span class="truncate" role="radio" aria-checked="true">Video</span>
+  <span class="truncate" role="radio" aria-checked="false">Audio</span>
+</div>
+</div><div class="states-cell"><div class="segment is-disabled" role="radiogroup">
+  <span class="truncate" role="radio" aria-checked="true">Video</span>
+  <span class="truncate" role="radio" aria-checked="false">Audio</span>
+</div>
 </div>  <p class="states-row">Menu row</p>
 <div class="states-cell"><ul class="popover-list"><li class=""><span>Menu row</span></li></ul>
 </div><div class="states-cell"><ul class="popover-list"><li class="is-hover"><span>Menu row</span></li></ul>

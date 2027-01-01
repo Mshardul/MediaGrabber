@@ -1,7 +1,7 @@
 {% from "parts/table.html.j2" import action_button %}
 {% from "parts/controls.html.j2" import icon %}
 {% set screen_id = "icons-home" %}
-{% set title = "Home icons (locked)" %}
+{% set title = "Home icons" %}
 {% set caption = "Every Home icon, drawn once per theme: large, as a button, and greyed. Switch theme and palette above." %}
 {% set tickets = ["mg-010"] %}
 {% set groups = (
@@ -16,7 +16,7 @@
 <div class="icon-sheet">
   {% for group, items in groups %}
   <section class="icon-group">
-    <h3>{{ group }}</h3>
+    <h3 class="kicker">{{ group }}</h3>
     <ul>
       {% for name, label in items %}
       <li class="icon-tile">

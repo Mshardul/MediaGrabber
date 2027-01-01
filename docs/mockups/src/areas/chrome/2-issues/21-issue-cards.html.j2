@@ -1,0 +1,21 @@
+{% from "parts/health.html.j2" import issues_card %}
+{% set screen_id = "issue-cards" %}
+{% set title = "Every chip dialog" %}
+{% set caption = "Each opens over the dimmed window, as above. While an action runs, its chip is busy too." %}
+{% set tickets = ["mg-243", "mg-244", "mg-257"] %}
+<div class="dialog-gallery">
+  {% for when, sample, category, busy in (
+    ("Healthy chip: no problems.", "healthy", "storage", false),
+    ("Action running: button disabled.", "one", "tools", true),
+    ("Problem gets a filled button; warning, standard.", "stopped", "tools", false),
+    ("Offline: one Blocked issue.", "offline", "connection", false),
+    ("Browser needs permission.", "permission", "signin", false),
+    ("No browser profile.", "no-profile", "signin", false),
+    ("Damaged copy: one issue, one fix.", "damaged", "tools", false),
+    ("Restarting: a warning, no button.", "restarting", "tools", false),
+    ("Blocked issues first, then Problems.", "storage", "storage", false),
+    ("List not copied: only fix is the file.", "unread-list", "storage", false),
+  ) %}
+  <div class="dialog-stage"><p class="dialog-when">{{ when }}</p>{{ issues_card(sample, category, busy) }}</div>
+  {% endfor %}
+</div>

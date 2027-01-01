@@ -2,8 +2,8 @@
 {% from "parts/health.html.j2" import chips %}
 {% from "parts/controls.html.j2" import icon %}
 
-{% macro logo(progress=none) -%}
-<span class="logo{% if progress is not none %} downloading progress-{{ progress }}{% endif %}">
+{% macro logo(progress=none, spinning=false) -%}
+<span class="logo{% if progress is not none %} downloading progress-{{ progress }}{% elif spinning %} downloading{% endif %}">
   {%- if progress is not none %}<span class="logo-ring" role="progressbar" aria-valuenow="{{ progress }}"></span>{% endif -%}
   <span class="logo-ball"></span><span class="logo-shine"></span>
 </span>
@@ -13,10 +13,11 @@
 {% macro count_text(n) -%}{{ "99+" if n is number and n > 99 else n }}{%- endmacro %}
 
 {# `alerts` is (count, worst level) for the bell's badge; the bell is pressed while the Notifications pane is open. #}
-{% macro titlebar(active, progress=none, alerts=none, pane_open=false) -%}
+{% macro titlebar(active, progress=none, alerts=none, pane_open=false, nav=true) -%}
 <div class="titlebar">
   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="brand">{{ logo(progress) }}<span>MediaGrabber</span></span>
+  {% if nav %}
   <div class="nav-cluster">
     <nav class="nav">
       {% for page in data.PAGES %}
@@ -26,14 +27,19 @@
     <span class="nav-sep" role="separator"></span>
     <button type="button" class="bell{% if pane_open %} on{% endif %}" title="Notifications" aria-label="Notifications" aria-pressed="{{ 'true' if pane_open else 'false' }}">{{ icon("bell") }}{% if alerts %}<span class="badge{% if alerts[1] %} lv-{{ alerts[1] }}{% else %} quiet{% endif %}">{{ count_text(alerts[0]) }}</span>{% endif %}</button>
   </div>
+  {% endif %}
 </div>
+{%- endmacro %}
+
+{% macro rail_item(name, on, badge=none) -%}
+<li{% if on %} class="on" aria-current="true"{% endif %} title="{{ name }}">{% if name in data.RAIL_ICONS %}<span class="rail-icon">{{ icon(data.RAIL_ICONS[name]) }}</span>{% endif %}<span class="rail-label">{{ name }}</span>{% if badge %}{% if badge is string or badge is number %}<span class="badge">{{ count_text(badge) }}</span>{% else %}<span class="badge{% if badge[1] %} lv-{{ badge[1] }}{% else %} quiet{% endif %}">{{ count_text(badge[0]) }}</span>{% endif %}{% endif %}</li>
 {%- endmacro %}
 
 {% macro rail(selected, rows) -%}
 <ul class="rail{% if rows|map(attribute=0)|select("in", data.RAIL_ICONS)|list %} has-icons{% endif %}">
   {% for name, badge in rows %}
   {% if name %}
-  <li{% if name == selected %} class="on" aria-current="true"{% endif %} title="{{ name }}">{% if name in data.RAIL_ICONS %}<span class="rail-icon">{{ icon(data.RAIL_ICONS[name]) }}</span>{% endif %}<span class="rail-label">{{ name }}</span>{% if badge %}{% if badge is string or badge is number %}<span class="badge">{{ count_text(badge) }}</span>{% else %}<span class="badge{% if badge[1] %} lv-{{ badge[1] }}{% else %} quiet{% endif %}">{{ count_text(badge[0]) }}</span>{% endif %}{% endif %}</li>
+  {{ rail_item(name, name == selected, badge) }}
   {% else %}
   <li class="rail-divider" role="separator"></li>
   {% endif %}

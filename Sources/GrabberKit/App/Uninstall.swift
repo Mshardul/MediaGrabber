@@ -21,13 +21,20 @@ public enum UninstallCopy {
         return base + " \(unfinishedCount) unfinished \(stopping)."
     }
 
+    public static func waitingMessage(count: Int) -> String {
+        count == 1
+            ? "You'll lose 1 new video that still needs a name."
+            : "You'll lose \(count) new videos that still need a name."
+    }
+
     public static func unfinishedCount(_ states: [JobState]) -> Int {
         states.count(where: isUnfinished)
     }
 
     private static func isUnfinished(_ state: JobState) -> Bool {
         switch state {
-        case .completed, .cancelled, .failed:
+        // A waiting job is warned about on its own.
+        case .completed, .cancelled, .failed, .awaitingNameChoice:
             false
         case .queued, .probing, .running, .paused, .waitingForNetwork, .cooldown:
             true

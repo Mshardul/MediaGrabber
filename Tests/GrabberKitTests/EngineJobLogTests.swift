@@ -20,7 +20,10 @@ final class EngineJobLogTests: XCTestCase {
                 ytDlp: ytDlp,
                 jobLogDir: logDir,
                 cookieBrowsers: TestLocations.make().browsers,
-                debugFlags: EngineDebugFlags(concurrencyCapOverride: cap)
+                locations: TestLocations.make(),
+                debugFlags: EngineDebugFlags(concurrencyCapOverride: cap),
+                ffprobeURL: EngineFixture.ffprobe,
+                ffprobeIsExecutable: { _ in true }
             ),
             preferences: Preferences(
                 defaults: UserDefaults(suiteName: UUID().uuidString)!,

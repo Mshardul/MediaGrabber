@@ -14,11 +14,21 @@ extension AppModel {
                 handleJobCompleted(job)
             case let .failed(errorClass):
                 handleJobFailed(job, errorClass: errorClass, shieldStatus: snapshot.shieldStatus)
+            case .awaitingNameChoice where !isAppActive():
+                Task { [notificationRouter] in await notificationRouter.notifyChoiceNeeded() }
             default:
                 break
             }
         }
-        for group in PlaylistSavedSummary.finished(previous: previousGroups, current: snapshot.playlistGroups) {
+        updateNameClash(snapshot.jobs)
+        let finished = PlaylistSavedSummary.finished(
+            previous: previousGroups,
+            current: snapshot.playlistGroups,
+            waiting: Set(snapshot.jobs.filter { $0.state == .awaitingNameChoice }.compactMap(\.playlistGroupID)),
+            wasWaiting: Set(snapshot.jobs.filter { previousStates[$0.id] == .awaitingNameChoice }
+                .compactMap(\.playlistGroupID))
+        )
+        for group in finished {
             handlePlaylistSaved(group, jobs: snapshot.jobs.filter { $0.playlistGroupID == group.id })
         }
     }

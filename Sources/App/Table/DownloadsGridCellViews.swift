@@ -1,7 +1,9 @@
 import AppKit
 import GrabberKit
 
-final class GridProgressCellView: NSTableCellView {
+final class GridProgressCellView: NSTableCellView, GridCell {
+    var shown: (content: CellContent, appearance: CellAppearance)?
+    var send: ((GridIntent) -> Void)?
     private let track = NSView()
     private let fill = NSView()
     private var fillWidth: NSLayoutConstraint?
@@ -17,7 +19,9 @@ final class GridProgressCellView: NSTableCellView {
         setup()
     }
 
-    func apply(fraction: CGFloat?, tokens: DownloadsGridTokens) {
+    func draw(_ content: CellContent, tokens: DownloadsGridTokens) {
+        guard case let .progress(value, _) = content else { return }
+        let fraction = value.map { CGFloat($0) }
         track.layer?.backgroundColor = tokens.panelHi.cgColor
         track.isHidden = fraction == nil
         fill.isHidden = fraction == nil
@@ -69,7 +73,7 @@ final class GridProgressCellView: NSTableCellView {
     }
 }
 
-final class GridFocusButton: NSButton {
+class GridFocusButton: NSButton {
     var onTab: ((Bool) -> Void)?
 
     // An icon's glow margin must not grow the button past its own size.
@@ -90,9 +94,11 @@ final class GridFocusButton: NSButton {
     }
 }
 
-final class GridActionsCellView: NSTableCellView {
+final class GridActionsCellView: NSTableCellView, GridCell {
+    var shown: (content: CellContent, appearance: CellAppearance)?
+    var send: ((GridIntent) -> Void)?
     private var buttons: [NSButton] = []
-    private var onAction: ((RowAction) -> Void)?
+    private var jobID: UUID?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -104,12 +110,9 @@ final class GridActionsCellView: NSTableCellView {
         setupButtons()
     }
 
-    func apply(
-        available: Set<RowAction>,
-        tokens: DownloadsGridTokens,
-        onAction: @escaping (RowAction) -> Void
-    ) {
-        self.onAction = onAction
+    func draw(_ content: CellContent, tokens: DownloadsGridTokens) {
+        guard case let .actions(jobID, available) = content else { return }
+        self.jobID = jobID
         for (index, action) in RowAction.displayOrder.enumerated() {
             guard index < buttons.count else { break }
             let button = buttons[index]
@@ -168,12 +171,14 @@ final class GridActionsCellView: NSTableCellView {
     @objc
     private func handleAction(_ sender: NSButton) {
         let order = RowAction.displayOrder
-        guard sender.tag >= 0, sender.tag < order.count, sender.isEnabled else { return }
-        onAction?(order[sender.tag])
+        guard sender.tag >= 0, sender.tag < order.count, sender.isEnabled, let jobID else { return }
+        send?(.row(jobID, order[sender.tag]))
     }
 }
 
-final class GridGroupTitleCellView: NSTableCellView {
+final class GridGroupTitleCellView: NSTableCellView, GridCell {
+    var shown: (content: CellContent, appearance: CellAppearance)?
+    var send: ((GridIntent) -> Void)?
     private let titleLabel = NSTextField(labelWithString: "")
     private let rollupLabel = NSTextField(labelWithString: "")
     private let track = NSView()
@@ -191,16 +196,17 @@ final class GridGroupTitleCellView: NSTableCellView {
         setup()
     }
 
-    func apply(group: PlaylistGroup, tokens: DownloadsGridTokens) {
-        titleLabel.stringValue = group.title
+    func draw(_ content: CellContent, tokens: DownloadsGridTokens) {
+        guard case let .groupTitle(title, total, done, rollup) = content else { return }
+        titleLabel.stringValue = title
         titleLabel.font = tokens.body13Semibold
         titleLabel.textColor = tokens.text
-        rollupLabel.stringValue = "\(group.totalCount) items · \(group.completedCount) done"
+        rollupLabel.stringValue = "\(total) items · \(done) done"
         rollupLabel.font = tokens.data
         rollupLabel.textColor = tokens.dim
         track.layer?.backgroundColor = tokens.panelHi.cgColor
         fill.layer?.backgroundColor = tokens.accent.cgColor
-        fraction = CGFloat(group.rollupFraction)
+        fraction = CGFloat(rollup)
         needsLayout = true
     }
 
@@ -256,11 +262,13 @@ final class GridGroupTitleCellView: NSTableCellView {
     }
 }
 
-final class GridGroupActionsCellView: NSTableCellView {
+final class GridGroupActionsCellView: NSTableCellView, GridCell {
+    var shown: (content: CellContent, appearance: CellAppearance)?
+    var send: ((GridIntent) -> Void)?
+    private var groupID: UUID?
     private let pauseButton = GridFocusButton(title: "Pause all", target: nil, action: nil)
     private let retryButton = GridFocusButton(title: "Restart failed", target: nil, action: nil)
     private let cancelButton = GridFocusButton(title: "Cancel all", target: nil, action: nil)
-    private var onAction: ((PlaylistGroupAction) -> Void)?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -272,15 +280,12 @@ final class GridGroupActionsCellView: NSTableCellView {
         setup()
     }
 
-    func apply(
-        group: PlaylistGroup,
-        tokens: DownloadsGridTokens,
-        onAction: @escaping (PlaylistGroupAction) -> Void
-    ) {
-        self.onAction = onAction
-        style(pauseButton, enabled: group.runningCount > 0, tokens: tokens)
-        style(retryButton, enabled: group.restartableCount > 0, tokens: tokens)
-        style(cancelButton, enabled: group.cancellableCount > 0, tokens: tokens)
+    func draw(_ content: CellContent, tokens: DownloadsGridTokens) {
+        guard case let .groupActions(groupID, canPause, canRestart, canCancel) = content else { return }
+        self.groupID = groupID
+        style(pauseButton, enabled: canPause, tokens: tokens)
+        style(retryButton, enabled: canRestart, tokens: tokens)
+        style(cancelButton, enabled: canCancel, tokens: tokens)
     }
 
     private func setup() {
@@ -320,14 +325,19 @@ final class GridGroupActionsCellView: NSTableCellView {
     }
 
     @objc private func pauseAll() {
-        onAction?(.pauseAll)
+        perform(.pauseAll)
     }
 
     @objc private func retryFailed() {
-        onAction?(.retryFailed)
+        perform(.retryFailed)
     }
 
     @objc private func cancelAll() {
-        onAction?(.cancelAll)
+        perform(.cancelAll)
+    }
+
+    private func perform(_ action: PlaylistGroupAction) {
+        guard let groupID else { return }
+        send?(.group(groupID, action))
     }
 }

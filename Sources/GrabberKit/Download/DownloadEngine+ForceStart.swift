@@ -5,7 +5,7 @@ public extension DownloadEngine {
         guard let job = jobs.first(where: { $0.id == id }),
               job.state == .queued || isCooldownState(job.state)
         else { return false }
-        return runningJobs().count >= effectiveCap
+        return runningJobs().count >= effectiveCap && oldestStartedRunningJob() != nil
     }
 
     func forceStart(_ id: UUID) async {

@@ -25,18 +25,10 @@ extension DownloadsGridController {
                     return
                 }
                 guard let self else { return }
-                refreshCountdownCells()
+                if refreshVisibleCells().contains(keyboardFocusRow) {
+                    refreshKeyboardChrome()
+                }
             }
         }
-    }
-
-    private func refreshCountdownCells() {
-        guard tableView.numberOfRows == items.count else { return }
-        let columns = IndexSet(tableView.tableColumns.indices.filter { index in
-            let id = DownloadsGridColumns.columnID(from: tableView.tableColumns[index].identifier)
-            return id == .remark || id == .status
-        })
-        guard !columns.isEmpty else { return }
-        tableView.reloadData(forRowIndexes: countingDownRows, columnIndexes: columns)
     }
 }

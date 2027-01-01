@@ -20,7 +20,10 @@ final class EngineDeferralTests: XCTestCase {
                 ytDlp: .fixed(Fix.ytDlp),
                 jobLogDir: Fix.scratchLogDir(),
                 cookieBrowsers: TestLocations.make().browsers,
-                debugFlags: EngineDebugFlags(concurrencyCapOverride: cap)
+                locations: TestLocations.make(),
+                debugFlags: EngineDebugFlags(concurrencyCapOverride: cap),
+                ffprobeURL: Fix.ffprobe,
+                ffprobeIsExecutable: { _ in true }
             ),
             preferences: Preferences(
                 defaults: UserDefaults(suiteName: UUID().uuidString)!,
@@ -77,7 +80,8 @@ final class EngineDeferralTests: XCTestCase {
                 clock: clock,
                 ytDlp: .fixed(Fix.ytDlp),
                 jobLogDir: Fix.scratchLogDir(),
-                cookieBrowsers: TestLocations.make().browsers
+                cookieBrowsers: TestLocations.make().browsers,
+                locations: TestLocations.make()
             ),
             preferences: Preferences(
                 defaults: UserDefaults(suiteName: UUID().uuidString)!,

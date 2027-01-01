@@ -8,7 +8,7 @@ The app only talks to the network for the things listed here.
 
 - **Sites you download from.** The downloader fetches the video or audio you asked for, directly from the site.
 - **Link lookups.** When a link arrives, by pasting it, dropping it on the window or the Dock icon, the Services or Share menu, the `mediagrabber://` link scheme, or the clipboard, the downloader asks that site for the title and available formats.
-- **Setup check.** The first-run check and Diagnostics → Run check read a public test video on archive.org to confirm downloading works.
+- **Setup check.** The first-run check and Diagnostics → Run check read the page of a public test video on archive.org, to confirm the downloader can reach a site and find its media tools. Nothing is downloaded.
 - **App update check.** If "Check for updates automatically" is on, the app reads the latest release from GitHub when it opens and about once a day. MediaGrabber → Check for Updates… does the same when you choose it. A new version is downloaded from GitHub only after you accept it. GitHub sees your network address like any web request. Turn the automatic check off in Preferences → Updates.
 - **Player-client list.** Once a day the app fetches `player-clients.json` from GitHub. A blocked YouTube player client can be reordered without a new release; the built-in list is the fallback. This fetch cannot be turned off.
 - **Downloader.** It ships inside the app. The app does not update it automatically and provides no Update button for it in Preferences.
@@ -29,6 +29,7 @@ When "Clipboard detection" is on (the default), the app reads text you copy whil
 - Your preferences.
 - The result and time of the last Diagnostics check.
 - The download list and history (`queue.json`, `history.json`) in `~/Library/Application Support/MediaGrabber/`: links, titles and folders.
+- Files of unfinished downloads, in `~/Library/Application Support/MediaGrabber/Working/`, or in a hidden `.MediaGrabber` folder inside a download folder on another drive. A failed download's files are cleared after the time set in Preferences → Downloads.
 - Logs in `~/Library/Logs/MediaGrabber/`:
   - `app.log` — structured JSON Lines, one event per line (app launch and the downloader version in use, each link check with the YouTube client tried, its exit code, duration and warning and error lines, each download start and exit, why an attempt failed, job state changes, duplicate-submit prompts, quit). Rotated at 5 files × 5 MB.
   - `jobs/<job-id>.log` — the downloader's raw output for one download. One file per job; deleted when the job row is removed.

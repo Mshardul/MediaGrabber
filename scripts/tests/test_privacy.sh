@@ -23,6 +23,7 @@ check() {
 
 .venv/bin/python scripts/privacy-text.py "$work/expected.txt"
 
+check "the setup check is not said to confirm downloading" bash -c '! grep -q "confirm downloading works" PRIVACY.md'
 check "committed Privacy.txt exists" test -s Resources/Privacy.txt
 if diff -u "$work/expected.txt" Resources/Privacy.txt >/dev/null 2>&1; then
     printf 'ok   - committed Privacy.txt matches a fresh conversion\n'

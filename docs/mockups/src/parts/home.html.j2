@@ -1,21 +1,21 @@
 {# Home: the link card, the one-row choices card and the pieces around them. #}
-{% from "parts/controls.html.j2" import icon, button, icon_button, picker, popover %}
+{% from "parts/controls.html.j2" import icon, button, icon_button, picker, popover, thumb %}
 {% from "parts/health.html.j2" import mark %}
 
 {% macro link_card(link="", result=none, checking=none, error=none, actions=()) -%}
 <div class="link-card">
   <div class="link-row">
-    <span class="field-input{% if not link %} placeholder{% endif %}">{{ link or "Paste a link" }}</span>
+    <span class="field-input truncate{% if not link %} placeholder{% endif %}">{{ link or "Paste a link" }}</span>
     {% if checking %}<span class="checking"><span class="spinner"></span>{{ checking }}</span>{% endif %}
     {% if result %}{{ icon_button("close", "Clear link") }}{% endif %}
   </div>
   {% if result %}
   <div class="link-result">
-    {% if result.picture %}<span class="thumb">{{ icon("picture") }}</span>{% endif %}
+    {% if result.picture %}{{ thumb() }}{% endif %}
     <div>
-      <p class="result-title">{{ icon("check") }}<span>{{ result.title }}</span></p>
+      <p class="result-title">{{ icon("check") }}<span class="truncate">{{ result.title }}</span></p>
       {% if result.file %}
-      <p class="result-detail"><span class="file">Saves as {{ result.file }}</span><span>{{ result.length }}</span><span>≈ {{ result.size }}</span></p>
+      <p class="result-detail"><span class="file truncate">Saves as {{ result.file }}</span><span>{{ result.length }}</span><span>≈ {{ result.size }}</span></p>
       {% if result.exists %}<p class="link-warning">{{ mark("warning") }}<span>Already in this folder</span></p>{% endif %}
       {% endif %}
     </div>

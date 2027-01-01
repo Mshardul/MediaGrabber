@@ -12,7 +12,7 @@ extension DownloadsGridController {
     func tableView(_: NSTableView, pasteboardWriterForRow row: Int) -> (any NSPasteboardWriting)? {
         guard items.indices.contains(row), case .child = items[row] else { return nil }
         let item = NSPasteboardItem()
-        item.setString(String(row), forType: Self.rowDragType)
+        item.setString(items[row].id, forType: Self.rowDragType)
         return item
     }
 
@@ -42,9 +42,12 @@ extension DownloadsGridController {
         return true
     }
 
+    // Looked up by id, so rows that changed during the drag do not move another download.
+    func rowIndex(ofDragged id: String?) -> Int? {
+        items.firstIndex { $0.id == id }
+    }
+
     private func draggedFromRow(_ info: any NSDraggingInfo) -> Int? {
-        let value = info.draggingPasteboard.string(forType: Self.rowDragType)
-        guard let value, let from = Int(value) else { return nil }
-        return from
+        rowIndex(ofDragged: info.draggingPasteboard.string(forType: Self.rowDragType))
     }
 }

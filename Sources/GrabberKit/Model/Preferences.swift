@@ -84,7 +84,7 @@ public final class Preferences: @unchecked Sendable {
     }
 
     public var filenameTemplate: String {
-        get { saved.string(forKey: "mg.filenameTemplate") ?? "%(title)s.%(ext)s" }
+        get { saved.string(forKey: "mg.filenameTemplate") ?? FilenameTemplate.standard }
         set { store(newValue, forKey: "mg.filenameTemplate") }
     }
 
@@ -93,6 +93,18 @@ public final class Preferences: @unchecked Sendable {
     public var maxAutoRetries: Int {
         get { intValue(forKey: "maxAutoRetries", default: 5) }
         set { store(min(5, max(1, newValue)), forKey: "mg.maxAutoRetries") }
+    }
+
+    public static let retentionChoices = [7, 15, 30, 90, 0]
+    public static let defaultRetentionDays = 30
+
+    // How long a failed download keeps its files; 0 is never cleared.
+    public var unfinishedFileRetentionDays: Int {
+        get { intValue(forKey: "unfinishedFileRetentionDays", default: Self.defaultRetentionDays) }
+        set {
+            let days = Self.retentionChoices.contains(newValue) ? newValue : Self.defaultRetentionDays
+            store(days, forKey: "mg.unfinishedFileRetentionDays")
+        }
     }
 
     // Gates concurrent downloads only, not probes. DebugFlags.concurrencyCapOverride wins.
@@ -295,7 +307,7 @@ public final class Preferences: @unchecked Sendable {
         "mg.lastMediaType", "mg.lastAudioFormat", "mg.cookiesFromBrowser",
         "mg.signInScope", "mg.signInSites",
         "mg.defaultAudioLanguagePolicy", "mg.lastAudioLanguage",
-        "mg.autoCheckAppUpdates"
+        "mg.autoCheckAppUpdates", "mg.unfinishedFileRetentionDays"
     ]
 }
 

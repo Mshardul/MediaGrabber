@@ -5,14 +5,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Home: Problems</title>
-<link rel="stylesheet" href="../tokens.css?v=98b381a3f8">
-<link rel="stylesheet" href="../screens.css?v=98b381a3f8">
-<script src="../screens.js?v=98b381a3f8"></script>
+<link rel="stylesheet" href="../tokens.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/base.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/review.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/window.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/titlebar.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/rail.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/buttons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/alerts.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/popover.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/orb.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/layout.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/notifications.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/home.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/controls.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/playlist-picker.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/table.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/row-actions.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/about.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/interaction.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/states.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog-gallery.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/onboarding.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/columns.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/help.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/preferences.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icon-sheet.css?v=1406710bc8">
+<script src="../screens.js?v=1406710bc8"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
-<script src="../help.js?v=98b381a3f8" defer></script>
+<script src="../help.js?v=1406710bc8" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -252,9 +278,9 @@
 <div class="orb" data-mood="clouded" aria-hidden="true"></div>  <h2 class="hero-title">One link in. One file out.</h2>
   <div class="grab-cards"><div class="link-card">
   <div class="link-row">
-    <span class="field-input">https://www.youtube.com/watch?v=a8Fh2kQz9Lm</span>
+    <span class="field-input truncate">https://www.youtube.com/watch?v=a8Fh2kQz9Lm</span>
   </div>
-<p class="link-error" role="alert">The site didn&#39;t accept this request. Wait a while or turn off any VPN, then try again.</p><div class="link-actions"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Try again</span></button></div></div>
+<p class="link-error" role="alert">The site didn&#39;t accept this request. Wait a while or turn off any VPN, then try again.</p><div class="link-actions"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Try again</span></button></div></div>
 </div>
 </div>  </div>
 </div>
@@ -304,7 +330,7 @@
 <div class="orb" data-mood="clouded" aria-hidden="true"></div>  <h2 class="hero-title">One link in. One file out.</h2>
   <div class="grab-cards"><div class="link-card">
   <div class="link-row">
-    <span class="field-input">https://www.youtube.com/watch?v=a8Fh2kQz9Lm</span>
+    <span class="field-input truncate">https://www.youtube.com/watch?v=a8Fh2kQz9Lm</span>
   </div>
 <p class="link-error" role="alert">This video is no longer available. Open it in your browser to check.</p></div>
 </div>
@@ -356,23 +382,23 @@
 <div class="orb" data-mood="clouded" aria-hidden="true"></div>  <h2 class="hero-title">One link in. One file out.</h2>
   <div class="grab-cards"><div class="link-card">
   <div class="link-row">
-    <span class="field-input">https://zoom.us/rec/share/Wq3v8kT1</span>
+    <span class="field-input truncate">https://zoom.us/rec/share/Wq3v8kT1</span>
   </div>
-<p class="link-error" role="alert">This recording needs a passcode. Choose Enter passcode.</p><div class="link-actions"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Enter passcode</span></button></div></div>
+<p class="link-error" role="alert">This recording needs a passcode. Choose Enter passcode.</p><div class="link-actions"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Enter passcode</span></button></div></div>
 </div>
 </div>  </div>
 </div>
 <div class="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Enter passcode">
-    <header class="dialog-head type-info"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-info"/></svg><h3>Enter passcode</h3></header>
+<div class="dialog surface" role="dialog" aria-modal="true" aria-label="Enter passcode">
+  <header class="dialog-head type-info"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-dialog-info"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-dialog-info"/></svg><h3>Enter passcode</h3></header>
     <div class="dialog-body">
-      <p class="dialog-message">Enter the passcode the owner gave you.</p>
-      <div class="dialog-field">Passcode</div>
+    <p class="dialog-message truncate">Enter the passcode the owner gave you.</p>
+    <div class="dialog-field">Passcode</div>
 
-    </div>
-    <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Cancel</span></button><button type="button" class="btn btn-main size-standard" disabled><span class="btn-label">Continue</span></button></footer>
   </div>
-</div>
+
+  <footer class="dialog-buttons"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Cancel</span></button><button type="button" class="btn btn-main size-standard" disabled><span class="btn-label truncate">Continue</span></button></footer>
+</div></div>
 </div>
 </figure>
 <figure class="screen" id="home-failed-passcode">
@@ -417,9 +443,9 @@
 <div class="orb" data-mood="clouded" aria-hidden="true"></div>  <h2 class="hero-title">One link in. One file out.</h2>
   <div class="grab-cards"><div class="link-card">
   <div class="link-row">
-    <span class="field-input">https://zoom.us/rec/share/Wq3v8kT1</span>
+    <span class="field-input truncate">https://zoom.us/rec/share/Wq3v8kT1</span>
   </div>
-<p class="link-error" role="alert">This recording needs a passcode. Choose Enter passcode.</p><div class="link-actions"><button type="button" class="btn btn-standard size-standard"><span class="btn-label">Enter passcode</span></button></div></div>
+<p class="link-error" role="alert">This recording needs a passcode. Choose Enter passcode.</p><div class="link-actions"><button type="button" class="btn btn-standard size-standard"><span class="btn-label truncate">Enter passcode</span></button></div></div>
 </div>
 </div>  </div>
 </div>

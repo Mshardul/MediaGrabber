@@ -10,6 +10,8 @@ public actor DownloadEngine: DownloadEngineProtocol {
     var deferrals: [(id: UUID, notBefore: Date)] = []
     var hostWakeIDs: [RateHost: UUID] = [:]
     var deferralTask: Task<Void, Never>?
+    var publishedFiles: [UUID: [UUID: URL]] = [:]
+    var sweepTask: Task<Void, Never>?
     var probeInFlight = false
     var capOverrideForTests: Int?
 
@@ -20,6 +22,9 @@ public actor DownloadEngine: DownloadEngineProtocol {
     var lastProbeClient: String?
     var shieldTask: Task<Void, Never>?
     var loggedStates: [UUID: String] = [:]
+    var pendingProgress: [UUID: Progress] = [:]
+    var progressPublishedAt = Date.distantPast
+    var progressTask: Task<Void, Never>?
     // Passcodes typed for a link before its job exists; a submitted job takes its link's entry for itself.
     var passcodes: [String: String] = [:]
     var ytDlpVersionCache: (url: URL, version: String)?
@@ -134,14 +139,26 @@ public actor DownloadEngine: DownloadEngineProtocol {
         }
         job.playlistGroupID = item.playlistGroupID
         job.playlistIndex = item.playlistIndex
+        job.presetChoice = item.nameChoice
         return job
     }
 
     private(set) var producedJobsOnRestore = false
 
     public func restore(active: [PersistedJob], history: [PersistedJob]) async {
-        jobs = (active + history).map(Self.downloadJob(from:))
+        // A crash between the two writes can leave a finished job in both; history is the newer.
+        let finished = Set(history.map(\.id))
+        jobs = (active.filter { !finished.contains($0.id) } + history).map(Self.downloadJob(from:))
+        jobs.forEach(rememberPublished)
+        repairWorkFolderList()
+        // Before anything is scheduled, so a published file is never downloaded again.
+        let recovered = recoverInterruptedPublishes()
         producedJobsOnRestore = publishRestoredJobs()
+        for id in recovered {
+            Task { await removeWorkFolderOnceSaved(id) }
+        }
+        sweepWorkFolders()
+        sweepDaily()
     }
 
     public func revalidate() async {
@@ -154,7 +171,7 @@ public actor DownloadEngine: DownloadEngineProtocol {
     }
 
     public func pause(_ id: UUID) async {
-        guard let job = jobs.first(where: { $0.id == id }), job.state == .running else { return }
+        guard let job = jobs.first(where: { $0.id == id }), job.state == .running, !job.isFinishing else { return }
         job.state = .paused
         bump()
         emitSnapshot()
@@ -180,6 +197,7 @@ public actor DownloadEngine: DownloadEngineProtocol {
 
     public func cancel(_ id: UUID) async {
         guard let job = jobs.first(where: { $0.id == id }) else { return }
+        let run = childTasks[id]
         switch job.state {
         case .running:
             cancelChild(id)
@@ -189,9 +207,11 @@ public actor DownloadEngine: DownloadEngineProtocol {
         case .queued, .paused, .cooldown, .waitingForNetwork:
             cancelDeferral(id)
             markCancelled(id)
-        case .completed, .cancelled, .failed:
-            break
+        // A waiting job holds a whole download, which only Skip or Remove discards.
+        case .awaitingNameChoice, .completed, .cancelled, .failed:
+            return
         }
+        removeWorkFolder(id, after: run)
     }
 
     public func remove(_ id: UUID) async {
@@ -203,8 +223,8 @@ public actor DownloadEngine: DownloadEngineProtocol {
         } else if job.state == .probing {
             probeTask?.cancel()
         }
-        deletePartFiles(for: job)
         dependencies.deleteJobLog?(id)
+        removeWorkFolder(id, after: childTasks[id])
         jobs.remove(at: index)
         childTasks[id] = nil
         bump()
@@ -221,6 +241,7 @@ public actor DownloadEngine: DownloadEngineProtocol {
         probeTask?.cancel()
         deferralTask?.cancel()
         deferralTask = nil
+        sweepTask?.cancel()
         networkTask?.cancel()
         networkTask = nil
         shieldTask?.cancel()

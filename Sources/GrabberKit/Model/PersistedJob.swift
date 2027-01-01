@@ -21,6 +21,8 @@ public struct PersistedJob: Codable, Sendable, Equatable {
     public var outputFiles: [URL]
     public var playerClientUsed: String?
     public var failureClass: ErrorClass?
+    public var receipt: Receipt?
+    public var nameClash: String?
 
     public init(
         id: UUID,
@@ -41,7 +43,9 @@ public struct PersistedJob: Codable, Sendable, Equatable {
         totalBytes: Int64? = nil,
         outputFiles: [URL] = [],
         playerClientUsed: String? = nil,
-        failureClass: ErrorClass? = nil
+        failureClass: ErrorClass? = nil,
+        receipt: Receipt? = nil,
+        nameClash: String? = nil
     ) {
         self.id = id
         self.request = request
@@ -62,6 +66,8 @@ public struct PersistedJob: Codable, Sendable, Equatable {
         self.outputFiles = outputFiles
         self.playerClientUsed = playerClientUsed
         self.failureClass = failureClass
+        self.receipt = receipt
+        self.nameClash = nameClash
     }
 
     public init(from decoder: Decoder) throws {
@@ -85,6 +91,8 @@ public struct PersistedJob: Codable, Sendable, Equatable {
         outputFiles = try container.decodeIfPresent([URL].self, forKey: .outputFiles) ?? []
         playerClientUsed = try container.decodeIfPresent(String.self, forKey: .playerClientUsed)
         failureClass = try container.decodeIfPresent(ErrorClass.self, forKey: .failureClass)
+        receipt = try container.decodeIfPresent(Receipt.self, forKey: .receipt)
+        nameClash = try container.decodeIfPresent(String.self, forKey: .nameClash)
     }
 }
 
@@ -96,6 +104,8 @@ public extension PersistedState {
             .queued
         case .paused:
             .paused
+        case .awaitingNameChoice:
+            .awaitingNameChoice
         case .completed:
             .completed
         case .cancelled:
@@ -110,6 +120,7 @@ public extension PersistedState {
         switch self {
         case .queued: .queued
         case .paused: .paused
+        case .awaitingNameChoice: .awaitingNameChoice
         case .completed: .completed
         case .cancelled: .cancelled
         case let .failed(reason): .failed(.unknown(raw: reason))

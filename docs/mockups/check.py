@@ -188,25 +188,101 @@ def stale_problems(pages):
     return problems
 
 
-def css_problems():
+def css_problems(pages):
     tokens = (ROOT / "tokens.css").read_text(encoding="utf-8")
-    components = (ROOT / "screens.css").read_text(encoding="utf-8")
+    sheets = {path.stem: path.read_text(encoding="utf-8") for path in ROOT.glob("css/*.css")}
     problems = [
-        f"screens.css: literal colour '{match.group()}'; define it in tokens.css"
-        for match in COLOUR.finditer(components)
+        f"css/{name}.css: no page links it" for name in set(sheets) - set(build.STYLESHEETS)
     ]
-    uncommented = re.sub(r"/\*.*?\*/", "", components, flags=re.S)
-    problems += [
-        f"screens.css: literal length '{match.group()}'; define it in tokens.css"
-        for match in LENGTH.finditer(uncommented)
-    ]
-    defined = set(re.findall(r"(--[\w-]+)\s*:", tokens + components))
-    for used in sorted(set(re.findall(r"var\((--[\w-]+)", tokens + components)) - defined):
+    for name, sheet in sorted(sheets.items()):
+        problems += [
+            f"css/{name}.css: literal colour '{match.group()}'; define it in tokens.css"
+            for match in COLOUR.finditer(sheet)
+        ]
+        problems += [
+            f"css/{name}.css: literal length '{match.group()}'; define it in tokens.css"
+            for match in LENGTH.finditer(re.sub(r"/\*.*?\*/", "", sheet, flags=re.S))
+        ]
+    everything = tokens + "".join(sheets.values())
+    defined = set(re.findall(r"(--[\w-]+)\s*:", everything))
+    for used in sorted(set(re.findall(r"var\((--[\w-]+)", everything)) - defined):
         problems.append(f"stylesheets use {used}, which nothing defines")
     for url in re.findall(r'url\("([^"]+)"\)', tokens):
         if not (ROOT / url).is_file():
             problems.append(f"tokens.css: '{url}' is missing")
+    problems += shared_look_problems(sheets) + unused_class_problems(sheets, pages)
     return problems + palette_problems(tokens)
+
+
+# Kept although no page shows them yet: a diagnostic verdict and the index's "not built" entry.
+SPARE_CLASSES = {"bad", "doc-empty"}
+SCALE_CLASS = re.compile(r"progress-\d+")
+# The one template that may write each component's class.
+OWNERS = {
+    "bar": "controls",
+    "btn": "controls",
+    "picker": "controls",
+    "popover": "controls",
+    "segment": "controls",
+    "text-link": "controls",
+    "thumb": "controls",
+    "dialog": "dialog",
+    "logo": "window",
+    "titlebar": "window",
+}
+SHARED_LOOKS = ("surface", "truncate", "section-title")
+
+
+def rules_in(sheet):
+    for selector, body in re.findall(
+        r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", sheet, flags=re.S)
+    ):
+        yield selector.strip(), {part.strip() for part in body.split(";") if part.strip()}
+
+
+def shared_look_problems(sheets):
+    looks = {
+        selector[1:]: body
+        for selector, body in rules_in(sheets.get("base", ""))
+        if selector[1:] in SHARED_LOOKS
+    }
+    return [
+        f"css/{name}.css: '{selector}' repeats .{look}; add that class instead"
+        for name, sheet in sorted(sheets.items())
+        for selector, body in rules_in(sheet)
+        for look, declarations in looks.items()
+        if selector != f".{look}" and declarations <= body
+    ]
+
+
+def unused_class_problems(sheets, pages):
+    markup = "".join(pages.values())
+    used = {name for value in re.findall(r'class="([^"]*)"', markup) for name in value.split()}
+    scripts = "".join(path.read_text(encoding="utf-8") for path in ROOT.glob("*.js"))
+    styled = {
+        name
+        for sheet in sheets.values()
+        for selector, _ in rules_in(sheet)
+        for name in re.findall(r"\.([a-zA-Z][\w-]*)", selector)
+    }
+    return [
+        f"css: nothing uses the class '.{name}'"
+        for name in sorted(styled - used - SPARE_CLASSES)
+        if not SCALE_CLASS.fullmatch(name) and not re.search(rf"\b{re.escape(name)}\b", scripts)
+    ]
+
+
+def owner_problems():
+    problems = []
+    for path in sorted(build.SOURCE.rglob("*.html.j2")):
+        source = path.read_text(encoding="utf-8")
+        for value in re.findall(r'class="((?:\{%.*?%\}|\{\{.*?\}\}|[^"])*)"', source):
+            for name in re.sub(r"\{%.*?%\}|\{\{.*?\}\}", " ", value).split():
+                owner = OWNERS.get(name)
+                if owner and path != build.SOURCE / "parts" / f"{owner}.html.j2":
+                    where = path.relative_to(ROOT)
+                    problems.append(f"{where}: writes '.{name}' by hand; use parts/{owner}.html.j2")
+    return problems
 
 
 def palette_problems(tokens):
@@ -252,7 +328,13 @@ def legacy_pages(pages):
 
 def main():
     pages = build.render()
-    problems = stale_problems(pages) + page_problems(pages) + css_problems() + data_problems()
+    problems = (
+        stale_problems(pages)
+        + page_problems(pages)
+        + css_problems(pages)
+        + owner_problems()
+        + data_problems()
+    )
     for problem in problems:
         print(problem)
     for name in legacy_pages(pages):

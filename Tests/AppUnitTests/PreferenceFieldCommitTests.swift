@@ -5,14 +5,24 @@ final class PreferenceFieldCommitTests: XCTestCase {
     func testBlankCustomFilenameRevertsToTheSavedTemplate() {
         XCTAssertEqual(
             PreferenceFieldCommit.filename(draft: "   ", saved: "%(title)s.%(ext)s"),
-            "%(title)s.%(ext)s"
+            .accepted("%(title)s.%(ext)s")
         )
     }
 
     func testCustomFilenameKeepsATrimmedValue() {
         XCTAssertEqual(
             PreferenceFieldCommit.filename(draft: "  %(id)s.%(ext)s  ", saved: "%(title)s.%(ext)s"),
-            "%(id)s.%(ext)s"
+            .accepted("%(id)s.%(ext)s")
+        )
+    }
+
+    func test_invalidDraftIsRefusedWithAReason() {
+        XCTAssertEqual(
+            PreferenceFieldCommit.filename(draft: "%(views)s.%(ext)s", saved: "%(id)s.%(ext)s"),
+            .rejected(
+                reason: "That filename format can't be used. Include %(title)s or %(id)s, "
+                    + "use only listed fields, and end with .%(ext)s."
+            )
         )
     }
 

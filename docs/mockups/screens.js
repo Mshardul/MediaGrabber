@@ -25,6 +25,7 @@
 
   function choose(theme, palette) {
     apply(theme, palette);
+    showSubjects();
     try {
       localStorage.setItem(KEY, JSON.stringify({ theme, palette }));
     } catch (error) {
@@ -36,6 +37,13 @@
   const saved = read();
   if (saved?.theme && saved?.palette) apply(saved.theme, saved.palette);
 
+  function showSubjects() {
+    document.querySelectorAll("[data-scroll-here]").forEach((subject) => {
+      const pane = subject.closest(".prefs-rows");
+      pane.scrollTop += subject.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    });
+  }
+
   function applySize(size) {
     document.querySelectorAll("[data-set-size]").forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.setSize === size));
@@ -44,6 +52,7 @@
       win.classList.toggle("narrow", size === "compact");
       win.classList.toggle("wide", size === "wide");
     });
+    showSubjects();
   }
 
   function chooseSize(size) {
@@ -68,5 +77,6 @@
       });
     });
     apply(root.dataset.theme, root.dataset.palette);
+    document.fonts.ready.then(showSubjects);
   });
 })();

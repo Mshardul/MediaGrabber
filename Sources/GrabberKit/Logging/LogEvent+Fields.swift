@@ -6,7 +6,7 @@ extension LogEvent {
         switch self {
         case let .toolsResolved(version, path):
             ["yt_dlp_version": version, "yt_dlp_path": path]
-        case .appLaunched:
+        case .appLaunched, .workFolderListRebuilt:
             [:]
         case let .probeCompleted(url, title, ok, reason):
             probeFields(url: url, title: title, ok: ok, reason: reason)
@@ -100,6 +100,21 @@ extension LogEvent {
         case let .playerClientFetchFailed(error), let .pluginCopyFailed(error), let .relaunchFailed(error),
              let .diagnosticsShareFailed(error), let .updateCheckFailed(error),
              let .lastCheckUnreadable(error):
+            ["error": error]
+        case let .filenameFormatReplaced(format):
+            ["format": format]
+        case let .publishFailed(_, error), let .workFolderCleanupFailed(_, error),
+             let .uncheckedRecordFailed(_, error):
+            ["error": error]
+        case let .nameChoiceMade(_, choice):
+            ["choice": choice]
+        case let .fileVerified(_, verdict):
+            ["verdict": verdict]
+        case let .filePublished(_, path):
+            ["path": path]
+        case let .workFolderSwept(_, reason):
+            ["reason": reason]
+        case let .workFolderSweepFailed(error):
             ["error": error]
         case let .licenseTextMissing(id):
             ["id": id]

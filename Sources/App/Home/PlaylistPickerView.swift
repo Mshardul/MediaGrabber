@@ -16,6 +16,9 @@ struct PlaylistPickerView: View {
                 banner
             }
             tools
+            if model.showsFilesHereChoice {
+                filesHereRow
+            }
             list
             footer
         }
@@ -69,6 +72,27 @@ struct PlaylistPickerView: View {
         }
     }
 
+    private var filesHereRow: some View {
+        HStack(spacing: Spacing.s3) {
+            Text("Files already here")
+                .textRole(.smallStrong)
+                .foregroundStyle(theme.palette.text)
+            SkinnedSegment(
+                "Files already here",
+                options: [NameChoice.keepBoth, .replace, .skip],
+                selection: $model.filesHereChoice
+            ) { choice in
+                switch choice {
+                case .keepBoth: "Keep both"
+                case .replace: "Replace"
+                case .skip: "Skip"
+                }
+            }
+            .frame(width: 260)
+            Spacer()
+        }
+    }
+
     private var filterField: some View {
         TextField("", text: $model.filter)
             .textFieldStyle(.plain)
@@ -98,6 +122,7 @@ struct PlaylistPickerView: View {
                             entry: entry,
                             isChecked: model.checked.contains(entry.playlistIndex),
                             warning: model.warnings[entry.playlistIndex],
+                            isFileHere: model.filesHere.contains(entry.playlistIndex),
                             toggle: { toggle(entry.playlistIndex) }
                         )
                         if index < model.filteredEntries.count - 1 {
@@ -125,12 +150,12 @@ struct PlaylistPickerView: View {
             Button("Cancel", action: onCancel)
                 .keyboardShortcut(.cancelAction)
                 .appButton(.standard)
-            Button("Add \(model.selectedCount)") {
+            Button("Add \(model.submitted.count)") {
                 submitSelection()
             }
             .keyboardShortcut(.defaultAction)
             .appButton(.main)
-            .disabled(model.selectedCount == 0 || isAdding)
+            .disabled(model.submitted.isEmpty || isAdding)
         }
     }
 
@@ -163,7 +188,7 @@ struct PlaylistPickerView: View {
     }
 
     private func submitSelection() {
-        guard model.selectedCount > 0, !isAdding else { return }
+        guard !model.submitted.isEmpty, !isAdding else { return }
         isAdding = true
         Task {
             await onAdd()
@@ -176,6 +201,7 @@ private struct PlaylistPickerRow: View {
     let entry: PlaylistEntry
     let isChecked: Bool
     let warning: PlaylistRowWarning?
+    let isFileHere: Bool
     let toggle: () -> Void
 
     @Environment(\.theme) private var theme
@@ -201,6 +227,11 @@ private struct PlaylistPickerRow: View {
                 }
                 if let warning {
                     Text(label(for: warning))
+                        .textRole(.tableHeader)
+                        .foregroundStyle(theme.palette.warn)
+                }
+                if isFileHere {
+                    Text("File here")
                         .textRole(.tableHeader)
                         .foregroundStyle(theme.palette.warn)
                 }
@@ -262,7 +293,7 @@ private struct PlaylistPickerRow: View {
     }
 
     private var accessibilityLabel: String {
-        [entry.title, duration, warning.map(label(for:))]
+        [entry.title, duration, warning.map(label(for:)), isFileHere ? "File here" : nil]
             .compactMap(\.self)
             .joined(separator: ", ")
     }

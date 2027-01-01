@@ -69,6 +69,11 @@ One problem has one sentence, whatever the site, VPN or sign-in setting. It name
 | No internet | No internet connection. Check it, then try again. | both |
 | Sign-in unreadable | Couldn't read your browser's sign-in. Close the browser, then try again. | both |
 | Downloader broken | MediaGrabber's downloader can't run. Reinstall MediaGrabber, then try again. | both |
+| Media tools unusable | MediaGrabber's media tools couldn't be used. Reinstall MediaGrabber, then try again. | both |
+| Unfinished file | The download didn't finish as one playable file. Try again. | row |
+| File not checked | The saved file couldn't be checked. Try again. | row |
+| Name too long | The file name is too long for this folder. Choose a shorter file name format, then try again. | row |
+| Folder away | The download folder isn't available. Reconnect its drive, then try again. | row |
 | Passcode needed | This recording needs a passcode. Choose Enter passcode. | both |
 | Passcode wrong | That passcode didn't work. Choose Enter passcode to try again. | both |
 | Unknown | Something went wrong for an unknown reason. Try again, or open the link in your browser. | both |

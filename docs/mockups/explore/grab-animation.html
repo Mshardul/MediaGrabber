@@ -5,14 +5,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Trial: what happens after Grab</title>
-<link rel="stylesheet" href="../tokens.css?v=98b381a3f8">
-<link rel="stylesheet" href="../screens.css?v=98b381a3f8">
-<script src="../screens.js?v=98b381a3f8"></script>
+<link rel="stylesheet" href="../tokens.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/base.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/review.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/window.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/titlebar.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/rail.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/buttons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/alerts.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/popover.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/orb.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/layout.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/notifications.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/home.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/controls.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/playlist-picker.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/table.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/row-actions.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/about.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/interaction.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/states.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog-gallery.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/onboarding.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/columns.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/help.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/preferences.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icon-sheet.css?v=1406710bc8">
+<script src="../screens.js?v=1406710bc8"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
-<script src="../help.js?v=98b381a3f8" defer></script>
+<script src="../help.js?v=1406710bc8" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -259,33 +285,33 @@
 <div class="orb" data-mood="waiting" aria-hidden="true"></div>  <h2 class="hero-title">One link in. One file out.</h2>
   <div class="grab-cards"><div data-state="empty" hidden><div class="link-card">
   <div class="link-row">
-    <span class="field-input placeholder">Paste a link</span>
+    <span class="field-input truncate placeholder">Paste a link</span>
   </div>
 </div></div>
 <div data-state="resolved" class="grab-cards">
 <div class="link-card">
   <div class="link-row">
-    <span class="field-input">https://www.youtube.com/watch?v=a8Fh2kQz9Lm</span>
+    <span class="field-input truncate">https://www.youtube.com/watch?v=a8Fh2kQz9Lm</span>
 <button type="button" class="btn btn-plain btn-icon size-compact" title="Clear link" aria-label="Clear link"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-close"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-close"/></svg></button>  </div>
   <div class="link-result">
 <span class="thumb"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-picture"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-picture"/></svg></span>    <div>
-      <p class="result-title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg><span>How a tape deck works</span></p>
-      <p class="result-detail"><span class="file">Saves as How a tape deck works.mp4</span><span>18:42</span><span>≈ 412 MB</span></p>
+      <p class="result-title"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-check"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-check"/></svg><span class="truncate">How a tape deck works</span></p>
+      <p class="result-detail"><span class="file truncate">Saves as How a tape deck works.mp4</span><span>18:42</span><span>≈ 412 MB</span></p>
     </div>
   </div>
 </div>
 <div class="choices">
   <div class="slot slot-type">
-    <button type="button" class="picker picker-icon" title="Video"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="btn-label sr-only">Video</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button>
+    <button type="button" class="picker picker-icon" title="Video"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-video"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-video"/></svg></span><span class="btn-label truncate sr-only">Video</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button>
   </div>
   <div class="slot">
-    <button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button>
+    <button type="button" class="picker picker-fill" title="1080p"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-quality"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-quality"/></svg></span><span class="btn-label truncate">1080p</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button>
   </div>
-  <div class="slot"><button type="button" class="picker picker-fill" title="English"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span><span class="btn-label">English</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
+  <div class="slot"><button type="button" class="picker picker-fill" title="English"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-language"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-language"/></svg></span><span class="btn-label truncate">English</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button></div>
   <div class="slot">
-    <button type="button" class="picker picker-fill" title="Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label">Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button>
+    <button type="button" class="picker picker-fill" title="Downloads"><span class="lead"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-folder"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-folder"/></svg></span><span class="btn-label truncate">Downloads</span><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-disclosure-open"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-disclosure-open"/></svg></button>
   </div>
-  <div class="grab"><button type="button" class="btn btn-main size-large"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grab"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grab"/></svg><span class="btn-label">Grab</span></button></div>
+  <div class="grab"><button type="button" class="btn btn-main size-large"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-grab"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-grab"/></svg><span class="btn-label truncate">Grab</span></button></div>
 </div>
 </div>
 </div>

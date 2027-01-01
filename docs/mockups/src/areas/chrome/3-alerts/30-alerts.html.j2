@@ -1,10 +1,24 @@
-{% from "parts/window.html.j2" import window, rail %}
-{% from "parts/health.html.j2" import toasts %}
+{% from "parts/health.html.j2" import toasts, log_list %}
 {% set screen_id = "alerts" %}
-{% set title = "Alerts" %}
-{% set caption = "A result that needs no action slides in at the bottom right, with the action under the text on the right. It leaves after four seconds or when closed, stays in the Notifications pane, and raises the bell's count." %}
-{% set tickets = ["mg-216", "mg-217", "mg-310"] %}
-{% call window(health="healthy", alerts=(1, none)) %}
-<div class="window-body">{{ rail("All", data.HOME_RAIL) }}<div class="content"></div></div>
-{{ toasts([("healthy", "Slow-baked sourdough, start to finish saved", "Reveal")]) }}
-{% endcall %}
+{% set title = "Every alert" %}
+{% set caption = "A pop-up slides in at the bottom right, with its action under the text on the right. It leaves after four seconds or when closed, stays in the Notifications pane and raises the bell's count. A problem opens the pane instead and stays until closed." %}
+{% set tickets = ["mg-216", "mg-217", "mg-243", "mg-244", "mg-255", "mg-279", "mg-310", "mg-312", "mg-319"] %}
+<div class="dialog-gallery">
+  {% for when, items in (
+    ("A download is saved.", [("healthy", "Slow-baked sourdough, start to finish saved", "Reveal")]),
+    ("A playlist is saved: one alert for all.", [("healthy", "Sourdough basics: 11 videos saved", "Reveal")]),
+    ("A long title is cut short.", [("healthy", "Slow-baked sourdough, start to finish: the complete eight-hour fermentation masterclass saved", "Reveal")]),
+    ("You lower the download limit. Clears itself.", [("warning", "3 still running; the new limit applies as they finish", none)]),
+    ("A link arrives while you're elsewhere.", [("warning", "Link detected: youtube.com/watch?v=…9Wq4", "Grab")]),
+  ) %}
+  <div class="dialog-stage"><p class="dialog-when">{{ when }}</p>{{ toasts(items) }}</div>
+  {% endfor %}
+  {% for when, rows in (
+    ("A download or playlist video fails.", [("problem", "Sourdough basics: 3 of 11 videos failed", "Restart", "Just now"), ("problem", "Couldn't save Tape hiss explained", "Restart", "2 min ago")]),
+    ("A fix fails. View reopens its dialog.", [("problem", "Couldn't restart the YouTube check.", "View", "Just now")]),
+    ("List unreadable; a copy was kept.", [("problem", "Couldn't read your download list.", "Show copy", "Just now")]),
+    ("List unreadable and couldn't be copied.", [("problem", "Couldn't read your download list.", "Show file", "Just now")]),
+  ) %}
+  <div class="dialog-stage"><p class="dialog-when">{{ when }}</p>{{ log_list(rows) }}</div>
+  {% endfor %}
+</div>

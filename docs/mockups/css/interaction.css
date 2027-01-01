@@ -1,0 +1,16 @@
+/* Hover, pressed and focus states. */
+/* Interaction states: controls glow in Aurora and lift like a key in Tape Deck; list rows tint; pressed moves nothing */
+.btn,.chip,.picker,.segment,.field-input,.popover-list li{transition:box-shadow var(--dur) var(--ease),transform var(--dur) var(--ease)}
+:root[data-theme="aurora"] :is(.btn:not(:disabled),.chip:not(:disabled),.picker,.segment,.field-input,.popover-list li):is(:hover,.is-hover){box-shadow:0 0 0 var(--hair-w) var(--accent),0 0 var(--glow-r) color-mix(in srgb,var(--accent) 45%,transparent)}
+:root[data-theme="aurora"] .chip:not(.lv-healthy,:disabled):is(:hover,.is-hover){box-shadow:0 0 0 var(--hair-w) var(--level),0 0 var(--glow-r) color-mix(in srgb,var(--level) 45%,transparent)}
+:root[data-theme="aurora"] :is(.btn:not(:disabled),.chip:not(:disabled),.picker,.segment,.field-input,.popover-list li):is(:active,.is-pressed){box-shadow:inset 0 0 var(--glow-press-r) color-mix(in srgb,var(--accent) 40%,transparent)}
+:root[data-theme="tapedeck"] :is(.btn:not(:disabled),.chip:not(:disabled),.picker,.segment,.field-input,.popover-list li):is(:hover,.is-hover){transform:translate(calc(var(--lift) * -1),calc(var(--lift) * -1));box-shadow:var(--hard-shadow) var(--hard-shadow) 0 var(--stroke)}
+:root[data-theme="tapedeck"] .chip:not(.lv-healthy,:disabled):is(:hover,.is-hover){box-shadow:0 0 0 var(--hair-w) var(--level),var(--hard-shadow) var(--hard-shadow) 0 var(--stroke)}
+:root[data-theme="tapedeck"] :is(.btn:not(:disabled),.chip:not(:disabled),.picker,.segment,.field-input,.popover-list li):is(:active,.is-pressed){transform:none;box-shadow:inset 0 var(--line-w) 0 color-mix(in srgb,var(--stroke) 25%,transparent)}
+.rail li:not(.on,.rail-divider):is(:hover,.is-hover),.tr:not(.thead):is(:hover,.is-hover){background:color-mix(in srgb,var(--text) 6%,transparent)}
+.rail li:not(.on,.rail-divider):is(:active,.is-pressed),.tr:not(.thead):is(:active,.is-pressed){background:color-mix(in srgb,var(--text) 12%,transparent)}
+.text-link:is(:hover,.is-hover){text-decoration-thickness:var(--line-w)}
+:root[data-theme="aurora"] :is(.btn,.chip,.picker,.segment,.field-input,.popover-list li,.check,.text-link):is(:focus-visible,.is-focus){outline:var(--focus-w) solid var(--accent-2);outline-offset:var(--focus-offset);box-shadow:0 0 var(--glow-focus-r) color-mix(in srgb,var(--accent-2) 50%,transparent)}
+:root[data-theme="tapedeck"] :is(.btn,.chip,.picker,.segment,.field-input,.popover-list li,.check,.text-link):is(:focus-visible,.is-focus){outline:var(--focus-w) solid var(--stroke);outline-offset:var(--focus-offset-tape)}
+.rail li:is(:focus-visible,.is-focus),.tr:is(:focus-visible,.is-focus){outline:var(--focus-w) solid var(--accent-2);outline-offset:calc(var(--focus-offset) * -1)}
+:root[data-theme="tapedeck"] :is(.rail li,.tr):is(:focus-visible,.is-focus){outline-color:var(--stroke)}

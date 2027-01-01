@@ -27,7 +27,7 @@ final class DialogContainmentTests: XCTestCase {
                     .keyboardShortcut(.defaultAction)
                 DownloadsGridView(
                     store: store,
-                    liveDisplayTick: 0,
+                    revision: 0,
                     columnConfig: .constant(.default),
                     scrollToRowID: .constant(nil),
                     onAction: { _, _ in },

@@ -4,9 +4,10 @@ struct IntegrityResult: Sendable, Equatable {
     let verdict: IntegrityVerdict
     // "720p" for video, nil for audio or an unreadable stream.
     let actualQuality: String?
+    let lengthChecked: Bool
 }
 
-// An ffprobe of the finalized file: a materially short duration fails the job; a broken or missing probe is .skipped.
+// Exit 0 is not proof of a file: the streams and length must match what was selected.
 struct IntegrityCheck: Sendable {
     private let runner: ProcessRunning
     private let ffprobeURL: URL?
@@ -24,12 +25,14 @@ struct IntegrityCheck: Sendable {
         self.isExecutable = isExecutable
     }
 
-    func verify(file: URL, expectedDurationSeconds: Int?) async -> IntegrityResult {
+    func verify(
+        file: URL,
+        kind: DownloadKind,
+        selected: SelectedStreams?,
+        expectedDurationSeconds: Int?
+    ) async -> IntegrityResult {
         guard let ffprobeURL, isExecutable(ffprobeURL) else {
-            return IntegrityResult(
-                verdict: .skipped(reason: "ffprobe unavailable"),
-                actualQuality: nil
-            )
+            return Self.unchecked(toolsMissing: true)
         }
         let execution = runner.run(ProcessLaunch(
             executableURL: ffprobeURL,
@@ -47,60 +50,63 @@ struct IntegrityCheck: Sendable {
             }
         }
         let result = await execution.result()
-        guard result.exitCode == 0, let probe = Self.parse(stdout) else {
-            return IntegrityResult(verdict: .skipped(reason: "ffprobe failed"), actualQuality: nil)
+        // ffprobe exits with 1 when it read the file and rejected it; other failures say nothing about the file.
+        if result.exitCode == 1, !result.wasCancelled {
+            return IntegrityResult(verdict: .unplayable, actualQuality: nil, lengthChecked: false)
         }
-        let quality = probe.height.map { "\($0)p" }
-        guard let expected = expectedDurationSeconds else {
-            return IntegrityResult(
-                verdict: .skipped(reason: "no expected duration"),
-                actualQuality: quality
-            )
+        guard result.exitCode == 0, let probe = FFprobeReport.parse(stdout),
+              expectedDurationSeconds == nil || probe.duration != nil
+        else {
+            return Self.unchecked(toolsMissing: false)
         }
+        let playable = Self.hasSelectedStreams(probe, kind: kind, selected: selected)
+            && !Self.isMateriallyShort(probe.duration, of: expectedDurationSeconds)
         return IntegrityResult(
-            verdict: Self.durationVerdict(actual: probe.duration, expected: expected),
-            actualQuality: quality
+            verdict: playable ? .passed : .unplayable,
+            actualQuality: probe.video?.height.map { "\($0)p" },
+            lengthChecked: expectedDurationSeconds != nil
         )
     }
 
-    private struct Probe {
-        var duration: Double
-        var height: Int?
+    private static func unchecked(toolsMissing: Bool) -> IntegrityResult {
+        IntegrityResult(
+            verdict: .couldNotCheck(toolsMissing: toolsMissing), actualQuality: nil, lengthChecked: false
+        )
     }
 
-    private static func parse(_ stdout: String) -> Probe? {
-        struct Stream: Decodable {
-            // swiftlint:disable:next identifier_name
-            let codec_type: String?
-            let height: Int?
+    private static func hasSelectedStreams(
+        _ probe: FFprobeReport,
+        kind: DownloadKind,
+        selected: SelectedStreams?
+    ) -> Bool {
+        switch kind {
+        case let .audio(format):
+            let codec = switch format {
+            case .m4a: "aac"
+            case .mp3: "mp3"
+            }
+            return probe.audioCodecs.contains(codec)
+        case .video:
+            let video = selected?.video ?? .unknown
+            let audio = selected?.audio ?? .unknown
+            let namesVideo = if case .codec = video {
+                true
+            } else {
+                false
+            }
+            let namesAudio = if case .codec = audio {
+                true
+            } else {
+                false
+            }
+            let needsVideo = namesVideo || (!namesAudio && video != .absent)
+            return (!needsVideo || probe.video != nil) && (!namesAudio || !probe.audioCodecs.isEmpty)
         }
-        struct Format: Decodable {
-            let duration: String?
-        }
-        struct Payload: Decodable {
-            let format: Format?
-            let streams: [Stream]?
-        }
-        guard
-            let data = stdout.data(using: .utf8),
-            let payload = try? JSONDecoder().decode(Payload.self, from: data),
-            let durationString = payload.format?.duration,
-            let duration = Double(durationString)
-        else {
-            return nil
-        }
-        let height = payload.streams?.first { $0.codec_type == "video" }?.height
-        return Probe(duration: duration, height: height)
     }
 
     // Materially short means under 95% of expected AND over 10s absolute, so trim drift passes on short and long clips.
-    private static func durationVerdict(actual: Double, expected: Int) -> IntegrityVerdict {
-        let expectedDouble = Double(expected)
-        let gap = expectedDouble - actual
-        let materiallyShort = actual < expectedDouble * 0.95 && gap > 10
-        if materiallyShort {
-            return .failed(reason: "recording is \(Int(gap))s short")
-        }
-        return .passed
+    private static func isMateriallyShort(_ actual: Double?, of expected: Int?) -> Bool {
+        guard let actual, let expected else { return false }
+        return actual < Double(expected) * 0.95 && Double(expected) - actual > 10
     }
 }

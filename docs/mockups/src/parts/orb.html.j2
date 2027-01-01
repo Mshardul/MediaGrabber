@@ -10,7 +10,7 @@
 {% endif %}
 <div class="orb-state">
   <div class="orb" data-mood="{{ mood }}" aria-hidden="true"></div>
-  <h3>{{ heading }}</h3>
+  <h3 class="section-title">{{ heading }}</h3>
   <p>{{ message }}</p>
   {% if actions %}
   <div class="orb-actions">{% for action in actions %}{{ button(action, "main" if loop.first else "standard") }}{% endfor %}</div>

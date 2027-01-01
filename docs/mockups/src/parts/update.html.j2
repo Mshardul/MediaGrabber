@@ -1,28 +1,34 @@
 {# The app update window, drawn as the shared dialog card; the icon is the table's status icon for that moment. #}
-{% from "parts/controls.html.j2" import icon, button, text_link %}
+{% from "parts/controls.html.j2" import icon, text_link, bar %}
+{% from "parts/dialog.html.j2" import card %}
 {% from "parts/table.html.j2" import status %}
 
 {% macro update_icon(name) -%}
 {% if name == "restart" %}<span class="status st-update">{{ icon("restart") }}</span>{% else %}{{ status(name) }}{% endif %}
 {%- endmacro %}
 
+{% macro update_dialog(key) -%}
+<div class="scrim">{{ update_card(key) }}</div>
+{%- endmacro %}
+
 {% macro update_card(key) -%}
 {% set state = data.UPDATE_STATES[key] %}
-<div class="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="{{ state.title }}">
-    <header class="dialog-head type-info">{{ update_icon(state.icon) }}<h3>{{ state.title }}</h3></header>
-    <div class="dialog-body">
-      <p class="dialog-message">{{ state.message }}</p>
-      {% if key in ("found", "busy") %}<p>{{ text_link("What’s new in " ~ data.UPDATE_VERSION) }}</p>
-      {% elif key == "downloading" %}<span class="bar progress-60"><i></i></span>
-      {% elif key == "installing" %}<span class="bar progress-100"><i></i></span>{% endif %}
-    </div>
-    <footer class="dialog-buttons">
-      {% if key in ("checking", "downloading") %}{{ button("Cancel") }}
-      {% elif key == "current" %}{{ button("OK", "main") }}
-      {% elif key in ("found", "busy") %}{{ button("Skip", "plain") }}{{ button("Later") }}{{ button("Update", "main") }}
-      {% elif key == "failed" %}{{ button("Close") }}{{ button("Try again", "main") }}{% endif %}
-    </footer>
+{% set found = [("Skip", "plain"), ("Later", "standard"), ("Update", "main")] %}
+{% set buttons = {
+  "checking": [("Cancel", "standard")],
+  "current": [("OK", "main")],
+  "found": found,
+  "busy": found,
+  "downloading": [("Cancel", "standard")],
+  "installing": [],
+  "failed": [("Close", "standard"), ("Try again", "main")],
+} %}
+{% call card(state.title, update_icon(state.icon), "info", buttons=buttons[key]) %}
+  <div class="dialog-body">
+    <p class="dialog-message truncate">{{ state.message }}</p>
+    {% if key in ("found", "busy") %}<p>{{ text_link("What’s new in " ~ data.UPDATE_VERSION) }}</p>
+    {% elif key == "downloading" %}{{ bar(60, label=false) }}
+    {% elif key == "installing" %}{{ bar(100, label=false) }}{% endif %}
   </div>
-</div>
+{% endcall %}
 {%- endmacro %}

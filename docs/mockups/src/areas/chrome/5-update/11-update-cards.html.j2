@@ -1,0 +1,17 @@
+{% from "parts/update.html.j2" import update_card %}
+{% set screen_id = "update-cards" %}
+{% set title = "The other update states" %}
+{% set caption = "The same window, over the dimmed app as above." %}
+{% set tickets = ["mg-253"] %}
+<div class="dialog-gallery">
+  {% for when, key in (
+    ("Looking for a newer version.", "checking"),
+    ("Nothing newer.", "current"),
+    ("Update found while downloads run.", "busy"),
+    ("The update is downloading.", "downloading"),
+    ("About to relaunch: no buttons.", "installing"),
+    ("The update failed.", "failed"),
+  ) %}
+  <div class="dialog-stage"><p class="dialog-when">{{ when }}</p>{{ update_card(key) }}</div>
+  {% endfor %}
+</div>

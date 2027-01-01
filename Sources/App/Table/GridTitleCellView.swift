@@ -1,7 +1,9 @@
 import AppKit
 import GrabberKit
 
-final class GridTitleCellView: NSTableCellView {
+final class GridTitleCellView: NSTableCellView, GridCell {
+    var shown: (content: CellContent, appearance: CellAppearance)?
+    var send: ((GridIntent) -> Void)?
     private let stateIcon = NSImageView()
     private(set) var cueIcon: IconKind?
     private let thumbnail = GridThumbnailView()
@@ -20,14 +22,8 @@ final class GridTitleCellView: NSTableCellView {
         setup()
     }
 
-    func apply(
-        title: String,
-        state: JobState,
-        tokens: DownloadsGridTokens,
-        thumbnailURL: String? = nil,
-        showThumbnail: Bool = false,
-        detail: String = ""
-    ) {
+    func draw(_ content: CellContent, tokens: DownloadsGridTokens) {
+        guard case let .title(title, state, thumbnailURL, showThumbnail, detail) = content else { return }
         label.stringValue = title
         label.font = tokens.cell
         label.textColor = tokens.text

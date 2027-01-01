@@ -63,7 +63,9 @@ final class PasscodeFlowIntegrationTests: XCTestCase {
     ) throws -> AppModel {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
         defaults.set(true, forKey: "mg.hasCompletedOnboarding")
-        let prefs = Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads)
+        let downloads = TestLocations.make().downloads
+        try FileManager.default.createDirectory(at: downloads, withIntermediateDirectories: true)
+        let prefs = Preferences(defaults: defaults, downloadsFolder: downloads)
         let engine = DownloadEngine(
             dependencies: EngineDependencies(
                 runner: runner,
@@ -72,6 +74,7 @@ final class PasscodeFlowIntegrationTests: XCTestCase {
                 ytDlp: .fixed(URL(fileURLWithPath: "/opt/homebrew/bin/yt-dlp")),
                 jobLogDir: logDir,
                 cookieBrowsers: TestLocations.make().browsers,
+                locations: TestLocations.make(),
                 debugFlags: EngineDebugFlags(concurrencyCapOverride: 1)
             ),
             preferences: prefs

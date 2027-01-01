@@ -26,7 +26,7 @@
     </div>
     <div class="help-asks{% if keys|length == 4 %} pairs{% endif %}">
       {% for key in keys %}
-      <button type="button" class="btn btn-{{ 'main' if key == open else 'standard' }}" data-ask="{{ key }}" aria-pressed="{{ 'true' if key == open else 'false' }}"><span class="btn-label">{{ data.HELP_ANSWERS[key][0] }}</span></button>
+      {{ button(data.HELP_ANSWERS[key][0], "main" if key == open else "standard", attrs={"data-ask": key, "aria-pressed": "true" if key == open else "false"}) }}
       {% endfor %}
     </div>
   </div>

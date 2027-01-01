@@ -170,7 +170,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Title bar: logo and navigation in the macOS title bar, window buttons kept, chips on the row below (mg-029).
 - Logo: the prototype's logo 4, 24pt, with a finish per theme; provisional until mg-238.
 - Aurora title bar background: tinted with `--panel` over the body colour.
-- Logo: progress ring in the chosen theme and palette gradient, never an issue colour; no ring when idle; click goes Home, triple-click opens the orb view (mg-247, mg-239). Mockup: `docs/mockups/explore/titlebar.html`.
+- Logo: progress ring in the chosen theme and palette gradient, never an issue colour; no ring when idle; click goes Home, triple-click opens the orb view (mg-247, mg-239). Drawn in the window of every screen.
 - A chip opens a centred dialog: all its issues and warnings, right-aligned actions, by severity then newest first (mg-243).
 - A cleared problem raises a new alert; earlier alerts are not edited (mg-216).
 - Every alert sits 16pt from the right edge, whatever its length (mg-242).
@@ -208,7 +208,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - The Product page version line carries a `Check for updates` text link beside the version, turning into a short status while it works (246). The result appears in the app update window, and the page shows only a short status (247). No privacy or update-check mention in the paragraphs (248). The text is final and built in the mockup (244).
 - The Product page has three paragraphs. The second is the privacy paragraph, locked in content: your data stays on your Mac; no account, no analytics, no telemetry; logs stay on the computer; the list and history are in the app's own folders. Its exact wording can still be tuned.
 - The first paragraph is the scenes-and-stance text (a talk for the flight, a song for the run, a playlist for the weekend; keeping them shouldn't need a browser extension or a website full of ads; a Mac app that turns a link into a file; free and open source under the MIT license). The third is a right-aligned line, `Developed with care by Shardul Lingwal`, in which the name links to The Person tab. Built as drawn.
-- Hover, pressed and focus: per-theme character is the direction, refined in `docs/mockups/explore/interaction-options.html` (229-232). Aurora glows on hover and dims inward when pressed; Tape Deck lifts on hover and loses its shadow when pressed. Pressed moves nothing in either theme.
+- Hover, pressed and focus: per-theme character is the direction (229-232). Aurora glows on hover and dims inward when pressed; Tape Deck lifts on hover and loses its shadow when pressed. Pressed moves nothing in either theme.
   - Hover applies to controls only: buttons, chips, fields, segments and menu rows. Table rows get a plain tint.
   - Focus rings stay per theme (Aurora secondary accent with glow, Tape Deck ink), checked for contrast on all six palettes.
   - Links and checkboxes get a quieter hover: underline and colour for links, no hover effect for checkboxes; both keep the focus ring.
@@ -275,7 +275,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Developer photo and links come from the portfolio and its résumé; the phone number there is not used. Headline is the portfolio's.
 - Developer signature: the oracle orb's rings around the photo, as drawn; they may cross the lower part of it (150, 161, 165).
 - Releasing the Developer page does not wait for the portfolio fixes (164).
-- Developer prototype: `docs/mockups/explore/developer.html`, kept options only; photo beside it.
+- Developer page: drawn in `docs/mockups/screens/about.html`; photo beside the mockup sources.
 - Developer bio approved for now (166).
 - About and Developer mockups accepted (208). Their icons, the four link icons included, are placeholders, replaced when icons are discussed.
 - About and Developer are built in the main mockups, `docs/mockups/screens/about.html`, by this session; the other build session is stopped (173).
@@ -285,7 +285,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Source and license: `Read` on MediaGrabber's Licenses row (mg-290) and a source link on the product page (mg-222); About unchanged (149).
 - `Report a problem` on About.
 - Support and donation links later, once the accounts exist (mg-274).
-- About has only blocks 1 (banner), 8 (open source, Licenses) and 10 (project page, report) (mg-220). Mockup: `docs/mockups/explore/about.html`.
+- About has only blocks 1 (banner), 8 (open source, Licenses) and 10 (project page, report) (mg-220). Mockup: `docs/mockups/screens/about.html`.
 - Usage information moves out of About to a separate page, and to other places where it matters (mg-275).
 - Help: fourth top-bar item, also opened by the Mac Help menu; named `Help` (mg-275).
 - Also: privacy summary above the full statement (mg-219); first-launch hint on adding links (mg-276).
@@ -382,7 +382,7 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Release 0.1.0 holds every designed and approved item (5 Dec 2026); the Onboarding, Help and Column-interactions rows join it when those pages are accepted.
 - Notifications pane revised (5 Dec 2026, replaces the rail row and read state in the alert model above): the pane is opened and closed by a bell icon button in the title bar, after the four page links and a thin separator, with a count badge; the left rail has no Notifications row and no second divider. There is no read or unread state: alerts stay until Clear all or until the app quits, are not saved, and the badge counts what the pane holds. The pane's Clear all is hidden when it is empty. Drawn on Chrome → Alerts (mg-312). The four page links are still text in the mockups; the move to icons is not drawn yet.
 - Background notifications switch (5 Dec 2026): Preferences → Downloads has a `Notify in the background` On/Off row, On by default, after Clipboard detection; Off silences every native notification. The result of Test sign-in and a refused proxy address are timed alerts (Healthy check or Warning mark) that only pop up; both are drawn in the Notifications pane's every-kind list. What the app shows when macOS itself blocks notifications is not designed yet (mg-315).
-- Updates row locked 6 Dec 2026: the version is read-only text inside the control with the button beside it (option A of `explore/prefs-updates-options.html`); an update found shows `1.0.0 → 1.1.0` and the button becomes Update.
+- Updates row locked 6 Dec 2026: the version is read-only text inside the control with the button beside it (drawn in `screens/preferences-updates.html`); an update found shows `1.0.0 → 1.1.0` and the button becomes Update.
 - Uninstall entry point (6 Dec 2026): Preferences → Advanced has a `Remove` group below Reset with a destructive `Uninstall…` button that opens the existing confirmation dialog; the code already has the button, the design did not.
 - Diagnostics (6 Dec 2026): four groups (Health, a closed Technical details section, Report, Logs). Health labels are plain words and developer terms stay in Technical details. Only MediaGrabber's version is shown; the downloader and media tools show a state, which supersedes the earlier line that their versions appear in Diagnostics as facts. Last check is saved across launches and counts the onboarding check (mg-317); before any check it reads Not checked yet and every other row is live. Run check never starts by itself. Cookie source leaves Technical details, the Health line is dropped, "Helper port" is kept, and the Share button reads Share diagnostic bundle.
 - Icons, 12 Dec 2026 (309): row status and level icons are drawn next, together. Drawn as proposals, awaiting review: eleven per theme, with Healthy sharing Saved and the error dialog sharing Failed.
@@ -404,3 +404,16 @@ Visual rules are also written into `docs/design-system.md` as each screen is set
 - Health sentences, 29 Dec 2026 (344): the unsaved-list sentence is "Move the old file, then reopen MediaGrabber."; a damaged copy names every missing part, with a combined second sentence when the file checker and the YouTube check are both missing.
 - Failure next steps, 29 Dec 2026 (345): a download page that cannot be opened offers Copy link on an alert that stays; a failed diagnostics share says to use Copy report instead.
 - Preferences and Diagnostics, 29 Dec 2026 (346): Connection reads Online or Offline, with no VPN detection; sharing the bundle asks in a dialog listing each file and size; Read opens a licence in a long-text dialog with Project page and Close; the Updates pane learns of a new version itself and Update opens the update library's window until mg-253.
+- Name clashes, 29 Dec 2026 (347): a taken file name asks Skip, Replace or Save with a new name while the download runs; the picker marks videos whose file is already in the folder and offers one choice for all of them.
+- Unfinished files, 29 Dec 2026 (348): Downloads gains Keep unfinished files, a picker of 7, 15, 30, 90 days or Never, 30 by default.
+- Waiting downloads, 29 Dec 2026 (349): the clash dialog says what Replace does to the old file; Cancel, Remove and Cancel all ask before deleting a download still waiting for its name; the picker marks nothing when the name format needs the channel or date.
+- Clash and batch wording, 29 Dec 2026 (350): the clash dialog names the file Replace removes; a Cancel or Remove covering several downloads shows one dialog, which adds that downloads not yet saved are deleted; a saved row with no length reads Length not checked.
+- Table order, 29 Dec 2026 (351): live numbers refresh twice a second; Progress and ETA sorts re-order every 3 seconds; Speed and Remark do not sort.
+- Complete downloads, 29 Dec 2026 (352, replaces the batch wording of 350): Cancel does not apply to a download waiting for its name; only Skip, Remove and Uninstall discard it, and Remove and Uninstall always warn. The clash buttons are Skip (text only), Replace and Keep both, and a long file name is shortened in the middle.
+- Keep both, 29 Dec 2026 (353): the playlist picker's choice is named Keep both, like the dialog button.
+- Row feedback and dialog captions, 30 Dec 2026 (354): the row whose actions are open is highlighted; a status icon's hover names the status, or the reason on a failure; each mockup dialog says when it appears.
+- Table hover and length note, 30 Dec 2026 (355): a status icon's hover adds the short detail to the status name; a saved row says nothing about an unchecked length, which only the job log records.
+- Playlist row, 30 Dec 2026 (356): a playlist is an ordinary table row with a caret, progress bar and count, replacing the tall tinted group header.
+- Mockup set, 30 Dec 2026 (357): chip dialogs, alerts, row hover texts and update window states are each drawn on one screen; the index is three columns for page, tab and screen.
+- Move to Applications, 30 Dec 2026 (358): the dialog says "Move it to get the updates that keep downloads working." and the Tools warning says "Move it to get the updates that keep downloads working. Your downloads stay where they are.", naming what the user loses rather than only that the app cannot update.
+- Remove, cancel and uninstall wording, 30 Dec 2026 (359): messages say what the user loses and keeps in their own words, with no "saved", "unsaved", folders or app internals.

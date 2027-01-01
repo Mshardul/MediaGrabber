@@ -219,9 +219,50 @@
         ]
       },
       {
+        "id": "folder-unavailable",
+        "messages": [
+          "The download folder isn't available. Reconnect its drive, then try again."
+        ],
+        "meaning": "The folder you chose could not be found, often because its drive is unplugged.",
+        "steps": [
+          "Reconnect the drive, then press Restart."
+        ]
+      },
+      {
+        "id": "name-too-long",
+        "messages": [
+          "The file name is too long for this folder. Choose a shorter file name format, then try again."
+        ],
+        "meaning": "The drive or folder cannot hold a name that long.",
+        "steps": [
+          "Choose a shorter file name format in Preferences, under Downloads, then press Restart."
+        ]
+      },
+      {
+        "id": "unfinished-file",
+        "messages": [
+          "The download didn't finish as one playable file. Try again."
+        ],
+        "meaning": "The file that arrived was incomplete or would not play.",
+        "steps": [
+          "Press Restart."
+        ]
+      },
+      {
+        "id": "file-check",
+        "messages": [
+          "The saved file couldn't be checked. Try again."
+        ],
+        "meaning": "The file was kept, but MediaGrabber could not confirm that it plays.",
+        "steps": [
+          "Press Restart. MediaGrabber checks the kept file without downloading it again."
+        ]
+      },
+      {
         "id": "reinstall",
         "messages": [
-          "MediaGrabber's downloader can't run. Reinstall MediaGrabber, then try again."
+          "MediaGrabber's downloader can't run. Reinstall MediaGrabber, then try again.",
+          "MediaGrabber's media tools couldn't be used. Reinstall MediaGrabber, then try again."
         ],
         "meaning": "Part of the app is missing or damaged.",
         "steps": [

@@ -1,0 +1,46 @@
+/* About and Developer pages. */
+/* About: one centred column beside the rail */
+.about-page{overflow-y:auto}
+.about-view{display:flex;flex-direction:column;align-items:center;gap:var(--sp-5)}
+.about-identity{display:flex;flex-direction:column;align-items:center;gap:var(--sp-1);text-align:center}
+.about-identity .orb{--orb-size:var(--orb-size-about)}
+.window.narrow .about-identity .orb{--orb-size:var(--orb-size-about-narrow)}
+.window.wide .about-identity .orb{--orb-size:var(--orb-size-about-wide)}
+.about-identity p{color:var(--dim)}
+.about-identity .about-version{font:var(--fs-data) var(--font-mono);color:var(--faint)}
+.about-body{align-self:stretch}
+.about-body p + p{margin-top:var(--sp-3)}
+.about-body .about-signature{text-align:right;color:var(--dim)}
+.about-body h3{margin-bottom:var(--sp-2)}
+
+/* The Privacy statement: plain text in a dialog */
+.reading{gap:var(--sp-2);line-height:1.6}
+.reading .reading-promise{font-weight:var(--w-strong);color:var(--text)}
+.reading h4{margin-top:var(--sp-3);font-weight:var(--w-strong);color:var(--text)}
+.reading p,.reading li{color:var(--dim)}
+.reading ul{display:flex;flex-direction:column;gap:var(--sp-2);padding-left:var(--sp-5)}
+.reading b{font-weight:var(--w-strong);color:var(--text)}
+
+/* Developer: identity, bio and one row of links */
+.developer-view{display:flex;flex-direction:column;align-items:center;gap:var(--sp-6)}
+.developer-identity{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);text-align:center}
+.developer-identity h2{font:var(--w-display) var(--fs-onboarding)/1.05 var(--font-display);color:var(--headline)}
+.developer-identity p{color:var(--dim)}
+.portrait{position:relative;width:var(--portrait-size);height:var(--portrait-size);margin-bottom:var(--sp-3)}
+.portrait-photo{position:relative;display:block;width:100%;height:100%;overflow:hidden;border:var(--bw-structure) solid var(--stroke);border-radius:50%}
+.portrait-photo img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.35);transform-origin:50% 32%}
+/* Wider than the photo, so the rings have room to circle it */
+.portrait-ring{position:absolute;top:50%;left:50%;width:var(--portrait-ring-size);height:var(--portrait-ring-size);transform:translate(-50%,-50%);pointer-events:none}
+.portrait-ring-front{z-index:1}
+.developer-bio{align-self:stretch}
+.developer-bio h3{margin-bottom:var(--sp-3)}
+.developer-bio p + p{margin-top:var(--sp-3)}
+/* Links fit their labels, unlike the fixed-width buttons elsewhere, and are tinted with the accent */
+.tinted-links{display:flex;justify-content:center;gap:var(--sp-2)}
+.tinted-links .btn{width:auto}
+.tinted-links{--tone:var(--accent)}
+:root[data-theme="tapedeck"] .tinted-links{--tone:var(--accent-2)}
+.tinted-links .btn{padding:0 var(--sp-4);background:color-mix(in srgb,var(--tone) 12%,transparent);border-color:color-mix(in srgb,var(--tone) 45%,var(--stroke))}
+:root[data-theme="tapedeck"] .tinted-links .btn{border-color:var(--stroke)}
+.tinted-links .btn svg{--tone-a:var(--tone);--tone-b:var(--tone)}
+.tinted-links .btn:hover{background:color-mix(in srgb,var(--tone) 24%,transparent)}

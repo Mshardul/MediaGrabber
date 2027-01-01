@@ -185,6 +185,12 @@
                     progress: ScreenshotJob.progress(0.18, of: 184_000_000),
                     attempt: 3,
                     cooldownUntil: soon
+                ),
+                ScreenshotJob(
+                    number: 40,
+                    title: "Harbour timelapse",
+                    state: .awaitingNameChoice,
+                    progress: ScreenshotJob.progress(1, of: 184_000_000)
                 )
             ]
         }
@@ -222,7 +228,7 @@
                     kind: .video(maxHeight: 480),
                     extractor: "vimeo",
                     quality: "480p",
-                    integrity: .failed(reason: "The saved file is shorter than the video.")
+                    integrity: .unplayable
                 ),
                 ScreenshotJob(
                     number: 13,
@@ -233,7 +239,7 @@
                     extractor: "generic",
                     durationSeconds: 4,
                     sizeBytes: 412_000,
-                    integrity: .skipped(reason: "The file could not be checked.")
+                    integrity: .couldNotCheck(toolsMissing: false)
                 ),
                 ScreenshotJob(
                     number: 14,
@@ -242,34 +248,6 @@
                     sizeBytes: nil
                 )
             ]
-        }
-
-        private static var playlistChildren: [ScreenshotJob] {
-            let states: [(String, JobState)] = [
-                ("Choosing a microphone", .completed),
-                ("Setting levels outdoors", .completed),
-                ("Wind protection that works", .running),
-                ("Monitoring while you record", .queued),
-                ("Editing out handling noise", .failed(.unavailable)),
-                ("Archiving your takes", .paused)
-            ]
-            return states.enumerated().map { offset, item in
-                var job = ScreenshotJob(number: 101 + offset, title: item.0, state: item.1)
-                job.group = playlistGroupID
-                job.playlistIndex = offset + 1
-                switch item.1 {
-                case .running:
-                    job.progress = ScreenshotJob.progress(0.61, of: 184_000_000, speed: 2_100_000, eta: 34)
-                case .paused:
-                    job.progress = ScreenshotJob.progress(0.12, of: 184_000_000)
-                case .completed:
-                    job.integrity = .passed
-                    job.quality = "1080p"
-                default:
-                    break
-                }
-                return job
-            }
         }
     }
 #endif

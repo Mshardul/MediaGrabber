@@ -47,9 +47,9 @@ final class ColumnWidthTests: XCTestCase {
     func test_titleCueDiffersForFailedAndSaved() {
         let tokens = DownloadsGridTokens.aurora
         let failed = GridTitleCellView()
-        failed.apply(title: "Clip", state: .failed(.unknown(raw: "")), tokens: tokens)
+        failed.draw(titleContent(.failed(.unknown(raw: ""))), tokens: tokens)
         let saved = GridTitleCellView()
-        saved.apply(title: "Clip", state: .completed, tokens: tokens)
+        saved.draw(titleContent(.completed), tokens: tokens)
         XCTAssertEqual(failed.cueIcon, .stateFailed)
         XCTAssertEqual(saved.cueIcon, .stateCompleted)
     }
@@ -58,18 +58,16 @@ final class ColumnWidthTests: XCTestCase {
     func test_titleCellShowsThumbnailWithoutLosingStatusCue() {
         let tokens = DownloadsGridTokens.aurora
         let cell = GridTitleCellView()
-        cell.apply(
-            title: "Clip",
-            state: .completed,
-            tokens: tokens,
-            thumbnailURL: nil,
-            showThumbnail: true
-        )
+        cell.draw(titleContent(.completed, showThumbnail: true), tokens: tokens)
         XCTAssertEqual(cell.cueIcon, .stateCompleted)
     }
 
+    private func titleContent(_ state: JobState, showThumbnail: Bool = false) -> CellContent {
+        .title(title: "Clip", state: state, thumbnailURL: nil, showThumbnail: showThumbnail, detail: "")
+    }
+
     func test_thumbnailIsNotSortableOrResizable() {
-        XCTAssertFalse(ColumnMetrics.supportsSort(.thumbnail))
+        XCTAssertFalse(ColumnID.thumbnail.supportsSort)
         XCTAssertFalse(ColumnMetrics.isResizable(.thumbnail))
     }
 

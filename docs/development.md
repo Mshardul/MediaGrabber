@@ -73,7 +73,7 @@ pre-commit install
 | `make fix-all`   | All     | Yes         |
 | `make check-all` | All     | No          |
 
-Changed files are those that differ from the last commit, plus new files that are not ignored. The output is short, and the full log is `build/logs/checks-<command>.log`.
+Changed files are those that differ from the last commit, plus new files that are not ignored. The output is short, and the full log is `build/logs/checks-<command>.log`. When a changed file is under `docs/mockups/`, these commands also run the mockup checker (`check.py`); the two that edit files rebuild the pages first.
 
 `pre-commit install` adds the commit hook. The hook runs the same checks on staged files, with no build and no tests. It fixes what it can but never stages the fixes: if it edits a file or finds something it cannot fix, the commit stops so you can review, stage and commit again. If its edits are rolled back because they overlap unstaged changes, run `make fix`. The hook also needs `mise` on `PATH`.
 

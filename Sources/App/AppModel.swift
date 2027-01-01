@@ -20,6 +20,10 @@ final class AppModel {
         }
     }
 
+    func showDiagnostics() {
+        page = .preferences(.diagnostics)
+    }
+
     private(set) var pendingCookieRetryJobID: UUID?
     private(set) var needsOnboarding = false {
         didSet {
@@ -56,6 +60,8 @@ final class AppModel {
     var playlistGroups: [PersistedPlaylistGroup] = []
     var isPlaylistPickerPresented = false
     var pendingConfirmation: ConfirmationRequest?
+    var nameClashJobID: UUID?
+    var postponedNameClashes: Set<UUID> = []
     @ObservationIgnored var askWithoutWindow: (@MainActor (ConfirmationRequest) -> Bool?)?
     var scrollToRowID: UUID?
     var bannerContent: BannerContent?

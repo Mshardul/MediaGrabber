@@ -5,6 +5,14 @@ public enum ColumnID: String, Codable, Sendable, CaseIterable {
     case site, addedAt, finishedAt, duration, destination, attempt, clientUsed
     case actions
 
+    public var supportsSort: Bool {
+        switch self {
+        case .speed, .remark, .actions, .thumbnail: false
+        case .title, .status, .progress, .eta, .type, .quality, .size, .site, .addedAt, .finishedAt,
+             .duration, .destination, .attempt, .clientUsed: true
+        }
+    }
+
     public static let defaultVisible: [ColumnID] = [
         .title, .thumbnail, .progress, .speed, .eta, .type, .quality, .size
     ]
@@ -111,6 +119,10 @@ public struct ColumnConfig: Codable, Sendable, Equatable {
         visibleColumns.append(.actions)
         appendMissingKnownColumns()
         dropUnknownColumns()
+        if sortColumn?.supportsSort == false {
+            sortColumn = nil
+            sortDirection = nil
+        }
     }
 
     private mutating func appendMissingKnownColumns() {

@@ -95,7 +95,13 @@ enum AppModelTestHelpers {
 final class FakeNotificationRouter: NotificationRouting {
     private(set) var notifiedFailures: [(title: String, reason: String)] = []
 
+    private(set) var choiceNotifications = 0
+
     func notifyJobFailed(title: String, reason: String) async {
         notifiedFailures.append((title, reason))
+    }
+
+    func notifyChoiceNeeded() async {
+        choiceNotifications += 1
     }
 }

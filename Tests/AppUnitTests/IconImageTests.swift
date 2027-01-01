@@ -28,7 +28,7 @@ final class IconImageTests: XCTestCase {
 
     func test_rowActionButtonsKeepTheirSize() throws {
         let cell = GridActionsCellView(frame: NSRect(x: 0, y: 0, width: 200, height: 40))
-        cell.apply(available: [.pause, .remove], tokens: GridHeaderCell.sharedTokens) { _ in }
+        cell.draw(.actions(jobID: UUID(), available: [.pause, .remove]), tokens: GridHeaderCell.sharedTokens)
         cell.layoutSubtreeIfNeeded()
 
         let stack = try XCTUnwrap(cell.subviews.first as? NSStackView)

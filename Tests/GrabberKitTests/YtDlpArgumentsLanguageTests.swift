@@ -24,9 +24,7 @@ final class YtDlpArgumentsLanguageTests: XCTestCase {
             for: request(kind: .video(maxHeight: 1080), container: "mp4"),
             concurrentFragments: 4
         )
-        XCTAssertTrue(argv.contains(
-            "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]"
-        ))
+        XCTAssertTrue(argv.contains("bv*[height<=1080]+ba/b[height<=1080]"))
     }
 
     func testCodeSplicesLanguageOntoBa() {
@@ -36,8 +34,7 @@ final class YtDlpArgumentsLanguageTests: XCTestCase {
         )
         let selector = argv.first { $0.contains("ba[language=ja]") }
         XCTAssertNotNil(selector)
-        XCTAssertTrue(selector?.contains("ba[language=ja][ext=m4a]") == true)
-        XCTAssertTrue(selector?.contains("/bv*[height<=1080][ext=mp4]+ba[ext=m4a]") == true)
+        XCTAssertTrue(selector?.contains("/bv*[height<=1080]+ba/") == true)
     }
 
     func testOriginalSplicesFormatNote() {
@@ -47,7 +44,7 @@ final class YtDlpArgumentsLanguageTests: XCTestCase {
         )
         let selector = argv.first { $0.contains("format_note*=original") }
         XCTAssertNotNil(selector)
-        XCTAssertTrue(selector?.contains("ba[format_note*=original][ext=m4a]") == true)
+        XCTAssertTrue(selector?.contains("/bv*[height<=720]+ba/") == true)
     }
 
     func testAudioCodePrependsFormatFilter() {

@@ -8,6 +8,7 @@ struct DownloadsPane: View {
 
     @State private var namingPreset: FileNamingPreset = .title
     @State private var customTemplate = ""
+    @State private var refusedTemplate: String?
     @FocusState private var filenameFocused: Bool
 
     private static let downloadingLine = "Simultaneous downloads drop on their own if a site "
@@ -56,6 +57,17 @@ struct DownloadsPane: View {
             PrefRow("Automatic retries", icon: .restart) {
                 SkinnedStepper(value: $prefs.maxAutoRetries, in: 1 ... 5)
             }
+            PrefRow("Keep unfinished files", icon: .folder) {
+                SkinnedPicker(
+                    caption: "Keep unfinished files",
+                    rows: Preferences.retentionChoices.map {
+                        SkinnedPickerRow(id: $0, title: retentionLabel($0), subtitle: nil)
+                    },
+                    selection: $prefs.unfinishedFileRetentionDays,
+                    triggerLabel: retentionLabel(prefs.unfinishedFileRetentionDays),
+                    fillsWidth: true
+                )
+            }
             PrefRow("Clipboard detection", icon: .clipboard) {
                 OnOffSegment("Clipboard detection", isOn: $prefs.detectClipboardLinks)
                     .onChange(of: prefs.detectClipboardLinks) { _, enabled in
@@ -63,6 +75,10 @@ struct DownloadsPane: View {
                     }
             }
         }
+    }
+
+    private func retentionLabel(_ days: Int) -> String {
+        days == 0 ? "Never" : "\(days) days"
     }
 
     private func formatGroup(_ prefs: Preferences) -> some View {
@@ -167,7 +183,7 @@ struct DownloadsPane: View {
     }
 
     private func customTemplateField(_ prefs: Preferences) -> some View {
-        PrefTextField(text: $customTemplate, role: .data)
+        PrefTextField(text: $customTemplate, role: .data, isInvalid: refusedTemplate != nil)
             .focused($filenameFocused)
             .onSubmit { commitCustom(prefs) }
             .onChange(of: filenameFocused) { _, focused in
@@ -185,9 +201,16 @@ struct DownloadsPane: View {
     }
 
     private func commitCustom(_ prefs: Preferences) {
-        let next = PreferenceFieldCommit.filename(draft: customTemplate, saved: prefs.filenameTemplate)
-        customTemplate = next
-        prefs.filenameTemplate = next
+        guard customTemplate != refusedTemplate else { return }
+        switch PreferenceFieldCommit.filename(draft: customTemplate, saved: prefs.filenameTemplate) {
+        case let .accepted(next):
+            customTemplate = next
+            prefs.filenameTemplate = next
+            refusedTemplate = nil
+        case let .rejected(reason):
+            refusedTemplate = customTemplate
+            appModel.raiseFieldRejected(reason, key: "filename")
+        }
     }
 
     private func chooseDefaultFolder(_ prefs: Preferences) {

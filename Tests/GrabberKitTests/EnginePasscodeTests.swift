@@ -104,7 +104,10 @@ final class EnginePasscodeTests: XCTestCase {
                 ytDlp: .fixed(Fix.ytDlp),
                 jobLogDir: logDir,
                 cookieBrowsers: TestLocations.make().browsers,
-                debugFlags: EngineDebugFlags(concurrencyCapOverride: 1)
+                locations: TestLocations.make(),
+                debugFlags: EngineDebugFlags(concurrencyCapOverride: 1),
+                ffprobeURL: Fix.ffprobe,
+                ffprobeIsExecutable: { _ in true }
             ),
             preferences: Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads)
         )

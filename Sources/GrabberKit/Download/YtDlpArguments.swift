@@ -33,6 +33,7 @@ enum YtDlpArguments {
         tuning: YtDlpTuning = .default,
         cookieArgument: String? = nil,
         context: ExtractorContext = .none,
+        ffmpegURL: URL? = nil,
         concurrentFragments: Int,
         preparedInfoPath: String? = nil
     ) -> [String] {
@@ -42,7 +43,8 @@ enum YtDlpArguments {
             tuning.sleepInterval = preparedDownloadWaitSeconds
             tuning.maxSleepInterval = preparedDownloadWaitSeconds
         }
-        return baseArgv(for: request, tuning: tuning)
+        return toolFlags(ffmpegURL: ffmpegURL)
+            + baseArgv(for: request, tuning: tuning)
             + ["--concurrent-fragments", String(concurrentFragments)]
             + cookieFlags(cookieArgument, redact: false)
             + extractorFlags(context: context)
@@ -65,14 +67,21 @@ enum YtDlpArguments {
         tuning: YtDlpTuning = .default,
         cookieArgument: String? = nil,
         context: ExtractorContext = .none,
+        ffmpegURL: URL? = nil,
         concurrentFragments: Int
     ) -> [String] {
-        baseArgv(for: request, tuning: tuning)
+        toolFlags(ffmpegURL: ffmpegURL)
+            + baseArgv(for: request, tuning: tuning)
             + ["--concurrent-fragments", String(concurrentFragments)]
             + cookieFlags(cookieArgument, redact: true)
             + extractorFlags(context: context, redact: true)
             + globalFlags(options, proxyURL: options.proxyURL.map(maskUserinfo(in:)))
             + target(request.url)
+    }
+
+    // Outside config and plugins could change what a launch does, so every launch shuts them out.
+    static func toolFlags(ffmpegURL: URL?) -> [String] {
+        ["--ignore-config", "--no-plugin-dirs"] + (ffmpegURL.map { ["--ffmpeg-location", $0.path] } ?? [])
     }
 
     // After "--" a link that starts with a dash is still a link, not an option.
@@ -87,15 +96,25 @@ enum YtDlpArguments {
 
     private static func baseArgv(for request: DownloadRequest, tuning: YtDlpTuning) -> [String] {
         var argv: [String] = []
-        argv += ["-P", request.destFolder.path]
-        argv += ["-o", request.filenameTemplate]
+        // A fixed name in the job's own folder: no user folder or format is ever read as a template.
+        argv += ["-o", "download.%(ext)s"]
         argv += formatSelector(for: request)
         argv += ["--newline", "--progress", "--progress-template", progressTemplate]
+        argv += reportFlags
         argv += ["--no-playlist"]
-        argv += ["--no-warnings"]
         argv += resilienceFlags(tuning)
         return argv
     }
+
+    // --print would silence yt-dlp, hiding the warnings the job log keeps.
+    private static let reportFlags = [
+        "--no-quiet",
+        "--print",
+        "before_dl:\(DownloadReport.selectedMarker)"
+            + "%(.{title,id,uploader,upload_date,extractor,duration,vcodec,acodec})j",
+        "--progress-template", "postprocess:\(DownloadReport.postProcessingMarker)",
+        "--print", "after_move:\(DownloadReport.finishedMarker)%(.{filepath})j"
+    ]
 
     // Bounded retries so a hard failure exits yt-dlp and reaches the classifier rather than hanging.
     private static func resilienceFlags(_ tuning: YtDlpTuning) -> [String] {
@@ -138,10 +157,11 @@ enum YtDlpArguments {
     private static func formatSelector(for request: DownloadRequest) -> [String] {
         switch request.kind {
         case let .video(maxHeight: height):
-            var tokens = ["-f", videoSelector(height: height, language: request.audioLanguage)]
-            if height == .max {
-                tokens += ["-S", "res,ext:mp4:m4a"]
-            }
+            // H.264 wins only among the tallest allowed, so a taller webm still beats a lower mp4.
+            var tokens = [
+                "-f", videoSelector(height: height, language: request.audioLanguage),
+                "-S", "res,vcodec:h264,acodec:m4a"
+            ]
             if let container = request.container {
                 tokens += ["--merge-output-format", container]
             }
@@ -160,21 +180,12 @@ enum YtDlpArguments {
         }
     }
 
+    // Best quality takes no height rule: some sites report none, which a rule would reject.
     private static func videoSelector(height: Int, language: AudioLanguage) -> String {
-        guard height != .max else { return bestSelector(language: language) }
-        let unfiltered = "bv*[height<=\(height)][ext=mp4]+ba[ext=m4a]"
-            + "/bv*[height<=\(height)]+ba"
-            + "/b[height<=\(height)]"
+        let limit = height == .max ? "" : "[height<=\(height)]"
+        let unfiltered = "bv*\(limit)+ba/b\(limit)"
         guard let filter = baFilter(language) else { return unfiltered }
-        let preferred = "bv*[height<=\(height)][ext=mp4]+ba[\(filter)][ext=m4a]"
-            + "/bv*[height<=\(height)]+ba[\(filter)]"
-        return preferred + "/" + unfiltered
-    }
-
-    // No height rule: some sites report none. mp4 is only a tie-break, so a taller webm still wins.
-    private static func bestSelector(language: AudioLanguage) -> String {
-        guard let filter = baFilter(language) else { return "bv*+ba/b" }
-        return "bv*+ba[\(filter)]/bv*+ba/b"
+        return "bv*\(limit)+ba[\(filter)]/" + unfiltered
     }
 
     private static func audioFormatFilter(_ language: AudioLanguage) -> [String] {

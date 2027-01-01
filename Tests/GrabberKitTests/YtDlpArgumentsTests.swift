@@ -41,14 +41,17 @@ final class YtDlpArgumentsTests: XCTestCase {
             container: "mp4"
         ), concurrentFragments: 4)
         XCTAssertEqual(argv, [
-            "-P", "/Users/x/Movies",
-            "-o", "%(title)s.%(ext)s",
-            "-f",
-            "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080]",
+            "--ignore-config", "--no-plugin-dirs",
+            "-o", "download.%(ext)s",
+            "-f", "bv*[height<=1080]+ba/b[height<=1080]",
+            "-S", "res,vcodec:h264,acodec:m4a",
             "--merge-output-format", "mp4",
             "--newline", "--progress", "--progress-template", progressTemplate,
-            "--no-playlist",
-            "--no-warnings"
+            "--no-quiet",
+            "--print", "before_dl:MGSEL|%(.{title,id,uploader,upload_date,extractor,duration,vcodec,acodec})j",
+            "--progress-template", "postprocess:MGPOST|",
+            "--print", "after_move:MGFILE|%(.{filepath})j",
+            "--no-playlist"
         ] + resilienceFlags + ["--concurrent-fragments", "4", "--", url])
     }
 
@@ -60,7 +63,7 @@ final class YtDlpArgumentsTests: XCTestCase {
         )
         let selector = try argv[XCTUnwrap(argv.firstIndex(of: "-f")) + 1]
         XCTAssertEqual(selector, "bv*+ba/b")
-        XCTAssertEqual(try argv[XCTUnwrap(argv.firstIndex(of: "-S")) + 1], "res,ext:mp4:m4a")
+        XCTAssertEqual(try argv[XCTUnwrap(argv.firstIndex(of: "-S")) + 1], "res,vcodec:h264,acodec:m4a")
     }
 
     func test_concurrentFragmentsAppendedBeforeURL() throws {
@@ -110,8 +113,7 @@ final class YtDlpArgumentsTests: XCTestCase {
     func test_video720_noContainer() {
         let argv = YtDlpArguments.build(for: request(kind: .video(maxHeight: 720)), concurrentFragments: 4)
         XCTAssertFalse(argv.contains("--merge-output-format"))
-        XCTAssertTrue(argv
-            .contains("bv*[height<=720][ext=mp4]+ba[ext=m4a]/bv*[height<=720]+ba/b[height<=720]"))
+        XCTAssertTrue(argv.contains("bv*[height<=720]+ba/b[height<=720]"))
     }
 
     func test_audio_m4a() {
@@ -122,15 +124,6 @@ final class YtDlpArgumentsTests: XCTestCase {
     func test_audio_mp3() {
         let argv = YtDlpArguments.build(for: request(kind: .audio(format: .mp3)), concurrentFragments: 4)
         XCTAssertTrue(hasSubsequence(argv, ["-x", "--audio-format", "mp3"]))
-    }
-
-    func test_customFilenameTemplate() throws {
-        let argv = YtDlpArguments.build(for: request(
-            kind: .video(maxHeight: 1080),
-            template: "%(uploader)s - %(title)s.%(ext)s"
-        ), concurrentFragments: 4)
-        let index = try XCTUnwrap(argv.firstIndex(of: "-o"))
-        XCTAssertEqual(argv[index + 1], "%(uploader)s - %(title)s.%(ext)s")
     }
 
     func test_urlIsLast() {

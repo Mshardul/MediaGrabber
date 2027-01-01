@@ -1,5 +1,5 @@
 {# The playlist picker and the Home screen it opens over. #}
-{% from "parts/controls.html.j2" import icon, button, icon_button, check %}
+{% from "parts/controls.html.j2" import icon, button, icon_button, check, segment, thumb %}
 {% from "parts/window.html.j2" import window, rail %}
 {% from "parts/home.html.j2" import link_card, choices_card, grab_view %}
 
@@ -18,8 +18,8 @@
 {% macro picker_row(row) -%}
 <li>
   {{ check("true" if row.checked else "false", row.title) }}
-  <span class="thumb">{{ icon("picture") }}</span>
-  <span class="picker-name" title="{{ row.title }}">{{ row.title }}</span>
+  {{ thumb() }}
+  <span class="picker-name truncate" title="{{ row.title }}">{{ row.title }}</span>
   {% if row.note %}<span class="picker-note">{{ row.note }}</span>{% endif %}
   <span class="picker-data">{{ row.duration }}</span>
   <span class="picker-data picker-size">≈ {{ row.size }}</span>
@@ -30,10 +30,10 @@
 {% call window() %}
 {{ playlist_home(state.rows|length) }}
 <div class="scrim">
-  <div class="playlist-picker" role="dialog" aria-modal="true" aria-label="Choose videos to download">
+  <div class="playlist-picker surface" role="dialog" aria-modal="true" aria-label="Choose videos to download">
     <header>
-      <h3>Choose videos to download</h3>
-      <p title="{{ state.subtitle }}">{{ state.subtitle }}</p>
+      <h3 class="section-title">Choose videos to download</h3>
+      <p class="truncate" title="{{ state.subtitle }}">{{ state.subtitle }}</p>
     </header>
     {% if state.queued %}<div class="picker-banner"><p>This playlist is already in your queue.</p>{{ icon_button("close", "Dismiss") }}</div>{% endif %}
     <div class="picker-tools">
@@ -41,6 +41,7 @@
       <span class="picker-filter{% if not state.query %} placeholder{% endif %}">{{ state.query or "filter…" }}</span>
       {{ button("Select all" ~ suffix) }}{{ button("Select none" ~ suffix) }}
     </div>
+    {% if state.files_here %}<div class="picker-tools"><span>Files already here</span>{{ segment(("Keep both", "Replace", "Skip"), "Keep both") }}</div>{% endif %}
     <div class="picker-list">
       <ul class="picker-sizer" aria-hidden="true">
         {% for row in state.rows %}{{ picker_row(row) }}{% endfor %}

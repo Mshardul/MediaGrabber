@@ -1,0 +1,32 @@
+/* Choices row, segment, tip, checkbox and text link. */
+/* Choices: always one row, with widths that never follow the text */
+.choices{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-3);background:var(--panel-hi);border:var(--bw-structure) solid var(--stroke);border-radius:var(--r-card);box-shadow:var(--elev-console)}
+.slot{position:relative;display:flex;flex:1 1 0;min-width:0}
+.slot-type{flex:0 0 var(--type-w)}
+.picker-fill,.picker-icon{width:100%}
+.picker .btn-label{flex:1;min-width:0;text-align:left}
+.sr-only,.picker .btn-label.sr-only{position:absolute;width:var(--hair-w);height:var(--hair-w);overflow:hidden;clip-path:inset(50%)}
+.grab{flex:none;padding-left:var(--sp-3);border-left:var(--bw-small) solid var(--hair)}
+.picker .lead{display:flex;flex:none}
+/* Narrow windows give the three wider choices the room their icons and part of Grab took */
+.window.narrow .picker-fill .lead{display:none}
+.slot .popover{position:absolute;top:calc(100% + var(--sp-1));left:0;z-index:4;max-height:var(--popover-max-h);width:max-content;min-width:100%}
+/* A list with no room below opens upwards */
+.slot.flip .popover{top:auto;bottom:calc(100% + var(--sp-1))}
+.segment{display:flex;width:100%;height:var(--btn-h-standard);padding:var(--sp-0);gap:var(--sp-0);background:var(--panel);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-control)}
+.segment span{display:grid;flex:1;place-items:center;min-width:0;border-radius:var(--r-chip);font:600 var(--fs-small) var(--font-body);color:var(--dim)}
+.segment span[aria-checked="true"]{background:var(--panel-solid);color:var(--text)}
+
+.tip{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);border:var(--bw-small) solid var(--hair);border-radius:var(--r-card);font-size:var(--fs-small);color:var(--dim)}
+.tip p{flex:1;line-height:1.5}
+.drop-highlight{position:absolute;inset:var(--sp-2);z-index:7;border:var(--drop-w) solid var(--accent-ink);border-radius:var(--r-card);pointer-events:none}
+
+/* Checkbox: checked and part-checked use the secondary accent */
+.check{display:inline-grid;flex:none;place-items:center;width:var(--check-size);height:var(--check-size);border:var(--bw-small) solid var(--faint);border-radius:var(--r-check)}
+.check[aria-checked="true"],.check[aria-checked="mixed"]{background:var(--accent-2);border-color:var(--accent-2);color:var(--panel-solid)}
+.check svg.icon{width:var(--check-icon-size);height:var(--check-icon-size);stroke-width:3.4;--tone-a:currentColor;--tone-b:currentColor}
+.check[aria-checked="mixed"]::after{content:"";width:var(--check-mixed-w);height:var(--line-w);background:currentColor}
+
+/* Text link */
+.text-link{padding:0;border:0;background:none;color:var(--accent-ink);font:var(--w-strong) var(--fs-body) var(--font-body);text-decoration:underline;text-underline-offset:var(--underline-offset);cursor:pointer}
+:root[data-theme="tapedeck"] .text-link{color:var(--accent-2)}

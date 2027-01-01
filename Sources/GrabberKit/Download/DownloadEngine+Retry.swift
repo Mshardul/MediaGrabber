@@ -19,7 +19,9 @@ public extension DownloadEngine {
         job.sizeBytes = nil
         job.integrityVerdict = nil
         job.actualQuality = nil
-        deletePartFiles(for: job)
+        job.nameClash = nil
+        job.pendingChoice = nil
+        job.presetChoice = nil
         move(job, toTail: true)
         logEvent(.jobRetried(id: job.id))
 

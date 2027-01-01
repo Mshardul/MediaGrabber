@@ -123,7 +123,8 @@ extension DownloadEngine {
 
     private func parkForNetworkLoss() {
         queueHalts.insert(.networkDown)
-        for job in jobs where job.state == .running || job.state == .probing {
+        // A finishing job needs no network.
+        for job in jobs where (job.state == .running && !job.isFinishing) || job.state == .probing {
             if job.state == .probing {
                 probeTask?.cancel()
                 probeInFlight = false

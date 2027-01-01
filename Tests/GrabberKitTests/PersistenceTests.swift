@@ -53,6 +53,33 @@ final class PersistenceTests: PersistenceTestCase {
         }
     }
 
+    func test_aRestartedJobStaysInHistoryWhenTheQueueCannotBeWritten() async throws {
+        let restarted = job(1, state: .completed, finishedAt: .init())
+        let persistence = Persistence(dir: dir, log: LogWriter(directory: dir))
+        persistence.savePlaylistGroups([])
+        persistence.saveHistory([restarted])
+        _ = await persistence.flushNow()
+        let queue = dir.appendingPathComponent("queue.json")
+        try? FileManager.default.removeItem(at: queue)
+        try FileManager.default.createDirectory(at: queue, withIntermediateDirectories: true)
+
+        persistence.saveQueue([job(1)])
+        persistence.saveHistory([])
+        _ = await persistence.flushNow()
+
+        XCTAssertEqual(persistence.loadHistory().map(\.id), [restarted.id])
+    }
+
+    func test_anUnreadableHistoryIsCopiedBeforeItIsReplaced() throws {
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let history = dir.appendingPathComponent("history.json")
+        try Data("not json".utf8).write(to: history)
+
+        _ = Persistence(dir: dir, log: LogWriter(directory: dir)).loadHistory()
+
+        XCTAssertTrue(FileManager.default.fileExists(atPath: history.appendingPathExtension("corrupt").path))
+    }
+
     // MARK: - Clamp + restore mapping
 
     func test_runningAndProbingClampToQueued() {

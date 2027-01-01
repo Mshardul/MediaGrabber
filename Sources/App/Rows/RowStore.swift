@@ -81,7 +81,10 @@ final class RowStore {
     private(set) var chipCounts = ChipCounts()
 
     var activeChip: FilterChip = .all {
-        didSet { recomputeVisible() }
+        didSet {
+            releaseHeldOrder()
+            recomputeVisible()
+        }
     }
 
     var columnConfig: ColumnConfig
@@ -91,9 +94,14 @@ final class RowStore {
     var localCollapsed: [UUID: Bool] = [:]
     private var progressBuckets: [UUID: Int] = [:]
     private(set) var lastRevision: UInt64 = 0
+    // Rows change in place, so the grid needs this to learn that something changed.
+    private(set) var revision: UInt64 = 0
     var selectedJobIDs: Set<UUID> = []
     var selectionAnchorID: UUID?
     var manualOrder: [UUID]?
+    // Progress and ETA change constantly, so their sort reads these until the next re-order.
+    @ObservationIgnored private var heldSortKeys: [UUID: Double?] = [:]
+    private var progressSinceReorder = 0
 
     init(columnConfig: ColumnConfig = .default) {
         self.columnConfig = columnConfig
@@ -104,6 +112,7 @@ final class RowStore {
         if config.sortColumn != nil {
             manualOrder = nil
         }
+        releaseHeldOrder()
         recomputeVisible()
     }
 
@@ -123,6 +132,11 @@ final class RowStore {
             for (id, progress) in delta {
                 modelsByID[id]?.patchProgress(fraction: progress)
             }
+            self.revision &+= 1
+            progressSinceReorder += 1
+            if progressSinceReorder == 6 {
+                releaseHeldOrder()
+            }
             if sortIsProgressLike || delta.keys.contains(where: progressBucketChanged) {
                 recomputeVisible()
             }
@@ -141,45 +155,36 @@ final class RowStore {
         lastRevision = snapshot.revision
 
         let incomingIDs = Set(snapshot.jobs.map(\.id))
+        let statesBefore = Dictionary(uniqueKeysWithValues: rows.map { ($0.id, $0.snapshot.state) })
+        if statesBefore != Dictionary(uniqueKeysWithValues: snapshot.jobs.map { ($0.id, $0.state) }) {
+            releaseHeldOrder()
+        }
         modelsByID = modelsByID.filter { incomingIDs.contains($0.key) }
 
-        var structuralChange = rows.count != snapshot.jobs.count
-        var groupBucketChange = false
         var newRows: [RowModel] = []
         newRows.reserveCapacity(snapshot.jobs.count)
 
         let summary = snapshot.hostRateSummary
         var queuePosition = 0
         for job in snapshot.jobs {
-            groupBucketChange = groupBucketChange || progressBuckets[job.id] != Self.progressBucket(for: job)
             appendRow(
                 for: job,
                 context: SnapshotContext(summary: summary, shieldStatus: snapshot.shieldStatus),
                 queuePosition: &queuePosition,
-                structuralChange: &structuralChange,
                 rows: &newRows
             )
         }
 
-        if newRows.map(\.id) != rows.map(\.id) {
-            structuralChange = true
-        }
         rows = newRows
         pruneProgressBuckets(keeping: incomingIDs)
         for job in snapshot.jobs {
             progressBuckets[job.id] = Self.progressBucket(for: job)
         }
         recomputeChipCounts()
-        var orderChanged = false
         if manualOrder != nil {
-            let before = manualOrder
             reconcileManualOrderWithRows()
-            orderChanged = before != manualOrder
         }
-
-        if structuralChange || sortIsProgressLike || groupBucketChange || orderChanged {
-            recomputeVisible()
-        }
+        recomputeVisible()
     }
 
     private struct SnapshotContext {
@@ -191,24 +196,21 @@ final class RowStore {
         for job: JobSnapshot,
         context: SnapshotContext,
         queuePosition: inout Int,
-        structuralChange: inout Bool,
         rows newRows: inout [RowModel]
     ) {
         let position = nextQueuePosition(for: job, queuePosition: &queuePosition)
         let rate = context.summary[job.rateHost]
         if let existing = modelsByID[job.id] {
-            let changed = existing.patch(
+            existing.patch(
                 job,
                 queuePosition: position,
                 maxAutoRetries: maxAutoRetries,
                 rate: rate,
                 shieldStatus: context.shieldStatus
             )
-            structuralChange = structuralChange || changed
             newRows.append(existing)
         } else {
             appendNewRow(job, position: position, rate: rate, shieldStatus: context.shieldStatus, rows: &newRows)
-            structuralChange = true
         }
     }
 
@@ -240,9 +242,23 @@ final class RowStore {
 
     private var sortIsProgressLike: Bool {
         switch columnConfig.sortColumn {
-        case .progress, .speed, .eta, .size: true
+        case .progress, .eta, .size: true
         default: false
         }
+    }
+
+    func orderingKey(_ id: UUID, column: ColumnID, current: Double?) -> Double? {
+        guard column == .progress || column == .eta else { return current }
+        if let held = heldSortKeys[id] {
+            return held
+        }
+        heldSortKeys[id] = current
+        return current
+    }
+
+    private func releaseHeldOrder() {
+        heldSortKeys = [:]
+        progressSinceReorder = 0
     }
 
     private func recomputeChipCounts() {
@@ -250,7 +266,7 @@ final class RowStore {
         for row in rows {
             counts.all += 1
             switch row.snapshot.state {
-            case .probing, .running, .queued, .paused, .waitingForNetwork, .cooldown:
+            case .probing, .running, .queued, .paused, .waitingForNetwork, .cooldown, .awaitingNameChoice:
                 counts.downloading += 1
             case .completed:
                 counts.done += 1
@@ -265,14 +281,15 @@ final class RowStore {
         let filtered = rows.filter(passesChip).filter(passesColumnFilters)
         visibleRows = sorted(filtered)
         recomputeVisibleItems(filtered: filtered)
+        revision &+= 1
     }
 
     private func sorted(_ input: [RowModel]) -> [RowModel] {
         if let column = columnConfig.sortColumn {
             let ascending = columnConfig.sortDirection != .descending
             return input.sorted { lhs, rhs in
-                let left = sortKey(lhs, column: column)
-                let right = sortKey(rhs, column: column)
+                let left = orderingKey(lhs.id, column: column, current: sortKey(lhs, column: column))
+                let right = orderingKey(rhs.id, column: column, current: sortKey(rhs, column: column))
                 switch (left, right) {
                 case let (leftValue?, rightValue?):
                     return ascending ? leftValue < rightValue : leftValue > rightValue

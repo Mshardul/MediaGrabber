@@ -37,7 +37,7 @@ enum ColumnMetrics {
     static func roomyWidth(for column: ColumnID, headerFont: NSFont) -> CGFloat {
         let text = title(for: column).uppercased() as NSString
         let heading = text.size(withAttributes: GridHeaderCell.titleAttributes(font: headerFont)).width
-        let icons = (supportsSort(column) ? 1 : 0) + (supportsFilter(column) ? 1 : 0)
+        let icons = (column.supportsSort ? 1 : 0) + (supportsFilter(column) ? 1 : 0)
         let header = ceil(heading) + GridHeaderCell.padding + GridHeaderCell.iconWidth * CGFloat(icons)
         // A speed such as "11.4 MB/s" is longer than its heading.
         return max(width(for: column), header, column == .speed ? 80 : 0)
@@ -102,9 +102,5 @@ enum ColumnMetrics {
 
     static func supportsFilter(_ column: ColumnID) -> Bool {
         filterable.contains(column)
-    }
-
-    static func supportsSort(_ column: ColumnID) -> Bool {
-        column != .actions && column != .thumbnail
     }
 }

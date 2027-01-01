@@ -1,0 +1,12 @@
+/* Cards on tinted stages. */
+/* Dialog gallery: each card on a tinted stage, with the passcode and chip dialogs drawn elsewhere */
+.dialog-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--sp-4);width:var(--window-w)}
+.dialog-stage{display:grid;place-content:center;justify-items:start;gap:var(--sp-3);padding:var(--sp-6) var(--sp-4);background:color-mix(in srgb,var(--ground) 80%,var(--text));border-radius:var(--r-window)}
+.dialog-stage .dialog{max-height:none}
+.dialog-stage .alerts{position:static}
+.dialog-stage .alert-list{max-height:none;margin:0;padding:0;overflow:visible}
+.dialog-stage .log-list{flex:none;width:var(--pane-w);max-width:100%;background:var(--popup-bg);border:var(--bw-structure) solid var(--stroke);border-radius:var(--r-card)}
+.dialog-when{max-width:var(--dialog-w-compact);font-size:var(--fs-small);color:var(--text)}
+.dialog-ask{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-small);color:var(--dim)}
+.type-warning > svg.icon{--tone-a:var(--warn);--tone-b:var(--warn)}
+.type-error > svg.icon{--tone-a:var(--danger-ink);--tone-b:var(--danger-ink)}

@@ -30,6 +30,21 @@ final class JobLogTests: XCTestCase {
         return try String(contentsOf: url, encoding: .utf8)
     }
 
+    func test_headerHoldsToolVersionCommandAndCookieSource() throws {
+        let id = UUID()
+        let log = JobLog(
+            id: id, request: request(), ytDlpVersion: "2025.01.01",
+            command: ["--no-update", "https://archive.org/details/x"], cookieSource: "firefox", dir: dir
+        )
+        try log.writeHeader()
+        log.close()
+
+        let text = try contents(id)
+        XCTAssertTrue(text.contains("ffmpeg: \(ManagedTools.ffmpegVersion)"))
+        XCTAssertTrue(text.contains("command: --no-update https://archive.org/details/x"))
+        XCTAssertTrue(text.contains("cookies: firefox"))
+    }
+
     func test_fakeRun_fileHasHeaderThenStreamedLines() throws {
         let id = UUID()
         let log = JobLog(id: id, request: request(), ytDlpVersion: "2025.01.01", dir: dir)

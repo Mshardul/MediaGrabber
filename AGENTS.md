@@ -16,7 +16,7 @@ Read [docs/coding-standards.md](docs/coding-standards.md) before writing code an
 - **Tests:** never change a test just to make it pass. The code and the test must both do what they are meant to do: settle the intended behaviour, then fix whichever side is wrong. Longer timeouts, retries, skips, added delays or weaker checks that only hide a fault are not fixes.
 - **Dependencies:** ask the user before adding a library or tool, and give the long-term case.
 - **Suppressions and check settings:** ask the user before adding a suppression or changing a lint or format setting or the check script.
-- **Git:** run no git commands unless the user asks. `make fix`, `make check`, `make fix-all` and `make check-all` may be run, although their script reads file lists and diffs from git.
+- **Git:** run `status`, `diff`, `log`, `show`, `blame`, `fetch` and `add` freely. Ask before `pull`, `stash`, `rebase`, `restore` or any unlisted command. Never run `commit`, `push`, anything forced, `reset`, `merge`, `checkout`, `switch`, `revert`, `cherry-pick`, `rm`, `clean`, `tag`, branch delete, `stash drop` or `stash clear`; give the user the command and a one-line reason. `make fix`, `make check`, `make fix-all` and `make check-all` may be run, although their script reads file lists and diffs from git.
 - **Planning:** read [docs/planning.md](docs/planning.md) before planning, designing, deferring or closing work.
 
 ## Definition of done

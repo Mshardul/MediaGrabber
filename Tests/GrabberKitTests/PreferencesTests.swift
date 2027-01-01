@@ -47,6 +47,26 @@ final class PreferencesTests: XCTestCase {
         XCTAssertEqual(prefs.maxAutoRetries, 5)
     }
 
+    func test_resetReturnsThirtyDays() {
+        let prefs = Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads)
+        prefs.unfinishedFileRetentionDays = 7
+        XCTAssertEqual(prefs.unfinishedFileRetentionDays, 7)
+
+        prefs.resetToDefaults()
+
+        XCTAssertEqual(prefs.unfinishedFileRetentionDays, 30)
+    }
+
+    func test_ffmpegVersionMatchesThePin() throws {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0 ..< 3 {
+            root.deleteLastPathComponent()
+        }
+        let lock = try String(contentsOf: root.appendingPathComponent("scripts/tools.lock"), encoding: .utf8)
+
+        XCTAssertTrue(lock.contains("ffmpeg \(ManagedTools.ffmpegVersion) "))
+    }
+
     func test_lastUsedDefaultsToDefaultDownloadFolder() {
         let prefs = Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads)
         XCTAssertEqual(prefs.lastUsedDownloadFolder, prefs.defaultDownloadFolder)

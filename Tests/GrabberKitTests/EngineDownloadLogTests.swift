@@ -49,6 +49,21 @@ final class EngineDownloadLogTests: XCTestCase {
         event["fields"] as? [String: String] ?? [:]
     }
 
+    func testVerifyAndPublishAreLogged() async {
+        let runner = FakeProcessRunner()
+        runner.script(Fix.completingScript(), forPathEndingIn: "yt-dlp")
+        let engine = Fix.engine(runner: runner, probe: successProbe(), log: LogWriter(directory: directory))
+        let collector = EventCollector(engine.events)
+
+        let id = await submitJob(engine, Fix.request())
+        await expectState(collector, id) { $0 == .completed }
+
+        let verified = await waitForEvents("job.file_verified", count: 1)
+        let published = await waitForEvents("job.file_published", count: 1)
+        XCTAssertEqual(verified.count, 1)
+        XCTAssertEqual(published.count, 1)
+    }
+
     func testJobStateChangesAreLogged() async {
         let runner = FakeProcessRunner()
         runner.script(Fix.completingScript(), forPathEndingIn: "yt-dlp")

@@ -35,6 +35,7 @@
 
     struct DummyNotificationRouter: NotificationRouting {
         func notifyJobFailed(title _: String, reason _: String) async {}
+        func notifyChoiceNeeded() async {}
     }
 
     struct DummyRevealSink: RevealSink {

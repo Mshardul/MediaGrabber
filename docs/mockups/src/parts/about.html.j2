@@ -1,6 +1,7 @@
 {# About and Developer: the tabbed shell and the two pages inside it. #}
 {% from "parts/window.html.j2" import window, rail %}
 {% from "parts/controls.html.j2" import button, text_link, icon %}
+{% from "parts/dialog.html.j2" import card %}
 
 {% macro about_window(tab) -%}
 {# Held first: inside the window call, caller() would mean the window's own. #}
@@ -24,7 +25,7 @@
     <p class="about-version">Version {{ data.APP_VERSION }} · {{ text_link("Check for updates") }}</p>
   </div>
   <div class="about-body">
-    <h3>About MediaGrabber</h3>
+    <h3 class="section-title">About MediaGrabber</h3>
     {% for paragraph in data.APP_ABOUT %}
     <p>{{ paragraph }}</p>
     {% endfor %}
@@ -52,7 +53,7 @@
     {% endfor %}
   </div>
   <div class="developer-bio">
-    <h3>About me</h3>
+    <h3 class="section-title">About me</h3>
     {% for theme, headline, paragraphs in data.DEVELOPER_VOICES %}
     <div class="only-{{ theme }}">
       {% for paragraph in paragraphs %}
@@ -72,8 +73,7 @@
 {# The Privacy statement opened from About: a reading modal over the Product page. #}
 {% macro privacy_dialog() -%}
 <div class="scrim">
-  <div class="dialog" role="dialog" aria-modal="true" aria-label="Privacy">
-    <header class="dialog-head type-info">{{ icon("lock") }}<h3>Privacy</h3></header>
+{% call card("Privacy", icon("lock"), "info", buttons=[("Close", "standard")]) %}
     <div class="dialog-body reading">
       <p class="reading-promise">{{ data.PRIVACY_PROMISE }}</p>
       {% for heading, blocks in data.PRIVACY_SECTIONS %}
@@ -81,7 +81,6 @@
       {% for kind, content in blocks %}{% if kind == "ul" %}<ul>{% for item in content %}<li>{{ item | safe }}</li>{% endfor %}</ul>{% else %}<p>{{ content }}</p>{% endif %}{% endfor %}
       {% endfor %}
     </div>
-    <footer class="dialog-buttons">{{ button("Close") }}</footer>
-  </div>
+{% endcall %}
 </div>
 {%- endmacro %}

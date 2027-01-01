@@ -1,6 +1,6 @@
 {% from "parts/controls.html.j2" import icon %}
 {% set screen_id = "icons-title-bar" %}
-{% set title = "Title bar icons (locked)" %}
+{% set title = "Title bar icons" %}
 {% set caption = "Each drawing large, then at the size it is used. Switch theme and palette above." %}
 {% set tickets = ["mg-010"] %}
 <div class="icon-sheet">
@@ -9,7 +9,7 @@
     ("Health chips", (("connection", "Connection"), ("sign-in", "Sign-in"), ("tools", "Tools"), ("storage", "Storage"))),
   ) %}
   <section class="icon-group">
-    <h3>{{ group }}</h3>
+    <h3 class="kicker">{{ group }}</h3>
     <ul>
       {% for name, label in names %}
       <li class="icon-tile">

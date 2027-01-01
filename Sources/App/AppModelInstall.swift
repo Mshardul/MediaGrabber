@@ -117,7 +117,10 @@ extension AppModel {
     func uninstall() async {
         let snapshot = await engine.currentSnapshot()
         let unfinished = UninstallCopy.unfinishedCount(snapshot.jobs.map(\.state))
-        let confirmed = await confirm(AppModelDialogs.uninstallConfirmation(unfinished: unfinished))
+        let waiting = snapshot.jobs.count { $0.state == .awaitingNameChoice }
+        let confirmed = await confirm(
+            AppModelDialogs.uninstallConfirmation(unfinished: unfinished, waiting: waiting)
+        )
         guard confirmed else { return }
         stopConsumer()
         let effects = LiveUninstallEffects(
@@ -186,6 +189,8 @@ final class LiveUninstallEffects: UninstallEffects, @unchecked Sendable {
     }
 
     func deleteFootprint() throws {
+        // First: the list of working folders is part of what is removed next.
+        try WorkFolderSweep.removeAll(locations: locations)
         try AppFootprint.remove(in: locations)
     }
 

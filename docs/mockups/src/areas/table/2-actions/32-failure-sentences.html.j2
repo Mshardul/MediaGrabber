@@ -1,11 +1,14 @@
 {% from "parts/window.html.j2" import window, rail %}
-{% set screen_id = "table-failure-sentences" %}
-{% set title = "Failure sentences" %}
-{% set caption = "Each failure says what happened and the next step, as the hover popup shows it." %}
-{% set tickets = ["mg-018"] %}
+{% set screen_id = "table-hover-texts" %}
+{% set title = "Hover texts" %}
+{% set caption = "What a row's status icon says on hover or keyboard focus: the status and its short detail, counting down where it has a time, or a failure's reason and next step." %}
+{% set tickets = ["mg-018", "mg-063"] %}
 {% call window() %}
 <div class="sheet">
   <ul class="sentences">
+    {% for download in data.TABLE_ALL if download.remark and download.state != "failed" %}
+    <li><span class="remark">{{ data.STATE_LABELS[download.state] }} · {{ download.remark }}</span></li>
+    {% endfor %}
     {% for sentence in data.FAILURE_SENTENCES.values() %}
     <li><span class="remark">{{ sentence }}</span></li>
     {% endfor %}

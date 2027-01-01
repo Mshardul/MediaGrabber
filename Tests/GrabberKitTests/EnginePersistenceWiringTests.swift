@@ -10,7 +10,7 @@ final class EnginePersistenceWiringTests: XCTestCase {
         probe: FakeMetadataProbe,
         persistence: FakeQueuePersisting,
         cap: Int = 2,
-        ffprobeURL: URL? = nil
+        ffprobeURL: URL? = EngineFixture.ffprobe
     ) -> DownloadEngine {
         DownloadEngine(
             dependencies: EngineDependencies(
@@ -20,6 +20,7 @@ final class EnginePersistenceWiringTests: XCTestCase {
                 ytDlp: .fixed(Fix.ytDlp),
                 jobLogDir: Fix.scratchLogDir(),
                 cookieBrowsers: TestLocations.make().browsers,
+                locations: TestLocations.make(),
                 debugFlags: EngineDebugFlags(concurrencyCapOverride: cap),
                 ffprobeURL: ffprobeURL,
                 ffprobeIsExecutable: { _ in ffprobeURL != nil },
@@ -98,13 +99,10 @@ final class EnginePersistenceWiringTests: XCTestCase {
         XCTAssertEqual(snapshot.jobs.last?.progress?.fraction, 1)
     }
 
-    func test_restoreCompleted_recoversSizeFromTheFinishedFile() async throws {
-        let dest = Fix.scratchDestFolder()
-        let file = dest.appendingPathComponent("Clip.mp4")
-        try Data(repeating: 7, count: 2048).write(to: file)
-        let finished = try PersistedJob(
+    private func savedRow(destination: URL) throws -> PersistedJob {
+        try PersistedJob(
             id: XCTUnwrap(UUID(uuidString: "00000000-0000-0000-0000-00000000000a")),
-            request: Fix.request(url: "https://archive.org/details/old", destFolder: dest),
+            request: Fix.request(url: "https://archive.org/details/old", destFolder: destination),
             title: "Clip",
             extractor: "youtube",
             durationSeconds: 10,
@@ -112,72 +110,51 @@ final class EnginePersistenceWiringTests: XCTestCase {
             addedAt: Date(timeIntervalSince1970: 1),
             finishedAt: Date(timeIntervalSince1970: 2)
         )
-        let engine = engine(
-            runner: FakeProcessRunner(),
-            probe: FakeMetadataProbe(),
-            persistence: FakeQueuePersisting()
-        )
-
-        await engine.restore(active: [], history: [finished])
-        let snapshot = await engine.currentSnapshot()
-
-        XCTAssertEqual(snapshot.jobs.first?.sizeBytes, 2048)
-        XCTAssertEqual(snapshot.jobs.first?.progress?.fraction, 1)
-        XCTAssertEqual(
-            snapshot.jobs.first?.outputFiles.map(\.standardizedFileURL.path),
-            [file.standardizedFileURL.path]
-        )
     }
 
-    func test_restoreCompletedBest_probesResolutionWhenItWasNotSaved() async throws {
+    func test_completedRowWithoutReceiptStaysSavedAndIsNotGuessed() async throws {
         let dest = Fix.scratchDestFolder()
-        let file = dest.appendingPathComponent("Clip.mp4")
-        try Data(repeating: 7, count: 32).write(to: file)
+        try Data(repeating: 7, count: 2048).write(to: dest.appendingPathComponent("Clip.mp4"))
         let runner = FakeProcessRunner()
-        runner.script(
-            .stdout(
-                "{\"format\":{\"duration\":\"10\"},\"streams\":[{\"codec_type\":\"video\",\"height\":720}]}"
-            ),
-            forPathEndingIn: "ffprobe"
-        )
-        let finished = try PersistedJob(
-            id: XCTUnwrap(UUID(uuidString: "00000000-0000-0000-0000-00000000000b")),
-            request: DownloadRequest(
-                url: "https://archive.org/details/best",
-                destFolder: dest,
-                kind: .video(maxHeight: Int.max),
-                container: "mp4"
-            ),
-            title: "Clip",
-            extractor: "youtube",
-            durationSeconds: 10,
-            state: .completed,
-            addedAt: Date(timeIntervalSince1970: 1),
-            finishedAt: Date(timeIntervalSince1970: 2)
-        )
-        let persistence = FakeQueuePersisting()
-        let engine = engine(
-            runner: runner,
-            probe: FakeMetadataProbe(),
-            persistence: persistence,
-            ffprobeURL: URL(fileURLWithPath: "/opt/homebrew/bin/ffprobe")
-        )
+        let engine = engine(runner: runner, probe: FakeMetadataProbe(), persistence: FakeQueuePersisting())
 
-        await engine.restore(active: [], history: [finished])
-        let quality = await waitForQuality(engine)
+        try await engine.restore(active: [], history: [savedRow(destination: dest)])
+        let job = await engine.currentSnapshot().jobs.first
 
-        XCTAssertEqual(quality, "720p")
-        XCTAssertEqual(persistence.lastHistorySave?.first?.actualQuality, "720p")
+        XCTAssertEqual(job?.state, .completed)
+        XCTAssertEqual(job?.progress?.fraction, 1)
+        XCTAssertEqual(job?.outputFiles, [])
+        XCTAssertNil(job?.sizeBytes)
+        XCTAssertTrue(runner.launches.isEmpty)
     }
 
-    private func waitForQuality(_ engine: DownloadEngine) async -> String? {
-        for _ in 0 ..< 50 {
-            if let quality = await engine.currentSnapshot().jobs.first?.actualQuality {
-                return quality
-            }
-            try? await Task.sleep(for: .milliseconds(20))
-        }
-        return await engine.currentSnapshot().jobs.first?.actualQuality
+    func test_restoreLeavesAMissingSavedFileSaved() async throws {
+        let dest = Fix.scratchDestFolder()
+        var row = try savedRow(destination: dest)
+        row.outputFiles = [dest.appendingPathComponent("gone.mp4")]
+        let engine = engine(
+            runner: FakeProcessRunner(), probe: FakeMetadataProbe(), persistence: FakeQueuePersisting()
+        )
+
+        await engine.restore(active: [], history: [row])
+
+        let job = await engine.currentSnapshot().jobs.first
+        XCTAssertEqual(job?.state, .completed)
+        XCTAssertEqual(job?.outputFiles, row.outputFiles)
+    }
+
+    func test_aJobInBothSavedFilesIsRestoredOnceFromHistory() async throws {
+        let finished = try savedRow(destination: Fix.scratchDestFolder())
+        var queued = finished
+        queued.state = .queued
+        let engine = engine(
+            runner: FakeProcessRunner(), probe: FakeMetadataProbe(), persistence: FakeQueuePersisting()
+        )
+
+        await engine.restore(active: [queued], history: [finished])
+
+        let states = await engine.currentSnapshot().jobs.map(\.state)
+        XCTAssertEqual(states, [.completed])
     }
 
     func test_fullMetadataRestoredJob_noProbeSpawned_straightToDownload() async {

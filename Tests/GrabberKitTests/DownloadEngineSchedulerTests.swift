@@ -249,11 +249,14 @@ final class DownloadEngineSchedulerTests: XCTestCase {
         let runner = FakeProcessRunner()
         runner.perLineDelay = .milliseconds(10)
         runner.script(
-            Fix.completingScript([
-                Fix.progressLine(" 25.0%", total: "5000"),
-                Fix.progressLine(" 60.0%", total: "9999"),
-                Fix.progressLine("100.0%", total: "9999")
-            ]),
+            .init(
+                lines: [
+                    Fix.progressLine(" 25.0%", total: "5000"),
+                    Fix.progressLine(" 60.0%", total: "9999"),
+                    Fix.progressLine("100.0%", total: "9999")
+                ],
+                staysRunning: true
+            ),
             forPathEndingIn: "yt-dlp"
         )
         let probe = FakeMetadataProbe()
@@ -262,8 +265,10 @@ final class DownloadEngineSchedulerTests: XCTestCase {
         let collector = EventCollector(engine.events)
 
         let id = await submitJob(engine, Fix.request())
-        _ = await collector.waitForState(id) { $0 == .completed }
+        _ = await collector.waitForState(id) { $0 == .running }
 
-        XCTAssertEqual(collector.latestSnapshot()?.jobs.first { $0.id == id }?.sizeBytes, 5000)
+        let size = await reportedSize(engine, id)
+        XCTAssertEqual(size, 5000)
+        await engine.cancel(id)
     }
 }

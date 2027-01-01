@@ -32,13 +32,11 @@ final class EngineRetryClientTests: XCTestCase {
     func testBotCheckRetryUsesTheNextClient() async {
         let clock = FakeClock(now: Date(timeIntervalSince1970: 0))
         let dir = Fix.scratchDestFolder()
-        let file = dir.appendingPathComponent("Clip.mp4")
-        FileManager.default.createFile(atPath: file.path, contents: Data("x".utf8))
         let runner = FakeProcessRunner()
         runner.scripts(
             [
                 .stderr("ERROR: Sign in to confirm you're not a bot", exitCode: 1),
-                Fix.completingScript([.stdout("[download] Destination: \(file.path)")])
+                Fix.completingScript()
             ],
             forPathEndingIn: "yt-dlp"
         )

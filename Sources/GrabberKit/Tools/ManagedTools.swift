@@ -16,6 +16,9 @@ public struct ManagedTools: Sendable {
         resourceRoot.appendingPathComponent("Tools/yt-dlp")
     }
 
+    // Matches the pin in scripts/tools.lock; asking the tool would cost a launch per download.
+    public static let ffmpegVersion = "7.1.1"
+
     public var ffmpegURL: URL {
         resourceRoot.appendingPathComponent("Tools/ffmpeg")
     }

@@ -6,7 +6,9 @@ final class FailurePresentationTests: XCTestCase {
         .rateLimited(), .geoBlocked, .private, .unavailable, .ageRestricted,
         .networkDown, .cookieReadFailed, .diskFull, .permissionDenied,
         .incomplete, .depMissing, .botCheck, .sabrGated, .formatsMissing,
-        .potProviderDown, .forbidden, .accessDenied, .passcodeRequired, .passcodeRejected, .unknown(raw: "ERROR: boom")
+        .potProviderDown, .forbidden, .accessDenied, .passcodeRequired, .passcodeRejected,
+        .mediaToolsUnavailable, .unfinishedFile, .fileCheckFailed, .nameTooLong, .destinationUnavailable,
+        .unknown(raw: "ERROR: boom")
     ]
 
     func test_passcodeClassesOfferEnterPasscodeAndRestart() {
@@ -53,7 +55,14 @@ final class FailurePresentationTests: XCTestCase {
             "disk_full": "The disk is full. Free some space, then try again.",
             "permission_denied": "The download folder isn't writable. Allow writing to it, then try again.",
             "access_denied": "macOS refused access to a file. Try again, or open Log for the details.",
-            "incomplete": "The download kept ending early. Check your connection, then try again."
+            "incomplete": "The download kept ending early. Check your connection, then try again.",
+            "media_tools_unavailable": "MediaGrabber's media tools couldn't be used. Reinstall MediaGrabber, "
+                + "then try again.",
+            "unfinished_file": "The download didn't finish as one playable file. Try again.",
+            "file_check_failed": "The saved file couldn't be checked. Try again.",
+            "name_too_long": "The file name is too long for this folder. Choose a shorter file name format, "
+                + "then try again.",
+            "destination_unavailable": "The download folder isn't available. Reconnect its drive, then try again."
         ]
         XCTAssertEqual(Set(cases.map(\.key)), Set(agreed.keys))
         for errorClass in cases {

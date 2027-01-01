@@ -61,14 +61,15 @@
                 integrityVerdict: integrity,
                 availableActions: DownloadEngine.availableActions(for: state, signInAdvice: signInAdvice),
                 probeWaitUntil: probeWaitUntil,
-                signInAdvice: signInAdvice
+                signInAdvice: signInAdvice,
+                nameClash: state == .awaitingNameChoice ? "clip\(number).mp4" : nil
             )
         }
 
         private var isFinished: Bool {
             switch state {
             case .completed, .cancelled, .failed: true
-            case .queued, .probing, .running, .paused, .waitingForNetwork, .cooldown: false
+            case .queued, .probing, .running, .paused, .waitingForNetwork, .cooldown, .awaitingNameChoice: false
             }
         }
 

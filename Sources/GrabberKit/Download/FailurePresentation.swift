@@ -44,7 +44,14 @@ public struct FailurePresentation: Sendable, Equatable {
         "pot_provider_down": "This download couldn't be verified. Fix the check at the top of the window, "
             + "then try again.",
         "passcode_required": "This recording needs a passcode. Choose Enter passcode.",
-        "passcode_rejected": "That passcode didn't work. Choose Enter passcode to try again."
+        "passcode_rejected": "That passcode didn't work. Choose Enter passcode to try again.",
+        "media_tools_unavailable": "MediaGrabber's media tools couldn't be used. Reinstall MediaGrabber, "
+            + "then try again.",
+        "unfinished_file": "The download didn't finish as one playable file. Try again.",
+        "file_check_failed": "The saved file couldn't be checked. Try again.",
+        "name_too_long": "The file name is too long for this folder. Choose a shorter file name format, "
+            + "then try again.",
+        "destination_unavailable": "The download folder isn't available. Reconnect its drive, then try again."
     ]
 
     private static let passcodeKeys: Set<String> = ["passcode_required", "passcode_rejected"]

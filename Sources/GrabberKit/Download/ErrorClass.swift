@@ -18,6 +18,11 @@ public enum ErrorClass: Sendable, Equatable, Codable {
     case potProviderDown
     case passcodeRequired
     case passcodeRejected
+    case mediaToolsUnavailable
+    case unfinishedFile
+    case fileCheckFailed
+    case nameTooLong
+    case destinationUnavailable
     case unknown(raw: String)
 
     private enum CodingKeys: String, CodingKey {
@@ -46,6 +51,11 @@ public enum ErrorClass: Sendable, Equatable, Codable {
         "potProviderDown": { @Sendable _ in .potProviderDown },
         "passcodeRequired": { @Sendable _ in .passcodeRequired },
         "passcodeRejected": { @Sendable _ in .passcodeRejected },
+        "mediaToolsUnavailable": { @Sendable _ in .mediaToolsUnavailable },
+        "unfinishedFile": { @Sendable _ in .unfinishedFile },
+        "fileCheckFailed": { @Sendable _ in .fileCheckFailed },
+        "nameTooLong": { @Sendable _ in .nameTooLong },
+        "destinationUnavailable": { @Sendable _ in .destinationUnavailable },
         "unknown": { @Sendable in try .unknown(raw: $0.decode(String.self, forKey: .value)) }
     ]
 
@@ -70,6 +80,11 @@ public enum ErrorClass: Sendable, Equatable, Codable {
         case .potProviderDown: "potProviderDown"
         case .passcodeRequired: "passcodeRequired"
         case .passcodeRejected: "passcodeRejected"
+        case .mediaToolsUnavailable: "mediaToolsUnavailable"
+        case .unfinishedFile: "unfinishedFile"
+        case .fileCheckFailed: "fileCheckFailed"
+        case .nameTooLong: "nameTooLong"
+        case .destinationUnavailable: "destinationUnavailable"
         case .unknown: "unknown"
         }
     }

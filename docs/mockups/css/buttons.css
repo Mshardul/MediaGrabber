@@ -1,0 +1,22 @@
+/* Buttons, pickers and the spinner. */
+/* Buttons and pickers: one fixed width, three heights */
+.btn,.picker{display:inline-flex;flex:none;align-items:center;gap:var(--sp-2);width:var(--btn-w-wide);height:var(--btn-h-standard);padding:0 var(--sp-2);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-control);background:var(--panel);color:var(--text);font:600 var(--fs-small) var(--font-body);cursor:pointer}
+.btn{justify-content:center}
+.picker{justify-content:space-between;padding:0 var(--sp-3)}
+.size-large{height:var(--btn-h-large);font:var(--w-display) var(--fs-btn-large) var(--font-display)}
+.size-compact{height:var(--btn-h-compact);font-size:var(--fs-kicker)}
+.btn-main{background:var(--go-fill);color:var(--on-accent)}
+:root[data-theme="aurora"] .btn-main{border-color:transparent}
+.btn-danger{background:var(--danger-fill);color:var(--on-danger)}
+.btn-plain{background:transparent;border-color:transparent}
+/* Compact width in dialogs, popups, alerts, toolbars, the Developer links and Grab; text-only buttons have no box, so they hug */
+.dialog .btn:not(.btn-icon,.btn-plain),.popover .btn:not(.btn-icon,.btn-plain),.alerts .btn:not(.btn-icon,.btn-plain),.table-tools .btn:not(.btn-icon,.btn-plain),.picker-tools .btn,.log-row .btn,.link-actions .btn,.grab .btn{width:var(--btn-w-compact)}
+.btn-plain:not(.btn-icon){width:auto;padding:0 var(--sp-2)}
+.btn-plain:not(.btn-icon,:disabled){color:var(--accent-ink)}
+:root[data-theme="tapedeck"] .btn-plain:not(.btn-icon,:disabled){color:var(--accent-2)}
+.btn-plain:not(.btn-icon,:disabled):is(:hover,.is-hover) .btn-label{text-decoration:underline;text-underline-offset:var(--underline-offset)}
+.btn-icon{justify-content:center;padding:0;width:var(--btn-h-standard)}
+.btn-icon.size-large{width:var(--btn-h-large)}
+.btn-icon.size-compact{width:var(--btn-h-compact)}
+.btn:disabled{opacity:.45;cursor:default}
+.spinner{flex:none;width:var(--spinner-size);height:var(--spinner-size);border:var(--line-w) solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite}

@@ -1,0 +1,31 @@
+/* The review header, front page and screen captions around the mockups. */
+/* Review header: page menu and theme switcher */
+.doc-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-6);align-items:center;padding:var(--sp-3) var(--sp-5);background:var(--doc-panel);border-bottom:var(--hair-w) solid var(--doc-line);font:var(--fs-small) var(--font-mono)}
+.doc-menu,.doc-switch,.doc-group{display:flex;flex-wrap:wrap;gap:var(--sp-1);align-items:center}
+.doc-menu a,.doc-menu span{padding:var(--sp-1) var(--sp-2);border-radius:var(--r-chip);text-decoration:none}
+.doc-menu a[aria-current="page"],.doc-submenu a[aria-current="page"]{background:var(--doc-on-bg);color:var(--doc-on-text)}
+.doc-submenu{display:flex;flex-wrap:wrap;gap:var(--sp-1);order:1;flex-basis:100%;padding-top:var(--sp-2);border-top:var(--hair-w) solid var(--doc-line)}
+.doc-submenu a{padding:var(--sp-1) var(--sp-2);border-radius:var(--r-chip);text-decoration:none}
+.doc-index{display:flex;align-items:flex-start;border:var(--hair-w) solid var(--doc-line);background:var(--doc-panel)}
+.doc-index [hidden]{display:none}
+.doc-index ul{list-style:none}
+.doc-index .doc-column{flex:0 0 var(--index-column);align-self:stretch;padding:var(--sp-3);border-right:var(--hair-w) solid var(--doc-line)}
+.doc-index li{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2);padding:var(--sp-1) var(--sp-2)}
+.doc-index li.picked{background:color-mix(in srgb,var(--doc-line) 35%,transparent)}
+.doc-index li button{padding:var(--sp-1) var(--sp-3);border:var(--hair-w) solid var(--doc-line);background:transparent;color:var(--doc-text);cursor:pointer}
+.doc-index .last{flex:1;border-right:0}
+.doc-index .doc-empty{color:var(--doc-dim)}
+.doc-menu span{color:var(--doc-dim);opacity:.6}
+.doc-switch{margin-left:auto;gap:var(--sp-2) var(--sp-4)}
+.doc-switch button{font:var(--fs-kicker) var(--font-mono);padding:var(--sp-1) var(--sp-2);border:var(--hair-w) solid var(--doc-line);border-radius:var(--r-chip);background:transparent;color:var(--doc-text);cursor:pointer}
+.doc-switch button[aria-pressed="true"]{background:var(--doc-on-bg);color:var(--doc-on-text);border-color:var(--doc-on-bg)}
+
+.doc-main{width:var(--doc-w);max-width:100%;overflow-x:auto;margin:0 auto;padding:var(--sp-6) var(--sp-5) 0}
+.doc-title{font:var(--w-display) var(--fs-section)/1.3 var(--font-display);margin-bottom:var(--sp-4)}
+
+.screen{margin-bottom:var(--sp-8);scroll-margin-top:var(--sp-8)}
+.screen > figcaption{font:var(--fs-small) var(--font-mono);margin-bottom:var(--sp-3)}
+.screen > figcaption b{margin-right:var(--sp-2)}
+
+.sprite{position:absolute;width:0;height:0}
+.screen-planned{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin:calc(var(--sp-2) * -1) 0 var(--sp-3)}

@@ -5,10 +5,20 @@ public final class FakeProcessRunner: ProcessRunning, Sendable {
     public struct Script: Sendable {
         public var lines: [ProcessLine]
         public var exitCode: Int32
+        public var staysRunning: Bool
+        // A download that exits 0 leaves a file and reports it, as the downloader does.
+        public var producesFile: Bool
 
-        public init(lines: [ProcessLine] = [], exitCode: Int32 = 0) {
+        public init(
+            lines: [ProcessLine] = [],
+            exitCode: Int32 = 0,
+            staysRunning: Bool = false,
+            producesFile: Bool = true
+        ) {
             self.lines = lines
             self.exitCode = exitCode
+            self.staysRunning = staysRunning
+            self.producesFile = producesFile
         }
 
         public static func stdout(_ text: String, exitCode: Int32 = 0) -> Script {
@@ -29,6 +39,7 @@ public final class FakeProcessRunner: ProcessRunning, Sendable {
     private struct Delays {
         var perRun: Duration = .zero
         var perLine: Duration = .zero
+        var stop: Duration = .zero
     }
 
     private struct State {
@@ -54,6 +65,12 @@ public final class FakeProcessRunner: ProcessRunning, Sendable {
     public var perLineDelay: Duration {
         get { box.read { $0.delays.perLine } }
         set { box.mutate { $0.delays.perLine = newValue } }
+    }
+
+    // How long a cancelled run takes to exit.
+    public var stopDelay: Duration {
+        get { box.read { $0.delays.stop } }
+        set { box.mutate { $0.delays.stop = newValue } }
     }
 
     public var launches: [ProcessLaunch] {
@@ -84,13 +101,43 @@ public final class FakeProcessRunner: ProcessRunning, Sendable {
     }
 
     public func run(_ launch: ProcessLaunch) -> ProcessExecution {
+        // A file check nobody scripted passes, and does not count as a launch.
+        if launch.executableURL.lastPathComponent == "ffprobe", !hasScript(for: launch) {
+            return makeExecution(script: .stdout(Self.playableFile), delays: Delays())
+        }
         let (script, delays) = box.mutate { state -> (Script, Delays) in
             state.launches.append(launch)
             state.currentConcurrent += 1
             state.maxConcurrent = max(state.maxConcurrent, state.currentConcurrent)
             return (resolveScript(launch, &state), state.delays)
         }
-        return makeExecution(script: script, delays: delays)
+        return makeExecution(script: finishing(script, launch), delays: delays)
+    }
+
+    private static let playableFile = "{\"format\":{\"duration\":\"36000\"},\"streams\":["
+        + "{\"codec_type\":\"video\",\"height\":1080},"
+        + "{\"codec_type\":\"audio\",\"codec_name\":\"aac\"},{\"codec_type\":\"audio\",\"codec_name\":\"mp3\"}]}"
+
+    private func hasScript(for launch: ProcessLaunch) -> Bool {
+        box.read { state in
+            state.scripts[launch.executableURL.path] != nil
+                || state.scripts[launch.executableURL.lastPathComponent] != nil
+                || orderedKey(for: launch, in: state) != nil
+        }
+    }
+
+    private func finishing(_ script: Script, _ launch: ProcessLaunch) -> Script {
+        guard script.producesFile, script.exitCode == 0, !script.staysRunning,
+              let folder = launch.currentDirectoryURL
+        else { return script }
+        let file = folder.appendingPathComponent("download.mp4")
+        try? Data("video".utf8).write(to: file)
+        var finished = script
+        finished.lines += [
+            .stdout("MGSEL|{\"title\":\"Clip\",\"id\":\"x\",\"vcodec\":\"h264\",\"acodec\":\"aac\"}"),
+            .stdout("MGFILE|{\"filepath\":\"\(file.path)\"}")
+        ]
+        return finished
     }
 
     private func resolveScript(_ launch: ProcessLaunch, _ state: inout State) -> Script {
@@ -114,6 +161,15 @@ public final class FakeProcessRunner: ProcessRunning, Sendable {
     private func nonEmptyList(_ key: String, _ state: State) -> [Script]? {
         guard let list = state.orderedScripts[key], !list.isEmpty else { return nil }
         return list
+    }
+
+    private static func stop(_ exitBox: FakeExitBox, after delay: Duration) {
+        Task {
+            if delay != .zero {
+                try? await Task.sleep(for: delay)
+            }
+            exitBox.set(ProcessResult(exitCode: -15, wasCancelled: true))
+        }
     }
 
     private func makeExecution(script: Script, delays: Delays) -> ProcessExecution {
@@ -142,6 +198,9 @@ public final class FakeProcessRunner: ProcessRunning, Sendable {
                 }
                 continuation.yield(line)
             }
+            if script.staysRunning {
+                try await Task.sleep(for: .seconds(3600))
+            }
             continuation.finish()
             if markSettled() {
                 exitBox.set(ProcessResult(exitCode: script.exitCode, wasCancelled: false))
@@ -160,7 +219,7 @@ public final class FakeProcessRunner: ProcessRunning, Sendable {
                         $0.cancelledCount += 1
                         $0.currentConcurrent -= 1
                     }
-                    exitBox.set(ProcessResult(exitCode: -15, wasCancelled: true))
+                    Self.stop(exitBox, after: delays.stop)
                 }
             }
         }

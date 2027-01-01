@@ -88,6 +88,71 @@ final class PlaylistPickerModelTests: XCTestCase {
         XCTAssertEqual(model.footerLine, "3 of 3 selected · 1 already in queue · ≈ 1:01:01")
     }
 
+    private func listed(
+        in folder: URL,
+        template: String = "%(title)s.%(ext)s"
+    ) -> [ListedVideo] {
+        dump().entries.map { entry in
+            let request = DownloadRequest(
+                url: entry.watchURL, destFolder: folder, kind: .video(maxHeight: 1080), container: "mp4",
+                filenameTemplate: template
+            )
+            return ListedVideo(index: entry.playlistIndex, title: entry.title, request: request)
+        }
+    }
+
+    private func folderHolding(_ name: String) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("x".utf8).write(to: folder.appendingPathComponent(name))
+        return folder
+    }
+
+    func test_marksVideosWhoseFileExists() async throws {
+        let folder = try folderHolding("Moon Tide.mp4")
+
+        let here = await PlaylistPickerModel.filesHere(listed(in: folder))
+
+        XCTAssertEqual(here, [2])
+    }
+
+    func test_formatNeedingUploaderMarksNothing() async throws {
+        let folder = try folderHolding("Moon Tide.mp4")
+
+        let here = await PlaylistPickerModel.filesHere(
+            listed(in: folder, template: "%(uploader)s %(title)s.%(ext)s")
+        )
+
+        XCTAssertTrue(here.isEmpty)
+    }
+
+    func test_choiceAppliesOnlyToMarkedVideos() {
+        var model = PlaylistPickerModel(dump: dump(), existing: [], showPlaylistBanner: false)
+        model.filesHere = [2]
+        model.filesHereChoice = .replace
+
+        XCTAssertEqual(model.nameChoice(for: 2), .replace)
+        XCTAssertNil(model.nameChoice(for: 1))
+    }
+
+    func test_skipChoiceLeavesMarkedVideosOut() {
+        var model = PlaylistPickerModel(dump: dump(), existing: [], showPlaylistBanner: false)
+        model.filesHere = [2]
+        model.filesHereChoice = .skip
+
+        XCTAssertEqual(model.submitted, [1, 3])
+    }
+
+    func test_noControlWhenNothingCheckedIsMarked() {
+        var model = PlaylistPickerModel(dump: dump(), existing: [], showPlaylistBanner: false)
+        model.filesHere = [2]
+        XCTAssertTrue(model.showsFilesHereChoice)
+
+        model.checked.remove(2)
+
+        XCTAssertFalse(model.showsFilesHereChoice)
+    }
+
     private func dump() -> PlaylistDump {
         PlaylistDump(
             title: "Playlist",

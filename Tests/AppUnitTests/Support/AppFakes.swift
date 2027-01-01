@@ -3,6 +3,11 @@ import Foundation
 @testable import MediaGrabber
 import TestSupport
 
+struct NameAnswer: Equatable {
+    let id: UUID
+    let choice: NameChoice
+}
+
 final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
     let box = LockedBox(State())
     let continuation: AsyncStream<QueueEvent>.Continuation
@@ -15,6 +20,7 @@ final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
         var resumed: [UUID] = []
         var cancelled: [UUID] = []
         var removed: [UUID] = []
+        var nameChoices: [NameAnswer] = []
         var retried: [UUID] = []
         var retriedWithCookies: [UUID] = []
         var forceStarted: [UUID] = []
@@ -219,6 +225,10 @@ final class FakeEngine: DownloadEngineProtocol, @unchecked Sendable {
 
     func cancel(_ jobID: UUID) async {
         box.mutate { $0.cancelled.append(jobID) }
+    }
+
+    func resolveNameClash(_ jobID: UUID, _ choice: NameChoice) async {
+        box.mutate { $0.nameChoices.append(NameAnswer(id: jobID, choice: choice)) }
     }
 
     func remove(_ jobID: UUID) async {

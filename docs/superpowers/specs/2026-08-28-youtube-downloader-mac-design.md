@@ -268,7 +268,7 @@ The full visual design — colour tokens, type scale, radii, spacing, per-skin r
 - **No Status column as default chrome.** Status column stays in Columns (hidden by default); rail is the everyday filter. Status labels are the nine `JobState`s 1:1 (plain-language aliases only — no invented labels such as `retrying`). Detail (queue `#N`, backoff, host rate, failure reason) → **Remark** (hover + keyboard focus; optional Columns-menu column; a11y not hover-only). Short Remark catalog: `job-status-and-actions.md` §5.
 - **Default-visible columns:** Title · Progress · Speed · ETA · Type · Quality · Size · **Actions**. Hidden by default include Status · Site · Remark · Added at · Finished at · Duration · Destination · Attempt · Client used. Full table in design-system §4.2.3.
 - Columns are **draggable to reorder**. Actions is pinned last and cannot hide or move; Title cannot hide but can move. Column order, visibility, widths, the active sort, and filters persist.
-- **One active sort column** (`↕` cycles asc → desc → off; a new column's `↕` clears the previous); per-column **filter** (`▽` opens a menu) where meaningful; Progress / Speed / ETA / Size are sort-only; Actions is neither. Nil values sort last regardless of direction.
+- **One active sort column** (`↕` cycles asc → desc → off; a new column's `↕` clears the previous); per-column **filter** (`▽` opens a menu) where meaningful; Progress / ETA / Size are sort-only; Speed and Remark do not sort; Actions is neither. Nil values sort last regardless of direction.
 - **Title** truncates with an ellipsis at a fixed max width and carries the full title as a tooltip on hover — a row's height never grows to fit a long title.
 - **Site** shows the host's friendly display name (`YouTube`, `Vimeo`, `SoundCloud`, `Internet Archive`), the same mapping `HealthController`'s per-host chip already uses — never the raw domain.
 - **Actions** follow `job-status-and-actions.md`: pause / resume, cancel, force-start (conditional on queued; always on cooldown), restart / restart-with-sign-in, reveal, open in browser, remove, show log. **Remove** deletes the persistence entry; **Cancel** keeps `cancelled` in history. **Restart** always starts from attempt 0. Offer only enabled actions for the row’s state (absent, not merely disabled), unless Phase 11 plan chooses otherwise. Cap ~5 icons per row.
@@ -410,7 +410,7 @@ This section is written around YouTube, the hardest case. The mechanisms are per
 ### 7.7 Resume and integrity
 
 - On resume: verify the `.part` and `.ytdl` sidecar exist and are consistent; if the format URL rotated and yt-dlp cannot resume, restart that file clean rather than loop.
-- **IntegrityCheck** — after exit 0, run `ffprobe` on the outputs; if the duration is materially short of the metadata duration, or a file is unplayable → `.failed(incomplete)` with a re-download action.
+- **IntegrityCheck and delivery** — yt-dlp works only in the job's own folder. After exit 0 the app checks the file against the selected streams and duration, names it, moves it into place and records a receipt; only then is the job Saved. The rules are in [the download flow design](2026-12-29-download-flow-design.md).
 
 ### 7.8 Network and environment
 

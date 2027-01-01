@@ -50,6 +50,25 @@ final class OnboardingInstallerTests: XCTestCase {
         XCTAssertEqual(probe.probedURLs.last, CanaryProbe.url)
     }
 
+    func test_checkOutcomes_areReportedWhenTheCheckFinishes() async {
+        var outcomes: [Bool] = []
+        let passing = OnboardingInstaller(
+            log: LogWriter(directory: TestLocations.make().logs),
+            probe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
+            makeCanaryProbe: { _ in FakeMetadataProbe(default: FakeMetadataProbe.success(title: "ok")) },
+            onCheckFinished: { outcomes.append($0) }
+        )
+        await passing.check()
+        let failing = OnboardingInstaller(
+            log: LogWriter(directory: TestLocations.make().logs),
+            probe: FakeEnvironmentProbe(.with(ytDlp: true, ffmpeg: true)),
+            makeCanaryProbe: { _ in FakeMetadataProbe(default: .failure(.network)) },
+            onCheckFinished: { outcomes.append($0) }
+        )
+        await failing.check()
+        XCTAssertEqual(outcomes, [true, false])
+    }
+
     func test_failedTestRun_isLogged() async throws {
         let directory = TestLocations.make().logs
         let runner = FakeProcessRunner()

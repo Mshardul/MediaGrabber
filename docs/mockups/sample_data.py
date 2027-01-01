@@ -73,6 +73,7 @@ STATE_LABELS = {
     "queued": "Queued",
     "probing": "Probing",
     "running": "Downloading",
+    "awaitingNameChoice": "Needs a choice",
     "paused": "Paused",
     "waitingForNetwork": "Waiting for network",
     "cooldown": "Cooling down",
@@ -106,6 +107,18 @@ FAILURE_SENTENCES = {
     "potProviderDown": (
         "This download couldn't be verified. Fix the check "
         "at the top of the window, then try again."
+    ),
+    "mediaToolsUnavailable": (
+        "MediaGrabber's media tools couldn't be used. Reinstall MediaGrabber, then try again."
+    ),
+    "unfinishedFile": "The download didn't finish as one playable file. Try again.",
+    "fileCheckFailed": "The saved file couldn't be checked. Try again.",
+    "nameTooLong": (
+        "The file name is too long for this folder. "
+        "Choose a shorter file name format, then try again."
+    ),
+    "destinationUnavailable": (
+        "The download folder isn't available. Reconnect its drive, then try again."
     ),
     "passcodeRequired": "This recording needs a passcode. Choose Enter passcode.",
     "passcodeRejected": "That passcode didn't work. Choose Enter passcode to try again.",
@@ -221,6 +234,21 @@ DOWNLOADS = (
     _failed("Client call, 21 November", "Zoom", "passcodeRequired"),
     _failed("Onboarding session recording", "Zoom", "passcodeRejected"),
     _failed("Archive reel 12", "Web", "unknown"),
+    Download(
+        "Rain on the harbour, ten hours",
+        "YouTube",
+        "awaitingNameChoice",
+        quality="1080p",
+        size="1240 MB",
+        duration="10:00:00",
+        progress=100,
+        remark="A file with this name is already here.",
+    ),
+    _failed("Reel-to-reel splicing basics", "YouTube", "mediaToolsUnavailable"),
+    _failed("Dubbing tapes without hiss", "Vimeo", "unfinishedFile"),
+    _failed("A walk through the sound archive", "Internet Archive", "fileCheckFailed"),
+    _failed("Every track from the 1974 field sessions", "SoundCloud", "nameTooLong"),
+    _failed("Studio tour, part two", "YouTube", "destinationUnavailable"),
 )
 
 _COOLING = replace(DOWNLOADS[5], quality="1080p", size="305 MB", progress=20)
@@ -236,8 +264,24 @@ _QUEUED_AGAIN = Download(
 )
 
 # One row for each job state, plus a row with no title yet and a queued row that had started.
-TABLE_ALL = (*DOWNLOADS[:3], _UNTITLED, *DOWNLOADS[3:5], _COOLING, _QUEUED_AGAIN, *DOWNLOADS[6:10])
-IN_PROGRESS = ("queued", "probing", "running", "paused", "waitingForNetwork", "cooldown")
+TABLE_ALL = (
+    *DOWNLOADS[:3],
+    _UNTITLED,
+    *DOWNLOADS[3:5],
+    _COOLING,
+    _QUEUED_AGAIN,
+    *DOWNLOADS[6:10],
+    *(row for row in DOWNLOADS if row.state == "awaitingNameChoice"),
+)
+IN_PROGRESS = (
+    "queued",
+    "probing",
+    "running",
+    "paused",
+    "waitingForNetwork",
+    "cooldown",
+    "awaitingNameChoice",
+)
 TABLE_DOWNLOADING = tuple(row for row in TABLE_ALL if row.state in IN_PROGRESS)
 TABLE_DONE = tuple(row for row in TABLE_ALL if row.state == "completed")
 TABLE_INACTIVE = tuple(row for row in DOWNLOADS if row.state in ("cancelled", "failed"))
@@ -326,6 +370,7 @@ class Picker:
     rows: tuple[PickerRow, ...]
     query: str = ""
     queued: bool = False
+    files_here: bool = False
 
     @property
     def shown(self):
@@ -376,6 +421,13 @@ PICKER_QUEUED = Picker(
     ),
     queued=True,
 )
+PICKER_FILES_HERE = Picker(
+    tuple(
+        PickerRow(r.title, r.duration, r.size, note="File here" if index < 2 else "")
+        for index, r in enumerate(_FRESH)
+    ),
+    files_here=True,
+)
 PICKER_FILTERED = Picker(_FRESH, query="ap")
 PICKER_NONE = Picker(tuple(PickerRow(r.title, r.duration, r.size, checked=False) for r in _FRESH))
 PICKER_LONG = Picker(_FRESH + tuple(PickerRow(*item) for item in _LONG_EXTRA))
@@ -407,7 +459,7 @@ GROUP_MIXED = (
 )
 
 # Job states each action applies to.
-CANCELLABLE = ("queued", "probing", "running", "paused", "waitingForNetwork", "cooldown")
+CANCELLABLE = tuple(state for state in IN_PROGRESS if state != "awaitingNameChoice")
 GROUP_ACTIONS = (
     ("pause", "Pause all", ("running",)),
     ("restart", "Restart failed", ("failed", "cancelled")),
@@ -430,6 +482,14 @@ def rollup(children):
     return " · ".join(parts)
 
 
+def group_count(children):
+    """The short count a playlist row shows; the full counts are its hover text."""
+    done = sum(child.state == "completed" for child in children)
+    failed = sum(child.state == "failed" for child in children)
+    count = f"{done} of {len(children)}"
+    return f"{count} · {failed} failed" if failed else f"{count} done"
+
+
 def rollup_tenths(children):
     """Overall progress, rounded to the nearest ten percent."""
     total = sum(100 if c.state == "completed" else c.progress or 0 for c in children)
@@ -444,6 +504,7 @@ VIDEO_ACTIONS = (
     ("recovery", "restart", "Restart", ("failed", "cancelled")),
     ("recovery", "sign-in", "Restart with sign-in", ()),
     ("recovery", "lock", "Enter passcode", ()),
+    ("recovery", "question", "Choose file name", ("awaitingNameChoice",)),
     ("queue", "force-start", "Force start", ("cooldown",)),
     ("video", "reveal", "Reveal", ("completed",)),
     ("video", "open", "Open", tuple(STATE_LABELS)),
@@ -458,6 +519,7 @@ ACTION_WHY = {
     "Restart": "only after a failure or a cancel",
     "Restart with sign-in": "only when signing in could fix the failure",
     "Enter passcode": "only when a recording asks for one",
+    "Choose file name": "only while it waits for a file name",
     "Force start": "only when it is waiting to start",
     "Reveal": "only once it is saved",
     "Log": "not before it starts",
@@ -471,7 +533,7 @@ BAR_ALWAYS = ("Pause", "Resume", "Cancel", "Restart", "Remove")
 SIGN_IN_FAILURES = ("ageRestricted", "private", "botCheck")
 PASSCODE_FAILURES = ("passcodeRequired", "passcodeRejected")
 # Actions on one video only, so a selection's toolbar leaves them out.
-ROW_ONLY_ACTIONS = ("Enter passcode", "Reveal", "Open", "Log")
+ROW_ONLY_ACTIONS = ("Enter passcode", "Choose file name", "Reveal", "Open", "Log")
 
 
 def offers(download, label, states):
@@ -669,7 +731,7 @@ _CANT_UPDATE = _issue(
     "warning",
     50,
     "MediaGrabber can't update itself here",
-    "Move it into Applications to keep it up to date. Your downloads stay where they are.",
+    "Move it to get the updates that keep downloads working. Your downloads stay where they are.",
     "Move to Applications",
 )
 _APP_UPDATE = _issue(
@@ -756,6 +818,7 @@ def worst_level(sample, category):
 
 @dataclass(frozen=True)
 class DialogSpec:
+    when: str
     kind: str
     title: str
     message: str
@@ -765,159 +828,232 @@ class DialogSpec:
 
 
 _CANCEL = ("Cancel", "standard")
-_REMOVE_MESSAGE = "Saved files stay. Partial files and logs are deleted."
-_UNINSTALL = "App data is deleted; downloads stay."
+_REMOVE_MESSAGE = "You keep the files you already have."
+_LOST = "You'll lose 1 new video that still needs a name."
+_UNINSTALL = "The app and its list go. You keep your files."
 _KEEP_CANCEL = (("Keep downloading", "standard"), ("Cancel downloads", "danger"))
 
 # Wording and buttons follow the dialog table in the design system; the filled button is last.
 DIALOGS = {
     "links": (
         DialogSpec(
-            "info",
-            "Download again?",
-            "You've already downloaded this.",
-            (_CANCEL, ("Download again", "main")),
+            when="You add a link you already downloaded.",
+            kind="info",
+            title="Download again?",
+            message="You've already downloaded this.",
+            buttons=(_CANCEL, ("Download again", "main")),
         ),
         DialogSpec(
-            "info",
-            "Already in your list",
-            "This link hasn't finished downloading.",
-            (("Download again", "standard"), ("Cancel", "main")),
+            when="A running download's file name is already taken.",
+            kind="info",
+            title="A file with this name is already here",
+            message="Replace moves “Rain on the har…n hours.mp4” to the Trash.",
+            buttons=(("Skip", "plain"), ("Replace", "standard"), ("Keep both", "main")),
         ),
         DialogSpec(
-            "info",
-            "Try this one again?",
-            "It's in your list but didn't finish.",
-            (_CANCEL, ("Restart", "main")),
+            when="File name taken, on a drive with no Trash.",
+            kind="info",
+            title="A file with this name is already here",
+            message="Replace deletes “Rain on the har…n hours.mp4”.",
+            buttons=(("Skip", "plain"), ("Replace", "standard"), ("Keep both", "main")),
+        ),
+        DialogSpec(
+            when="You remove a download that still needs a name.",
+            kind="error",
+            title="Delete this download?",
+            message="You'll lose this new video. It still needs a name.",
+            buttons=(("Delete", "standard"), ("Keep", "main")),
+        ),
+        DialogSpec(
+            when="You add a link that is still in progress.",
+            kind="info",
+            title="Already in your list",
+            message="This link hasn't finished downloading.",
+            buttons=(("Download again", "standard"), ("Cancel", "main")),
+        ),
+        DialogSpec(
+            when="You add a link that failed or was cancelled.",
+            kind="info",
+            title="Try this one again?",
+            message="It's in your list but didn't finish.",
+            buttons=(_CANCEL, ("Restart", "main")),
         ),
     ),
     "incoming": (
         DialogSpec(
-            "info",
-            "Use sign-in for this site?",
-            "MediaGrabber will use your browser sign-in for Vimeo.",
-            (("Not now", "standard"), ("Use sign-in", "main")),
+            when="A site not on your sign-in list needs sign-in.",
+            kind="info",
+            title="Use sign-in for this site?",
+            message="MediaGrabber will use your browser sign-in for Vimeo.",
+            buttons=(("Not now", "standard"), ("Use sign-in", "main")),
         ),
     ),
     "actions": (
         DialogSpec(
-            "info",
-            "Start this now?",
-            "The oldest active download goes back to the queue.",
-            (_CANCEL, ("Start now", "main")),
+            when="You force start with all download slots busy.",
+            kind="info",
+            title="Start this now?",
+            message="The oldest active download goes back to the queue.",
+            buttons=(_CANCEL, ("Start now", "main")),
         ),
         DialogSpec(
-            "info",
-            "Clear sorting?",
-            "Moving rows turns off sorting.",
-            (_CANCEL, ("Move rows", "main")),
+            when="You drag a row while the table is sorted.",
+            kind="info",
+            title="Clear sorting?",
+            message="Moving rows turns off sorting.",
+            buttons=(_CANCEL, ("Move rows", "main")),
         ),
         DialogSpec(
-            "info",
-            "Move MediaGrabber to Applications?",
-            "It can't update itself from where it is now.",
-            (("Not now", "standard"), ("Move", "main")),
+            when="You open the app from outside Applications.",
+            kind="info",
+            title="Move MediaGrabber to Applications?",
+            message="Move it to get the updates that keep downloads working.",
+            buttons=(("Not now", "standard"), ("Move", "main")),
         ),
     ),
     "remove": (
         DialogSpec(
-            "error", "Remove this download?", _REMOVE_MESSAGE, (_CANCEL, ("Remove", "danger")), True
+            when="You remove one download.",
+            kind="error",
+            title="Remove this download?",
+            message=_REMOVE_MESSAGE,
+            buttons=(_CANCEL, ("Remove", "danger")),
+            dont_ask=True,
         ),
         DialogSpec(
-            "error", "Remove 3 downloads?", _REMOVE_MESSAGE, (_CANCEL, ("Remove", "danger"))
+            when="You remove several downloads at once.",
+            kind="error",
+            title="Remove 3 downloads?",
+            message=_REMOVE_MESSAGE,
+            buttons=(_CANCEL, ("Remove", "danger")),
+        ),
+        DialogSpec(
+            when="You remove several, one still needing a name.",
+            kind="error",
+            title="Remove 3 downloads?",
+            message=_LOST,
+            buttons=(_CANCEL, ("Remove", "danger")),
         ),
     ),
     "cancel": (
         DialogSpec(
-            "error",
-            "Cancel this playlist?",
-            "Unfinished videos stop. Saved files stay.",
-            _KEEP_CANCEL,
-            True,
+            when="You choose Cancel all on a playlist.",
+            kind="error",
+            title="Cancel this playlist?",
+            message="Downloads stop. You keep the files you already have.",
+            buttons=_KEEP_CANCEL,
+            dont_ask=True,
         ),
         DialogSpec(
-            "error",
-            "Cancel selected downloads?",
-            "Unfinished downloads stop. Saved files stay.",
-            _KEEP_CANCEL,
-            True,
+            when="You cancel several selected downloads.",
+            kind="error",
+            title="Cancel selected downloads?",
+            message="Downloads stop. You keep the files you already have.",
+            buttons=_KEEP_CANCEL,
+            dont_ask=True,
         ),
     ),
     "app": (
         DialogSpec(
-            "error",
-            "Reset settings?",
-            "Preferences reset. Downloads and columns stay.",
-            (_CANCEL, ("Reset", "danger")),
+            when="You choose Reset settings in Preferences.",
+            kind="error",
+            title="Reset settings?",
+            message="Preferences reset. Downloads and columns stay.",
+            buttons=(_CANCEL, ("Reset", "danger")),
         ),
         DialogSpec(
-            "error",
-            "Quit MediaGrabber?",
-            "Unfinished downloads stay in your list for next time.",
-            (_CANCEL, ("Quit anyway", "danger")),
+            when="You quit while downloads are unfinished.",
+            kind="error",
+            title="Quit MediaGrabber?",
+            message="Unfinished downloads stay in your list for next time.",
+            buttons=(_CANCEL, ("Quit anyway", "danger")),
         ),
         DialogSpec(
-            "warning",
-            "Couldn't save before quitting",
-            "Quitting now loses your latest changes.",
-            (_CANCEL, ("Quit anyway", "main")),
+            when="You quit, and the app cannot save your list.",
+            kind="warning",
+            title="Couldn't save before quitting",
+            message="Quitting now loses your latest changes.",
+            buttons=(_CANCEL, ("Quit anyway", "main")),
             details="Couldn't save your download list.",
         ),
         DialogSpec(
-            "error",
-            "Uninstall MediaGrabber?",
-            _UNINSTALL + " 3 unfinished downloads stop.",
-            (_CANCEL, ("Uninstall", "danger")),
+            when="You uninstall while three downloads are unfinished.",
+            kind="error",
+            title="Uninstall MediaGrabber?",
+            message="3 downloads stop. You keep your files.",
+            buttons=(_CANCEL, ("Uninstall", "danger")),
         ),
         DialogSpec(
-            "error", "Uninstall MediaGrabber?", _UNINSTALL, (_CANCEL, ("Uninstall", "danger"))
+            when="You uninstall with nothing unfinished.",
+            kind="error",
+            title="Uninstall MediaGrabber?",
+            message=_UNINSTALL,
+            buttons=(_CANCEL, ("Uninstall", "danger")),
+        ),
+        DialogSpec(
+            when="You uninstall while a download needs a name.",
+            kind="error",
+            title="Uninstall MediaGrabber?",
+            message=_LOST,
+            buttons=(_CANCEL, ("Uninstall", "danger")),
         ),
     ),
     "notices": (
         DialogSpec(
-            "warning", "File moved", "The file is no longer at that location.", (("OK", "main"),)
+            when="You open a downloaded file that is gone.",
+            kind="warning",
+            title="File moved",
+            message="The file is no longer at that location.",
+            buttons=(("OK", "main"),),
         ),
         DialogSpec(
-            "warning",
-            "Log unavailable",
-            "This download's log is no longer available.",
-            (("OK", "main"),),
+            when="You choose Log, and the log no longer exists.",
+            kind="warning",
+            title="Log unavailable",
+            message="This download's log is no longer available.",
+            buttons=(("OK", "main"),),
         ),
         DialogSpec(
-            "warning",
-            "Couldn't open that link",
-            "The link was missing or not a web address.",
-            (("OK", "main"),),
+            when="Another app sends something that isn't a link.",
+            kind="warning",
+            title="Couldn't open that link",
+            message="The link was missing or not a web address.",
+            buttons=(("OK", "main"),),
         ),
         DialogSpec(
-            "warning",
-            "Already in Applications",
-            "Quit this copy and open the one in Applications.",
-            (("OK", "main"),),
+            when="Move, but Applications already has a copy.",
+            kind="warning",
+            title="Already in Applications",
+            message="Quit this copy and open the one in Applications.",
+            buttons=(("OK", "main"),),
         ),
         DialogSpec(
-            "warning",
-            "Couldn't move MediaGrabber",
-            "Drag it into your Applications folder.",
-            (("OK", "main"),),
+            when="You choose Move, and the move fails.",
+            kind="warning",
+            title="Couldn't move MediaGrabber",
+            message="Drag it into your Applications folder.",
+            buttons=(("OK", "main"),),
         ),
         DialogSpec(
-            "warning",
-            "Couldn't remove MediaGrabber",
-            "Its data couldn't be deleted, so it's still installed.",
-            (("OK", "main"),),
+            when="Uninstall can't delete the app's data.",
+            kind="warning",
+            title="Couldn't remove MediaGrabber",
+            message="Its data couldn't be deleted, so it's still installed.",
+            buttons=(("OK", "main"),),
         ),
         DialogSpec(
-            "warning",
-            "Couldn't share the diagnostics",
-            "The file to share couldn't be created. Use Copy report instead.",
-            (("OK", "main"),),
+            when="Share bundle can't create its file.",
+            kind="warning",
+            title="Couldn't share the diagnostics",
+            message="The file to share couldn't be created. Use Copy report instead.",
+            buttons=(("OK", "main"),),
         ),
         DialogSpec(
-            "warning",
-            "One step left",
-            "App data is gone. Move the app to the Trash.",
-            (("OK", "main"),),
+            when="Uninstall can't move the app to the Trash.",
+            kind="warning",
+            title="One step left",
+            message="App data is gone. Move the app to the Trash.",
+            buttons=(("OK", "main"),),
         ),
     ),
 }

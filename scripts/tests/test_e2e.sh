@@ -54,7 +54,8 @@ echo "=== Testing e2e.sh builds, signs, runs and cleans up ==="
 new_sandbox
 make_app "$SANDBOX_REPO/build"
 run_e2e || fail "e2e.sh failed: $(cat "$work/output")"
-assert_calls_in_order "make build CONFIG=Release" "sign-app.sh $app -" "run.sh $app" "$(cleanup_call)"
+assert_calls_in_order "make --no-print-directory test ONLY=GrabberKitTests/DownloadMergeTests" \
+    "make build CONFIG=Release" "sign-app.sh $app -" "run.sh $app" "$(cleanup_call)"
 ok "build, sign, run and cleanup called in order"
 
 echo "=== Testing an absolute DERIVED is used as given ==="

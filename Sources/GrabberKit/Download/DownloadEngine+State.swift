@@ -17,15 +17,16 @@ extension DownloadEngine {
                 && browserChosen
                 && !cookiesSent
                 && advice != .none
-            return job.snapshot(
-                availableActions: Self.availableActions(
-                    for: job.state,
-                    isImmediatelySchedulable: isImmediatelySchedulable(job),
-                    signInAdvice: advice,
-                    offerSiteSignIn: offerSiteSignIn
-                ),
-                signInAdvice: advice
+            var actions = Self.availableActions(
+                for: job.state,
+                isImmediatelySchedulable: isImmediatelySchedulable(job),
+                signInAdvice: advice,
+                offerSiteSignIn: offerSiteSignIn
             )
+            if job.isFinishing {
+                actions.remove(.pause)
+            }
+            return job.snapshot(availableActions: actions, signInAdvice: advice)
         }
         // A halted queue schedules nothing, so the summary takes the current limit itself.
         rateLimiter.setPreferencesCap(cap)
@@ -83,6 +84,7 @@ extension DownloadEngine {
     }
 
     func emitSnapshot() {
+        dropStoppedProgress()
         logStateChanges()
         eventContinuation.yield(.snapshot(buildSnapshot()))
         persistProjections()
@@ -101,8 +103,33 @@ extension DownloadEngine {
         loggedStates = states
     }
 
-    func emitProgress(_ delta: [UUID: Progress]) {
-        eventContinuation.yield(.progress(delta, revision: revision))
+    // Downloads report several times a second, which is more than the table can usefully redraw.
+    func publishProgressWhenDue() {
+        guard progressTask == nil else { return }
+        let due = progressPublishedAt.addingTimeInterval(0.5)
+        let clock = dependencies.clock
+        guard clock.now < due else {
+            publishPendingProgress()
+            return
+        }
+        progressTask = Task { [weak self] in
+            await clock.sleep(until: due)
+            await self?.publishPendingProgress()
+        }
+    }
+
+    private func publishPendingProgress() {
+        progressTask = nil
+        guard !pendingProgress.isEmpty else { return }
+        progressPublishedAt = dependencies.clock.now
+        bump()
+        eventContinuation.yield(.progress(pendingProgress, revision: revision))
+        pendingProgress = [:]
+    }
+
+    private func dropStoppedProgress() {
+        let running = Set(jobs.filter { $0.state == .running }.map(\.id))
+        pendingProgress = pendingProgress.filter { running.contains($0.key) }
     }
 
     // Every structural change reprojects; the debounce + unchanged-skip live in Persistence.
@@ -110,14 +137,15 @@ extension DownloadEngine {
         let persisted = jobs.map(Self.persistedJob(from:))
         let terminal = persisted.filter { isTerminal($0.state) }
         let active = persisted.filter { !isTerminal($0.state) }
-        dependencies.persistence.saveQueue(active)
+        // History first: a finished job briefly in both files is better than in neither.
         dependencies.persistence.saveHistory(terminal)
+        dependencies.persistence.saveQueue(active)
     }
 
     private func isTerminal(_ state: PersistedState) -> Bool {
         switch state {
         case .completed, .cancelled, .failed: true
-        case .queued, .paused: false
+        case .queued, .paused, .awaitingNameChoice: false
         }
     }
 
@@ -146,7 +174,9 @@ extension DownloadEngine {
                     return ec
                 }
                 return nil
-            }()
+            }(),
+            receipt: job.receipt,
+            nameClash: job.state == .awaitingNameChoice ? job.nameClash : nil
         )
     }
 
@@ -170,6 +200,8 @@ extension DownloadEngine {
         job.sizeBytes = persisted.sizeBytes
         job.actualQuality = persisted.actualQuality
         job.outputFiles = persisted.outputFiles
+        job.receipt = persisted.receipt
+        job.nameClash = persisted.nameClash
         job.playerClientUsed = persisted.playerClientUsed
         job.progress = restoredProgress(persisted)
         return job
@@ -180,7 +212,7 @@ extension DownloadEngine {
         switch job.state {
         case .paused, .completed, .failed, .cancelled:
             job.progress
-        default:
+        case .queued, .probing, .running, .waitingForNetwork, .cooldown, .awaitingNameChoice:
             nil
         }
     }
@@ -204,7 +236,7 @@ extension DownloadEngine {
                 downloadedBytes: persisted.downloadedBytes ?? 0,
                 totalBytes: persisted.totalBytes
             )
-        case .queued:
+        case .queued, .awaitingNameChoice:
             return nil
         }
     }
@@ -229,7 +261,9 @@ extension DownloadEngine {
     }
 
     func oldestStartedRunningJob() -> DownloadJob? {
-        runningJobs().min { ($0.startedAt ?? .distantPast) < ($1.startedAt ?? .distantPast) }
+        runningJobs()
+            .filter { !$0.isFinishing }
+            .min { ($0.startedAt ?? .distantPast) < ($1.startedAt ?? .distantPast) }
     }
 
     func move(_ job: DownloadJob, toTail: Bool) {

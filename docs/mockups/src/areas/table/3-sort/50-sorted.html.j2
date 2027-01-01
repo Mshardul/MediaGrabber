@@ -10,7 +10,7 @@
   <div class="content table-view">
     {{ toolbar() }}
     <div class="table" role="table">
-      {{ heading(sort=("size", "up"), hover="speed") }}
+      {{ heading(sort=("size", "up"), hover="eta") }}
       {% for download in data.TABLE_BY_SIZE %}
       {{ row(download) }}
       {% endfor %}

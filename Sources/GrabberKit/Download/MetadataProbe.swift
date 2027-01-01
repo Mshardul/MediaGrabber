@@ -47,88 +47,6 @@ public struct MediaMetadata: Sendable, Equatable {
     }
 }
 
-public enum MetadataError: Error, Sendable, Hashable {
-    case badURL
-    case unsupported
-    case unavailable
-    case geoBlocked
-    case network
-    case ytDlpMissing
-    case launchFailed
-    case malformedOutput
-    case botCheck
-    case clientRefused
-    case ageRestricted
-    case `private`
-    case cookieReadFailed
-    case hostBlocked
-    case passcodeRequired
-    case passcodeRejected
-    case rateLimited
-    case forbidden
-    case cancelled
-    case noVideos
-    case unknown(raw: String)
-
-    // One capped line: enough to diagnose from the log without asking the site again.
-    public var logReason: String {
-        guard case let .unknown(raw) = self else { return "\(self)" }
-        return String(raw.prefix { !$0.isNewline }.prefix(300))
-    }
-}
-
-extension MetadataError {
-    // The probe failures that name an ErrorClass one-to-one.
-    var matchingErrorClass: ErrorClass? {
-        switch self {
-        case .botCheck: .botCheck
-        case .geoBlocked: .geoBlocked
-        case .clientRefused: .sabrGated
-        case .forbidden: .forbidden
-        case .rateLimited: .rateLimited()
-        case .ageRestricted: .ageRestricted
-        case .private: .private
-        case .cookieReadFailed: .cookieReadFailed
-        case .passcodeRequired: .passcodeRequired
-        case .passcodeRejected: .passcodeRejected
-        default: nil
-        }
-    }
-}
-
-public extension MetadataError {
-    // The failure a row would name for this one; nil for those only the paste field can have.
-    var failureClass: ErrorClass? {
-        switch self {
-        case .unavailable: .unavailable
-        case .network: .networkDown
-        case .ytDlpMissing, .launchFailed: .depMissing
-        case .malformedOutput: .unknown(raw: "")
-        case let .unknown(raw): .unknown(raw: raw)
-        default: matchingErrorClass
-        }
-    }
-}
-
-extension MetadataError {
-    // Failures a different YouTube player client may get past; every other failure would repeat.
-    var isClientFailure: Bool {
-        switch self {
-        case .botCheck, .clientRefused, .forbidden: true
-        default: false
-        }
-    }
-
-    // Whether checking the same link again could give a different answer.
-    public var canRetry: Bool {
-        switch self {
-        case .network, .rateLimited, .cancelled, .cookieReadFailed, .botCheck, .clientRefused, .forbidden,
-             .malformedOutput, .unknown: true
-        default: false
-        }
-    }
-}
-
 public protocol MetadataProbing: Sendable {
     func probe(
         _ url: String,
@@ -140,9 +58,15 @@ public protocol MetadataProbing: Sendable {
         context: ExtractorContext,
         onWait: (@Sendable (Date?) -> Void)?
     ) async -> Result<PlaylistDump, MetadataError>
+    // The health check: a probe that also fails when the downloader cannot find the media tools.
+    func check(_ url: String) async -> Result<MediaMetadata, MetadataError>
 }
 
 public extension MetadataProbing {
+    func check(_ url: String) async -> Result<MediaMetadata, MetadataError> {
+        await probe(url, context: .none, onWait: nil)
+    }
+
     func probe(_ url: String, context: ExtractorContext = .none) async -> Result<MediaMetadata, MetadataError> {
         await probe(url, context: context, onWait: nil)
     }
@@ -158,6 +82,7 @@ public extension MetadataProbing {
 
 actor MetadataProbe: MetadataProbing {
     private let ytDlp: YtDlpLocator
+    private let ffmpegURL: URL
     private let runner: ProcessRunning
     private let bucket: any MetadataTokenBucketing
     private let log: LogWriter?
@@ -167,11 +92,13 @@ actor MetadataProbe: MetadataProbing {
 
     init(
         ytDlp: YtDlpLocator,
+        ffmpegURL: URL = ManagedTools.live().ffmpegURL,
         runner: ProcessRunning = ProcessRunner(),
         bucket: any MetadataTokenBucketing = UnlimitedMetadataTokenBucket(),
         log: LogWriter? = nil
     ) {
         self.ytDlp = ytDlp
+        self.ffmpegURL = ffmpegURL
         self.runner = runner
         self.bucket = bucket
         self.log = log
@@ -179,11 +106,12 @@ actor MetadataProbe: MetadataProbing {
 
     init(
         ytDlpURL: URL,
+        ffmpegURL: URL = ManagedTools.live().ffmpegURL,
         runner: ProcessRunning = ProcessRunner(),
         bucket: any MetadataTokenBucketing = UnlimitedMetadataTokenBucket(),
         log: LogWriter? = nil
     ) {
-        self.init(ytDlp: .fixed(ytDlpURL), runner: runner, bucket: bucket, log: log)
+        self.init(ytDlp: .fixed(ytDlpURL), ffmpegURL: ffmpegURL, runner: runner, bucket: bucket, log: log)
     }
 
     func probe(
@@ -193,6 +121,12 @@ actor MetadataProbe: MetadataProbing {
     ) async -> Result<MediaMetadata, MetadataError> {
         await enqueue(onWait: onWait) {
             await self.runProbe(url, context: context)
+        }
+    }
+
+    func check(_ url: String) async -> Result<MediaMetadata, MetadataError> {
+        await enqueue(onWait: nil) {
+            await self.runProbe(url, context: .none, checksTools: true)
         }
     }
 
@@ -229,17 +163,28 @@ actor MetadataProbe: MetadataProbing {
 
     private func runProbe(
         _ url: String,
-        context: ExtractorContext
+        context: ExtractorContext,
+        checksTools: Bool = false
     ) async -> Result<MediaMetadata, MetadataError> {
-        let base = ["-J", "--no-playlist", "--no-update"]
-        let output = await runYtDlp(arguments: base + YtDlpArguments.extractorFlags(context: context) + YtDlpArguments
-            .target(url))
+        let base = YtDlpArguments.toolFlags(ffmpegURL: ffmpegURL) + ["-J", "--no-playlist", "--no-update"]
+            + (checksTools ? ["-v"] : [])
+        let argv = base + YtDlpArguments.extractorFlags(context: context) + YtDlpArguments.target(url)
         let redacted = base + YtDlpArguments.extractorFlags(context: context, redact: true) + YtDlpArguments.target(url)
+        var output = await runYtDlp(arguments: argv)
 
         if output.result.wasCancelled || Task.isCancelled {
             return .failure(.cancelled)
         }
-        let result: Result<MediaMetadata, MetadataError> = if output.result.exitCode == 0 {
+        var tools: (ffmpeg: Bool, ffprobe: Bool)?
+        if checksTools {
+            tools = MediaToolsReport.parse(output.stderr)
+            // Verbose output can carry a proxy password, so only the error lines go on.
+            output.stderr = output.stderr.split(separator: "\n").filter { $0.hasPrefix("ERROR:") }
+                .joined(separator: "\n")
+        }
+        let result: Result<MediaMetadata, MetadataError> = if let tools, !(tools.ffmpeg && tools.ffprobe) {
+            .failure(.mediaToolsUnavailable)
+        } else if output.result.exitCode == 0 {
             Self.decode(output.stdout, sourceURL: url)
         } else {
             .failure(ProbeFailureClassifier.classify(stderr: output.stderr, exitCode: output.result.exitCode))
@@ -252,10 +197,10 @@ actor MetadataProbe: MetadataProbing {
         _ url: String,
         context: ExtractorContext
     ) async -> Result<PlaylistDump, MetadataError> {
-        let base = ["-J", "--flat-playlist", "--no-update"]
-        let output = await runYtDlp(arguments: base + YtDlpArguments.extractorFlags(context: context) + YtDlpArguments
-            .target(url))
+        let base = YtDlpArguments.toolFlags(ffmpegURL: ffmpegURL) + ["-J", "--flat-playlist", "--no-update"]
+        let argv = base + YtDlpArguments.extractorFlags(context: context) + YtDlpArguments.target(url)
         let redacted = base + YtDlpArguments.extractorFlags(context: context, redact: true) + YtDlpArguments.target(url)
+        let output = await runYtDlp(arguments: argv)
 
         if output.result.wasCancelled || Task.isCancelled {
             return .failure(.cancelled)

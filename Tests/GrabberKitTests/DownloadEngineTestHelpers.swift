@@ -4,6 +4,8 @@ import XCTest
 
 enum EngineFixture {
     static let ytDlp = URL(fileURLWithPath: "/opt/homebrew/bin/yt-dlp")
+    // Never run: the fake runner answers for it.
+    static let ffprobe = URL(fileURLWithPath: "/sentinel/ffprobe")
 
     // Keep JobLog writes out of the real ~/Library/Logs during tests.
     static func scratchLogDir() -> URL {
@@ -46,7 +48,11 @@ enum EngineFixture {
         persistence: any QueuePersisting = NoopPersisting(),
         playerClientOrder: (any PlayerClientOrdering)? = nil,
         nodeURL: URL? = nil,
-        log: LogWriter? = nil
+        log: LogWriter? = nil,
+        ffmpegURL: URL? = nil,
+        ytDlpIsExecutable: @escaping @Sendable (URL) -> Bool = { _ in true },
+        ffprobeURL: URL? = EngineFixture.ffprobe,
+        locations: AppLocations = TestLocations.make()
     ) -> DownloadEngine {
         let prefs = preferences
             ?? Preferences(
@@ -66,14 +72,20 @@ enum EngineFixture {
                 ytDlp: .fixed(ytDlp),
                 jobLogDir: scratchLogDir(),
                 cookieBrowsers: (resolverHome.map { AppLocations(home: $0) } ?? TestLocations.make()).browsers,
+                locations: locations,
+                ytDlpIsExecutable: ytDlpIsExecutable,
                 debugFlags: EngineDebugFlags(concurrencyCapOverride: cap),
                 tuning: tuning,
+                ffmpegURL: ffmpegURL,
+                ffprobeURL: ffprobeURL,
+                ffprobeIsExecutable: { _ in true },
                 log: log,
                 persistence: persistence,
                 networkMonitor: networkMonitor,
                 potProvider: potProvider ?? MissingPotProvider(),
                 playerClientOrder: playerClientOrder ?? BundledPlayerClientOrder(),
-                nodeURL: nodeURL
+                nodeURL: nodeURL,
+                trash: { try FileManager.default.removeItem(at: $0) }
             ),
             preferences: prefs
         )
@@ -131,6 +143,16 @@ extension XCTestCase {
             }
         }
         XCTFail("job never failed", file: file, line: line)
+    }
+
+    func reportedSize(_ engine: DownloadEngine, _ id: UUID) async -> Int64? {
+        for _ in 0 ..< 200 {
+            if let size = await engine.currentSnapshot().jobs.first(where: { $0.id == id })?.sizeBytes {
+                return size
+            }
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+        return nil
     }
 
     // Returns after a time limit either way, so the caller asserts on the count.

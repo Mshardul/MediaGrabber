@@ -108,6 +108,7 @@
         func retryWithPasscode(_: UUID, passcode _: String) async {}
         func cancel(_: UUID) async {}
         func remove(_: UUID) async {}
+        func resolveNameClash(_: UUID, _: NameChoice) async {}
         func forceStart(_: UUID) async {}
         func willForceStartEvict(_: UUID) async -> Bool {
             false

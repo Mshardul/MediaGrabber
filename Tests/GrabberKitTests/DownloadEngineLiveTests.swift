@@ -4,7 +4,11 @@ import XCTest
 
 // Real yt-dlp against a Creative-Commons source; gated on MG_LIVE_TESTS=1 (see README).
 final class DownloadEngineLiveTests: XCTestCase {
-    private let ytDlp = URL(fileURLWithPath: "/opt/homebrew/bin/yt-dlp")
+    private let tools = ManagedTools(
+        resourceRoot: URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Resources", isDirectory: true)
+    )
 
     func test_live_realDownloadReachesCompleted() async throws {
         try XCTSkipUnless(
@@ -17,8 +21,15 @@ final class DownloadEngineLiveTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: dir) }
 
         let defaults = try XCTUnwrap(UserDefaults(suiteName: UUID().uuidString))
+        var dependencies = EngineDependencies.live(
+            ytDlp: .fixed(tools.bundledYtDlp), ffprobeURL: tools.ffprobeURL, locations: TestLocations.make()
+        )
+        dependencies.ffmpegURL = tools.ffmpegURL
+        dependencies.probe = MetadataProbe(
+            ytDlp: .fixed(tools.bundledYtDlp), ffmpegURL: tools.ffmpegURL, runner: dependencies.runner
+        )
         let engine = DownloadEngine(
-            dependencies: .live(ytDlp: .fixed(ytDlp), locations: TestLocations.make()),
+            dependencies: dependencies,
             preferences: Preferences(defaults: defaults, downloadsFolder: TestLocations.make().downloads)
         )
         let collector = EventCollector(engine.events)

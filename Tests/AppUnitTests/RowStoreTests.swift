@@ -115,8 +115,10 @@ final class RowStoreTests: XCTestCase {
         ])))
         XCTAssertEqual(store.visibleRows.map { String($0.id.uuidString.suffix(1)) }, ["2", "1"])
 
-        store.apply(progressEvent(1, fraction: 0.95))
-        XCTAssertEqual(store.visibleRows.map { String($0.id.uuidString.suffix(1)) }.sorted(), ["1", "2"])
+        for _ in 1 ... 6 {
+            store.apply(progressEvent(1, fraction: 0.95))
+        }
+        XCTAssertEqual(store.visibleRows.map { String($0.id.uuidString.suffix(1)) }, ["1", "2"])
     }
 
     func test_chipFilter_plusColumnFilter_plusSort_composeInVisibleRows() {
@@ -133,6 +135,36 @@ final class RowStoreTests: XCTestCase {
         store.activeChip = .downloading
 
         XCTAssertEqual(store.visibleRows.map { String($0.id.uuidString.suffix(1)) }, ["1", "3"])
+    }
+
+    func test_downloadingChipDropsAJobWhenItCompletesWithoutChangingTheChip() {
+        let store = RowStore()
+        store.apply(.snapshot(queueSnapshot([
+            snap(1, state: .running, progressFraction: 0.4),
+            snap(2, state: .running, progressFraction: 0.2)
+        ])))
+        store.activeChip = .downloading
+        XCTAssertEqual(store.visibleRows.map { String($0.id.uuidString.suffix(1)) }, ["2", "1"])
+
+        store.apply(.snapshot(queueSnapshot([
+            snap(1, state: .completed, progressFraction: 1),
+            snap(2, state: .running, progressFraction: 0.2)
+        ])))
+
+        XCTAssertEqual(store.activeChip, .downloading)
+        XCTAssertEqual(store.visibleRows.map { String($0.id.uuidString.suffix(1)) }, ["2"])
+        XCTAssertEqual(store.chipCounts.downloading, 1)
+        XCTAssertEqual(store.chipCounts.done, 1)
+    }
+
+    func test_revisionRisesOnProgressWithoutRecompute() {
+        let store = RowStore()
+        store.apply(.snapshot(queueSnapshot([snap(1, state: .running, progressFraction: 0.2)])))
+        let before = store.revision
+
+        store.apply(progressEvent(1, fraction: 0.21))
+
+        XCTAssertGreaterThan(store.revision, before)
     }
 
     func test_chipCounts_correct() {

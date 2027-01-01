@@ -1,0 +1,24 @@
+/* Row action toolbar, remarks and column filters. */
+/* Row actions: a small toolbar beside the three-dot button */
+.row-actions{position:absolute;top:50%;right:calc(100% - var(--sp-1));z-index:4;display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-1);transform:translateY(-50%);border-radius:var(--r-control)}
+.row-actions .btn,.selection .btn-icon{position:relative}
+/* The row whose actions are open */
+.tr.menu-open{background:color-mix(in srgb,var(--text) 12%,transparent)}
+.tr.menu-open .td-menu > .btn{background:var(--panel-hi);border-color:var(--stroke)}
+.window.narrow .tr.menu-open > :is(.td-check,.td-title,.td-menu){background-image:linear-gradient(var(--panel-hi),var(--panel-hi))}
+.actions-strip{display:flex;align-items:center;gap:var(--sp-1)}
+.actions-divider{align-self:stretch;width:var(--bw-small);margin:0 var(--sp-1);background:var(--hair)}
+.actions-caption{min-height:calc(var(--fs-small) * 1.5);padding:var(--sp-1) var(--sp-2) var(--sp-0);border-top:var(--bw-small) solid var(--hair);font:var(--fs-small)/1.5 var(--font-body);color:var(--text);white-space:nowrap}
+.actions-caption span{margin-left:var(--sp-2);color:var(--dim)}
+.act-danger{--tone-a:var(--danger-ink);--tone-b:var(--danger-ink)}
+.remark{white-space:nowrap;background:var(--popup-bg);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-chip);box-shadow:var(--popup-shadow);color:var(--text);font:var(--fs-small)/1.5 var(--font-body)}
+.remark{padding:var(--sp-1) var(--sp-3)}
+.td-title .remark{position:absolute;top:calc(100% - var(--sp-1));left:var(--child-indent);z-index:4}
+.sentences{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-1);list-style:none}
+
+/* Column filter popovers hang from their own heading */
+.filter-pop{position:absolute;top:100%;left:0;z-index:4;width:max-content;min-width:var(--filter-pop-min-w);letter-spacing:normal;text-transform:none;font:var(--fs-body)/1.6 var(--font-body);color:var(--text)}
+.thead .td:nth-last-child(-n+4) .filter-pop{left:auto;right:0}
+.filter-search{display:flex;align-items:center;gap:var(--sp-2);height:var(--btn-h-standard);margin:var(--sp-2) var(--sp-2) 0;padding:0 var(--sp-2);border:var(--bw-small) solid var(--stroke);border-radius:var(--r-control);background:var(--panel)}
+.thead .filter-search svg.icon{width:var(--icon-size-field);height:var(--icon-size-field)}
+.filter-foot{display:flex;justify-content:flex-end;padding:var(--sp-2);border-top:var(--bw-small) solid var(--hair)}

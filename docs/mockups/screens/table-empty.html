@@ -5,14 +5,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MediaGrabber mockups: Table: Empty views</title>
-<link rel="stylesheet" href="../tokens.css?v=98b381a3f8">
-<link rel="stylesheet" href="../screens.css?v=98b381a3f8">
-<script src="../screens.js?v=98b381a3f8"></script>
+<link rel="stylesheet" href="../tokens.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/base.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/review.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/window.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/titlebar.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/rail.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/buttons.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/alerts.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/popover.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/orb.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/layout.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/notifications.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/home.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/controls.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/playlist-picker.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/table.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/row-actions.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/about.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/interaction.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/states.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/dialog-gallery.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/onboarding.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/columns.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/help.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/preferences.css?v=1406710bc8">
+<link rel="stylesheet" href="../css/icon-sheet.css?v=1406710bc8">
+<script src="../screens.js?v=1406710bc8"></script>
 <script src="../orb-shaders.js"></script>
 <script src="../orb-symbols.js"></script>
 <script src="../orb.js"></script>
 <script src="../portrait.js"></script>
-<script src="../help.js?v=98b381a3f8" defer></script>
+<script src="../help.js?v=1406710bc8" defer></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -250,7 +276,7 @@
 </ul>
   <div class="content table-view">
     <div class="table-tools">
-  <span class="filtered-count">0 of 12 shown</span><button type="button" class="btn btn-standard size-compact"><span class="btn-label">Clear filters</span></button>
+  <span class="filtered-count">0 of 13 shown</span><button type="button" class="btn btn-standard size-compact"><span class="btn-label truncate">Clear filters</span></button>
   <span class="table-columns"><button type="button" class="btn btn-standard btn-icon size-compact" title="Columns" aria-label="Columns"><svg class="icon only-aurora" viewBox="0 0 24 24" aria-hidden="true"><use href="#aurora-columns"/></svg><svg class="icon only-tapedeck" viewBox="0 0 24 24" aria-hidden="true"><use href="#tapedeck-columns"/></svg></button></span>
 </div>
     <div class="table-head" role="table"><div class="tr thead" role="row">
@@ -265,9 +291,9 @@
 </div></div>
     <div class="orb-state">
   <div class="orb" data-mood="clouded" aria-hidden="true"></div>
-  <h3>No downloads match</h3>
+  <h3 class="section-title">No downloads match</h3>
   <p>Your column filters hide every download here.</p>
-  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Clear filters</span></button></div>
+  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Clear filters</span></button></div>
 </div>
   </div>
 </div>
@@ -314,9 +340,9 @@
 </ul>
   <div class="content empty-view"><div class="orb-state">
   <div class="orb" data-mood="waiting" aria-hidden="true"></div>
-  <h3>No downloads yet</h3>
+  <h3 class="section-title">No downloads yet</h3>
   <p>Everything you grab is listed here.</p>
-  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Grab a link</span></button></div>
+  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Grab a link</span></button></div>
 </div></div>
 </div>
 
@@ -362,9 +388,9 @@
 </ul>
   <div class="content empty-view"><div class="orb-state">
   <div class="orb" data-mood="resting" aria-hidden="true"></div>
-  <h3>Nothing is downloading</h3>
+  <h3 class="section-title">Nothing is downloading</h3>
   <p>Downloads in progress show up here.</p>
-  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Grab a link</span></button></div>
+  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Grab a link</span></button></div>
 </div></div>
 </div>
 
@@ -410,9 +436,9 @@
 </ul>
   <div class="content empty-view"><div class="orb-state">
   <div class="orb" data-mood="resting" aria-hidden="true"></div>
-  <h3>Nothing saved yet</h3>
+  <h3 class="section-title">Nothing saved yet</h3>
   <p>Finished downloads show up here.</p>
-  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Grab a link</span></button></div>
+  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Grab a link</span></button></div>
 </div></div>
 </div>
 
@@ -458,9 +484,9 @@
 </ul>
   <div class="content empty-view"><div class="orb-state">
   <div class="orb" data-mood="resting" aria-hidden="true"></div>
-  <h3>Nothing needs attention</h3>
+  <h3 class="section-title">Nothing needs attention</h3>
   <p>Failed and cancelled downloads show up here.</p>
-  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label">Grab a link</span></button></div>
+  <div class="orb-actions"><button type="button" class="btn btn-main size-standard"><span class="btn-label truncate">Grab a link</span></button></div>
 </div></div>
 </div>
 
@@ -506,7 +532,7 @@
 </ul>
   <div class="content empty-view"><div class="orb-state">
   <div class="orb" data-mood="drag" aria-hidden="true"></div>
-  <h3>Drop it in</h3>
+  <h3 class="section-title">Drop it in</h3>
   <p>Let go and MediaGrabber checks the link.</p>
 </div></div>
 </div>
